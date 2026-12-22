@@ -79,6 +79,38 @@ class VimKeymapTests(unittest.TestCase):
         self.assertEqual(self.groups["Sail"].get("O"), "S")
         self.assertEqual(self.groups["Sail"].get("R"), "A")
 
+
+    def test_shift_and_ctrl_layers_follow_the_vim_cluster(self):
+        expected_shift = {
+            "y": "Num7", "k": "Num8", "u": "Num9",
+            "h": "Num4", "l": "Num6",
+            "b": "Num1", "j": "Num2", "n": "Num3",
+        }
+        for bound, game_key in expected_shift.items():
+            with self.subTest(layer="shift", bound=bound):
+                self.assertEqual(self.groups["Fight"].get(bound.upper()), game_key)
+        expected_ctrl = {
+            "y": "Key25", "k": "Key11", "u": "Key21",
+            "h": "Key8", "l": "Key12",
+            "b": "Key2", "j": "Key10", "n": "Key14",
+        }
+        for bound, game_key in expected_ctrl.items():
+            with self.subTest(layer="ctrl", bound=bound):
+                self.assertEqual(self.groups["Fight"].get("KEY"+bound.upper()), game_key)
+
+    def test_duel_dance_and_map_bindings(self):
+        self.assertEqual(
+            {key: self.groups["Duel"].get(key) for key in ("y", "h", "b", "k", "j", "l", " ")},
+            {"y": "Num7", "h": "Num4", "b": "Num1", "k": "Num8", "j": "Num2", "l": "Num6", " ": "Num5"},
+        )
+        self.assertEqual(
+            {key: self.groups["Dance"].get(key) for key in ("h", "j", "k", "l", "y", "u", "b", "n")},
+            {"h": "Num4", "j": "Num2", "k": "Num8", "l": "Num6",
+             "y": "Num7", "u": "Num9", "b": "Num1", "n": "Num3"},
+        )
+        self.assertEqual(self.groups["Map"].get("q"), "Num7")
+        self.assertEqual(self.groups["Map"].get("e"), "Num9")
+
     def test_menu_and_shell_remain_unmapped(self):
         self.assertEqual(self.groups["Menu"], {})
         self.assertEqual(self.groups["Shell"], {})

@@ -14,9 +14,9 @@ class NiCamera;
 class NiStream;
 
 // The input layer: the window's keyboard and mouse messages, the gamepad read through a key map per input type
-// ("Shell", "Menu", "Map", "Duel", "Sail", "Sneak", "Dance", "Fight", "Battle"), the user's key bindings
-// (KeyMap.ini), the click regions of the current screen, and the debug keys and debug text that ride on the input
-// read.
+// ("Shell", "Menu", "Map", "Duel", "Sail", "Sneak", "Dance", "Fight", "Battle"), the user's keyboard bindings
+// (KeyMap.ini or the selected custom map), the click regions of the current screen, and the debug keys and debug text
+// that ride on the input read.
 
 // What GetRawInput returns, besides 0 for nothing: a typed character as it is, a gamepad channel 0x80 + the channel,
 // a key 0x100 + its virtual key, a click on a click region 0x200 + the region's id.
@@ -123,8 +123,8 @@ bool GamepadButtonFired(int pad, int channel);
 float GetInputAxis(int key, const char* inputType);
 bool IsInputActive(int key, const char* inputType);
 
-// Reads KeyMap.ini from the user's game directory, after writing it from the language's KeyMap_<LANG>.ini when there
-// is none.
+// Loads the active keyboard map. The original scheme creates the user's KeyMap.ini from KeyMap_<LANG>.ini on
+// first run; the modern custom schemes prefer the user's language-independent map to the copy beside the executable.
 void LoadKeyMaps();
 
 #ifdef PIRATES_MODERN
