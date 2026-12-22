@@ -210,6 +210,8 @@ DuelOutcome RunLandBattle(int city)
 #ifdef PIRATES_MODERN
         // Shift, or the pad's LT held (land/LandBattleSetup.h). Of the pad's keys only the directions (A with the
         // stick) are shifted: its other buttons are their own keys with or without LT.
+        // Vim binds '?' (Shift+/) to the keypad's game key 'h'. Keep it unshifted so the toggle is not swallowed by
+        // this layer; Shift+H movement is already mapped to the shifted left-arrow code.
         if (IsLandShiftHeld() && !(WasRawInputFromGamepad() && key < INPUT_KEY_VIRTUAL) && key != 'P' && key != 'W'
             && key != 'Q' && key != '!' && key != 'T' && key != 'h') {
 #else
