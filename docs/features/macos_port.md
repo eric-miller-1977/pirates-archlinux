@@ -1,8 +1,8 @@
-# Native macOS (arm64) build — plan (draft for iteration)
+# Historical engineering notes: native macOS (arm64) port
 
-> **The macOS build renders with native Metal.** It does not use DXVK or MoltenVK: `libd3d9metal` (`macos/d3d9metal/`, our own library) implements the Direct3D 9 calls the game uses directly on Metal. The Windows and Linux builds still run Direct3D 9 through DXVK on Vulkan, unchanged. How to build and run it: `macos/README.md`.
->
-> **Current state: the Mac build draws with `d3d9metal` only.** DXVK, MoltenVK and the Vulkan loader are no longer built, checked in or loaded on the Mac (`macos/dxvk-macos.patch`, `third_party/macos-arm64/{moltenvk,vulkan-loader}`, the `PIRATES_MAC_RENDERER` option and the DXVK parts of `run.sh`, `build.py --mac`, `build-deps.sh` and `SetMacEnvironment` are gone; Windows and Linux keep their DXVK). The text below is the record of how the port went: where it describes DXVK or MoltenVK on the Mac, the `PIRATES_MAC_RENDERER` option, or a build or run command using them, that is history from before the flip, not an instruction; the measurements against DXVK were made on the branch that kept both. What builds and runs now is in `macos/README.md`.
+> **Archive only.** The macOS implementation described here is not present in the current repository tree: there is no `macos/` source directory, `macos/README.md` or `build.py` in this checkout. The current native platform port is Arch Linux; see `README.md` and `linux/README.md` for supported build and run instructions.
+
+This file preserves implementation history, measurements, tests and unresolved questions from the earlier macOS port. Its checklist, paths and commands are historical records, not current work items or build instructions.
 
 ## Open items
 
