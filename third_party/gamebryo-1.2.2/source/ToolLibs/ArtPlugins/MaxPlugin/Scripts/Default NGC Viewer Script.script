@@ -1,0 +1,9 @@
+Script ("Default NGC Viewer Script","Viewer")
+{
+	Plugin ("NiNGCViewerPlugin","NiNGCViewer","2.0","Viewer")
+	{
+		Parameter ("NiPluginToolkit Renderer","2");
+		Parameter ("NetworkAddress",".");
+		Parameter ("Target","");
+	}
+}

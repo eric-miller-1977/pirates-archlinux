@@ -1,0 +1,740 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http://www.ndl.com
+
+.global g_kClipTag
+.global g_apkClipMulTexWTags
+
+.global g_kClipScale128Tag
+.global g_kClipScale255Tag
+
+#include "NiPS2Dvpasm.h"
+
+; Each clip buffer has room for 9 vertices plus a giftag. 9 is the maximum
+; number of vertices in a clipped triangle. (The original 3 plus an additional
+; 1 for each of 6 frustum planes.) Each vertex takes 4 quadwords (xyzw,
+; rgba, stqf, clip flags). 9 * 4 + 1 = 37.
+
+.equiv EACH_CLIP_BUFFER_SIZE, 37
+.equiv CLIP_BUFFER0, 0
+.equiv CLIP_BUFFER1, EACH_CLIP_BUFFER_SIZE
+
+; Following the two clip buffers, there is a single quadword that holds
+; a dummy giftag used for synchronization purposes.
+
+.equiv DUMMY_GIFTAG_ADDR, 2 * EACH_CLIP_BUFFER_SIZE
+
+.data
+
+;/----------------------------------------------------------------------------
+g_kClipTag:
+DMAret *
+mpg CLIP_ADDR, *
+    NOP                                 LQ.xyz VF05, 4(VI05)        ; VF05.xyz = VP scale
+    NOP                                 LQ.xyzw VF24, 6(VI05)       ; (guardx, guardy, 1/guardx, 1/guardy)
+    NOP                                 LQ.xyzw VF08, 0(VI05)       ; c0
+    NOP                                 LQ.xyzw VF09, 1(VI05)       ; c1
+    NOP                                 DIV Q, VF00w, VF05x
+    NOP                                 LQ.xyzw VF10, 2(VI05)       ; c2
+    NOP                                 LQ.xyzw VF11, 3(VI05)       ; c3
+    ADDz.x VF12, VF00, VF24z            LQ.yz VF17, 7(VI05)         ; VF17.yz = (giftag word1 for strip, giftag word1 for fan)
+    ADDw.y VF12, VF00, VF24w            LOI 128.0                   ; VF12.xyz = (1/guardx, 1/guardy, 1.0)
+    ADDw.z VF12, VF00, VF00w            IADDIU VI13, VI04, 1        ; load addr
+
+    ADDw.z VF24, VF00, VF00w            NOP                         ; VF24.xyz = (guardx, guardy, 1.0)
+    SUB.w VF07, VF00, VF00              MOVE.y VF30, VF17           ; VF30.y = giftag word1 for strip
+    ADDq.x VF07, VF00, Q                DIV Q, VF00w, VF05y
+    MULi.w VF21, VF00, I                NOP                         ; VF21.w = alpha scale (128)
+
+    NOP                                 ILW.x VI11, -1(VI04)        ; kick offset
+    NOP                                 XITOP VI01
+    NOP                                 NOP
+    NOP                                 NOP
+
+    NOP                                 LQ.xzw VF30, 0(VI04)        ; giftag (word1 previously loaded)
+    ADDq.y VF07, VF00, Q                DIV Q, VF00w, VF05z
+
+    NOP                                 LQ.xyz VF31, 5(VI05)        ; VF31.xyz = VP offset
+loadcolorscale:
+    NOP                                 LOI 128.0
+    NOP                                 IADD VI11, VI11, VI01       ; kick addr
+    NOP                                 IADDIU VI06, VI11, 1        ; store addr
+
+    SUB.xyz VF06, VF00, VF31            ILW.w VI01, 0(VI04)         ; VI01 = uiSkipVerts (0, 2 or 3)
+
+    ADDx.w VF06, VF00, VF00x            NOP                         ; VF06.xyz = (-tx, -ty, -tz, 1.0)
+    ADDq.z VF07, VF00, Q                NOP
+    NOP                                 SQ.xyzw VF30, 0(VI11)       ; store giftag for the unclipped strip (this one still has triangle strip prim in the giftag.)
+    ADDi.xyz VF21, VF00, I              NOP                         ; VF31.w = colorscale
+
+    ADDw.z VF13, VF00, VF00w            LOI 255.0                   ; VF13.z = 1.0 (texture Q), I = fog clamp value
+    NOP                                 MR32.y VF30, VF17           ; shift giftag1 word1 for clipped fan into giftag quad, VF21 = color scale
+
+    ; VF08-11 contain the matrix that transforms vertices to screen coordinates.
+    ; The last two steps in this matrix are the viewport scale and offset.
+    ; Consider the matrix the concatenation of three separate matrices:
+
+    ;   F = [vp offset] * [vp scale] * [M]
+     
+    ; Or rather as the concatenation of two matrices:
+
+    ;   F = [vp] * [M]
+
+    ; VF05.xyz = viewport scale = (sx, sy, sz)
+    ; VF31.xyz = viewport offset = (tx, ty, tz)
+
+    ; We need to calculate M, since transforming vertices by M puts them
+    ; in a homogeneous coordinate system where visible vertices are between -1 and 1,
+    ; which allows us to use the CLIP instruction to quickly determine if a vertex is
+    ; visible.
+
+    ; We calculate M by calculating the inverse of [vp] and multiplying it by F:
+
+    ; F = [vp] * [M]
+    ; M = inverse([vp]) * F
+
+    ;                  1/sx  0    0   -tx/sx
+    ;                   0   1/sy  0   -ty/sy
+    ; inverse(vp) =     0    0   1/sz -tz/sz
+    ;                   0    0    0     1
+    
+    ; VF07.xyz = (1 / sx, 1 / sy, 1 / sz, 0.0)
+
+    MUL.xyz VF06, VF06, VF07            ISUB VI02, VI02, VI01       ; numverts -= skipverts, VF06.xyzw = (-tx / sx, -ty / sy, -tz / sz, 1.0)
+    MULAx.xw ACC, VF07, VF08x           IADD VI13, VI13, VI01
+    MULAy.y ACC, VF07, VF08y            IADD VI13, VI13, VI01
+    MULAz.z ACC, VF07, VF08z            IADD VI13, VI13, VI01       ; loadaddr += 3 * skipverts
+    MADDw.xyzw VF01, VF06, VF08w        IADD VI12, VI11, VI02
+    MULAx.xw ACC, VF07, VF09x           IADD VI12, VI12, VI02
+    MULAy.y ACC, VF07, VF09y            IADD VI12, VI12, VI02       ; VI12 = loop terminate address
+    MULAz.z ACC, VF07, VF09z            IADDIU VI01, VI00, 0x4000
+    MADDw.xyzw VF02, VF06, VF09w        IADDIU VI01, VI01, 0x4000   ; VI01 = 0x8000 (EOP)
+    MULAx.xw ACC, VF07, VF10x           IADD VI02, VI02, VI01       ; VI02 = EOP|numverts
+    MULAy.y ACC, VF07, VF10y            ISW.x VI02, 0(VI11)
+
+    MULAz.z ACC, VF07, VF10z            SQ.xyzw VF30, CLIP_BUFFER0(VI00)        ; store fan giftag clip buffer 0
+    MADDw.xyzw VF03, VF06, VF10w        SQ.xyzw VF30, CLIP_BUFFER1(VI00)        ; store fan giftag clip buffer 1
+    MULAx.xw ACC, VF07, VF11x           SQ.xyzw VF30, DUMMY_GIFTAG_ADDR(VI00)   ; store giftag for dummy kicks
+    MULAy.y ACC, VF07, VF11y            ISW.x VI01, DUMMY_GIFTAG_ADDR(VI00)     ; set numverts to 0 in dummy giftag
+    MULAz.z ACC, VF07, VF11z            IADDIU VI04, VI00, CLIP_BUFFER0         ; VI04 = clip buffer load addr
+    MADDw.xyzw VF04, VF06, VF11w        IADDIU VI05, VI00, CLIP_BUFFER1         ; VI05 = clip buffer store addr
+
+    ; At this point, VF01-04 contains the matrix M. What we really want, however,
+    ; is to know whether a vertex is inside the guard band frustum, not the
+    ; view frustum. So scale VF01-VF04 by the inverse of the guard band ratio.
+    ; (Comments refer to this matrix as G.)
+    ; Compensate for this by applying the guard band scale to the viewport
+    ; scale in VF05:
+
+    MULAw.xyzw ACC, VF11, VF00w         LQ.xyz VF15, 2(VI13)    ; xyz vert 0
+
+    MUL.xy VF01, VF01, VF12             IADDIU VI02, VI00, 0x4000
+    MUL.xy VF02, VF02, VF12             IADDIU VI02, VI02, 0x4000
+    MUL.xy VF03, VF03, VF12             ISW.w VI02, 2(VI13)
+
+    MADDAx.xyzw ACC, VF08, VF15x        LQ.xyzw VF14, 1(VI13)   ; rgba vert0
+texload0:
+    MADDAy.xyzw ACC, VF09, VF15y        LQ.xyw VF13, 0(VI13)    ; stqf vert 0
+    MADDz.xyzw VF16, VF10, VF15z        NOP
+
+    MUL.xy VF04, VF04, VF12             ISW.w VI02, 5(VI13)     ; set ADC in first two verts
+    MUL.xy VF05, VF05, VF24             FCSET 0
+
+    MULAw.xyzw ACC, VF04, VF00w         DIV Q, VF00w, VF16w
+    MADDAx.xyzw ACC, VF01, VF15x        NOP
+    MADDAy.xyzw ACC, VF02, VF15y        NOP
+    MADDz.xyzw VF23, VF03, VF15z        NOP
+    MINIw.xyzw VF14, VF14, VF00w        NOP
+    MINIi.w VF17, VF13, I               NOP
+    MULAw.xyzw ACC, VF11, VF00w         LQ.xyz VF15, 5(VI13)    ; xyz vert 1
+    CLIPw.xyz VF23xyz, VF23w            NOP
+texmul0:
+    MULq.xyz VF22, VF13, Q              NOP
+
+ClipLoopStart:
+    MUL.xyzw VF20, VF14, VF21           IADDIU VI13, VI13, 3
+    MAXx.w VF17, VF17, VF00x            NOP
+    MULq.xyz VF17, VF16, Q              FCAND VI01, 0x3ffff
+    MADDAx.xyzw ACC, VF08, VF15x        ILW.w VI02, -1(VI13)                ; ADC
+    MADDAy.xyzw ACC, VF09, VF15y        SQI.xyz VF22, (VI06++)              ; stq
+    MADDz.xyzw VF16, VF10, VF15z        IBNE VI01, VI00, Clipper
+    FTOI4.xyzw VF18, VF17               NOP
+ClipReturn:
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF14, 1(VI13)               ; rgba
+texload1:
+    MADDAx.xyzw ACC, VF01, VF15x        LQ.xyw VF13, 0(VI13)                ; (stqf)
+    FTOI0.xyzw VF20, VF20               DIV Q, VF00w, VF16w
+    MADDAy.xyzw ACC, VF02, VF15y        MTIR VI01, VF18w
+    MADDz.xyzw VF23, VF03, VF15z        IOR VI01, VI01, VI02                ; ADC|fog
+    MULAw.xyzw ACC, VF11, VF00w         MFIR.w VF18w, VI01
+    MINIw.xyzw VF14, VF14, VF00w        SQI.xyzw VF20, (VI06++)             ; rgba
+    MINIi.w VF17, VF13, I               LQ.xyz VF15, 5(VI13)                ; xyz
+    CLIPw.xyz VF23xyz, VF23w            IBNE VI06, VI12, ClipLoopStart
+texmul1:
+    MULq.xyz VF22, VF13, Q              SQI.xyzw VF18, (VI06++)             ; xyz
+ClipLoopEnd:
+
+    ; recompute kick address
+    NOP                                 XITOP VI01
+    NOP                                 ILW.x VI11, 0(VI01)
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    NOP                                 IADD VI11, VI11, VI01
+    NOP                                 XGKICK VI11
+    NOP[E]                              NOP
+    NOP                                 NOP
+
+Clipper:
+.equiv LOAD_OFFSET, 0
+    ; Check the ADC flag. If it is set, this triangle is not rendered, so do not
+    ; bother clipping it.
+    ADDw.z VF27, VF00, VF00w            IBNE VI02, VI00, ClipReturn         ; bail if ADC set
+
+    ; Initialize clip load buffer with last 3 vertices.
+    ; Vertices in clip buffer are transformed by G since that is the
+    ; coordinate system we clip in.
+    ; Do not have to transform v2, since the outer clipping loop left that transformed
+    ; vertex in VF23 before jumping to the triangle clipper.
+    ; Check for triv reject against the near and far plane using the current
+    ; clip bits, but scale x and y by the guard ratio before checking those
+    ; planes for triv reject. That way, we are testing against the view frustum
+    ; rather than the guard frustum.
+
+    ADDw.z VF28, VF00, VF00w            LQ.xyz  VF25, LOAD_OFFSET - 7(VI13) ; VF25 = v0 xyz
+    ADDw.z VF30, VF00, VF00w            FCOR VI01, 0xfefbef                 ; near triv reject
+    NOP                                 IBNE VI01, VI00, SetADC
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyz  VF19, LOAD_OFFSET - 4(VI13) ; VF19 = v1 xyz
+    MADDAx.xyzw ACC, VF01, VF25x        FCOR VI01, 0xfdf7df                 ; far triv reject
+    MADDAy.xyzw ACC, VF02, VF25y        IBNE VI01, VI00, SetADC
+    MADDz.xyzw VF25, VF03, VF25z        LQ.xyzw VF26, LOAD_OFFSET - 8(VI13) ; VF26 = v0 rgba
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF29, LOAD_OFFSET - 5(VI13) ; VF29 = v1 rgba
+texload2:
+    MADDAx.xyzw ACC, VF01, VF19x        LQ.xyw VF27, LOAD_OFFSET - 9(VI13)  ; VF27 = v0 stqf
+    MADDAy.xyzw ACC, VF02, VF19y        LQ.xyw VF28, LOAD_OFFSET - 6(VI13)  ; VF28 = v1 stqf
+    MADDz.xyzw VF19, VF03, VF19z        LQ.xyw VF30, LOAD_OFFSET - 3(VI13)  ; VF30 = v2 stqf
+    CLIPw.xyz VF25xyz, VF25w            FCGET VI11                          ; VI11 = v2 clip
+    MUL.xyz VF12, VF25, VF24            SQ.xyzw VF26, 3(VI04)               ; v0 rgba
+    MUL.xyz VF06, VF23, VF24            SQ.xyzw VF29, 7(VI04)               ; v1 rgba
+    MUL.xyz VF07, VF19, VF24            SQ.xyzw VF25, 4(VI04)               ; G * v0
+    CLIPw.xyz VF19xyz, VF19w            FCGET VI01                          ; VI01 = v0 clip
+    CLIPw.xyz VF12xyz, VF25w            IOR VI11, VI11, VI01                ; VI11 = v2 clip | v0 clip
+    CLIPw.xyz VF06xyz, VF23w            LQ.xyzw VF25, LOAD_OFFSET - 2(VI13) ; VF25 = v2 rgba
+    CLIPw.xyz VF07xyz, VF19w            SQ.xyzw VF23, 12(VI04)              ; G * v2
+    NOP                                 FCGET VI01                          ; VI01 = v1 clip
+    NOP                                 IOR VI11, VI11, VI01                ; VI11 = v2 clip | v0 clip | v1 clip
+    NOP                                 SQ.xyzw VF25, 11(VI04)              ; v2 rgba
+    NOP                                 FCOR VI01, 0xffefbe                 ; right triv reject
+    NOP                                 IBNE VI01, VI00, RestoreClipBits
+    NOP                                 FCOR VI01, 0xffdf7d                 ; left triv reject
+    NOP                                 IBNE VI01, VI00, RestoreClipBits
+    NOP                                 FCOR VI01, 0xffbefb                 ; bottom triv reject
+    NOP                                 IBNE VI01, VI00, RestoreClipBits
+    NOP                                 FCOR VI01, 0xff7df7                 ; top triv reject
+    NOP                                 IBNE VI01, VI00, RestoreClipBits
+    NOP                                 SQ.xyzw VF19, 8(VI04)               ; G * v1
+    NOP                                 SQ.xyzw VF27, 2(VI04)               ; v0 stqf
+    NOP                                 SQ.xyzw VF28, 6(VI04)               ; v1 stqf
+    NOP                                 SQ.xyzw VF30, 10(VI04)              ; v2 stqf 
+
+    ; Store offsets that will be used to determine whether a vertex is an 
+    ; original vertex or a clipped vertex. This information is used to prevent
+    ; cracks. If a vertex is not clipped, we transform the original vertex 
+    ; position exactly as it would be transformed in an unclipped triangle.
+    NOP                                 ISW.x VI00, 1(VI04)
+    NOP                                 IADDIU VI01, VI00, 3
+    NOP                                 ISW.x VI01, 5(VI04)
+    NOP                                 IADDIU VI01, VI00, 6
+    NOP                                 ISW.x VI01, 9(VI04)
+
+    NOP                                 IADDIU VI03, VI00, 12               ; VI03 = 4*numverts
+
+    ; There could be an XGKICK in process reading from the store buffer. So
+    ; before starting to clip, we need to issue a dummy XGKICK (a kick with 0
+    ; verts) that will block until the in-progress kick finishes.
+    NOP                                 IADDIU VI09, VI00, DUMMY_GIFTAG_ADDR
+    NOP                                 XGKICK VI09                         ; dummy kick
+
+
+    ; The following paragraph discusses clipping against the left and right
+    ; planes. The situation for the top and bottom planes is identical.
+
+    ; The CLIP bits from the test of the initial verts do not accurately
+    ; indicate whether we need to clip against the left or right planes
+    ; because we can have vertices in the intersection of the regions
+    ; defined by the equations x > w and x < -w. Such vertices may
+    ; require clipping, but they do not cause either of the CLIP bits to
+    ; be set. Notice that all such vertices have negative w values. For z,
+    ; however, it is impossible to have vertices for which z > w and z <
+    ; -w. (You can verify this by taking the values you get by multiplying
+    ; a camera-space vertex by our projection matrix and writing out the
+    ; above inequalities. They cant both be satisfied.) Because there are no
+    ; vertices in the intersection of the regions defined by the equations
+    ; z > w and z < -w, the CLIP bits for the initial vertices do tell us
+    ; whether we need to clip against the near and far planes. Furthermore,
+    ; after we clip against the near plane, we know that there will be no
+    ; vertices with negative w, which means there will be no vertices in
+    ; the region that caused problems (x > w and x < -w). Why will there
+    ; be no vertices in that region after clipping against near?  The only
+    ; vertices that have negative w are those that are behind the camera,
+    ; so they will be clipped away by the near plane.  If we calculate a new
+    ; set of bits with the vertices that exist after clipping against near,
+    ; they will accurately indicate which of the left and right planes we
+    ; need to clip against.
+
+ClipNear:
+    NOP                                 IADDIU VI09, VI00, 0x10
+    NOP                                 IAND VI09, VI09, VI11
+    NOP                                 IADDIU VI07, VI00, ZeqWCalcT
+    NOP                                 IBEQ VI09, VI00, DoneNear
+    NOP                                 NOP
+    NOP                                 BAL VI08, ClipPlane
+    NOP                                 NOP
+
+    ; Calculate the bits to determine which of left, right, top, bottom
+    ; and far planes we need to clip against: The number of vertices
+    ; will be 3 or 4 (i.e. VI03 will be 12 or 16), since we have clipped
+    ; against one plane and each clipping plane can add one vertex.
+
+    NOP                                 LQ.xyzw VF25, 4(VI04)
+    NOP                                 LQ.xyzw VF26, 8(VI04)
+    NOP                                 LQ.xyzw VF27, 12(VI04)
+    NOP                                 IADDIU VI14, VI00, 12
+    CLIPw.xyz VF25xyz, VF25w            LQ.xyzw VF28, 16(VI04)
+    CLIPw.xyz VF26xyz, VF26w            NOP
+    CLIPw.xyz VF27xyz, VF27w            NOP
+    NOP                                 NOP
+    NOP                                 FCGET VI11
+    NOP                                 FCGET VI01
+    CLIPw.xyz VF28xyz, VF28w            IOR VI11, VI11, VI01
+    NOP                                 FCGET VI01
+    NOP                                 IBEQ VI03, VI14, DoneNear
+    NOP                                 IOR VI11, VI11, VI01
+    NOP                                 FCGET VI01
+    NOP                                 IOR VI11, VI11, VI01
+DoneNear:
+
+    ; If current CLIP flags indicate that we need to clip against two planes,
+    ; say right and top for example, it is possible that after clipping
+    ; against the right plane, it will no longer be necessary to clip against
+    ; the top plane, but the percentage of that occurence is too small to
+    ; justify the work it would require to take advantage of the possibility,
+    ; so we clip against the remaining 5 planes using the results of the CLIP
+    ; tests against the current (3 or 4) verts.
+
+ClipRight:
+    NOP                                 IADDIU VI09, VI00, 0x1
+    NOP                                 IAND VI09, VI09, VI11
+    NOP                                 IADDIU VI07, VI00, XeqWCalcT
+    NOP                                 IBEQ VI09, VI00, DoneRight
+    NOP                                 NOP
+    NOP                                 BAL VI08, ClipPlane
+    NOP                                 NOP
+DoneRight:
+
+ClipLeft:
+    NOP                                 IADDIU VI09, VI00, 0x2
+    NOP                                 IAND VI09, VI09, VI11
+    NOP                                 IADDIU VI07, VI00, XeqNegWCalcT
+    NOP                                 IBEQ VI09, VI00, DoneLeft
+    NOP                                 NOP
+    NOP                                 BAL VI08, ClipPlane
+    NOP                                 NOP
+DoneLeft:
+
+ClipBottom:
+    NOP                                 IADDIU VI09, VI00, 0x4
+    NOP                                 IAND VI09, VI09, VI11
+    NOP                                 IADDIU VI07, VI00, YeqWCalcT
+    NOP                                 IBEQ VI09, VI00, DoneBottom
+    NOP                                 NOP
+    NOP                                 BAL VI08, ClipPlane
+    NOP                                 NOP
+DoneBottom:
+
+ClipTop:
+    NOP                                 IADDIU VI09, VI00, 0x8
+    NOP                                 IAND VI09, VI09, VI11
+    NOP                                 IADDIU VI07, VI00, YeqNegWCalcT
+    NOP                                 IBEQ VI09, VI00, DoneTop
+    NOP                                 NOP
+    NOP                                 BAL VI08, ClipPlane
+    NOP                                 NOP
+DoneTop:
+
+ClipFar:
+    NOP                                 IADDIU VI09, VI00, 0x20
+    NOP                                 IAND VI09, VI09, VI11
+    NOP                                 IADDIU VI07, VI00, ZeqNegWCalcT
+    NOP                                 IBEQ VI09, VI00, DoneFar
+    NOP                                 NOP
+    NOP                                 BAL VI08, ClipPlane
+    NOP                                 NOP
+DoneFar:
+    
+    ; Process vertices from clip load buffer to clip store buffer and kick a fan.
+    NOP                                 IADD VI03, VI03, VI04; VI03 = loop terminate address
+    NOP                                 IADD VI14, VI04, VI00; VI14 = load addr
+    NOP                                 IADDIU VI15, VI05, 1; VI15 = store addr
+    NOP                                 IADDIU VI10, VI00, 0x4000
+    NOP                                 IADDIU VI10, VI10, 0x4000; VI10 = EOP|numverts
+
+ClipOutputLoop:
+    NOP                                 ILW.x VI01, 1(VI14)     ; VI01 = clip offset (Is vertex an original vertex or a clipped vertex?)
+    NOP                                 LQ.xyzw VF25, 4(VI14)   ; VF25 = xyzw
+    NOP                                 LQ.xyzw VF26, 2(VI14)   ; VF26 = stqf
+    NOP                                 LQ.xyzw VF27, 3(VI14)   ; VF27 = rgba
+    NOP                                 IBLTZ VI01, ClippedVert
+    NOP                                 IADD VI01, VI13, VI01
+
+OriginalVert:
+    NOP                                 LQ.xyz VF25, LOAD_OFFSET - 7(VI01)
+    ;NOP                                NOP
+    MINIw.xyzw VF27, VF27, VF00w        NOP                     ; clamp rgba
+    MULAw.xyzw ACC, VF11, VF00w         NOP
+    MADDAx.xyzw ACC, VF08, VF25x        NOP
+    MADDAy.xyzw ACC, VF09, VF25y        NOP
+    MADDz.xyzw VF25, VF10, VF25z        NOP
+    ;NOP                                NOP
+    ;NOP                                NOP
+    ;NOP                                NOP
+    NOP                                 DIV Q, VF00w, VF25w
+    NOP                                 B VertReady
+    MULq.xyz VF25, VF25, Q              WAITQ
+
+ClippedVert:
+    SUBw.x VF06, VF00, VF25w            DIV Q, VF00w, VF25w ; VF06.w = -v.w
+    MINIw.z VF25, VF25, VF25w           NOP                 ; v.z = min(v.z, v.w)
+    MINIw.xyzw VF27, VF27, VF00w        NOP                 ; clamp rgba
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    MAXx.z VF25, VF25, VF06x            NOP                 ; v.z = max(v.z, -v.w)
+    MULq.xyz VF25, VF25, Q              WAITQ
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    MUL.xyz VF25, VF25, VF05            NOP                     ; vp scale
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+    ADD.xyz VF25, VF25, VF31            NOP                     ; vp offset
+
+VertReady:
+    MINIi.w VF26, VF26, I               IADDIU VI10, VI10, 1    ; clamp fog down
+    MUL.xyzw VF27, VF27, VF21           IADDIU VI14, VI14, 4    ; scale color
+texmul2:
+    MULq.xyz VF26, VF26, Q              NOP                     ; persp correct tex
+    NOP                                 NOP
+    NOP                                 NOP
+    FTOI0.xyzw VF27, VF27               NOP                     ; fix color
+    MAXx.w VF25, VF26, VF00x            SQI.xyz VF26, (VI15++)  ; clamp up and move fog
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 SQI.xyzw VF27, (VI15++)
+    FTOI4.xyzw VF25, VF25               NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 IBNE VI03, VI14, ClipOutputLoop
+    NOP                                 SQI.xyzw VF25, (VI15++)
+    
+    ; Kick the clipped fan. (finally!)
+    NOP                                 ISW.x VI10, 0(VI05)
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI05
+
+RestoreClipBits:
+SetADC:
+    ; Before jumping back into the main loop, we need to:
+    ; 1. Make the clip bits reflect the state of the previous and current vertex.
+    ; 2. Set ADC bit so that the triangle we just clipped (and rendered, if 
+    ;    visible) is not rendered as an unclipped triangle when the main strip is
+    ;    kicked.
+
+    CLIPw.xyz VF19xyz, VF19w            IADDIU VI02, VI00, 0x4000
+    CLIPw.xyz VF23xyz, VF23w            IADDIU VI02, VI02, 0x4000; set ADC
+    NOP                                 B ClipReturn
+    NOP                                 NOP
+# input:
+    # VI03: 4 * number of verts in clip buffer
+    # VI04: clip buffer load addr
+    # VI05: clip buffer store addr
+    # VI07: address of CalcT Function
+    # VI08: return address
+    # VI09: clip mask
+
+# local register usage:
+    # VI01: current clip flag
+    # VI10: prev clip flag
+    #       return address for CalcT Function
+    # VI14: current clip vert load addr
+    # VI15: current clip vert store addr
+
+# registers in use by calling code:
+    # VI02: ADC
+    # VI06: kick buffer store addr
+    # VI11: clip flags
+    # VI12: terminate address
+    # VI13: load addr in unpack buffer
+
+; This code is used to clip against all the frustum planes (one at a
+; time). The only arguments that determine which plane it clips against are
+; the clip mask (VI09) and the address of the CalcT function (VI07). Given
+; two vertices on opposite sides of the clip plane, the CalcT function
+; will calculate the value of t where the line segment connecting the two
+; vertices crosses the clip plane, assuming t = 0 at the first vertex and
+; t = 1 at the second vertex.
+
+ClipPlane:
+    ; prime the clipping loop by loading and testing the last vertex
+    NOP                         IADD VI03, VI03, VI04; VI03 = loop terminate address
+    NOP                         LQ.xyzw VF25, 0(VI03); xyzw
+    NOP                         LQ.xyzw VF26, -1(VI03); rgba
+    NOP                         LQ.xyzw VF27, -2(VI03); stqf
+    NOP                         NOP
+    CLIPw.xyz VF25xyz, VF25w    NOP
+    NOP                         IADD VI14, VI04, VI00
+    NOP                         IADD VI15, VI05, VI00
+    NOP                         NOP
+    NOP                         FCGET VI10
+    NOP                         IAND VI10, VI10, VI09
+
+    ; for each pair of verts (v0, v1) in the load clip buffer
+    ;     if v0 and v1 are on different sides of clip plane
+    ;         add a clipped vert to the store clip buffer
+    ;     if v1 is on the visible side of the clip plane
+    ;         add v1 to the store clip buffer
+
+ClipPlaneLoop:
+    NOP                         LQ.xyzw VF28, 4(VI14); xyzw
+    NOP                         LQ.xyzw VF29, 3(VI14); rgba
+    NOP                         LQ.xyzw VF30, 2(VI14); stqf
+    NOP                         IADDIU VI14, VI14, 4
+    CLIPw.xyz VF28xyz, VF28w    NOP
+    NOP                         NOP
+    NOP                         NOP
+    NOP                         NOP
+    NOP                         FCGET VI01
+    NOP                         IAND VI01, VI01, VI09
+    NOP                         NOP
+    NOP                         IBEQ VI01, VI10, ClipPostClipVert
+    NOP                         NOP
+
+    ; Add clipped vert.
+
+    ; To make sure that the exact same vertex position is produced each time an
+    ; edge is clipped, check which vertex is in and which is out. If VF25 is
+    ; out and VF28 is in, swap them, compute T, and adjust interpolating
+    ; instructions accordingly. This guarantees the exact same vertex position
+    ; will be produced each time an edge is clipped and thus prevents cracks
+    ; from appearing between triangles that share a clipped edge.
+
+    NOP                                 IBEQ VI01, VI00, VF25outVF28in
+
+; VF25inVF28out:
+
+    ; swap VF25 and VF28
+    NOP                                 MOVE.xyzw VF12, VF28; NB: delay slot
+    NOP                                 MOVE.xyzw VF28, VF25
+    NOP                                 MOVE.xyzw VF25, VF12
+
+    ; After this call returns, Q = T, VF06.w = 1 - T
+    NOP                                 JALR VI10, VI07
+    NOP                                 NOP
+
+    ; compute clipped vert
+    MULAq.xyzw ACC, VF25, Q             ISUBIU VI10, VI00, 1
+    MADDw.xyzw VF12, VF28, VF06w        ISW.x VI10, 1(VI15)
+    MULAq.xyzw ACC, VF29, Q             MOVE.xyzw VF28, VF25; restore VF28
+    MADDw.xyzw VF07, VF26, VF06w        IADDIU VI15, VI15, 4
+    MULAq.xyzw ACC, VF30, Q             B ClipStoreClippedVert
+    MADDw.xyzw VF06, VF27, VF06w        NOP
+
+VF25outVF28in:
+
+    ; After this call returns, Q = T, VF06.w = 1 - T
+    NOP                                 JALR VI10, VI07
+    NOP                                 NOP
+
+    ; compute clipped vert
+    MULAq.xyzw ACC, VF25, Q             ISUBIU VI10, VI00, 1
+    MADDw.xyzw VF12, VF28, VF06w        ISW.x VI10, 1(VI15); flag that indicates this is a clipped vert
+    MULAq.xyzw ACC, VF26, Q             IADDIU VI15, VI15, 4
+    MADDw.xyzw VF07, VF29, VF06w        NOP
+    MULAq.xyzw ACC, VF27, Q             NOP
+    MADDw.xyzw VF06, VF30, VF06w        NOP
+
+ClipStoreClippedVert:
+    NOP                         SQ.xyzw VF12, 0(VI15); xyzw
+    NOP                         SQ.xyzw VF07, -1(VI15); rgba
+    NOP                         SQ.xyzw VF06, -2(VI15); stqf
+
+ClipPostClipVert:
+    NOP                         IBNE VI01, VI00, ClipPlaneBottom
+    NOP                         MOVE.xyzw VF25, VF28; prev xyzw = current xyzw
+
+    ; add current vert
+    NOP                         ILW.x VI10, -3(VI14)
+    NOP                         IADDIU VI15, VI15, 4
+    NOP                         SQ.xyzw VF28, 0(VI15)
+    NOP                         SQ.xyzw VF29, -1(VI15)
+    NOP                         SQ.xyzw VF30, -2(VI15)
+    NOP                         ISW.x VI10, -3(VI15)
+
+ClipPlaneBottom:
+    NOP                         MOVE.xyzw VF26, VF29; prev rgba = current rgba
+    NOP                         MOVE.xyzw VF27, VF30; prev stqf = current stqf
+    NOP                         IBNE VI14, VI03, ClipPlaneLoop
+    NOP                         IADD VI10, VI01, VI00; prev clip flag = current clip flag
+
+    NOP                         IBEQ VI15, VI05, RestoreClipBits; quit if all verts clipped
+                                
+    NOP                         ISUB VI03, VI15, VI05; VI03 = 4 * number of clipped verts                                
+    NOP                         IADD VI01, VI05, VI00
+    NOP                         IADD VI05, VI04, VI00; swap load and store addr
+    NOP                         JR VI08
+    NOP                         IADD VI04, VI01, VI00
+
+; input:
+    ; VF25: V0
+    ; VF28: V1
+    ; VI10: return addr
+; output:
+    ; q: t
+    ; VF06.w: 1-t
+
+    ; t is defined as the value at which the parametric line segment
+    ;     P = t * V0 + (1 - t) * V1 
+    ; crosses a given plane.
+    ; The plane is built into the name of each function. The six planes are
+    ;     x=w, x=-w, y=w, y=-w, z=w, z=-w
+
+XeqWCalcT:
+    SUBx.w VF06, VF28, VF28x    NOP                 ; VF06.w = w1-x1
+    SUBx.w VF07, VF25, VF25x    NOP                 ; VF07.w = w0-x0
+    SUB.w VF07, VF06, VF07      NOP                 ; VF07.w = (w1-x1) - (w0-x0)
+    NOP                         DIV Q, VF06w, VF07w ; Q = (w1-x1)/((w1-x1) - (w0-x0)) = t
+    NOP                         JR VI10
+    SUBq.w VF06, VF00, Q        WAITQ               ; VF06.w = 1-t
+
+XeqNegWCalcT:
+    ADDx.w VF06, VF28, VF28x    NOP                 ; VF06.w = w1+x1
+    ADDx.w VF07, VF25, VF25x    NOP                 ; VF07.w = w0+x0
+    SUB.w VF07, VF06, VF07      NOP                 ; VF07.w = (w1+x1) - (w0+x0)
+    NOP                         DIV Q, VF06w, VF07w ; Q = (w1+x1)/((w1+x1) - (w0+x0)) = t
+    NOP                         JR VI10
+    SUBq.w VF06, VF00, Q        WAITQ               ; VF06.w = 1-t
+
+YeqWCalcT:
+    SUBy.w VF06, VF28, VF28y    NOP                 ; VF06.w = w1-y1
+    SUBy.w VF07, VF25, VF25y    NOP                 ; VF07.w = w0-y0
+    SUB.w VF07, VF06, VF07      NOP                 ; VF07.w = (w1-y1) - (w0-y0)
+    NOP                         DIV Q, VF06w, VF07w ; Q = (w1-y1)/((w1-y1) - (w0-y0)) = t
+    NOP                         JR VI10
+    SUBq.w VF06, VF00, Q        WAITQ               ; VF06.w = 1-t
+
+YeqNegWCalcT:
+    ADDy.w VF06, VF28, VF28y    NOP                 ; VF06.w = w1+y1
+    ADDy.w VF07, VF25, VF25y    NOP                 ; VF07.w = w0+y0
+    SUB.w VF07, VF06, VF07      NOP                 ; VF07.w = (w1+y1) - (w0+y0)
+    NOP                         DIV Q, VF06w, VF07w ; Q = (w1+y1)/((w1+y1) - (w0+y0)) = t
+    NOP                         JR VI10
+    SUBq.w VF06, VF00, Q        WAITQ               ; VF06.w = 1-t
+
+ZeqWCalcT:
+    SUBz.w VF06, VF28, VF28z    NOP                 ; VF06.w = w1-z1
+    SUBz.w VF07, VF25, VF25z    NOP                 ; VF07.w = w0-z0
+    SUB.w VF07, VF06, VF07      NOP                 ; VF07.w = (w1-z1) - (w0-z0)
+    NOP                         DIV Q, VF06w, VF07w ; Q = (w1-z1)/((w1-z1) - (w0-z0)) = t
+    NOP                         JR VI10
+    SUBq.w VF06, VF00, Q        WAITQ               ; VF06.w = 1-t
+
+ZeqNegWCalcT:
+    ADDz.w VF06, VF28, VF28z    NOP                 ; VF06.w = w1+z1
+    ADDz.w VF07, VF25, VF25z    NOP                 ; VF07.w = w0+z0
+    SUB.w VF07, VF06, VF07      NOP                 ; VF07.w = (w1+z1) - (w0+z0)
+    NOP                         DIV Q, VF06w, VF07w ; Q = (w1+z1)/((w1+z1) - (w0+z0)) = t
+    NOP                         JR VI10
+    SUBq.w VF06, VF00, Q        WAITQ               ; VF06.w = 1-t
+
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+g_kClipScale128Tag:
+DMAnext *, 0
+mpg loadcolorscale / 1, *
+    NOP                                 LOI 128.0
+.endmpg
+.EndDmaData
+
+g_kClipScale255Tag:
+DMAnext *, 0
+mpg loadcolorscale / 1, *
+    NOP                                 LOI 255.0
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+ClipSolidDoMulTexWTag:
+DMAnext *, 0
+mpg texload0 / 1, *
+    MADDAy.xyzw ACC, VF09, VF15y        LQ.xyw VF13, 0(VI13)    ; stqf vert 0
+.endmpg
+mpg texmul0 / 1, *
+    MULq.xyz VF22, VF13, Q              NOP
+.endmpg
+mpg texload1 / 1, *
+    MADDAx.xyzw ACC, VF01, VF15x        LQ.xyw VF13, 0(VI13)                ; (stqf)
+.endmpg
+mpg texmul1 / 1, *
+    MULq.xyz VF22, VF13, Q              SQI.xyzw VF18, (VI06++)             ; xyz
+.endmpg
+mpg texload2 / 1, *
+    MADDAx.xyzw ACC, VF01, VF19x        LQ.xyw VF27, LOAD_OFFSET - 9(VI13)  ; VF27 = v0 stqf
+    MADDAy.xyzw ACC, VF02, VF19y        LQ.xyw VF28, LOAD_OFFSET - 6(VI13)  ; VF28 = v1 stqf
+    MADDz.xyzw VF19, VF03, VF19z        LQ.xyw VF30, LOAD_OFFSET - 3(VI13)  ; VF30 = v2 stqf
+.endmpg
+mpg texmul2 / 1, *
+    MULq.xyz VF26, VF26, Q              NOP                     ; persp correct tex
+.endmpg
+.EndDmaData
+
+ClipSolidDontMulTexWTag:
+DMAnext *, 0
+mpg texload0 / 1, *
+    MADDAy.xyzw ACC, VF09, VF15y        LQ.xyzw VF13, 0(VI13)    ; stqf vert 0
+.endmpg
+mpg texmul0 / 1, *
+    MULw.xyz VF22, VF13, vf00w          NOP
+.endmpg
+mpg texload1 / 1, *
+    MADDAx.xyzw ACC, VF01, VF15x        LQ.xyzw VF13, 0(VI13)                ; (stqf)
+.endmpg
+mpg texmul1 / 1, *
+    MULw.xyz VF22, VF13, VF00w          SQI.xyzw VF18, (VI06++)             ; xyz
+.endmpg
+mpg texload2 / 1, *
+    MADDAx.xyzw ACC, VF01, VF19x        LQ.xyzw VF27, LOAD_OFFSET - 9(VI13)  ; VF27 = v0 stqf
+    MADDAy.xyzw ACC, VF02, VF19y        LQ.xyzw VF28, LOAD_OFFSET - 6(VI13)  ; VF28 = v1 stqf
+    MADDz.xyzw VF19, VF03, VF19z        LQ.xyzw VF30, LOAD_OFFSET - 3(VI13)  ; VF30 = v2 stqf
+.endmpg
+mpg texmul2 / 1, *
+    MULw.xyz VF26, VF26, VF00w          NOP                     ; persp correct tex
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+g_apkClipMulTexWTags:
+.int ClipSolidDontMulTexWTag
+.int ClipSolidDoMulTexWTag

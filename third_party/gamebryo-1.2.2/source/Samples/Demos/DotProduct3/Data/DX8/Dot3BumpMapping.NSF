@@ -1,0 +1,127 @@
+// NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+//
+// This software is supplied under the terms of a license agreement or
+// nondisclosure agreement with Numerical Design Limited and may not 
+// be copied or disclosed except in accordance with the terms of that 
+// agreement.
+//
+//      Copyright (c) 1996-2005 Numerical Design Limited.
+//      All Rights Reserved.
+//
+// Numerical Design Limited, Chapel Hill, North Carolina 27514
+// http://www.ndl.com
+
+// Dot3BumpMapping
+
+NSFShader Dot3BumpMapping 
+{
+    // Global attribute list
+    Global_Attributes
+    {
+        // This contains the position of the light source in world space.
+        Attrib_Point3
+            WorldSpaceLightPos 
+            Hidden 
+            0.0, 0.0, 0.0
+    }
+
+    // Attribute list
+    Attributes
+    {
+        // This is the normal map.  Gamebryo will look for the texture in the
+        // indicated shader map slot on the object, which is 0.
+        Attrib_Texture
+            NormalMap
+            Hidden
+            0
+    }
+
+    // Packing Definition
+    // The shader expects the data to be mapped in the DX8 
+    // fixed-function pipeline format – position in v0,
+    // and UV set 0 in v7.
+    PackingDef PosUV0
+    {
+        PD_Stream   0
+            PDP_Position        0   PDT_Float3
+            PDP_TexCoord0       7   PDT_Float2
+    }
+    
+    // Implementation
+    Implementation VS11
+    {
+         // Optional description string
+         "This implementation is intended for hardware 
+         that supports vertex shader version 1.1"
+        
+        // Requirements for this implementation
+        // The vertex shader program version uses v1.1.
+        // No pixel shader program is used.
+        // The user defined version is not used.
+        // The NIRenderState update is not required.
+        // No skinning or tangent space data is required.
+        Requirements
+        {
+            VSVersion               = v1.1
+            UserVersion             = v0.0
+            PSVersion               = v0.0
+        }
+        
+        // Packing Definition it uses
+        PackingDef  PosUV0
+
+        // 'Global' render states
+        RenderStates
+        {
+            AlphaBlendEnable    = false
+            Lighting            = false
+        }
+
+        // Only one pass is needed.
+        Pass Pass0
+        {
+            // Vertex shader program, from another file
+            VSProgram "Dot3BumpMapping"
+
+            // Vertex Shader constant map
+            VS_Constantmap
+            {
+                // Use the pre-defined WorldViewProj matrix, transposed 
+                // so it works in the shader. Place it in registers c0-c3.
+                CM_Defined      WorldViewProjTranspose  0   0
+                // Use the pre-defined InvWorld matrix, transposed 
+                // so it works in the shader. Place it in registers c4-c7.
+                CM_Defined      InvWorldTranspose       4   0
+                // Global constant value defined in the global attribute list.
+                CM_Global       WorldSpaceLightPos      8   1
+                // Constant value to be used in the vertex shader, in c9.
+                CM_Constant     HalfHalfHalfHalf        9   1   0.5, 0.5, 0.5, 0.5
+            }
+            
+            // Set up the texture stage states.  This technique
+            // requires only one stage, which performs a dot product
+            // between the surface normal stored in the normal map
+            // and the light direction, which has been calculated in
+            // the vertex shader and stored in the diffuse color 
+            // register.
+            Stage 0 Stage0
+            {
+                TSS_ColorOp     = TOP_DotProduct3
+                TSS_ColorArg1   = TA_Texture
+                TSS_ColorArg2   = TA_Diffuse
+                TSS_Texture     = <NormalMap>
+            }
+            
+            // Set up the sampler state for the normal map.
+            Sampler 0   Sampler0
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_None
+            }
+        }
+    }
+}

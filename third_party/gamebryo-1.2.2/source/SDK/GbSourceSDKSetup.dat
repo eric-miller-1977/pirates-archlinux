@@ -1,0 +1,12 @@
+***  Installation Started 06/15/2007 15:11  ***
+Title: NDL Gamebryo Source SDK
+Source: H:\GBSOU~11.EXE | 06-21-2005 | 00:03:16 | 124191610
+Delete in-use files: On
+File Tree: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\*.*
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\GbSourceUninstaller.exe | 06-20-2005 | 18:47:38 | 1.2.2.0 | 124883 | 11b83571
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\Unwise32.exe | 09-28-2001 | 18:00:28 | | 164864 | acd7a536
+File Tree: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\..\Build\*.*
+RegDB Tree: SOFTWARE\NDL\Gamebryo 1.2 Source\SDK
+RegDB Root: 2
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\license.txt | 06-19-2005 | 11:53:48 | | 283 | 7f5018fe
+User Rights: Admin

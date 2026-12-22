@@ -1,0 +1,78 @@
+Dumping BinaryShader IndexPal20_Textured
+    Desc: (null)
+    Min PS Version: 0.0
+    Max PS Version: 0.0
+    Min VS Version: 1.1
+    Max VS Version: 1.1
+    Min US Version: 0.0
+    Max US Version: 0.0
+          Platform: 0x00000000
+
+Global Attribute Table:
+    Attribute Table
+        Count = 0
+
+Local Attribute Table:
+    Attribute Table
+        Count = 1
+                               SelectedColor - COLOR    ArtistRanged
+
+PackingDef Count: 1
+
+ 1 Implementations
+    Implementation  0 - VS11
+        Desc: This implementation is intended for hardware 
+
+	     that supports vertex shader version 1.1
+        Requirements:
+            PS        : 0.0
+            VS        : 1.1
+            US        : 0.0
+            Platform  : 0x00000000
+            UsesNIRS  : false
+            Bone/Part : 20
+            NBTMethod : 0x00000000
+        PackingDef: PosBlendWeightBlendIndicesNormUV0
+        RenderStateGroup
+            Entry Count = 4
+                        NID3DRS_ALPHABLENDENABLE = 0x00000000 
+                                NID3DRS_SRCBLEND = 0x00000004 
+                               NID3DRS_DESTBLEND = 0x00000005 
+                                NID3DRS_LIGHTING = 0x00000000 
+        ***  NO PIXEL CMAP  ***
+        *** NO VERTEX CMAP  ***
+        1 Passes
+            Pass (null)
+                ***   NO RS GROUP   ***
+                
+                PixelShader Program: (null)
+                ***  NO PIXEL CMAP  ***
+                
+                VertexShader Program: IndexPal20
+                VertexConstantMap
+                          Usage = 2
+                    Entry Count = 4
+                        ViewProjTranspose - Defined   Ex    =   0 Reg   =   0 Count =   0 
+                         MaterialDiffuse - Defined   Ex    =   0 Reg   =   4 Count =   0 
+                         const_1_1_1_255 - Constant  Ex    =   0 Reg   =   5 Count =   1 
+                         SkinBoneMatrix4 - Defined   Ex    = 1310720 Reg   =  10 Count =  80 
+                Stage Count = 1
+                    TextureStage (null)
+                        Stage         = 0
+                        Texture Flags = 0x00200000
+                        TextureStageGroup
+                            Entry Count = 4
+                                                NID3DTSS_COLOROP =                NID3DTOP_MODULATE 
+                                              NID3DTSS_COLORARG1 =                          TEXTURE 
+                                              NID3DTSS_COLORARG2 =                          DIFFUSE 
+                                                NID3DTSS_ALPHAOP =                 NID3DTOP_DISABLE 
+                        SamplerStageGroup
+                            Entry Count = 6
+                                              NID3DSAMP_ADDRESSU =                             WRAP 
+                                              NID3DSAMP_ADDRESSV =                             WRAP 
+                                              NID3DSAMP_ADDRESSW =                             WRAP 
+                                             NID3DSAMP_MAGFILTER =                           LINEAR 
+                                             NID3DSAMP_MINFILTER =                           LINEAR 
+                                             NID3DSAMP_MIPFILTER =                             NONE 
+                        TextureTransform DISABLED
+

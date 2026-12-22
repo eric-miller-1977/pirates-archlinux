@@ -1,0 +1,93 @@
+// NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+//
+// This software is supplied under the terms of a license agreement or
+// nondisclosure agreement with Numerical Design Limited and may not 
+// be copied or disclosed except in accordance with the terms of that 
+// agreement.
+//
+//      Copyright (c) 1996-2005 Numerical Design Limited.
+//      All Rights Reserved.
+//
+// Numerical Design Limited, Chapel Hill, North Carolina 27514
+// http://www.ndl.com
+
+// NormalMap
+
+NSFShader NormalMap
+{
+    // Attribute list
+    Attributes
+    {
+        // This is the normal map.  Gamebryo will look for the texture in the
+        // indicated shader map slot on the object, which is 0.
+        Attrib_Texture
+            NormalMap
+            Hidden
+            0
+    }
+
+    // Packing Definition
+    // The shader expects the data to be mapped in the DX8 
+    // fixed-function pipeline format – position in v0,
+    // and UV set 0 in v7.
+    PackingDef PosUV0
+    {
+        PD_Stream   0
+            PDP_Position        0   PDT_Float3
+            PDP_TexCoord0       7   PDT_Float2
+    }
+    
+    // Implementation
+    Implementation Generic
+    {
+         // Optional description string
+        "This implementation is intended for all hardware"
+        
+        // Requirements for this implementation
+        // No vertex or pixel shader program is used.
+        // The user defined version is not used.
+        // The NIRenderState update is not required.
+        // No skinning or tangent space data is required.
+        Requirements
+        {
+            VSVersion               = v0.0
+            UserVersion             = v0.0
+            PSVersion               = v0.0
+        }
+        
+        // Packing Definition it uses
+        PackingDef  PosUV0
+
+        // 'Global' render states
+        RenderStates
+        {
+            AlphaBlendEnable    = false
+            Lighting            = false
+        }
+
+        // Only one pass is needed.
+        Pass Pass0
+        {
+            // Set up the texture stage states.  This technique
+            // requires only one stage, which simply passes through the
+            // color from the normal map.
+            Stage 0 Stage0
+            {
+                TSS_ColorOp     = TOP_SelectArg1
+                TSS_ColorArg1   = TA_Texture
+                TSS_Texture     = <NormalMap>
+            }
+            
+            // Set up the sampler state for the normal map.
+            Sampler 0   Sampler0
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_None
+            }
+        }
+    }
+}

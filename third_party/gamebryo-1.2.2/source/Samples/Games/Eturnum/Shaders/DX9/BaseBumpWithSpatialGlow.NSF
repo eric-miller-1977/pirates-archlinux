@@ -1,0 +1,176 @@
+//The effect for the walls of the temple.  The walls have a base map, bump map
+//and glow map applied with texture coordinate set 0.  The base map is applied
+//normally and modulated by the bump map normal lookup dotted with the light
+//direction.  The glow map is added in multiplied by the alpha of the diffuse
+//color which has a normalized value based off of distance from a light stored
+//in it in the vertex shader.  The glow map is also applied at 8X intensity.
+
+NSFShader BaseBumpWithSpatialGlow
+{
+    "Apply a base map, normal map, and a glow map.
+    The base map is modulated by the normal dotted
+    with the light direction.  The glow map is
+    scaled by distance from the light and applied
+    at 8X the lookup intensity times the scale."
+
+    Global_Attributes
+    {
+        Attrib_Point4   GlowLightPosition    Hidden  0.0, 0.0, 0.0, 1.0
+        Attrib_Point4   Light1Direction      Hidden  1.0, 0.0, 0.0, 1.0
+        Attrib_Point4   Light1Color          Hidden  1.0, 0.9294, 0.7804, 1.0
+        Attrib_Point4   Light2Direction      Hidden  0.0, 0.0, 1.0, 1.0
+        Attrib_Point4   Light2Color          Hidden  0.7529, 0.7216, 0.9412, 1.0
+    }
+
+    Attributes
+    {
+        //Constants for the light.
+        Attrib_Point4
+            GlowAttenuation
+            Artist
+            1.0, 1.0, 1.0, 200.0
+            [(0.0, 0.0, 0.0, 0.0) (1.0, 1.0, 10.0, 10000.0)]
+        //The normal map for the bump mapping.
+        Attrib_Texture
+            normalMap
+            Artist
+            0
+            "normals.bmp"
+    }
+
+    PackingDef PosNormUV0BinormalTangent
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+            PDP_Tangent     3   PDT_Float3
+            PDP_Binormal    4   PDT_Float3
+            PDP_Color       5   PDT_UByteColor
+    }
+
+    Implementation VS11_PS14
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v1.4"
+
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.4
+            UsesNIRenderState = true
+            BinormalTangentMethod = NBTMethod_ATI
+            Platform    = DX8|DX9
+        }
+
+        PackingDef  PosNormUV0BinormalTangent
+
+        RenderStates
+        {
+            //Turn off alpha blending for safety
+            AlphaBlendEnable    = false 
+            //Re-establish cull mode in case any 2-sided polys changed it
+            CullMode            = CW
+            //Enable specular since we are using oD1 for glow scale.  On XBox 
+            //and hence potentially on some PC cards, this must be enabled for
+            //oD1 to get passed through correctly.
+            SpecularEnable      = true   
+            //Set ZBuffer setting for safety as well since it could be disabled
+            //by screen textures or other shaders.
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+            
+        }
+
+        Pass BaseGlowBump
+        {
+            VSProgram   "BaseBumpWithSpatialGlow"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Defined      InvWorldTranspose       4       0
+                CM_Global       GlowLightPosition       8   1   
+                CM_Constant     Zoze                    9   1   0.0, 1.0, 0.0, 0.3
+                CM_Attribute    GlowAttenuation         10  1   0
+                CM_Global       Light1Direction         11  1   
+                CM_Global       Light2Direction         12  1   
+            }
+
+            Stage 0     BaseMapApplication
+            {
+                TSS_Texture     = NTM_Base
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 0
+            }
+
+            Stage 1     BumpMapApplication
+            {
+                TSS_Texture     = <normalMap>
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 1
+            }
+
+            Stage 2     GlowMapApplication
+            {
+                TSS_Texture     = NTM_Glow
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 2
+            }
+            Stage 3     LightVecPassthrough
+            {
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 3
+            }
+
+            Stage 4     LightVecPassthrough
+            {
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 4
+            }
+
+            //Here we set three samplers.  We're only going to use texture
+            //coordinate 0 to index the three texture maps, but we have to
+            //set the filtering settings for those maps.  Also, we use 
+            //oT1 to pass in the light direction to the pixel shader, so we
+            //need to set the sampler settings for that coordinate for safety.
+            Sampler 0   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+				TSAMP_MagFilter	= TEXF_Linear
+				TSAMP_MinFilter	= TEXF_Linear
+				TSAMP_MipFilter	= TEXF_Linear
+            }
+            Sampler 1   NormalMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+				TSAMP_MagFilter	= TEXF_Linear
+				TSAMP_MinFilter	= TEXF_Linear
+				TSAMP_MipFilter	= TEXF_Linear
+            }
+            Sampler 2   GlowMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+				TSAMP_MagFilter	= TEXF_Linear
+				TSAMP_MinFilter	= TEXF_Linear
+				TSAMP_MipFilter	= TEXF_Linear
+            }
+
+            PSProgram   "BaseBumpWithSpatialGlow"
+            
+            PS_Constantmap
+            {
+                CM_Global       Light1Color          2  1   
+                CM_Global       Light2Color          3  1   
+            }
+        }
+    }
+}

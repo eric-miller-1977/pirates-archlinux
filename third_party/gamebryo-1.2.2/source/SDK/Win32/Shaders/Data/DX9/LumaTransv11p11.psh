@@ -1,0 +1,10 @@
+;LuminanceTransfer
+;Sample the luminance ramp texture with the lighting value placed into oT0 by
+;the vertex shader.
+
+ps.1.1
+
+tex t0                       ;sample the transfer ramp
+mov r0, t0
+
+

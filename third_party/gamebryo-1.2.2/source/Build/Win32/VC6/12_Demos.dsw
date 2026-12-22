@@ -1,0 +1,389 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "ATLDemo"=..\..\..\Samples\Demos\ATLActiveXDemo\Win32\VC6\ATLDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "AdvancedMultitexture"=..\..\..\Samples\Demos\AdvancedMultitexture\Win32\VC6\AdvancedMultitexture.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "BackgroundLoad"=..\..\..\Samples\Demos\BackgroundLoad\Win32\VC6\BackgroundLoad.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CharacterAnimationDemo"=..\..\..\Samples\Demos\CharacterAnimationDemo\Win32\VC6\CharacterAnimationDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CharacterPerformanceDemo"=..\..\..\Samples\Demos\CharacterPerformanceDemo\Win32\VC6\CharacterPerformanceDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CollisionTestDynamic"=..\..\..\Samples\Demos\CollisionTestDynamic\Win32\VC6\CollisionTestDynamic.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CollisionTestStatic"=..\..\..\Samples\Demos\CollisionTestStatic\Win32\VC6\CollisionTestStatic.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Compressor"=..\..\..\Samples\Demos\Compressor\Win32\VC6\Compressor.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CubeMap"=..\..\..\Samples\Demos\CubeMap\Win32\VC6\CubeMap.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "DotProduct3"=..\..\..\Samples\Demos\DotProduct3\Win32\VC6\DotProduct3.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "DynamicTexture"=..\..\..\Samples\Demos\DynamicTexture\Win32\VC6\DynamicTexture.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\Demos.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name AdvancedMultitexture
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ATLDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name BackgroundLoad
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CharacterAnimationDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CharacterPerformanceDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CollisionTestDynamic
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CollisionTestStatic
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Compressor
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CubeMap
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name DotProduct3
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name DynamicTexture
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MatrixPaletteSkinning
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MousePicking
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ProfileSample
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SimpleApp
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name StencilShadow
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name VertexLightingPipeline
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name VertexMorphing
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name InputDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ShaderLibrary
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ShaderSample
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ObjectPick
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiBinaryShaderExtension
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ShadowMap
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "InputDemo"=..\..\..\Samples\Demos\InputDemo\Win32\VC6\InputDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "MatrixPaletteSkinning"=..\..\..\Samples\Demos\MatrixPaletteSkinning\Win32\VC6\MatrixPaletteSkinning.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "MousePicking"=..\..\..\Samples\Demos\MousePicking\Win32\VC6\MousePicking.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiBinaryShaderExtension"=..\..\..\Samples\Demos\NiBinaryShaderExtension\Win32\VC6\NiBinaryShaderExtension.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ObjectPick"=..\..\..\Samples\Demos\ObjectPick\Win32\VC6\ObjectPick.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ProfileSample"=..\..\..\Samples\Demos\ProfileSample\Win32\VC6\ProfileSample.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ShaderLibrary"=..\..\..\Samples\Demos\ShaderSample\ShaderLibrary\Win32\VC6\ShaderLibrary.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ShaderSample"=..\..\..\Samples\Demos\ShaderSample\Win32\VC6\ShaderSample.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ShadowMap"=..\..\..\Samples\Demos\ShadowMap\Win32\VC6\ShadowMap.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SimpleApp"=..\..\..\Samples\Demos\SimpleApp\Win32\VC6\SimpleApp.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "StencilShadow"=..\..\..\Samples\Demos\StencilShadow\Win32\VC6\StencilShadow.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "VertexLightingPipeline"=..\..\..\Samples\Demos\VertexLightingPipeline\Win32\VC6\VertexLightingPipeline.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "VertexMorphing"=..\..\..\Samples\Demos\VertexMorphing\Win32\VC6\VertexMorphing.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

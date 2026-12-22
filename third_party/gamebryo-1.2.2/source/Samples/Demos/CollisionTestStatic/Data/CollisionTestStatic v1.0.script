@@ -1,0 +1,43 @@
+Script ("CollisionTestStatic v1.0","Process")
+{
+	Plugin ("NiCreateABVPlugin","Create ABV","1.0","PROCESS")
+	{
+		Parameter ("CreateABV","TRUE");
+		Parameter ("ObjectByName","Scene Root");
+		Parameter ("CreateWireframeABVProxy","TRUE");
+		Parameter ("CreateWireframeABV","TRUE");
+		Parameter ("CreateWireframeSelection","TRUE");
+		Parameter ("RemoveProxyGeometry","TRUE");
+	}
+	Plugin ("NiSceneGraphOptimizationPlugin","Scene Graph Optimization","1.2","PROCESS")
+	{
+		Parameter ("AnimationKeyReductionTolerance","0.000100");
+		Parameter ("RemoveDupProperties","TRUE");
+		Parameter ("RemoveChildlessNodes","TRUE");
+		Parameter ("RemoveMultiMtlNodes","TRUE");
+		Parameter ("RemoveSingleChildNodes","TRUE");
+		Parameter ("MergeSiblingNodes","FALSE");
+		Parameter ("OptimizeTriShapes","TRUE");
+		Parameter ("MergeSiblingTriShapes","TRUE");
+		Parameter ("NoMergeOnAlpha","TRUE");
+		Parameter ("RemoveExtraUVSets","TRUE");
+		Parameter ("RemoveUnnecessaryNormals","TRUE");
+		Parameter ("RemoveUnnecessaryVisControllers","TRUE");
+		Parameter ("RemoveNames","FALSE");
+		Parameter ("NameUnnamedObjects","FALSE");
+		Parameter ("RemoveBadTexturingProps","TRUE");
+		Parameter ("RemoveUnnecessaryExtraData","TRUE");
+		Parameter ("RemoveSgoKeepTags","FALSE");
+		Parameter ("RemoveUnnecessaryLookAtControllers","TRUE");
+		Parameter ("RemoveHiddenBoneGeometry","TRUE");
+		Parameter ("ReduceAnimationKeys","TRUE");
+		Parameter ("SetSelectiveUpdate","TRUE");
+		Parameter ("SortByTexturingProp","FALSE");
+		Parameter ("ExportSoftwareSkin","TRUE");
+		Parameter ("ExportHardwareSkin","TRUE");
+		Parameter ("BonesPerPartition","4");
+		Parameter ("ExportPS2SoftwareSkin","FALSE");
+		Parameter ("WeldSkin","TRUE");
+		Parameter ("ExportPS2HardwareSkin","TRUE");
+	}
+}

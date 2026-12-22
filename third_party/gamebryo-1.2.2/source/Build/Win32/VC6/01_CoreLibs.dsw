@@ -1,0 +1,176 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\CoreLibs.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiSystem
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiMain
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiAnimation
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiCollision
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiPortal
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiDX8Renderer
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiDX9Renderer
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiParticle
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiOldParticle
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NiAnimation"=..\..\..\CoreLibs\NiAnimation\Win32\VC6\NiAnimation.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiCollision"=..\..\..\CoreLibs\NiCollision\Win32\VC6\NiCollision.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiDX8Renderer"=..\..\..\CoreLibs\NiDX8Renderer\Win32\VC6\NiDX8Renderer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiDX9Renderer"=..\..\..\CoreLibs\NiDX9Renderer\Win32\VC6\NiDX9Renderer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiMain"=..\..\..\CoreLibs\NiMain\Win32\VC6\NiMain.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiMilesAudio"=..\..\..\CoreLibs\NiAudio\Miles\Win32\VC6\NiMilesAudio.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiOldParticle"=..\..\..\CoreLibs\NiOldParticle\Win32\VC6\NiOldParticle.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiParticle"=..\..\..\CoreLibs\NiParticle\Win32\VC6\NiParticle.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiPortal"=..\..\..\CoreLibs\NiPortal\Win32\VC6\NiPortal.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiSystem"=..\..\..\CoreLibs\NiSystem\Win32\VC6\NiSystem.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

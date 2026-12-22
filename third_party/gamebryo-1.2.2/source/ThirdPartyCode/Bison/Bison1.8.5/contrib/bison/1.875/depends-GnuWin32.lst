@@ -1,0 +1,6 @@
+iconv.dll
+kernel32.dll
+libintl3.dll
+msvcp60.dll
+msvcrt.dll
+ntdll.dll

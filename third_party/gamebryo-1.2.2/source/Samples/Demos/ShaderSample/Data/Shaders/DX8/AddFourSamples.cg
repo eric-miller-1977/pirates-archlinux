@@ -1,0 +1,70 @@
+/*********************************************************************NVMH4****
+Path:  SDK\MEDIA\programs\cg_Glow
+File:  AddFourSamples.cg
+
+Copyright NVIDIA Corporation 2002
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THIS SOFTWARE IS PROVIDED
+*AS IS* AND NVIDIA AND ITS SUPPLIERS DISCLAIM ALL WARRANTIES, EITHER EXPRESS
+OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS FOR A PARTICULAR PURPOSE.  IN NO EVENT SHALL NVIDIA OR ITS SUPPLIERS
+BE LIABLE FOR ANY SPECIAL, INCIDENTAL, INDIRECT, OR CONSEQUENTIAL DAMAGES
+WHATSOEVER (INCLUDING, WITHOUT LIMITATION, DAMAGES FOR LOSS OF BUSINESS PROFITS,
+BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, OR ANY OTHER PECUNIARY LOSS)
+ARISING OUT OF THE USE OF OR INABILITY TO USE THIS SOFTWARE, EVEN IF NVIDIA HAS
+BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+
+
+Comments:
+
+
+Simple shader to sample 4 textures, multiply each by a weight stored in a 
+constant register, and add the weighted samples.
+
+
+******************************************************************************/
+
+#include "Constants.h"
+
+
+struct v2f
+{
+	float4 TexCoord0 : TEXCOORD0;
+	float4 TexCoord1 : TEXCOORD1;
+	float4 TexCoord2 : TEXCOORD2;
+	float4 TexCoord3 : TEXCOORD3;
+};
+
+fragout main(	v2f IN,
+				uniform sampler2D Texture0 : texunit0,
+				uniform sampler2D Texture1 : texunit1,
+				uniform sampler2D Texture2 : texunit2,
+				uniform sampler2D Texture3 : texunit3,
+                uniform float4 Weight0 : MF0,
+                uniform float4 Weight1 : MF1,
+                uniform float4 Weight2 : MF2,
+                uniform float4 Weight3 : MF3								 
+			)
+{
+	fragout OUT;
+
+	// Get colors from all 4 texture stages
+
+	float4 t0 = tex2D( Texture0 );
+	float4 t1 = tex2D( Texture1 );
+	float4 t2 = tex2D( Texture2 );
+	float4 t3 = tex2D( Texture3 );
+
+	float4 r0;
+
+	r0 =      Weight0 * t0;
+	r0 = mad( Weight1,  t1, r0 );
+	r0 = mad( Weight2,  t2, r0 );
+	r0 = mad( Weight3,  t3, r0 );
+
+	OUT.col = r0;
+	return( OUT );
+}
+
+
+

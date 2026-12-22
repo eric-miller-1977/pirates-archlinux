@@ -1,0 +1,68 @@
+<html>
+<head>
+<META HTTP-EQUIV="Content-Type" content="text/html; charset=Windows-1252">
+</head>
+<body>
+<pre>
+<table width=100% bgcolor=#CFCFE5><tr> <td> <font face=arial size=+3>
+Build Log
+</font></table><table width=* cellspacing=0 cellpadding=0><tr><td width=0 bgcolor=#EDEDF5>&nbsp;</td><td width=0 bgcolor=#FFFFFF>&nbsp;</td><td width=*><pre>
+<h3>------- Build started: Project: NiPortal, Configuration: PS2 EE Debug|Win32 -------
+</h3>
+</pre></table><table width=100% bgcolor=#DFDFE5><tr><td><font face=arial size=+2>
+Command Lines
+</font></table><table width=* cellspacing=0 cellpadding=0><tr><td width=0 bgcolor=#EDEDF5>&nbsp;</td><td width=0 bgcolor=#FFFFFF>&nbsp;</td><td width=*><pre>Creating temporary file "c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\RSP000093.rsp" with contents
+[
+/Od /I "..\..\NiSystem" /I "..\..\NiSystem\PS2" /I "..\..\NiMain" /I "..\..\NiMain\PS2" /I "C:\usr\local\sce\ee\include" /I "C:\usr\local\sce\common\include" /I ".." /D "_DEBUG" /D "SN_TARGET_PS2" /D "PS2" /D "NO_TIMELOCK" /FD /EHsc /MLd /Fp".\DebugGNU/NiPortal.pch" /Fo".\DebugGNU/" /Fd".\DebugGNU/" /c  -mvu0-use-vf0-vf31 -mno-check-zero-division -fno-rtti -ffast-math -Wall -Wno-uninitialized -Wno-switch -Wno-reorder -Wno-parentheses -Wpromote-doubles -Wsoftware-math-library -G0 
+"\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\NiRoomGroup.cpp"
+"\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\NiRoom.cpp"
+"\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\NiPortalSDM.cpp"
+"\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\NiPortal.cpp"
+]
+Creating command line "cl.exe @"c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\RSP000093.rsp" /nologo"
+Creating temporary file "c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\RSP000094.rsp" with contents
+[
+/OUT:"..\..\..\sdk\PS2\Lib\DebugGNU\NiPortal.lib" /NOLOGO
+".\DebugGNU\NiPortal.obj"
+".\DebugGNU\NiPortalSDM.obj"
+".\DebugGNU\NiRoom.obj"
+".\DebugGNU\NiRoomGroup.obj"
+]
+Creating command line "lib.exe @"c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\RSP000094.rsp""
+Creating temporary file "c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\BAT000095.bat" with contents
+[
+@echo off
+if   exist   "..\..\..\sdk\PS2\Include"   (attrib   /S   -R   ..\..\..\sdk\PS2\Include\*)   ELSE   mkdir   "..\..\..\sdk\PS2\Include"
+copy    ..\Ni*.h    ..\..\..\sdk\PS2\Include\
+
+if errorlevel 1 goto VCReportError
+goto VCEnd
+:VCReportError
+echo Project : error PRJ0019: A tool returned an error code from "Copying NiPortal headers to SDK"
+exit 1
+:VCEnd
+]
+Creating command line ""c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\BAT000095.bat""
+</pre></table><table width=100% bgcolor=#DFDFE5><tr><td><font face=arial size=+2>
+Output Window
+</font></table><table width=* cellspacing=0 cellpadding=0><tr><td width=0 bgcolor=#EDEDF5>&nbsp;</td><td width=0 bgcolor=#FFFFFF>&nbsp;</td><td width=*><pre>Compiling...
+ProDG Compiling "c:/Program Files/NDL/Gamebryo 1.2 Source/CoreLibs/NiPortal/NiPortal.cpp"
+ProDG Compiling "c:/Program Files/NDL/Gamebryo 1.2 Source/CoreLibs/NiPortal/NiPortalSDM.cpp"
+ProDG Compiling "c:/Program Files/NDL/Gamebryo 1.2 Source/CoreLibs/NiPortal/NiRoom.cpp"
+ProDG Compiling "c:/Program Files/NDL/Gamebryo 1.2 Source/CoreLibs/NiPortal/NiRoomGroup.cpp"
+Creating library...
+ProDG Creating Library "../../../sdk/PS2/Lib/DebugGNU/NiPortal.lib"
+Copying NiPortal headers to SDK
+..\NiPortal.h
+..\NiPortalLibType.h
+..\NiPortalPCH.h
+..\NiPortalSDM.h
+..\NiRoom.h
+..\NiRoomGroup.h
+        6 file(s) copied.
+</pre></table><table width=100% bgcolor=#DFDFE5><tr><td><font face=arial size=+2>
+Results
+</font></table><table width=* cellspacing=0 cellpadding=0><tr><td width=0 bgcolor=#EDEDF5>&nbsp;</td><td width=0 bgcolor=#FFFFFF>&nbsp;</td><td width=*><pre>
+Build log was saved at "file://c:\Program Files\NDL\Gamebryo 1.2 Source\CoreLibs\NiPortal\PS2\DebugGNU\BuildLog.htm"
+NiPortal - 0 error(s), 0 warning(s)</pre></table><table   width=100% height=20 bgcolor=#CFCFE5><tr><td><font face=arial size=+2>
+</font></table></body></html>

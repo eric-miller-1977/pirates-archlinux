@@ -1,0 +1,237 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http: 
+
+.global g_kFogTag
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;-----------------------------------------------------------------------------
+; z-linear fog code
+;
+; vi02 = numverts
+; vi04 = &giftag
+; vi05 = first parameter location
+; vi15 = return address
+;
+
+.data
+g_kFogTag:
+DMAnext *, g_kProjectTag
+vifnop
+ZFogMpgCode:
+mpg (((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 ) , *
+                                        ; VF01.z = A
+                                        ; VF01.w = B
+                                        ; fog(z) = A * z + B
+
+    NOP                                 LQI.xyz VF09, (VI05++); cam pos
+    NOP                                 LQ.xyz VF25, 3(VI04) ; vert 0
+    NOP                                 LQ.xyz VF14, 6(VI04) ; vert 1
+    NOP                                 LQ.xyz VF22, 9(VI04) ; vert 2
+    NOP                                 LQ.xyz VF11, 12(VI04); vert 3
+    SUB.xyz VF25, VF25, VF09            LQI.xyz VF08, (VI05++); cam dir
+    SUB.xyz VF14, VF14, VF09            LQI.zw VF01, (VI05++); A, B
+    SUB.xyz VF22, VF22, VF09            IADD VI12, VI04, VI00
+    SUB.xyz VF11, VF11, VF09            IADD VI13, VI00, VI00; loop count
+    MUL.xyz VF25, VF25, VF08            NOP
+    MUL.xyz VF14, VF14, VF08            NOP
+    MUL.xyz VF22, VF22, VF08            NOP
+    ADDx.z VF25, VF25, VF25x            NOP
+    ADDx.z VF14, VF14, VF14x            NOP
+    ADDy.z VF25, VF25, VF25y            NOP
+    ADDy.z VF14, VF14, VF14y            NOP
+    MUL.z VF25, VF25, VF01              NOP
+
+    ; Calculate dot product of vector from camera to vert with camera
+    ; direction vector. Fog value is then obtained by plugging that dot
+    ; product into the the linear function f(z) = A * z + B
+
+FogLinLoop:
+    ADDx.z VF23, VF22, VF22x            LQ.xyz VF20, 15(VI12)
+    ADDz.w VF26, VF01, VF25z            IADDIU VI12, VI12, 3
+    MUL.xyz VF12, VF11, VF08            IADDIU VI13, VI13, 1
+    MUL.z VF15, VF14, VF01              NOP
+    SUB.xyz VF21, VF20, VF09            IBEQ VI13, VI02, FogLinTail
+    ADDy.z VF24, VF23, VF22y            SQ.w VF26, -2(VI12)
+    ADDx.z VF13, VF12, VF12x            LQ.xyz VF10, 15(VI12)
+    ADDz.w VF16, VF01, VF15z            IADDIU VI12, VI12, 3
+    MUL.xyz VF22, VF21, VF08            IADDIU VI13, VI13, 1
+    MUL.z VF25, VF24, VF01              NOP
+    SUB.xyz VF11, VF10, VF09            IBNE VI13, VI02, FogLinLoop
+    ADDy.z VF14, VF13, VF12y            SQ.w VF16, -2(VI12)
+
+FogLinTail:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+;-----------------------------------------------------------------------------
+; range squared fog code
+;
+; vi02 = numverts
+; vi04 = &giftag
+; vi05 = first parameter location
+; vi15 = return address
+;
+
+vifnop
+RangeFogMpgCode:
+mpg ((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 ) , *
+    ; VF01.z = A
+    ; VF01.w = C
+    ; fog(dSquared) = A * dSquared + C
+    ; where d equals the distance squared from the camera to the vertex
+
+    NOP                                 LQI.xyz VF09, (VI05++); cam pos
+    NOP                                 LQ.xyz VF25, 3(VI04) ; vert 0
+    NOP                                 LQ.xyz VF14, 6(VI04) ; vert 1
+    NOP                                 LQ.xyz VF22, 9(VI04) ; vert 2
+    NOP                                 LQ.xyz VF11, 12(VI04); vert 3
+    SUB.xyz VF25, VF25, VF09            NOP
+    SUB.xyz VF14, VF14, VF09            LQI.zw VF01, (VI05++); A, C
+    SUB.xyz VF22, VF22, VF09            IADD VI12, VI04, VI00
+    SUB.xyz VF11, VF11, VF09            IADD VI13, VI00, VI00; loop count
+    MUL.xyz VF25, VF25, VF25            NOP
+    MUL.xyz VF14, VF14, VF14            NOP
+    MUL.xyz VF22, VF22, VF22            NOP
+    ADDx.z VF25, VF25, VF25x            NOP
+    ADDx.z VF14, VF14, VF14x            NOP
+    ADDy.z VF25, VF25, VF25y            NOP
+    ADDy.z VF14, VF14, VF14y            NOP
+    MUL.z VF25, VF25, VF01              NOP
+
+FogRangeSqLoop:
+    ADDx.z VF23, VF22, VF22x            LQ.xyz VF20, 15(VI12)
+    ADDz.w VF26, VF01, VF25z            IADDIU VI12, VI12, 3
+    MUL.xyz VF12, VF11, VF11            IADDIU VI13, VI13, 1
+    MUL.z VF15, VF14, VF01              NOP
+    SUB.xyz VF21, VF20, VF09            IBEQ VI13, VI02, FogRangeSqTail
+    ADDy.z VF24, VF23, VF22y            SQ.w VF26, -2(VI12)
+    ADDx.z VF13, VF12, VF12x            LQ.xyz VF10, 15(VI12)
+    ADDz.w VF16, VF01, VF15z            IADDIU VI12, VI12, 3
+    MUL.xyz VF22, VF21, VF21            IADDIU VI13, VI13, 1
+    MUL.z VF25, VF24, VF01              NOP
+    SUB.xyz VF11, VF10, VF09            IBNE VI13, VI02, FogRangeSqLoop
+    ADDy.z VF14, VF13, VF12y            SQ.w VF16, -2(VI12)
+
+FogRangeSqTail:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+.EndDmaData
+
+;-----------------------------------------------------------------------------
+.global g_pkFogMpgCodes
+g_pkFogMpgCodes:
+.int ZFogMpgCode
+.int RangeFogMpgCode

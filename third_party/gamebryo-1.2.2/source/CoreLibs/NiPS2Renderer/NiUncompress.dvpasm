@@ -1,0 +1,136 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http://www.ndl.com
+
+.global g_kUncompressTag
+.global g_kUncompressColorMpgCode
+.global g_kUncompressNormalMpgCode
+.global g_kUncompressTexMpgCode
+.global g_kUncompressWeightMpgCode
+
+#include "NiPS2Dvpasm.h"
+
+; VI02 = numverts
+; VI04 = &giftag
+; VI06 = &colors
+; VI05 = arguments
+; VI07 = &normals
+; VI15 = return address
+
+.data
+g_kUncompressTag:
+DMAnext *, g_kLinesTag
+
+vifnop
+g_kUncompressColorMpgCode:
+mpg UNCOMPRESSCOLOR_ADDR, *
+    NOP                                 LQ.xyzw VF13, 0(VI06)
+    NOP                                 LQ.xyzw VF12, 2(VI06)
+    NOP                                 LQ.xyzw VF02, 1(VI06)
+    NOP                                 LQ.xyzw VF01, 3(VI06)
+    ITOF0.xyzw VF13, VF13               LOI 0x3b808081; 1/255
+    ITOF0.xyzw VF12, VF12               IADD VI09, VI06, VI02
+    ITOF0.xyzw VF02, VF02               ISUBIU VI09, VI09, 1; &last color
+    NOP                                 IADD VI10, VI06, VI00; &first color
+    MULi.xyzw VF13, VF13, I             NOP
+
+UncompressColorLoop:
+    NOP                                 LQ.xyzw VF11, 4(VI10)
+    MULi.xyzw VF03, VF02, I             IBEQ VI10, VI09, UncompressColorTail
+    ITOF0.xyzw VF02, VF01               SQI.xyzw VF13, (VI10++)
+    NOP                                 LQ.xyzw VF01, 4(VI10)
+    MULi.xyzw VF13, VF12, I             IBNE VI10, VI09, UncompressColorLoop
+    ITOF0.xyzw VF12, VF11               SQI.xyzw VF03, (VI10++)
+
+UncompressColorTail:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+vifnop
+g_kUncompressNormalMpgCode:
+mpg UNCOMPRESSNORMAL_ADDR, *
+
+    NOP                                 LQ.xyz VF13, 0(VI07)
+    NOP                                 LQ.xyz VF02, 1(VI07)
+    NOP                                 LQ.xyz VF12, 2(VI07)
+    NOP                                 LQ.xyz VF01, 3(VI07)
+    ITOF0.xyz VF13, VF13                LOI 0x3c010204; 1/127
+    ITOF0.xyz VF02, VF02                IADD VI09, VI07, VI02; 
+    ITOF0.xyz VF12, VF12                ISUBIU VI09, VI09, 1; &last normal
+    NOP                                 IADD VI10, VI07, VI00; &first normal
+    MULi.xyz VF13, VF13, I              NOP
+    NOP                                 NOP
+UncompressNormalLoop:
+    NOP                                 LQ.xyz VF11, 4(VI10)
+    MULi.xyz VF03, VF02, I              IBEQ VI10, VI09, UncompressNormalTail
+    ITOF0.xyz VF02, VF01                SQI.xyz VF13, (VI10++)
+    NOP                                 LQ.xyz VF01, 4(VI10)
+    MULi.xyz VF13, VF12, I              IBNE VI10, VI09, UncompressNormalLoop
+    ITOF0.xyz VF12, VF11                SQI.xyz VF03, (VI10++)
+UncompressNormalTail:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+vifnop
+g_kUncompressTexMpgCode:
+mpg UNCOMPRESSTEX_ADDR, *
+
+    NOP                                 LQ.xy VF12, 1(VI04)
+    NOP                                 IADD VI10, VI04, VI00
+    NOP                                 IADD VI09, VI04, VI02
+    NOP                                 IADD VI09, VI09, VI02
+    NOP                                 IADD VI09, VI09, VI02; VI09 = &last vert
+    ITOF12.xy VF12, VF12                LQ.xy VF01, 4(VI04)
+    
+UncompressTexLoop:
+    NOP                                 IADDIU VI10, VI10, 3
+    NOP                                 LQ.xy VF11, 4(VI10)
+    NOP                                 IBEQ VI10, VI09, UncompressTexTail
+    ITOF12.xy VF02, VF01                SQ.xy VF12, -2(VI10)
+    NOP                                 IADDIU VI10, VI10, 3
+    NOP                                 LQ.xy VF01, 4(VI10)
+    NOP                                 IBNE VI10, VI09, UncompressTexLoop
+    ITOF12.xy VF12, VF11                SQ.xy VF02, -2(VI10)
+UncompressTexTail:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+vifnop
+g_kUncompressWeightMpgCode:
+mpg UNCOMPRESSWEIGHT_ADDR, *
+    NOP                                 IADD VI10, VI06, VI02; &first weight
+    NOP                                 LQ.xyzw VF13, 0(VI10)
+    NOP                                 LQ.xyzw VF12, 2(VI10)
+    NOP                                 LQ.xyzw VF02, 1(VI10)
+    NOP                                 LQ.xyzw VF01, 3(VI10)
+    ITOF0.xyzw VF13, VF13               LOI 0x3b808081; 1/255
+    ITOF0.xyzw VF12, VF12               IADD VI09, VI10, VI02
+    ITOF0.xyzw VF02, VF02               ISUBIU VI09, VI09, 1; &last weight
+    MULi.xyzw VF13, VF13, I             NOP
+
+UncompressWeightLoop:
+    NOP                                 LQ.xyzw VF11, 4(VI10)
+    MULi.xyzw VF03, VF02, I             IBEQ VI10, VI09, UncompressWeightTail
+    ITOF0.xyzw VF02, VF01               SQI.xyzw VF13, (VI10++)
+    NOP                                 LQ.xyzw VF01, 4(VI10)
+    MULi.xyzw VF13, VF12, I             IBNE VI10, VI09, UncompressWeightLoop
+    ITOF0.xyzw VF12, VF11               SQI.xyzw VF03, (VI10++)
+
+UncompressWeightTail:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+.EndDmaData

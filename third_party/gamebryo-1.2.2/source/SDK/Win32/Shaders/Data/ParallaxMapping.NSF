@@ -1,0 +1,193 @@
+//Based off the BaseBumpWithSpatialGlow shader, this shader uses a base map and
+//a normal map to light a wall.  The twist is that a height field is used to
+//provide parallax mapping by adjusting the texture coordinates of the base
+//and normal map.
+NSFShader ParallaxMapping
+{
+    "Apply a base map, normal map, and
+    a height map.  The base map is modulated 
+    by the normal dotted with two light
+    directions.  The height map is used
+    to generate a parallax mapping effect
+    by offsetting the texture coordinates
+    passed in by the artist. The attribute,
+    OffsetScale controls how much the height
+    field affecs the offset.  It should be 
+    set to maximum height of the height field
+    divided by the span of the texture.  For
+    example, if my height field represents
+    2 inch displacements and the texture 
+    spans a surface of 100 inches, then my
+    OffsetScale would be 0.02.  OffsetScale
+    is VERY sensitive and is limited between
+    0.0 and 0.1 by the shader."
+
+    Global_Attributes
+    {
+        Attrib_Point4   Light1Direction      Hidden  1.0, 0.0, 0.0, 1.0
+        Attrib_Point4   Light1Color          Hidden  1.0, 0.9294, 0.7804, 1.0
+        Attrib_Point4   Light2Direction      Hidden  0.0, 0.0, 1.0, 1.0
+        Attrib_Point4   Light2Color          Hidden  0.7529, 0.7216, 0.9412, 1.0
+    }
+
+    Attributes
+    {
+        //The normal map for the bump mapping.
+        Attrib_Texture
+            normalMap
+            Artist
+            0
+            "normals.bmp"
+        //The normal map for the bump mapping.
+        Attrib_Texture
+            heightField
+            Artist
+            1
+            "height.bmp"
+        //The scale of the height field onto the offset
+        Attrib_Float
+            OffsetScale
+            Artist
+            0.02
+            [0.0 0.1]
+    }
+
+    PackingDef PosNormUV0BinormalTangent
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+            PDP_Tangent     3   PDT_Float3
+            PDP_Binormal    4   PDT_Float3
+            PDP_Color       5   PDT_UByteColor
+    }
+
+    Implementation VS11_PS20
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v2.0"
+
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v2.0
+            UsesNIRenderState = true
+            BinormalTangentMethod = NBTMethod_NI
+            Platform    = DX9
+        }
+
+        PackingDef  PosNormUV0BinormalTangent
+
+        RenderStates
+        {
+            //Turn off alpha blending for safety
+            AlphaBlendEnable    = false 
+            //Re-establish cull mode in case any 2-sided polys changed it
+            CullMode            = CW
+            //Enable specular since we are using oD1 for glow scale.  On XBox 
+            //and hence potentially on some PC cards, this must be enabled for
+            //oD1 to get passed through correctly.
+            SpecularEnable      = true   
+            //Set ZBuffer setting for safety as well since it could be disabled
+            //by screen textures or other shaders.
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+        }
+
+        Pass BaseBump
+        {
+            VSProgram   "ParallaxMapping"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Defined      InvWorldTranspose       4       0
+                CM_Constant     Zoze                    9   1   0.0, 1.0, 0.0, 0.5
+                CM_Global       Light1Direction         11  1   
+                CM_Global       Light2Direction         12  1   
+                CM_Defined      InvWorldViewTranspose        13      0
+            }
+
+            Stage 0     BaseMapApplication
+            {
+                TSS_Texture     = NTM_Base
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 0
+            }
+
+            Stage 1     BumpMapApplication
+            {
+                TSS_Texture     = <normalMap>
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 1
+            }
+
+            Stage 2     GlowMapApplication
+            {
+                TSS_Texture     = <heightField>
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 2
+            }
+            Stage 3     LightVecPassthrough
+            {
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 3
+            }
+            Stage 4     LightVecPassthrough
+            {
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 4
+            }
+            Stage 5     LightVecPassthrough
+            {
+                TSS_TextureTransformFlags = TTFF_Disable
+                TSS_TexCoordIndex = TCI_PassThru 5
+            }
+
+            //Here we set three samplers.  We're only going to use texture
+            //coordinate 0 to index the three texture maps, but we have to
+            //set the filtering settings for those maps.  Also, we use 
+            //oT1 to pass in the light direction to the pixel shader, so we
+            //need to set the sampler settings for that coordinate for safety.
+            Sampler 0   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+            Sampler 1   NormalMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+            Sampler 2   HeightFieldSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+
+            PSProgram   "ParallaxMapping"
+            
+            PS_Constantmap
+            {
+                CM_Global       Light1Color          2  1   
+                CM_Global       Light2Color          3  1   
+                CM_Attribute    OffsetScale          4  1  0
+            }
+        }
+    }
+}

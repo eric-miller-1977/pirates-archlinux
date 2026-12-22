@@ -1,0 +1,62 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Eturnum", "..\..\..\Samples\Games\Eturnum\Win32\VC71\Eturnum.vcproj", "{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiCameraController", "..\..\..\Samples\Games\MadLab\NiCameraController\Win32\VC71\NiCameraController.vcproj", "{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MadLab", "..\..\..\Samples\Games\MadLab\Win32\VC71\MadLab.vcproj", "{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}"
+	ProjectSection(ProjectDependencies) = postProject
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D} = {0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Debug DLL = Debug DLL
+		Debug Miles Sound = Debug Miles Sound
+		Release = Release
+		Release DLL = Release DLL
+		Release Miles Sound = Release Miles Sound
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Debug.ActiveCfg = Debug|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Debug.Build.0 = Debug|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Debug DLL.Build.0 = Debug DLL|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Debug Miles Sound.ActiveCfg = Debug Miles Sound|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Debug Miles Sound.Build.0 = Debug Miles Sound|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Release.ActiveCfg = Release|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Release.Build.0 = Release|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Release DLL.ActiveCfg = Release DLL|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Release DLL.Build.0 = Release DLL|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Release Miles Sound.ActiveCfg = Release Miles Sound|Win32
+		{E8DCB233-61E2-4D33-B2F2-AF670AAAA3D0}.Release Miles Sound.Build.0 = Release Miles Sound|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Debug.ActiveCfg = Debug|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Debug.Build.0 = Debug|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Debug DLL.ActiveCfg = Debug|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Debug Miles Sound.ActiveCfg = Debug|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Debug Miles Sound.Build.0 = Debug|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Release.ActiveCfg = Release|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Release.Build.0 = Release|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Release DLL.ActiveCfg = Release|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Release Miles Sound.ActiveCfg = Release|Win32
+		{0882DFF5-0FB1-424C-99AA-4D2DD8D6CE1D}.Release Miles Sound.Build.0 = Release|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Debug.ActiveCfg = Debug|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Debug.Build.0 = Debug|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Debug DLL.ActiveCfg = Debug|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Debug Miles Sound.ActiveCfg = Debug Miles Sound|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Debug Miles Sound.Build.0 = Debug Miles Sound|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Release.ActiveCfg = Release|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Release.Build.0 = Release|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Release DLL.ActiveCfg = Release|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Release Miles Sound.ActiveCfg = Release Miles Sound|Win32
+		{748C0E37-E734-439D-95FD-3B7CFCE1A6CD}.Release Miles Sound.Build.0 = Release Miles Sound|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

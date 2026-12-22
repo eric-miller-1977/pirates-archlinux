@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiMultiShader">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Debug DLL Maya60|Win32"
+			OutputDirectory="DebugDLL60"
+			IntermediateDirectory="DebugDLL60"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="$(MAYAINSTALLPATH60)\include"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;NT_PLUGIN;MAYA60;STRICT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalOptions="/export:initializePlugin /export:uninitializePlugin "
+				AdditionalDependencies="odbc32.lib odbccp32.lib Foundation.lib OpenMaya.lib"
+				OutputFile="NiMultiShader60.mll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="$(MAYAINSTALLPATH60)\lib"
+				GenerateDebugInformation="TRUE"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copy Mel Scripts"
+				CommandLine="copy          &quot;$(ProjectDir)..\..\MEL\*.mel&quot;          &quot;$(MAYAINSTALLPATH60)\scripts\others&quot;
+copy          &quot;$(TargetPath)&quot;          &quot;$(MAYAINSTALLPATH60)\bin\plug-ins\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Maya60|Win32"
+			OutputDirectory="ReleaseDLL60"
+			IntermediateDirectory="ReleaseDLL60"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="&quot;$(MAYAINSTALLPATH60)\include&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;NT_PLUGIN;MAYA60;STRICT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalOptions="/export:initializePlugin /export:uninitializePlugin "
+				AdditionalDependencies="odbc32.lib odbccp32.lib Foundation.lib OpenMaya.lib"
+				OutputFile="NiMultiShader60.mll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="$(MAYAINSTALLPATH60)\lib"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copy Mel Scripts"
+				CommandLine="copy          &quot;$(ProjectDir)..\..\MEL\*.mel&quot;          &quot;$(MAYAINSTALLPATH60)\scripts\others&quot;
+copy          &quot;$(TargetPath)&quot;          &quot;$(MAYAINSTALLPATH60)\bin\plug-ins\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL Maya65|Win32"
+			OutputDirectory="DebugDLL65"
+			IntermediateDirectory="DebugDLL65"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="&quot;$(MAYAINSTALLPATH65)\include&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;NT_PLUGIN;MAYA65;STRICT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalOptions="/export:initializePlugin /export:uninitializePlugin "
+				AdditionalDependencies="odbc32.lib odbccp32.lib Foundation.lib OpenMaya.lib"
+				OutputFile="NiMultiShader65.mll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="$(MAYAINSTALLPATH65)\lib"
+				GenerateDebugInformation="TRUE"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copy Mel Scripts"
+				CommandLine="copy          &quot;$(ProjectDir)..\..\MEL\*.mel&quot;          &quot;$(MAYAINSTALLPATH65)\scripts\others&quot;
+copy          &quot;$(TargetPath)&quot;          &quot;$(MAYAINSTALLPATH65)\bin\plug-ins\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Maya65|Win32"
+			OutputDirectory="ReleaseDLL65"
+			IntermediateDirectory="ReleaseDLL65"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="&quot;$(MAYAINSTALLPATH70)\include&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;NT_PLUGIN;MAYA65;STRICT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalOptions="/export:initializePlugin /export:uninitializePlugin "
+				AdditionalDependencies="odbc32.lib odbccp32.lib Foundation.lib OpenMaya.lib"
+				OutputFile="NiMultiShader65.mll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="$(MAYAINSTALLPATH65)\lib"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copy Mel Scripts"
+				CommandLine="copy          &quot;$(ProjectDir)..\..\MEL\*.mel&quot;          &quot;$(MAYAINSTALLPATH65)\scripts\others&quot;
+copy          &quot;$(TargetPath)&quot;          &quot;$(MAYAINSTALLPATH65)\bin\plug-ins\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL Maya70|Win32"
+			OutputDirectory="$(ConfigurationName)"
+			IntermediateDirectory="$(ConfigurationName)"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="&quot;$(MAYAINSTALLPATH70)\include&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;NT_PLUGIN;MAYA70;STRICT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalOptions="/export:initializePlugin /export:uninitializePlugin "
+				AdditionalDependencies="odbc32.lib odbccp32.lib Foundation.lib OpenMaya.lib"
+				OutputFile="NiMultiShader70.mll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="$(MAYAINSTALLPATH70)\lib"
+				GenerateDebugInformation="TRUE"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copy Mel Scripts"
+				CommandLine="copy          &quot;$(ProjectDir)..\..\MEL\*.mel&quot;          &quot;$(MAYAINSTALLPATH70)\scripts\others&quot;
+copy          &quot;$(TargetPath)&quot;          &quot;$(MAYAINSTALLPATH70)\bin\plug-ins\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Maya70|Win32"
+			OutputDirectory="$(ConfigurationName)"
+			IntermediateDirectory="$(ConfigurationName)"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="&quot;$(MAYAINSTALLPATH70)\include&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;NT_PLUGIN;MAYA70;STRICT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalOptions="/export:initializePlugin /export:uninitializePlugin "
+				AdditionalDependencies="odbc32.lib odbccp32.lib Foundation.lib OpenMaya.lib"
+				OutputFile="NiMultiShader70.mll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="$(MAYAINSTALLPATH70)\lib"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copy Mel Scripts"
+				CommandLine="copy          &quot;$(ProjectDir)..\..\MEL\*.mel&quot;          &quot;$(MAYAINSTALLPATH70)\scripts\others&quot;
+copy          &quot;$(TargetPath)&quot;          &quot;$(MAYAINSTALLPATH70)\bin\plug-ins\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp;c;cxx;rc;def;r;odl;idl;hpj;bat">
+			<File
+				RelativePath="..\..\Src\NiMultiShader.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="MEL Scripts"
+			Filter="">
+			<File
+				RelativePath="..\..\MEL\AENiMultiShaderTemplate.mel">
+			</File>
+			<File
+				RelativePath="..\..\MEL\MyImmerseResetAllNiMultiShaderBaseMapOnly.mel">
+			</File>
+			<File
+				RelativePath="..\..\MEL\MyImmerseResetNiMultiShaderBaseMapOnly.mel">
+			</File>
+			<File
+				RelativePath="..\..\MEL\MyImmerseSetAllSelectedNiMultiShaderBaseMapOnly.mel">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h;hpp;hxx;hm;inl">
+		</Filter>
+		<Filter
+			Name="Resource Files"
+			Filter="ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe">
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

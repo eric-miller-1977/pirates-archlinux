@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NIFViewer"
+	ProjectGUID="{F17B5747-1E62-4CC4-922D-4E83D77BCB9B}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;SCENEIMMERSEDLL_EXPORTS;NIPLUGINDLL_EXPORT;NIMAIN_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NISYSTEM_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiPluginToolkit12VC71.lib NiStandardSharedData12VC71.lib NiAnimation12VC71.lib NiMain12VC71.lib NiSystem12VC71.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71\$(ProjectName).dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\..\..\Lib\VC71\$(OutDir)&quot;"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;SCENEIMMERSEDLL_EXPORTS;NIPLUGINDLL_EXPORT;NIMAIN_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NISYSTEM_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiPluginToolkit12VC71D.lib NiStandardSharedData12VC71D.lib NiAnimation12VC71D.lib NiMain12VC71D.lib NiSystem12VC71D.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71\$(ProjectName).dld"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\..\..\Lib\VC71\$(OutDir)&quot;"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NIFViewerDLL.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NIFViewerPlugin.cpp">
+			</File>
+			<File
+				RelativePath="..\..\stdafx.cpp">
+				<FileConfiguration
+					Name="Release DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NIFViewerPlugin.h">
+			</File>
+			<File
+				RelativePath="..\..\stdafx.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+		<Filter
+			Name="Resource Files"
+			Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe">
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

@@ -1,0 +1,7 @@
+create ../../../sdk/PS2/Lib/DebugGNU/NiPortal.lib
+addmod ./DebugGNU/NiPortal.obj
+addmod ./DebugGNU/NiPortalSDM.obj
+addmod ./DebugGNU/NiRoom.obj
+addmod ./DebugGNU/NiRoomGroup.obj
+save
+end

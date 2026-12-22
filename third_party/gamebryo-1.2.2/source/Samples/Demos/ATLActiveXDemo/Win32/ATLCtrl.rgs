@@ -1,0 +1,34 @@
+HKCR
+{
+	ATLDemo.ATLCtrl.1 = s 'ATLCtrl Class'
+	{
+		CLSID = s '{E89FA831-599A-11D4-B998-0050BF069222}'
+	}
+	ATLDemo.ATLCtrl = s 'ATLCtrl Class'
+	{
+		CLSID = s '{E89FA831-599A-11D4-B998-0050BF069222}'
+		CurVer = s 'ATLDemo.ATLCtrl.1'
+	}
+	NoRemove CLSID
+	{
+		ForceRemove {E89FA831-599A-11D4-B998-0050BF069222} = s 'ATLCtrl Class'
+		{
+			ProgID = s 'ATLDemo.ATLCtrl.1'
+			VersionIndependentProgID = s 'ATLDemo.ATLCtrl'
+			ForceRemove 'Programmable'
+			InprocServer32 = s '%MODULE%'
+			{
+				val ThreadingModel = s 'Apartment'
+			}
+			ForceRemove 'Control'
+			ForceRemove 'Insertable'
+			ForceRemove 'ToolboxBitmap32' = s '%MODULE%, 101'
+			'MiscStatus' = s '0'
+			{
+			    '1' = s '131473'
+			}
+			'TypeLib' = s '{E89FA824-599A-11D4-B998-0050BF069222}'
+			'Version' = s '1.0'
+		}
+	}
+}

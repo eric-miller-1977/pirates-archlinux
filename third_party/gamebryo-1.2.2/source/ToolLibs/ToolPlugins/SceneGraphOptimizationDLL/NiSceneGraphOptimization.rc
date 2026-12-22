@@ -1,0 +1,189 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "NiSceneGraphOptimization_resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "NiSceneGraphOptimization_resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_OPTIMIZATION_OPTIONS DIALOG DISCARDABLE  0, 0, 395, 305
+STYLE DS_MODALFRAME | DS_3DLOOK | DS_CENTER | WS_POPUP | WS_CAPTION | 
+    WS_SYSMENU
+CAPTION "Optimization Options"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "Select the optimizations that you want to be performed on the scene graph:",
+                    IDC_STATIC,10,10,236,8
+    CONTROL         "Remove duplicate properties",
+                    IDC_OPT_CHECK_REMOVEDUPPROPERTIES,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,25,106,10
+    CONTROL         "Remove bad NiTexturing properties",
+                    IDC_OPT_CHECK_REMOVEBADTEXTURINGPROPS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,40,127,10
+    CONTROL         "Remove multi-material nodes",
+                    IDC_OPT_CHECK_REMOVEMULTIMTLNODES,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,55,106,10
+    CONTROL         "Remove childless nodes",
+                    IDC_OPT_CHECK_REMOVECHILDLESSNODES,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,70,93,10
+    CONTROL         "Remove single-child nodes",
+                    IDC_OPT_CHECK_REMOVESINGLECHILDNODES,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,85,101,10
+    CONTROL         "Merge sibling nodes",IDC_OPT_CHECK_MERGESIBLINGNODES,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,10,100,79,10
+    CONTROL         "Merge sibling NiTriShape objects",
+                    IDC_OPT_CHECK_MERGESIBLINGTRISHAPES,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,115,119,10
+    CONTROL         "Do not merge alpha-blended NiTriShape objects",
+                    IDC_OPT_CHECK_NOMERGEONALPHA,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,30,130,167,10
+    CONTROL         "Optimize NiTriShape objects",
+                    IDC_OPT_CHECK_OPTIMIZETRISHAPES,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,10,145,105,10
+    CONTROL         "Remove extra texture coordinate sets",
+                    IDC_OPT_CHECK_REMOVEEXTRAUVSETS,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,10,160,133,10
+    CONTROL         "Remove unnecessary normals",
+                    IDC_OPT_CHECK_REMOVEUNNECESSARYNORMALS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,175,111,10
+    CONTROL         "Remove unnecessary NiVisControllers",
+                    IDC_OPT_CHECK_REMOVEUNNECESSARYVISCONTROLLERS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,190,135,10
+    CONTROL         "Remove unnecessary NiLookAtControllers",
+                    IDC_OPT_CHECK_REMOVEUNNECESSARYLOOKATCONTROLLERS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,205,149,10
+    CONTROL         "Remove hidden bone geometry",
+                    IDC_OPT_CHECK_REMOVEHIDDENBONEGEOMETRY,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,10,220,115,10
+    CONTROL         "Reduce animation keys",
+                    IDC_OPT_CHECK_REDUCEANIMATIONKEYS,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,215,25,90,10
+    LTEXT           "Tolerance:",IDC_STATIC,240,40,35,8
+    EDITTEXT        IDC_OPT_EDIT_ANIMATIONKEYREDUCTIONTOLERANCE,280,38,40,12,
+                    ES_AUTOHSCROLL
+    CONTROL         "Remove unnecessary extra data",
+                    IDC_OPT_CHECK_REMOVEUNNECESSARYEXTRADATA,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,215,53,118,10
+    CONTROL         "Remove ""NiOptimizeKeep"" tags",
+                    IDC_OPT_CHECK_REMOVESGOKEEPTAGS,"Button",BS_AUTOCHECKBOX | 
+                    WS_TABSTOP,240,68,117,10
+    CONTROL         "Sort children of each node by NiTexturingProperty",
+                    IDC_OPT_CHECK_SORTBYTEXTURINGPROP,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,215,83,173,10
+    GROUPBOX        "Object Names",IDC_STATIC,216,95,162,60
+    CONTROL         "Remove all object names",IDC_OPT_RADIO_REMOVENAMES,
+                    "Button",BS_AUTORADIOBUTTON,225,110,95,10
+    CONTROL         "Name all unnamed objects",
+                    IDC_OPT_RADIO_NAMEUNNAMEDOBJECTS,"Button",
+                    BS_AUTORADIOBUTTON,225,125,99,10
+    CONTROL         "Leave object names as they are",
+                    IDC_OPT_RADIO_LEAVENAMES,"Button",BS_AUTORADIOBUTTON,225,
+                    140,117,10
+    DEFPUSHBUTTON   "OK",IDOK,70,284,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,136,284,50,14
+    PUSHBUTTON      "Un-Check All",IDC_OPT_BUTTON_UNCHECKALL,202,284,50,14
+    PUSHBUTTON      "Reset Defaults",IDC_OPT_BUTTON_RESETDEFAULTS,268,284,56,
+                    14
+    GROUPBOX        "Skin and Bones Support",IDC_STATIC,215,156,163,120
+    CONTROL         "Hardware",IDC_OPT_RADIO_SKINHW,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP,225,238,47,10
+    CONTROL         "Software",IDC_OPT_RADIO_SKINSW,"Button",
+                    BS_AUTORADIOBUTTON,284,238,44,10
+    CONTROL         "Both",IDC_OPT_RADIO_SKINBOTH,"Button",
+                    BS_AUTORADIOBUTTON,340,238,31,10
+    LTEXT           "Bones per Partition:",IDC_STATIC,242,257,62,8
+    EDITTEXT        IDC_OPT_EDIT_BONESPERPARTITION,308,256,40,12,
+                    ES_AUTOHSCROLL
+    LTEXT           "PC / Xbox Settings:",IDC_STATIC,224,225,137,10
+    LTEXT           "Gamecube: Software Only",IDC_STATIC,223,183,143,10
+    LTEXT           "PS2 Settings :",IDC_STATIC,223,195,150,9
+    CONTROL         "Hardware",IDC_OPT_RADIO_PS2_SKINHW,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP,224,208,47,10
+    CONTROL         "Software",IDC_OPT_RADIO_PS2_SKINSW,"Button",
+                    BS_AUTORADIOBUTTON,284,208,44,10
+    CONTROL         "Both",IDC_OPT_RADIO_PS2_SKINBOTH,"Button",
+                    BS_AUTORADIOBUTTON,340,208,31,10
+    CONTROL         "Weld hardware skin partitions",IDC_OPT_CHECK_WELDSKIN,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,224,168,109,10
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_OPTIMIZATION_OPTIONS, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 388
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 298
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

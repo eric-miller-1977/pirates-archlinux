@@ -1,0 +1,14 @@
+Script ("Default PS2 Viewer Script","Viewer")
+{
+	Plugin ("NiPS2ViewerPlugin","NiPS2Viewer","2.0","Viewer")
+	{
+		Parameter ("NiPluginToolkit Renderer","1");
+		Parameter ("IP Address","0.0.0.0");
+		Parameter ("Target","");
+		Parameter ("Viewer Type","TM");
+		Parameter ("Field Mode","TRUE");
+		Parameter ("Video Mode","NTSC");
+		Parameter ("ZBuffer Mode","Z24");
+		Parameter ("Compress","FALSE");
+	}
+}

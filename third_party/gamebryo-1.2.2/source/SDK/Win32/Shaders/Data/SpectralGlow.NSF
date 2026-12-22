@@ -1,0 +1,152 @@
+//A Spectral Ghostly Glow
+
+NSFShader SpectralGlow
+{
+    "Cause the rendered object to
+    glow like a ghost.  Uses the
+    objects diffuse material color.
+    The advanced version uses a
+    normal map"
+    
+    //Attribute list
+    Attributes
+    {
+        //This normal map is only used in the second version although both
+        //use VS1.1 but the advanced version uses PS.1.1 and is a little
+        //more expensive.
+        Attrib_Texture
+            normalMap
+            Artist
+            0
+            "normals.tga"
+    }
+
+    PackingDef PosNorm
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+    }
+
+    PackingDef PosNormUV0BinormalTangent
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+            PDP_Tangent     3   PDT_Float3
+            PDP_Binormal    4   PDT_Float3
+    }
+
+    Implementation PerPixel
+    {
+        "This implementation calculates per-pixel values
+        using the normal map."
+
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.1
+            UsesNIRenderState = true
+            BinormalTangentMethod = NBTMethod_ATI
+            Platform    = DX8|DX9
+        }
+
+        PackingDef  PosNormUV0BinormalTangent
+
+        RenderStates
+        {
+            AlphaBlendEnable    = true
+            CullMode            = CW
+            SrcBlend            = SrcAlpha
+            DestBlend           = InvSrcAlpha
+            ZEnable             = ZB_True
+            ZWriteEnable        = false
+            ZFunc               = LessEqual
+        }
+
+        Pass SpectralVertex
+        {
+            VSProgram   "SpectralPixel"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Defined      InvWorldViewTranspose   4       0
+                CM_Constant     Zoze                    8   1   0.0, 1.0, 0.0, 0.5
+            }
+
+            Stage 0     NormalSampling
+            {
+                TSS_Texture = <normalMap>
+            }
+
+            Sampler 0   NormalSampling
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+
+            PSProgram   "SpectralPixel"
+
+            PS_Constantmap
+            {
+                CM_Defined      MaterialDiffuse  0       0
+            }
+        }
+    }
+
+    Implementation PerVertex
+    {
+        "This implementation calculates per-vertex values.
+        The normal map is ignored."
+
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v0.0
+            UsesNIRenderState = true
+            Platform    = DX8|DX9
+        }
+
+        PackingDef  PosNorm
+
+        RenderStates
+        {
+            AlphaBlendEnable    = true
+            CullMode            = CW
+            SrcBlend            = SrcAlpha
+            DestBlend           = InvSrcAlpha
+            ZEnable             = ZB_True
+            ZWriteEnable        = false
+            ZFunc               = LessEqual
+        }
+
+        Pass SpectralVertex
+        {
+            VSProgram   "SpectralVertex"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Defined      InvWorldViewTranspose   4       0
+                CM_Defined      MaterialDiffuse         8       0
+                CM_Constant     Zoze                    9   1   0.0, 1.0, 0.0, 1.0
+            }
+
+            Stage 0     SpectralShading
+            {
+                TSS_ColorOp     = TOP_SelectArg1
+                TSS_ColorArg1   = TA_Diffuse
+                TSS_AlphaOp     = TOP_SelectArg1
+                TSS_AlphaArg1   = TA_Diffuse
+            }
+        }
+    }
+}

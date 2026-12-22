@@ -1,0 +1,32 @@
+***  Installation Started 06/15/2007 15:15  ***
+Title: NDL Gamebryo Source PSX2Viewer
+Source: H:\GBSOUR~9.EXE | 06-21-2005 | 00:14:58 | 20277933
+Delete in-use files: On
+File Tree: C:\Program Files\NDL\Gamebryo 1.2 Source\PSX2Viewer\*.*
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\PSX2Viewer\GbSourceUninstaller.exe | 06-20-2005 | 18:47:38 | 1.2.2.0 | 124883 | 11b83571
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\PSX2Viewer\Unwise32.exe | 09-28-2001 | 18:00:28 | | 164864 | acd7a536
+File Overwrite: C:\WINDOWS\system32\mfc42.dll | 08-04-2004 | 13:00:00 | 6.2.4131.0 | 995383 | 62955041
+File Overwrite: C:\WINDOWS\system32\msvcp60.dll | 08-04-2004 | 13:00:00 | 6.2.3104.0 | 401462 | 667d9a74
+File Overwrite: C:\WINDOWS\system32\msvcrt.dll | 08-04-2004 | 13:00:00 | 7.0.2600.2180 | 278581 | d19a6d29
+File Overwrite: C:\WINDOWS\system32\MFC71.dll | 07-11-2006 | 18:43:32 | 7.10.6030.0 | 1060864 | 2cd0c018
+File Overwrite: C:\WINDOWS\system32\msvcp71.dll | 07-11-2006 | 18:35:42 | 7.10.6030.0 | 499712 | 5a3b11d4
+File Overwrite: C:\WINDOWS\system32\msvcr71.dll | 07-11-2006 | 18:35:38 | 7.10.6030.0 | 348160 | 35563170
+Date/Time: Following file not copied.
+ File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Sdk\Win32\ToolPlugins\Data\PS2\COURIER10.TGA
+Date/Time: Following file not copied.
+ File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Sdk\Win32\ToolPlugins\Data\PS2\COURIER8.TGA
+Date/Time: Following file not copied.
+ File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Sdk\Win32\ToolPlugins\Data\PS2\ioprp300.img
+Date/Time: Following file not copied.
+ File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Sdk\Win32\ToolPlugins\Data\PS2\NifViewer.elf
+Date/Time: Following file not copied.
+ File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Sdk\Win32\ToolPlugins\Data\PS2\PADMAN.IRX
+Date/Time: Following file not copied.
+ File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Sdk\Win32\ToolPlugins\Data\PS2\SIO2MAN.IRX
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\Win32\ToolPlugins\Lib\VC71\NiPSX2Viewer.dll | 06-14-2005 | 13:30:26 | | 31744 | 71182327
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\SDK\Win32\ToolPlugins\Lib\VC6\NiPSX2Viewer.dll | 06-13-2005 | 11:40:54 | | 45056 | 37c9fb9a
+Self-Register: C:\WINDOWS\system32\mfc42.dll
+RegDB Tree: SOFTWARE\NDL\Gamebryo 1.2 Source\PSX2Viewer
+RegDB Root: 2
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\PSX2Viewer\license.txt | 06-19-2005 | 11:53:48 | | 283 | 7f5018fe
+User Rights: Admin

@@ -1,0 +1,168 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http: 
+
+.data
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.global g_kPreambleTag
+
+g_kPreambleTag:
+DMAnext *, g_kLightTag
+vifnop
+g_kPreambleMpgCode:
+mpg ((((((((((((((((((((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 )  + 35 )  + 40 )  + 40 )  + 55 )  + 40 )  + 40 )  + 50 )  + 50 )  + 25 )  + 25 )  + 80 )  + 20 )  + 20 )  + 20 )  + 20 )  + 120 )  + 100 )  + 400 ) , *
+    NOP                                 XITOP VI10
+    NOP                                 ILW.x VI02, 1(VI10); EOP|numverts
+                                        ; normal or particle size offset
+    NOP                                 ILW.z VI07, 0(VI10)
+    NOP                                 ILW.w VI06, 0(VI10);vert color offset
+    NOP                                 IADDIU VI04, VI10, 1; vi04 = &giftag
+                                        ; vi05 = &data
+dataaddr:
+    NOP                                 IADDIU VI05, VI00, 0
+    NOP                                 IADD VI07, VI07, VI10
+    NOP                                 IADD VI06, VI06, VI10
+    ; fall thru to control code
+.EndMpg
+.EndDmaData
+
+;/---------------------------------------------------------------------------
+NoClipBufferData:
+DMAnext *, 0
+mpg dataaddr / 1, *
+    NOP                                 IADDIU VI05, VI00, 0
+.endmpg
+.EndDmaData
+
+; The clipping code uses the first 54 words of VU1 data memory for
+; temporary storage of clipped vertices. The 54 is two buffers of 27
+; quadwords. 27 quadwords is the size needed to hold nine vertices with
+; three parameters per vertex. Nine vertices is the most vertices you can
+; get from clipping a single triangle against all 6 clipping planes.
+
+ClipBufferData:
+DMAnext *, 0
+mpg dataaddr / 1, *
+    NOP                                 IADDIU VI05, VI00, 75 
+.endmpg
+.EndDmaData
+
+.global g_pkCalcDataAddrTag
+
+g_pkCalcDataAddrTag:
+.int NoClipBufferData
+.int ClipBufferData
+
+;/---------------------------------------------------------------------------
+.global g_kPreambleMpgCode

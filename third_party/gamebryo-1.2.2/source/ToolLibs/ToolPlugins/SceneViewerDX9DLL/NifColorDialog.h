@@ -1,0 +1,34 @@
+// NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+//
+// This software is supplied under the terms of a license agreement or
+// nondisclosure agreement with Numerical Design Limited and may not 
+// be copied or disclosed except in accordance with the terms of that 
+// agreement.
+//
+//      Copyright (c) 1996-2005 Numerical Design Limited.
+//      All Rights Reserved.
+//
+// Numerical Design Limited, Chapel Hill, North Carolina 27514
+// http://www.ndl.com
+
+#ifndef NICOLORDIALOG_H
+#define NICOLORDIALOG_H
+
+#include <NiOS.h>
+#include <NiUniversalTypes.h>
+#include "NiColor.h"
+
+class NifColorDialog
+{
+public:
+    static bool GetColor(NiWindowRef hWnd, NiColor& kColor);
+    
+protected:
+    enum
+    {
+        NUM_CUST_COLORS = 16
+    };
+    static COLORREF ms_akCustColors[NUM_CUST_COLORS];
+};
+
+#endif // NICOLORDIALOG_H

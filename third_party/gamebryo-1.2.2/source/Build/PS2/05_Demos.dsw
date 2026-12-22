@@ -1,0 +1,314 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "AdvancedMultitexture"=..\..\Samples\Demos\AdvancedMultitexture\PS2\AdvancedMultitexture.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "BackgroundLoad"=..\..\Samples\Demos\BackgroundLoad\PS2\BackgroundLoad.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CharacterAnimationDemo"=..\..\Samples\Demos\CharacterAnimationDemo\PS2\CharacterAnimationDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CharacterPerformanceDemo"=..\..\Samples\Demos\CharacterPerformanceDemo\PS2\CharacterPerformanceDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CollisionTestDynamic"=..\..\Samples\Demos\CollisionTestDynamic\PS2\CollisionTestDynamic.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CollisionTestStatic"=..\..\Samples\Demos\CollisionTestStatic\PS2\CollisionTestStatic.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "DynamicTexture"=..\..\Samples\Demos\DynamicTexture\PS2\DynamicTexture.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\Demos.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name AdvancedMultitexture
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CollisionTestDynamic
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CollisionTestStatic
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name DynamicTexture
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name GunsOfLiberty
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MirrorDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ProfileSample
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PS2MipMap
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PSysController
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ScreenText
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name StreamDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name BoneLOD
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Lighting
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MadLab
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PS2Blur
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PS2Movie2D
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PS2Movie3D
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PS2ScreenPosition
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SimpleApp
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name VertexMorphing
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name BackgroundLoad
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name VertexLightingPipeline
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CharacterDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CharacterAnimationDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CharacterPerformanceDemo
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name DodgeBall
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name InputDemo
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "InputDemo"=..\..\Samples\Demos\InputDemo\PS2\InputDemo.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PS2Blur"=..\..\Samples\Demos\PS2Blur\PS2\PS2Blur.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PS2MipMap"=..\..\Samples\Demos\PS2MipMap\PS2\PS2MipMap.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PS2Movie2D"=..\..\Samples\Demos\PS2Movie2D\PS2\PS2Movie2D.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PS2Movie3D"=..\..\Samples\Demos\PS2Movie3D\PS2\PS2Movie3D.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PS2ScreenPosition"=..\..\Samples\Demos\PS2ScreenPosition\PS2\PS2ScreenPosition.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ProfileSample"=..\..\Samples\Demos\ProfileSample\PS2\ProfileSample.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SimpleApp"=..\..\Samples\Demos\SimpleApp\PS2\SimpleApp.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "VertexLightingPipeline"=..\..\Samples\Demos\VertexLightingPipeline\PS2\VertexLightingPipeline.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "VertexMorphing"=..\..\Samples\Demos\VertexMorphing\PS2\VertexMorphing.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

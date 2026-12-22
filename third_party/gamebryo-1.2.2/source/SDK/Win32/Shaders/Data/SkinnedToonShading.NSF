@@ -1,0 +1,112 @@
+//Implements skinned toon shading using a simple luminance transfer.
+
+NSFShader SkinnedToonShading
+{
+    "Implement toon shading on a skinned character using a simple 
+luminance transfer. Supports 20 bones per partition."
+    
+    Global_Attributes
+    {
+        Attrib_Point4   Light1Direction      Hidden  0.0, 0.707, -0.707, 1.0
+        Attrib_Point4   Light1Color          Hidden  1.0, 1.0, 1.0, 1.0
+        Attrib_Point4   Light2Direction      Hidden  -0.707, 0.0, 0.707, 1.0
+        Attrib_Point4   Light2Color          Hidden  1.0, 1.0, 1.0, 1.0
+    }
+
+    //Attribute list
+    Attributes
+    {
+        Attrib_Texture
+            ToonRamp
+            Artist
+            0
+            "ToonRamp.bmp"
+    }
+
+    // Packing Definition
+    PackingDef PosBlendWeightBlendIndicesNormUV0
+    {
+        PD_Stream   0
+            PDP_Position        0   PDT_Float3
+            PDP_BlendWeights    1   PDT_Float3
+            PDP_BlendIndices    2   PDT_UByteColor
+            PDP_Normal          3   PDT_Float3
+            PDP_TexCoord0       7   PDT_Float2
+    }
+
+    Implementation ToonShading
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v1.1."
+
+        Requirements
+        {
+            Platform                = DX8|DX9|XBOX
+            VSVersion               = v1.1
+            UserVersion             = v0.0
+            PSVersion               = v1.1
+            BinormalTangentMethod   = NBTMethod_None
+            BonesPerPartition       = 20
+            UsesNIRenderState       = true
+        }
+
+        PackingDef  PosBlendWeightBlendIndicesNormUV0
+
+        RenderStates
+        {
+            CullMode            = CW
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+        }
+
+        Pass Transfer
+        {
+            VSProgram   "SkinnedToonShading"
+
+            VS_Constantmap
+            {
+                CM_Defined      ViewProjTranspose       0       0
+                CM_Global       Light1Direction         4   1   
+                CM_Global       Light2Direction         5   1   
+                CM_Global       Light1Color             6   1   
+                CM_Global       Light2Color             7   1   
+                CM_Constant     Constants               8   1   1.0, 0.0, 1.0, 765.01
+                CM_Constant     YUVConversion           9   1   0.299, 0.587, 0.114, 1.0
+                CM_Defined      MaterialDiffuse         10      0
+                CM_Defined      InvWorldTranspose       11      0
+                CM_Defined      SkinBoneMatrix3         15  0   20
+            }
+
+            Stage 0     BaseMapApplication
+            {
+                TSS_Texture     = NTM_Base
+            }
+
+            Stage 1     ToonLightingRamp
+            {
+                TSS_Texture     = <ToonRamp>
+            }
+
+            Sampler 0   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+            Sampler 1   ToonRamp
+            {
+                TSAMP_AddressU  = TADDR_Clamp
+                TSAMP_AddressV  = TADDR_Clamp
+                TSAMP_AddressW  = TADDR_Clamp
+                TSAMP_MagFilter    = TEXF_Point
+                TSAMP_MinFilter    = TEXF_Point
+                TSAMP_MipFilter    = TEXF_None
+            }
+            PSProgram   "ToonShading"
+        }
+    }
+}

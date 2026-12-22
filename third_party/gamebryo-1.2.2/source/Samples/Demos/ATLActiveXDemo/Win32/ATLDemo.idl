@@ -1,0 +1,41 @@
+// ATLDemo.idl : IDL source for ATLDemo.dll
+//
+
+// This file will be processed by the MIDL tool to
+// produce the type library (ATLDemo.tlb) and marshalling code.
+
+import "oaidl.idl";
+import "ocidl.idl";
+#include "olectl.h"
+	
+
+	[
+		object,
+		uuid(E89FA830-599A-11D4-B998-0050BF069222),
+		dual,
+		helpstring("IATLCtrl Interface"),
+		pointer_default(unique)
+	]
+	interface IATLCtrl : IDispatch
+	{
+	};
+
+[
+	uuid(E89FA824-599A-11D4-B998-0050BF069222),
+	version(1.0),
+	helpstring("ATLDemo 1.0 Type Library")
+]
+library ATLDEMOLib
+{
+	importlib("stdole32.tlb");
+	importlib("stdole2.tlb");
+
+	[
+		uuid(E89FA831-599A-11D4-B998-0050BF069222),
+		helpstring("ATLCtrl Class")
+	]
+	coclass ATLCtrl
+	{
+		[default] interface IATLCtrl;
+	};
+};

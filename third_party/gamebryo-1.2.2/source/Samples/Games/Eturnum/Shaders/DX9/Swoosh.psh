@@ -1,0 +1,8 @@
+;This is a pretty simple shader.  We use the color from texture 0, but we
+;take alpha from the vertex color which the vertex shader passes in.
+
+ps.1.4
+
+texld r0, t0
+
+mov r0.a, v0.a

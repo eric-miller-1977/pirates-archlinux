@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiStandardSharedData"
+	ProjectGUID="{935B5619-A3F9-4811-9D6E-D17F36DFF853}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\..\NiExportPlatformGeometry;..\..\;..\..\..\NiPluginToolkit;..\..\..\NiControllerExtractor;..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NISTANDARDSHAREDDATA_EXPORT;NIPLUGINTOOLKIT_IMPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIANIMATION_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiPluginToolkit12VC71.lib NiSystem12VC71.lib NiMain12VC71.lib NiAnimation12VC71.lib"
+				OutputFile="..\..\..\..\sdk\Win32\DLL\$(ProjectName)12VC71.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\$(OutDir)\&quot;"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiStandardSharedData headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\Include\&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.inl&quot; &quot;$(TargetDir)..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;
+if not exist &quot;..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\DLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\..\NiExportPlatformGeometry;..\..\;..\..\..\NiPluginToolkit;..\..\..\NiControllerExtractor;..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NISTANDARDSHAREDDATA_EXPORT;NIPLUGINTOOLKIT_IMPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIANIMATION_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiPluginToolkit12VC71D.lib NiSystem12VC71D.lib NiMain12VC71D.lib NiAnimation12VC71D.lib"
+				OutputFile="..\..\..\..\sdk\Win32\DLL\$(ProjectName)12VC71D.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\$(OutDir)\&quot;"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiStandardSharedData headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\Include\&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.inl&quot; &quot;$(TargetDir)..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;
+if not exist &quot;..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\DLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NiControllerExtractorSharedData.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiExporterOptionsSharedData.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiPS2ReadbackSharedData.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiRendererSharedData.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiSceneGraphSharedData.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiTimerSharedData.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NiControllerExtractorSharedData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiExporterOptionsSharedData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPS2ReadbackSharedData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPSX2CBData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiRendererSharedData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiSceneGraphSharedData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiStandardSharedData.h">
+			</File>
+			<File
+				RelativePath="..\..\NiStandardSharedDataLibType.h">
+			</File>
+			<File
+				RelativePath="..\..\NiTimerSharedData.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+			<File
+				RelativePath="..\..\NiPSX2CBData.inl">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

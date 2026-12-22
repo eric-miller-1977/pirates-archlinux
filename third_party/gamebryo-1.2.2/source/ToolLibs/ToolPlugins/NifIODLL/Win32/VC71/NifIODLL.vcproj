@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NifIO"
+	ProjectGUID="{CBCED59D-E20E-482A-B6CE-70F50486D9E6}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPLUGINDLL_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIEXPORTPLATFORMGEOMETRY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiExportPlatformGeometry12VC71.lib NiPluginToolkit12VC71.lib NiStandardSharedData12VC71.lib NiMain12VC71.lib NiSystem12VC71.lib NiAnimation12VC71.lib NiCollision12VC71.lib NiPortal12VC71.lib NiParticle12VC71.lib NiOldParticle12VC71.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71\$(ProjectName).dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\..\..\Lib\VC71\$(OutDir)&quot;"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPLUGINDLL_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIEXPORTPLATFORMGEOMETRY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiExportPlatformGeometry12VC71D.lib NiPluginToolkit12VC71D.lib NiStandardSharedData12VC71D.lib NiMain12VC71D.lib NiSystem12VC71D.lib NiAnimation12VC71D.lib NiCollision12VC71D.lib NiPortal12VC71D.lib NiParticle12VC71D.lib NiOldParticle12VC71D.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71\$(ProjectName).dld"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\..\..\Lib\VC71\$(OutDir)&quot;"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NifExportDialog.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NifExportPlugin.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NifImportPlugin.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NifIODLL.cpp">
+			</File>
+			<File
+				RelativePath="..\..\StdAfx.cpp">
+				<FileConfiguration
+					Name="Release DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NifExportDialog.h">
+			</File>
+			<File
+				RelativePath="..\..\NifExportPlugin.h">
+			</File>
+			<File
+				RelativePath="..\..\NifImportPlugin.h">
+			</File>
+			<File
+				RelativePath="..\..\resource.h">
+			</File>
+			<File
+				RelativePath="..\..\StdAfx.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+		<Filter
+			Name="Resource Files"
+			Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe">
+			<File
+				RelativePath="..\..\NifIO.rc">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

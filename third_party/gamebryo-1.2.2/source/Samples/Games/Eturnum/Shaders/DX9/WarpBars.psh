@@ -1,0 +1,10 @@
+;A shader so simple I don't think it needs explanation.  It outputs the diffuse
+;color.  I could probably get away with the fixed function pipeline instead.
+;The texkill makes sure we don't get any artifacts in the reflection of the
+;temple.
+
+ps.1.1
+
+texkill t0
+mov r0, v0
+

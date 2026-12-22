@@ -1,0 +1,39 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MaxPlugin", "..\..\..\ToolLibs\ArtPlugins\MaxPlugin\Win32\VC71\MaxPlugin.vcproj", "{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug DLL Max51 CS4 = Debug DLL Max51 CS4
+		Debug DLL Max60 = Debug DLL Max60
+		Debug DLL Max70 = Debug DLL Max70
+		Debug DLL Max80 = Debug DLL Max80
+		Release DLL Max51 CS4 = Release DLL Max51 CS4
+		Release DLL Max60 = Release DLL Max60
+		Release DLL Max70 = Release DLL Max70
+		Release DLL Max80 = Release DLL Max80
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max51 CS4.ActiveCfg = Debug DLL Max51 CS4|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max51 CS4.Build.0 = Debug DLL Max51 CS4|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max60.ActiveCfg = Debug DLL Max60|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max60.Build.0 = Debug DLL Max60|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max70.ActiveCfg = Debug DLL Max70|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max70.Build.0 = Debug DLL Max70|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max80.ActiveCfg = Debug DLL Max80|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Debug DLL Max80.Build.0 = Debug DLL Max80|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max51 CS4.ActiveCfg = Release DLL Max51 CS4|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max51 CS4.Build.0 = Release DLL Max51 CS4|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max60.ActiveCfg = Release DLL Max60|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max60.Build.0 = Release DLL Max60|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max70.ActiveCfg = Release DLL Max70|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max70.Build.0 = Release DLL Max70|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max80.ActiveCfg = Release DLL Max80|Win32
+		{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}.Release DLL Max80.Build.0 = Release DLL Max80|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,417 @@
+// NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+//
+// This software is supplied under the terms of a license agreement or
+// nondisclosure agreement with Numerical Design Limited and may not 
+// be copied or disclosed except in accordance with the terms of that 
+// agreement.
+//
+//      Copyright (c) 1996-2005 Numerical Design Limited.
+//      All Rights Reserved.
+//
+// Numerical Design Limited, Chapel Hill, North Carolina 27514
+// http://www.ndl.com
+
+// Tweening shader file.
+// This shader tweens between three different sets of vertex data.
+//
+
+NSFShader DolphinTween
+{
+    "This shader implements the tweening of three sets of vertex
+     data, found in the DirectX DolphinVS sample.  It uses assembly 
+     shaders."
+    
+    // Attribute list
+    Global_Attributes
+    {
+        Attrib_Point3   MSLightDirection  Hidden  1.0, 0.0, 0.0
+        Attrib_Point4   LightDiffuse      Hidden  1.0, 1.0, 1.0, 1.0
+    }
+
+    Attributes
+    {
+        Attrib_Point3   weights           Hidden  1.0, 0.0, 0.0
+    }
+
+    // Packing Definition
+    PackingDef MultiStream
+    {
+        PD_Stream   0  // First set of vertex/normal/texture data
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      3   PDT_Float3
+            PDP_TexCoord0   6   PDT_Float2
+
+        PD_Stream   1  // Second set of vertex/normal data
+            PDP_ExtraData   0   1   PDT_Float3 PDTESS_Default PDU_Position 1
+            PDP_ExtraData   1   4   PDT_Float3 PDTESS_Default PDU_Normal   1
+
+        PD_Stream   2  // Third set of vertex/normal data
+            PDP_ExtraData   2   2   PDT_Float3 PDTESS_Default PDU_Position 2
+            PDP_ExtraData   3   5   PDT_Float3 PDTESS_Default PDU_Normal   2
+    }
+    
+    // Implementation
+    Implementation DolphinTween
+    {
+        "This implementation is intended for hardware 
+         that supports VS 1.1"
+        
+        // Requirements for this implementation
+        Requirements
+        {
+            Platform            = DX8|DX9|XBox
+            VSVersion           = v1.1
+            UserVersion         = v0.0
+            PSVersion           = v0.0
+            UsesNiRenderState   = true
+        }
+        
+        // Packing Definition it uses
+        PackingDef  MultiStream
+
+        // 'Global' render states
+        RenderStates
+        {
+            ZEnable             = true
+            Lighting            = false
+
+            FogEnable           = true
+            FogStart            = 0x00000000 //0.0f
+            FogEnd              = 0x3f800000 //1.0f
+            FogDensity          = 0x3f800000 //1.0f
+            RangeFogEnable      = false
+
+            FogTableMode        = NONE
+            FogVertexMode       = NONE
+        }
+
+        // First pass
+        Pass BaseMap
+        {
+            RenderStates
+            {
+                AlphaBlendEnable    = false
+                FogColor            = 0x00004080
+            }
+
+            // Vertex shader program
+            VSProgram
+            {
+               Platform = DX8|DX9
+               Program = "DolphinTween.vsh"
+            }
+            VSProgram
+            {
+               Platform = XBOX
+               Program = DolphinTween.xvu
+            }
+
+            // Vertex Shader constant map
+            VS_Constantmap
+            {
+                CM_Constant     Zero                    0   1   
+                    0.0, 0.0, 0.0, 0.0
+                CM_Constant     OneHalfTwoFour          1   1   
+                    1.0, 0.5, 2.0, 4.0
+                CM_Attribute    weights                 2   1   0
+                CM_Defined      WorldViewProjTranspose  4   0
+                CM_Defined      WorldViewTranspose      8   0
+                CM_Global       MSLightDirection        19  1
+                CM_Defined      MaterialDiffuse        -1   0
+                CM_Global       LightDiffuse           -1   1
+                CM_Operator     LitDiffuse              21  1   
+                    MaterialDiffuse * LightDiffuse
+                CM_Defined      MaterialAmbient         22  0
+                CM_Constant     FogParams               23  1   
+                    0.5, 100.0, 0.010101010, 0.0 //Half, far, 1/(far - near), 0
+            }
+
+            // No Pixel shader program
+
+            Stage 0 BaseStage
+            {
+                TSS_ColorOp     = TOP_Modulate
+                TSS_ColorArg1   = TA_Texture
+                TSS_ColorArg2   = TA_Diffuse
+                TSS_AlphaOp     = TOP_Modulate
+                TSS_AlphaArg1   = TA_Texture
+                TSS_AlphaArg2   = TA_Diffuse
+            }
+
+            Sampler 0 BaseMap
+            {
+                TSS_Texture     = NTM_Base
+
+                TSAMP_AddressU  = TADDR_Clamp
+                TSAMP_AddressV  = TADDR_Clamp
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_Linear
+            }
+        }
+
+        // Second pass
+        Pass Caustics
+        {
+            RenderStates
+            {
+                AlphaBlendEnable    = true
+                SrcBlend            = One
+                DestBlend           = One
+                FogColor            = 0x00000000
+            }
+
+            // Vertex shader program
+            VSProgram
+            {
+               Platform = DX8|DX9
+               Program = DolphinTween2.vso
+            }
+            VSProgram
+            {
+               Platform = XBOX
+               Program = DolphinTween2.xvu
+            }
+
+            // Vertex Shader constant map
+            VS_Constantmap
+            {
+                CM_Constant     Zero                    0   1   
+                    0.0, 0.0, 0.0, 0.0
+                CM_Constant     OneHalfTwoFour          1   1   
+                    1.0, 0.5, 2.0, 4.0
+                CM_Attribute    weights                 2   1   0
+                CM_Defined      WorldViewProjTranspose  4   0
+                CM_Defined      WorldViewTranspose      8   0
+                CM_Global       MSLightDirection        19  1
+                CM_Defined      MaterialDiffuse        -1   0
+                CM_Global       LightDiffuse           -1   1
+                CM_Operator     LitDiffuse              21  1   
+                    MaterialDiffuse * LightDiffuse
+                CM_Defined      MaterialAmbient         22  0
+                CM_Constant     FogParams               23  1   
+                    0.5, 100.0, 0.010101010, 0.0 //Half, far, 1/(far - near), 0
+            }
+
+            // No Pixel shader program
+
+            Stage 0 BaseStage
+            {
+                TSS_ColorOp     = TOP_Modulate
+                TSS_ColorArg1   = TA_Texture
+                TSS_ColorArg2   = TA_Diffuse
+                TSS_AlphaOp     = TOP_Modulate
+                TSS_AlphaArg1   = TA_Texture
+                TSS_AlphaArg2   = TA_Diffuse
+            }
+
+            Sampler 0 BaseMap
+            {
+                TSS_Texture     = NTM_Detail
+
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_Linear
+            }
+        }
+    }
+}
+
+NSFShader SeaFloor
+{
+    "This shader implements the look of the sea floor 
+     found in the DirectX DolphinVS sample.  It uses assembly 
+     shaders."
+
+    // Attribute list
+    Global_Attributes
+    {
+        Attrib_Point4   AmbientColor      Hidden  1.0, 1.0, 1.0, 1.0
+        Attrib_Point4   LightDiffuse      Hidden  1.0, 1.0, 1.0, 1.0
+        Attrib_Point4   Caustics          Hidden  0.05, 0.05, 0.0, 0.1
+    }
+
+    // Packing Definition
+    PackingDef PosNormTexCoord
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      3   PDT_Float3
+            PDP_TexCoord0   6   PDT_Float2
+    }
+    
+    // Implementation
+    Implementation SeaFloor
+    {
+        "This implementation is intended for hardware 
+         that supports VS 1.1"
+        
+        // Requirements for this implementation
+        Requirements
+        {
+            Platform            = DX8|DX9|XBox
+            VSVersion           = v1.1
+            UserVersion         = v0.0
+            PSVersion           = v0.0
+            UsesNiRenderState   = true
+        }
+        
+        // Packing Definition it uses
+        PackingDef  PosNormTexCoord
+
+        // 'Global' render states
+        RenderStates
+        {
+            ZEnable             = true
+            Lighting            = false
+
+            FogEnable           = true
+            FogStart            = 0x00000000 //0.0f
+            FogEnd              = 0x3f800000 //1.0f
+            FogDensity          = 0x3f800000 //1.0f
+            RangeFogEnable      = false
+
+            FogTableMode        = NONE
+            FogVertexMode       = NONE
+        }
+
+        // First pass
+        Pass BaseMap
+        {
+            RenderStates
+            {
+                AlphaBlendEnable    = false
+                FogColor            = 0x00004080
+            }
+
+            // Vertex shader program
+            VSProgram
+            {
+                Platform = DX8|DX9
+                Program = "SeaFloor.vsh"
+            }
+            VSProgram
+            {
+                Platform = XBOX
+                Program = "SeaFloor.xvu"
+            }
+
+            // Vertex Shader constant map
+            VS_Constantmap
+            {
+                CM_Constant     Zero                    0   1   
+                    0.0, 0.0, 0.0, 0.0
+                CM_Constant     OneHalfTwoFour          1   1   
+                    1.0, 0.5, 2.0, 4.0
+                CM_Defined      WorldViewProjTranspose  4   0
+                CM_Defined      WorldViewTranspose      8   0
+                CM_Defined      ViewTranspose           12  0
+                CM_Constant     WSLightDirection        20  1
+                     0.0,  1.0, 0.0, 0.0
+                CM_Defined      MaterialDiffuse        -1   0
+                CM_Global       LightDiffuse           -1   1
+                CM_Operator     LitDiffuse              21  1   
+                    MaterialDiffuse * LightDiffuse
+                CM_Defined      MaterialAmbient         22  0
+                CM_Constant     FogParams               23  1   
+                    0.5, 100.0, 0.010101010, 0.0 //Half, far, 1/(far - near), 0
+                CM_Defined      ProjectionTranspose     28  0
+            }
+
+            // No Pixel shader program
+
+            Stage 0 BaseStage
+            {
+                TSS_ColorOp     = TOP_Modulate
+                TSS_ColorArg1   = TA_Texture
+                TSS_ColorArg2   = TA_Diffuse
+                TSS_AlphaOp     = TOP_Modulate
+                TSS_AlphaArg1   = TA_Texture
+                TSS_AlphaArg2   = TA_Diffuse
+            }
+
+            Sampler 0 BaseMap
+            {
+                TSS_Texture     = NTM_Base
+
+                TSAMP_AddressU  = TADDR_Clamp
+                TSAMP_AddressV  = TADDR_Clamp
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_Linear
+            }
+        }
+
+        // Second pass
+        Pass Caustics
+        {
+            RenderStates
+            {
+                AlphaBlendEnable    = true
+                SrcBlend            = One
+                DestBlend           = One
+                FogColor            = 0x00000000
+            }
+
+            // Vertex shader program
+            VSProgram
+            {
+                Platform = DX8|DX9
+                Program = "SeaFloor2.vso"
+            }
+            VSProgram
+            {
+                Platform = XBOX
+                Program = "SeaFloor2.xvu"
+            }
+
+            // Vertex Shader constant map
+            VS_Constantmap
+            {
+                CM_Constant     Zero                    0   1   
+                    0.0, 0.0, 0.0, 0.0
+                CM_Constant     OneHalfTwoFour          1   1   
+                    1.0, 0.5, 2.0, 4.0
+                CM_Defined      WorldViewProjTranspose  4   0
+                CM_Defined      WorldViewTranspose      8   0
+                CM_Defined      ViewTranspose           12  0
+                CM_Constant     WSLightDirection        20  1
+                     0.0,  1.0, 0.0, 0.0
+                CM_Defined      MaterialDiffuse        -1   0
+                CM_Global       LightDiffuse           -1   1
+                CM_Operator     LitDiffuse              21  1   
+                    MaterialDiffuse * LightDiffuse
+                CM_Defined      MaterialAmbient         22  0
+                CM_Constant     FogParams               23  1   
+                    0.5, 100.0, 0.010101010, 0.0 //Half, far, 1/(far - near), 0
+                CM_Global       Caustics                24  1
+                CM_Defined      ProjectionTranspose     28  0
+            }
+
+            // No Pixel shader program
+
+            Stage 0 BaseStage
+            {
+                TSS_ColorOp     = TOP_Modulate
+                TSS_ColorArg1   = TA_Texture
+                TSS_ColorArg2   = TA_Diffuse
+                TSS_AlphaOp     = TOP_Modulate
+                TSS_AlphaArg1   = TA_Texture
+                TSS_AlphaArg2   = TA_Diffuse
+            }
+
+            Sampler 0 BaseMap
+            {
+                TSS_Texture     = NTM_Detail
+
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_Linear
+            }
+        }
+    }
+}

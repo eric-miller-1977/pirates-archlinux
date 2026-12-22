@@ -1,0 +1,62 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\Fullbuild\Games.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name DodgeBall
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MadLab
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "MadLab"=..\..\Samples\Games\MadLab\PS2\MadLab.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiCameraController
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NiCameraController"=..\..\Samples\Games\MadLab\NiCameraController\PS2\NiCameraController.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

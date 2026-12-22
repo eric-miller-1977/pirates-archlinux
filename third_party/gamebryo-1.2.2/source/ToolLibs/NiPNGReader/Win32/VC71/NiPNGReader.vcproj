@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiPNGReader"
+	ProjectGUID="{A44D0238-DD74-4CA9-BE60-F0C28FE4EA7F}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release|Win32"
+			OutputDirectory="ReleaseLib"
+			IntermediateDirectory="ReleaseLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\;..\..\..\..\sdk\Win32\Include;..\..\..\..\ThirdPartyCode\LibPNG\lpng128;..\..\..\..\ThirdPartyCode\ZLib\zlib122"
+				PreprocessorDefinitions="NDEBUG;WIN32;_LIB;STRICT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPNGReader headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug|Win32"
+			OutputDirectory="DebugLib"
+			IntermediateDirectory="DebugLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\;..\..\..\..\sdk\Win32\Include;..\..\..\..\ThirdPartyCode\LibPNG\lpng128;..\..\..\..\ThirdPartyCode\ZLib\zlib122"
+				PreprocessorDefinitions="_DEBUG;WIN32;_LIB;STRICT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPNGReader headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\;..\..\..\..\sdk\Win32\Include;..\..\..\..\ThirdPartyCode\LibPNG\lpng128;..\..\..\..\ThirdPartyCode\ZLib\zlib122"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPNGREADER_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="ZLib.lib LibPNG.lib NiSystem12VC71.lib NiMain12VC71.lib"
+				OutputFile="..\..\..\..\sdk\Win32\DLL\$(ProjectName)12VC71.dll"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\$(OutDir)&quot;;..\..\..\..\ThirdPartyCode\LibPNG\NiProject\Win32\VC71\ReleaseLib;..\..\..\..\ThirdPartyCode\ZLib\NiProject\Win32\VC71\ReleaseLib"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPNGReader headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\*.h&quot; &quot;$(TargetDir)..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;
+if not exist &quot;..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\DLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\;..\..\..\..\sdk\Win32\Include;..\..\..\..\ThirdPartyCode\LibPNG\lpng128;..\..\..\..\ThirdPartyCode\ZLib\zlib122"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPNGREADER_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="ZLib.lib LibPNG.lib NiSystem12VC71D.lib NiMain12VC71D.lib"
+				OutputFile="..\..\..\..\sdk\Win32\DLL\$(ProjectName)12VC71D.dll"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\$(OutDir)\&quot;;..\..\..\..\ThirdPartyCode\LibPNG\NiProject\Win32\VC71\DebugLib;..\..\..\..\ThirdPartyCode\ZLib\NiProject\Win32\VC71\DebugLib"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPNGReader headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\*.h&quot; &quot;$(TargetDir)..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;
+if not exist &quot;..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\DLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NiPNGReader.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NiPNGReader.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPNGReaderLibType.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

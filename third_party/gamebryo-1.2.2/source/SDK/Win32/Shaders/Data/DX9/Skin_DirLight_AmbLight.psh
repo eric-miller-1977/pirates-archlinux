@@ -1,0 +1,24 @@
+;Modulate the base map and add in the specular.  We calculate the alpha pipe
+;alongside the color pipe, but it really doesn't matter since we disable 
+;alpha blending in the NSF file.
+;
+;B  = Base map
+;DL = Diffuse Lighting Color
+;SL = Specular Lighting Color
+;Oc = Output color
+;Oa = Output alpha
+;
+;Oc = B * DL + SL
+;Oa = B * DL + SL
+;
+
+ps.1.1
+
+def c0, 1.0, 0.0, 0.0, 1.0
+
+tex t0
+
+mul r0, t0, v0
+
+add r0, r0, v1
+

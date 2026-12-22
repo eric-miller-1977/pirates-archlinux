@@ -1,0 +1,89 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\AppFrameworks.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiFont
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiInput
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiCursor
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiApplication
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NiApplication"=..\..\..\AppFrameworks\NiApplication\Win32\VC6\NiApplication.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiCursor"=..\..\..\AppFrameworks\UtilityLibs\NiCursor\Win32\VC6\NiCursor.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiFont"=..\..\..\AppFrameworks\UtilityLibs\NiFont\Win32\VC6\NiFont.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiInput"=..\..\..\AppFrameworks\UtilityLibs\NiInput\Win32\VC6\NiInput.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

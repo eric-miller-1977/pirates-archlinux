@@ -1,0 +1,164 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\Fullbuild\Tutorials.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name Tutorial01
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial02
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial03
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial04
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial05
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial06
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial07
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial08
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name Tutorial09
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "Tutorial01"="..\..\Samples\Tutorials\01 - Basic\PS2\Tutorial01.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial02"="..\..\Samples\Tutorials\02 - Renderers\PS2\Tutorial02.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial03"="..\..\Samples\Tutorials\03 - NIF Files\PS2\Tutorial03.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial04"="..\..\Samples\Tutorials\04 - Scene Attachment\PS2\Tutorial04.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial05"="..\..\Samples\Tutorials\05 - Transforms\PS2\Tutorial05.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial06"="..\..\Samples\Tutorials\06 - Time Controllers\PS2\Tutorial06.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial07"="..\..\Samples\Tutorials\07 - User Input\PS2\Tutorial07.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial08"="..\..\Samples\Tutorials\08 - Screen Texture\PS2\Tutorial08.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Tutorial09"="..\..\Samples\Tutorials\09 - Rendered Texture\PS2\Tutorial09.dsp" - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

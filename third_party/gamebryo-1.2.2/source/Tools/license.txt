@@ -1,0 +1,3 @@
+     Gamebryo Source License Agreement
+
+Before copying this computer software and user documentation (the "Program"), you must have signed the Gamebryo source code license agreement.  If you have not signed that agreement, you should promptly remove the program from your computer.

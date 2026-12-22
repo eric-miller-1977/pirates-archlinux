@@ -1,0 +1,149 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\Fullbuild\CoreLibs.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiAnimation
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiCollision
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiMain
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiOldParticle
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiPortal
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiPS2Renderer
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiSystem
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiParticle
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NiAnimation"=..\..\CoreLibs\NiAnimation\PS2\NiAnimation.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiCollision"=..\..\CoreLibs\NiCollision\PS2\NiCollision.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiMain"=..\..\CoreLibs\NiMain\PS2\NiMain.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiOldParticle"=..\..\CoreLibs\NiOldParticle\PS2\NiOldParticle.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiPS2Renderer"=..\..\CoreLibs\NiPS2Renderer\PS2\NiPS2Renderer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiParticle"=..\..\CoreLibs\NiParticle\PS2\NiParticle.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiPortal"=..\..\CoreLibs\NiPortal\PS2\NiPortal.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiSystem"=..\..\CoreLibs\NiSystem\PS2\NiSystem.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

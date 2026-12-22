@@ -1,0 +1,29 @@
+//
+// MyImmerseCreateDoubleSidedNode.mel
+//
+// Mel script for applying Net Immerse Attributes to a Group to make it 
+// a DoubleSided Node
+
+
+global proc MyImmerseCreateDoubleSidedNode()
+{
+    // Return dag objects only
+    string $dagnodes[];
+    $dagnodes = `selectedNodes -dagObjects`;
+
+    if(size($dagnodes) <= 0)
+        return;
+
+    string $groupName = $dagnodes[0];
+
+    if(size($dagnodes) > 1)
+    {
+        $groupName = `group`;
+    }
+
+    // Create the Attribute
+    addAttr -ln Ni_DoubleSidedNode -at bool $groupName;
+
+    // Initialize it to true
+    setAttr ($groupName + ".Ni_DoubleSidedNode") true;
+}

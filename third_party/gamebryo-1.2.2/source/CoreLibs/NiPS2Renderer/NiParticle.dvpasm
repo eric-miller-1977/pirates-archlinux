@@ -1,0 +1,345 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http://www.ndl.com
+
+.global g_kParticleTag
+.global g_kParticleMpgCode
+.global g_pkSolidParticleStoreTags
+.global g_pkWireParticleStoreTags
+.global g_kWireParticleTag
+
+#include "NiPS2Dvpasm.h"
+
+.data
+
+;/----------------------------------------------------------------------------
+g_kParticleTag:
+DMAnext *, g_kSkinTag
+vifnop
+g_kParticleMpgCode:
+mpg PARTICLE_ADDR, *
+    NOP                                 ILW.y VI03, -1(VI04)
+                                ; VF06 = (texwidth, texheight, X, fColorScale)
+    SUB.zw VF08, VF00, VF00             LQI.xyw VF06, (VI05++)
+                                ; VF08 = (sizex, sizey, 0, 0)
+    NOP                                 LQI.xy VF08, (VI05++)
+    NOP                                 LQI.xyzw VF01, (VI05++); matrix c0
+    NOP                                 LQI.xyzw VF02, (VI05++); c1
+    NOP                                 LQI.xyzw VF03, (VI05++); c2
+    NOP                                 LQI.xyzw VF04, (VI05++); c3
+    NOP                                 ILW.x VI11, -1(VI04); kick offset
+    NOP                                 LQI.xyz VF05, (VI05++); VP scale
+    NOP                                 LQI.xyz VF31, (VI05++); VP offset
+                                        ; calculate kick address
+    NOP                                 IADD VI11, VI11, VI10
+                                        ; load giftag from unpack buffer
+    NOP                                 LQ.xyzw VF07, 0(VI04)
+                                        ; unpack buffer load address
+    NOP                                 IADD VI13, VI04, VI03
+                                        ; kick buffer store address
+    NOP                                 IADDIU VI06, VI11, 1
+                                        ; init loop counter
+    NOP                                 IADD VI12, VI00, VI00
+                                        ; store giftag in kick buffer
+    NOP                                 SQ.xyzw VF07, 0(VI11)
+
+ParticleLoopStart:
+    NOP                                 LQ.xyz VF10, 0(VI13); load vert
+    NOP                                 LQI.x VF25, (VI07++); load size
+    SUB.w VF16, VF00, VF00              NOP; ADC = 0
+    MULAw.xyzw ACC, VF04, VF00w         ISUBIU VI02, VI02, 1; numverts--
+    MADDAx.xyzw ACC, VF01, VF10x        LQ.xyzw VF20, -1(VI13); load color
+    MADDAy.xyzw ACC, VF02, VF10y        FCSET 0
+    MADDAz.xyzw ACC, VF03, VF10z        IADDIU VI10, VI00, 0x4000
+    MADDx.xyzw VF13, VF08, VF25x        IADDIU VI10, VI10, 0x4000
+    MSUBx.xyzw VF14, VF08, VF25x        NOP
+    ; clamp color
+    MINIw.xyzw VF20, VF20, VF00w        NOP
+    NOP                                 NOP
+    CLIPw.xyz VF13xyz, VF13w            DIV Q, VF00w, VF13w
+    CLIPw.xyz VF14xyz, VF14w            NOP                  
+    ; scale color
+    MULw.xyzw VF20, VF20, VF06w         NOP
+    NOP                                 NOP
+    NOP                                 FCGET VI04
+                                        ; trivial accept if no clip bits set
+    NOP                                 FCAND VI01, 0xfff
+    FTOI0.xyzw VF20, VF20               IBEQ VI01, VI00, DumpParticle
+    MULq.xyz VF13, VF13, Q              FCGET VI01
+
+    ; Trivial reject if any bit is set in clip flags for both vertices:
+    NOP                                 IAND VI01, VI01, VI04
+    NOP                                 NOP
+    NOP                                 IBNE VI01, VI00, ParticleLoopTail
+
+    ; If the particle is not trivially rejected, we fall thru to the
+    ; particle dump code. Guard band clipping makes it unnecessary to
+    ; clip particles that intersect the left, right, top, and bottom view
+    ; frustum planes.
+
+DumpParticle:
+    MUL.xyz VF13, VF13, VF05            NOP
+    MULq.xyz VF14, VF14, Q              NOP
+    MUL.xyz VF14, VF14, VF05            NOP
+    NOP                                 MOVE.w VF13, VF16
+    ADD.xyz VF13, VF13, VF31            MOVE.w VF14, VF16
+    NOP                                 IADDIU VI12, VI12, 1
+    ADD.xyz VF14, VF14, VF31            NOP
+    NOP                                 NOP
+    FTOI4.xyzw VF13, VF13               NOP
+store:
+                                        ; store color
+    NOP                                 SQ.xyzw VF20, 0(VI06)
+                                        ; store texcoord0
+    FTOI4.xyzw VF14, VF14               SQ.xy VF06, 1(VI06)
+                                        ; store texcoord1
+    NOP                                 SQ.xy VF00, 3(VI06)
+                                        ; store vert0
+    NOP                                 SQ.xyzw VF13, 2(VI06)
+    NOP                                 IADDIU VI06, VI06, 4
+                                        ; store vert1
+    NOP                                 SQI.xyzw VF14, (VI06++)
+
+ParticleLoopTail:
+    NOP                                 IBNE VI02, VI00, ParticleLoopStart
+    NOP                                 IADD VI13, VI13, VI03
+
+    ; Even if VI12 is 0, (no verts in the kick buffer),
+    ; kick. Synchronization depends on it.
+
+    NOP                                 IADDIU VI01, VI12, 0x4000
+    NOP                                 IADDIU VI01, VI01, 0x4000
+    NOP                                 ISW.x VI01, 0(VI11)
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI11
+    NOP[E]                              NOP
+    NOP                                 NOP
+
+; Create a label which we can use to mark the location where storing code for
+; wire mode should be stored:
+wirestore:
+
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+SolidParticleStoreXYZFTag:
+DMAnext *, 0
+mpg store / 1, *
+    NOP                                 NOP
+    FTOI4.xyzw VF14, VF14               NOP
+    NOP                                 NOP
+                                        ; store vert0
+    NOP                                 SQI.xyzw VF13, (VI06++)
+    NOP                                 NOP
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+SolidParticleStoreRGBXYZFTag:
+DMAnext *, 0
+mpg store / 1, *
+                                        ; store color
+    NOP                                 SQI.xyzw VF20, (VI06++)
+    FTOI4.xyzw VF14, VF14               NOP
+    NOP                                 NOP
+                                        ; store vert0
+    NOP                                 SQI.xyzw VF13, (VI06++)
+    NOP                                 NOP
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+SolidParticleStoreUVXYZFTag:
+DMAnext *, 0
+mpg store / 1, *
+    NOP                                 NOP
+                                        ; store texcoord0
+    FTOI4.xyzw VF14, VF14               SQ.xy VF06, 0(VI06)
+                                        ; store texcoord1
+    NOP                                 SQ.xy VF00, 2(VI06)
+                                        ; store vert0
+    NOP                                 SQ.xyzw VF13, 1(VI06)
+    NOP                                 IADDIU VI06, VI06, 3
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+SolidParticleStoreRGBUVXYZFTag:
+DMAnext *, 0
+mpg store / 1, *
+                                        ; store color
+    NOP                                 SQ.xyzw VF20, 0(VI06)
+                                        ; store texcoord0
+    FTOI4.xyzw VF14, VF14               SQ.xy VF06, 1(VI06)
+                                        ; store texcoord1
+    NOP                                 SQ.xy VF00, 3(VI06)
+                                        ; store vert0
+    NOP                                 SQ.xyzw VF13, 2(VI06)
+    NOP                                 IADDIU VI06, VI06, 4
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+; It takes a lot more work to store a wire mode particle than a solid
+; particle. In order to minimize code duplication without performance of
+; solid particle suffering, we replace the instruction slots that store
+; solid particles with instructions that branch out to a block of code
+; that stores wire particles.
+
+; The branch instruction in this block causes a branch to the address
+; "wirestore".
+
+g_kWireParticleTag:
+DMAnext *, 0
+mpg store / 1, *
+    NOP                                 B wirestore - store
+    FTOI4.xyzw VF14, VF14               IADDIU VI08, VI00, ParticleLoopTail
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+WireParticleStoreXYZFTag:
+DMAnext *, 0
+vifnop
+WireParticleStoreXYZFCode:
+mpg wirestore / 1, *
+    NOP                                 NOP
+    NOP                                 MTIR VI09, VF13w
+    NOP                                 SQ.xyzw VF13, 0(VI06)
+    NOP                                 SQ.yzw VF13, 1(VI06)
+    NOP                                 SQ.xzw VF13, 3(VI06)
+    NOP                                 SQ.xyzw VF13, 4(VI06)
+    NOP                                 SQ.x VF14, 1(VI06)
+    NOP                                 SQ.xyzw VF14, 2(VI06)
+    NOP                                 SQ.y VF14, 3(VI06)
+    NOP                                 IOR VI09, VI09, VI10
+    NOP                                 ISW.w VI09, 0(VI06)
+    NOP                                 JR VI08
+    NOP                                 IADDIU VI06, VI06, 5
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+WireParticleStoreRGBXYZFTag:
+DMAnext *, 0
+vifnop
+WireParticleStoreRGBXYZFCode:
+mpg wirestore / 1, *
+    NOP                                 SQ.xyzw VF20, 0(VI06)
+    NOP                                 MTIR VI09, VF13w
+    NOP                                 SQ.xyzw VF13, 1(VI06)
+    NOP                                 SQ.yzw VF13, 2(VI06)
+    NOP                                 SQ.xzw VF13, 4(VI06)
+    NOP                                 SQ.xyzw VF13, 5(VI06)
+    NOP                                 SQ.x VF14, 2(VI06)
+    NOP                                 SQ.xyzw VF14, 3(VI06)
+    NOP                                 SQ.y VF14, 4(VI06)
+    NOP                                 IOR VI09, VI09, VI10
+    NOP                                 ISW.w VI09, 1(VI06)
+    NOP                                 JR VI08
+    NOP                                 IADDIU VI06, VI06, 6
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+WireParticleStoreUVXYZFTag:
+DMAnext *, 0
+vifnop
+WireParticleStoreUVXYZFCode:
+mpg wirestore / 1, *
+    NOP                                 SQ.xy VF06, 0(VI06)
+    NOP                                 MTIR VI09, VF13w
+    NOP                                 SQ.xyzw VF13, 1(VI06)
+
+    NOP                                 SQ.y VF06, 2(VI06)
+    NOP                                 SQ.yzw VF13, 3(VI06)
+
+    NOP                                 SQ.x VF06, 6(VI06)
+    NOP                                 SQ.xzw VF13, 7(VI06)
+
+    NOP                                 SQ.xy VF06, 8(VI06)
+    NOP                                 SQ.xyzw VF13, 9(VI06)
+
+    NOP                                 SQ.x VF00, 2(VI06)
+    NOP                                 SQ.x VF14, 3(VI06)
+
+    NOP                                 SQ.xy VF00, 4(VI06)
+    NOP                                 SQ.xyzw VF14, 5(VI06)
+
+    NOP                                 SQ.y VF00, 6(VI06)
+    NOP                                 SQ.y VF14, 7(VI06)
+
+    NOP                                 IOR VI09, VI09, VI10
+    NOP                                 ISW.w VI09, 1(VI06)
+    NOP                                 JR VI08
+    NOP                                 IADDIU VI06, VI06, 10
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+WireParticleStoreRGBUVXYZFTag:
+DMAnext *, 0
+vifnop
+WireParticleStoreRGBUVXYZFCode:
+mpg wirestore / 1, *
+    NOP                                 SQ.xyzw VF20, 0(VI06)
+    NOP                                 SQ.xy VF06, 1(VI06)
+    NOP                                 MTIR VI09, VF13w
+    NOP                                 SQ.xyzw VF13, 2(VI06)
+
+    NOP                                 SQ.y VF06, 3(VI06)
+    NOP                                 SQ.yzw VF13, 4(VI06)
+
+    NOP                                 SQ.x VF06, 7(VI06)
+    NOP                                 SQ.xzw VF13, 8(VI06)
+
+    NOP                                 SQ.xy VF06, 9(VI06)
+    NOP                                 SQ.xyzw VF13, 10(VI06)
+
+    NOP                                 SQ.x VF00, 3(VI06)
+    NOP                                 SQ.x VF14, 4(VI06)
+
+    NOP                                 SQ.xy VF00, 5(VI06)
+    NOP                                 SQ.xyzw VF14, 6(VI06)
+
+    NOP                                 SQ.y VF00, 7(VI06)
+    NOP                                 SQ.y VF14, 8(VI06)
+
+    NOP                                 IOR VI09, VI09, VI10
+    NOP                                 ISW.w VI09, 2(VI06)
+    NOP                                 JR VI08
+    NOP                                 IADDIU VI06, VI06, 11
+.endmpg
+.EndDmaData
+
+;/----------------------------------------------------------------------------
+g_pkSolidParticleStoreTags:
+.int SolidParticleStoreXYZFTag
+.int SolidParticleStoreRGBXYZFTag
+.int SolidParticleStoreUVXYZFTag
+.int SolidParticleStoreRGBUVXYZFTag
+
+g_pkWireParticleStoreTags:
+.int WireParticleStoreXYZFTag
+.int WireParticleStoreRGBXYZFTag
+.int WireParticleStoreUVXYZFTag
+.int WireParticleStoreRGBUVXYZFTag
+
+.global g_pkWireParticleStoreMpgCodes
+g_pkWireParticleStoreMpgCodes:
+.int WireParticleStoreXYZFCode
+.int WireParticleStoreRGBXYZFCode
+.int WireParticleStoreUVXYZFCode
+.int WireParticleStoreRGBUVXYZFCode

@@ -1,0 +1,120 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Bitmap
+//
+
+IDB_WORLD               BITMAP  DISCARDABLE     "Data\\world.bmp"
+IDB_NODE                BITMAP  DISCARDABLE     "Data\\node.bmp"
+IDB_LIGHT               BITMAP  DISCARDABLE     "Data\\light.bmp"
+IDB_GEOMETRYDATA        BITMAP  DISCARDABLE     "data\\geometrydata.bmp"
+IDB_GEOMETRY            BITMAP  DISCARDABLE     "Data\\geometry.bmp"
+IDB_CAMERA              BITMAP  DISCARDABLE     "Data\\camera.bmp"
+IDB_ATTRIBUTE           BITMAP  DISCARDABLE     "Data\\attribute.bmp"
+IDB_ATTRITEM            BITMAP  DISCARDABLE     "Data\\attritem.bmp"
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_SCENEVIEWER DIALOG DISCARDABLE  0, 0, 186, 138
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Scene Viewer Options"
+FONT 8, "MS Sans Serif"
+BEGIN
+    DEFPUSHBUTTON   "OK",IDOK,18,117,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,118,117,50,14
+    PUSHBUTTON      "View Settings",IDC_VIEW_UI_BUTTON,18,49,63,14
+    GROUPBOX        "User Interface Settings",IDC_STATIC,7,7,172,67
+    COMBOBOX        IDC_UIMAP_SELECTIONS,18,23,150,84,CBS_DROPDOWN | 
+                    WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Create New Map",IDC_CREATE_NEW_UIMAP_BUTTON,105,49,63,
+                    14
+    GROUPBOX        "Additional Options",IDC_STATIC,7,76,172,33
+    CONTROL         "Show Scene Graph Tree View",IDC_SHOWTREEVIEW,"Button",
+                    BS_AUTOCHECKBOX | WS_TABSTOP,21,91,138,12
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_SCENEVIEWER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 179
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 131
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

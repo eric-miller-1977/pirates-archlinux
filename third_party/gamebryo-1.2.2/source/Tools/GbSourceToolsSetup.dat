@@ -1,0 +1,34 @@
+***  Installation Started 06/15/2007 15:15  ***
+Title: NDL Gamebryo Source Tools
+Source: H:\GBSOU~10.EXE | 06-21-2005 | 00:12:38 | 62410142
+Delete in-use files: On
+File Tree: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\*.*
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\GbSourceUninstaller.exe | 06-20-2005 | 18:47:38 | 1.2.2.0 | 124883 | 11b83571
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\Unwise32.exe | 09-28-2001 | 18:00:28 | | 164864 | acd7a536
+File Overwrite: C:\WINDOWS\system32\mfc42.dll | 08-04-2004 | 13:00:00 | 6.2.4131.0 | 995383 | 62955041
+File Overwrite: C:\WINDOWS\system32\msvcp60.dll | 08-04-2004 | 13:00:00 | 6.2.3104.0 | 401462 | 667d9a74
+File Overwrite: C:\WINDOWS\system32\msvcrt.dll | 08-04-2004 | 13:00:00 | 7.0.2600.2180 | 278581 | d19a6d29
+File Overwrite: C:\WINDOWS\system32\MFC71.dll | 07-11-2006 | 18:43:32 | 7.10.6030.0 | 1060864 | 2cd0c018
+File Overwrite: C:\WINDOWS\system32\msvcp71.dll | 07-11-2006 | 18:35:42 | 7.10.6030.0 | 499712 | 5a3b11d4
+File Overwrite: C:\WINDOWS\system32\msvcr71.dll | 07-11-2006 | 18:35:38 | 7.10.6030.0 | 348160 | 35563170
+Shell Link: C:\Documents and Settings\All Users\Start Menu\Programs\NDL\Gamebryo 1.2 Source\AnimationTool.lnk
+Link Info: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\AnimationTool\Application\VC71\Release\AnimationTool.exe |  |  | 0 | 1 | 0 | 
+Shell Link: C:\Documents and Settings\All Users\Desktop\Gamebryo 1.2 AnimationTool.lnk
+Link Info: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\AnimationTool\Application\VC71\Release\AnimationTool.exe |  |  | 0 | 1 | 0 | 
+RegDB Tree: .kfm
+RegDB Root: 0
+RegDB Tree: KFM.Document
+RegDB Root: 0
+Shell Link: C:\Documents and Settings\All Users\Start Menu\Programs\NDL\Gamebryo 1.2 Source\SceneViewer.lnk
+Link Info: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\SceneViewer\Application\VC71\SceneViewer_DX9.exe |  |  | 0 | 1 | 0 | 
+Shell Link: C:\Documents and Settings\All Users\Desktop\Gamebryo 1.2 SceneViewer.lnk
+Link Info: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\SceneViewer\Application\VC71\SceneViewer_DX9.exe |  |  | 0 | 1 | 0 | 
+RegDB Tree: .nif
+RegDB Root: 0
+RegDB Tree: NIF.Document
+RegDB Root: 0
+Self-Register: C:\WINDOWS\system32\mfc42.dll
+RegDB Tree: SOFTWARE\NDL\Gamebryo 1.2 Source\Tools
+RegDB Root: 2
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\Tools\license.txt | 06-19-2005 | 11:53:48 | | 283 | 7f5018fe
+User Rights: Admin

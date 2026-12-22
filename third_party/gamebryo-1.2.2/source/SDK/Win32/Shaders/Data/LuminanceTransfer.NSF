@@ -1,0 +1,184 @@
+//Implements a simple transfer function based off of luminance for an InfraRed
+//effect.  There are a dozen ways to do this, but this is a sample.
+
+NSFShader LuminanceTransfer
+{
+    "Implement a simple luminance transfer
+    function using intensity to do a dependent
+    gradient lookup.  The default gradient
+    texture is an infrared ramp.  Under ps.1.4
+    the base map affects the intensity lookup.
+    Under ps.1.1 only the material color does."
+    
+    Global_Attributes
+    {
+        Attrib_Point4   Light1Direction      Hidden  0.0, 0.707, -0.707, 1.0
+        Attrib_Point4   Light1Color          Hidden  0.8, 0.8, 0.8, 1.0
+        Attrib_Point4   Light2Direction      Hidden  -0.707, 0.0, 0.707, 1.0
+        Attrib_Point4   Light2Color          Hidden  0.7, 0.7, 0.7, 1.0
+    }
+
+    //Attribute list
+    Attributes
+    {
+        Attrib_Texture
+            TransferRamp
+            Artist
+            0
+            "IRRamp.bmp"
+    }
+
+    PackingDef PosNormUV0
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+    }
+
+    Implementation TransferWithBaseMap
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v1.4.  It uses
+        the base map to calculate the intensity for the
+        transfer ramp lookup."
+
+        Requirements
+        {
+            Platform    = DX8|DX9
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.4
+            UsesNIRenderState = true
+        }
+
+        PackingDef  PosNormUV0
+
+        RenderStates
+        {
+            CullMode            = CW
+            //Enable specular since we are using oD1 for specular.  On XBox 
+            //and hence potentially on some PC cards, this must be enabled for
+            //oD1 to get passed through correctly.
+            SpecularEnable      = true
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+        }
+
+        Pass Transfer
+        {
+            VSProgram   "LumaTransv11p14"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Global       Light1Direction         4   1   
+                CM_Global       Light2Direction         5   1   
+                CM_Global       Light1Color             6   1   
+                CM_Global       Light2Color             7   1   
+                CM_Defined      MaterialDiffuse         8       0
+                CM_Constant     Zoze                    9   1   0.0,1.0,0.0,1.0
+            }
+
+            //Grab the thin film interference texture from the extra data 
+            //attributes.
+            Stage 0     IRRamp
+            {
+                TSS_Texture     = <TransferRamp>
+            }
+
+            Stage 1     BaseMapApplication
+            {
+                TSS_Texture     = NTM_Base
+            }
+
+            Sampler 0   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Clamp
+                TSAMP_AddressV  = TADDR_Clamp
+                TSAMP_AddressW  = TADDR_Clamp
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+            Sampler 1   IRRamp
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+            PSProgram   "LumaTransv11p14"
+        }
+    }
+
+    Implementation TransferWithMaterial
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v1.1.  It only 
+        uses the material color and lighting to calculate 
+        the intensity for the transfer ramp lookup."
+
+        Requirements
+        {
+            Platform    = DX8|DX9|XBOX
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.1
+            UsesNIRenderState = true
+        }
+
+        PackingDef  PosNormUV0
+
+        RenderStates
+        {
+            CullMode            = CW
+            //Enable specular since we are using oD1 for specular.  On XBox 
+            //and hence potentially on some PC cards, this must be enabled for
+            //oD1 to get passed through correctly.
+            SpecularEnable      = true
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+        }
+
+        Pass Transfer
+        {
+            VSProgram   "LumaTransv11p11"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Global       Light1Direction         4   1   
+                CM_Global       Light2Direction         5   1   
+                CM_Global       Light1Color             6   1   
+                CM_Global       Light2Color             7   1   
+                CM_Defined      MaterialDiffuse         8       0
+                CM_Constant     Zoze                    9   1   0.0,1.0,0.0,1.0
+                CM_Constant     YUVConversion           10  1   0.299, 0.587, 0.114, 1.0
+            }
+
+            //Grab the thin film interference texture from the extra data 
+            //attributes.
+            Stage 0     TransferRamp
+            {
+                TSS_Texture     = <TransferRamp>
+            }
+
+            Sampler 0   TransferRampSampler
+            {
+                TSAMP_AddressU  = TADDR_Clamp
+                TSAMP_AddressV  = TADDR_Clamp
+                TSAMP_AddressW  = TADDR_Clamp
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+
+            PSProgram   "LumaTransv11p11"
+        }
+    }
+}

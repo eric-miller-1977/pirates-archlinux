@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MOUT", "..\..\..\Samples\ST_Applications\MOUT\Win32\VC71\MOUT.vcproj", "{2E72FCFE-2F6D-48C9-9219-8BCB485C1393}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{2E72FCFE-2F6D-48C9-9219-8BCB485C1393}.Debug.ActiveCfg = Debug|Win32
+		{2E72FCFE-2F6D-48C9-9219-8BCB485C1393}.Debug.Build.0 = Debug|Win32
+		{2E72FCFE-2F6D-48C9-9219-8BCB485C1393}.Release.ActiveCfg = Release|Win32
+		{2E72FCFE-2F6D-48C9-9219-8BCB485C1393}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

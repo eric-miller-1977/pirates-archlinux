@@ -1,0 +1,12 @@
+***  Installation Started 06/15/2007 15:12  ***
+Title: NDL Gamebryo Source ToolLibs
+Source: H:\GBSOU~1B.EXE | 06-21-2005 | 00:04:00 | 16408145
+Delete in-use files: On
+File Tree: C:\Program Files\NDL\Gamebryo 1.2 Source\ToolLibs\*.*
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\ToolLibs\GbSourceUninstaller.exe | 06-20-2005 | 18:47:38 | 1.2.2.0 | 124883 | 11b83571
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\ToolLibs\Unwise32.exe | 09-28-2001 | 18:00:28 | | 164864 | acd7a536
+File Tree: C:\Program Files\NDL\Gamebryo 1.2 Source\ToolLibs\..\ThirdPartyCode\*.*
+RegDB Tree: SOFTWARE\NDL\Gamebryo 1.2 Source\ToolLibs
+RegDB Root: 2
+File Copy: C:\Program Files\NDL\Gamebryo 1.2 Source\ToolLibs\license.txt | 06-19-2005 | 11:53:48 | | 283 | 7f5018fe
+User Rights: Admin

@@ -1,0 +1,29 @@
+;Oily Film pixel shader for the alien's gauntlets.  WarpAlpha is passed in as
+;c1.  t0 is the packed texture coordinate and t1 is N dot V.  If we assume that
+;the thin film on the gauntlet is of uniform thickness, then N dot V actually
+;approximates the distance that light travels through the film and is accurate
+;in the lookup of the thin film ramp. The final output is summarized below.
+;
+;B  = Base map
+;TF = Thin film interference map
+;WE = Warp Effect map
+;v0 = Diffuse lighting from vertex shader
+;v1 = Specular lighting from vertex shader
+;Oc = Output color
+;Oa = Output alpha
+;
+;Oc = B * v0 + TF * v1 + WE
+;Oa = WE
+
+ps.1.1
+
+tex  t0                ;Sample baseMap with t0
+tex  t1                ;Sample filmRamp based off of thickness in t1
+tex  t2                ;Sample warp effect map
+
+mul r0, t0, v0               ;Modulate base map by diffuse lighting.
+;Multiply the film interference by the specular color and add interference
+mad r0.rgb, t1, v1, r0
+
+add r0.rgb, t2, r0           ;Add warp effect color.
++mov r0.a, c1.a              ;Move in warp alpha

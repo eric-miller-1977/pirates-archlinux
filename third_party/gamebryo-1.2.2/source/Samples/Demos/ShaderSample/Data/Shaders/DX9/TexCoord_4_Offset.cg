@@ -1,0 +1,76 @@
+/*********************************************************************NVMH4****
+Path:  SDK\MEDIA\programs\cg_Glow
+File:  TexCoord_4_Offset.cg
+
+Copyright NVIDIA Corporation 2002
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THIS SOFTWARE IS PROVIDED
+*AS IS* AND NVIDIA AND ITS SUPPLIERS DISCLAIM ALL WARRANTIES, EITHER EXPRESS
+OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS FOR A PARTICULAR PURPOSE.  IN NO EVENT SHALL NVIDIA OR ITS SUPPLIERS
+BE LIABLE FOR ANY SPECIAL, INCIDENTAL, INDIRECT, OR CONSEQUENTIAL DAMAGES
+WHATSOEVER (INCLUDING, WITHOUT LIMITATION, DAMAGES FOR LOSS OF BUSINESS PROFITS,
+BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, OR ANY OTHER PECUNIARY LOSS)
+ARISING OUT OF THE USE OF OR INABILITY TO USE THIS SOFTWARE, EVEN IF NVIDIA HAS
+BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+
+
+Comments:
+
+
+******************************************************************************/
+
+
+#include "Constants.h"
+
+
+struct vertexin
+{
+	float4 Position		: POSITION;
+	float4 TexCoord0	: TEXCOORD0;
+};
+
+struct vertexout
+{
+	float4 HPosition	: POSITION;
+	float4 TexCoord0	: TEXCOORD0;
+	float4 TexCoord1	: TEXCOORD1;
+	float4 TexCoord2	: TEXCOORD2;
+	float4 TexCoord3	: TEXCOORD3;
+};
+
+
+vertexout main( vertexin IN,
+				uniform float4x4 WorldViewProj	: CG_WORLDVIEWPROJ_0,
+				uniform float4 T0_Offset		: CG_T0_OFFSET,
+				uniform float4 T1_Offset		: CG_T1_OFFSET,
+				uniform float4 T2_Offset		: CG_T2_OFFSET,
+				uniform float4 T3_Offset		: CG_T3_OFFSET
+			)
+{
+	vertexout OUT;
+
+	// Transform position to HCLIP space
+
+	OUT.HPosition = mul( WorldViewProj, IN.Position );
+
+
+	// Add texture coordinate offsets to the single input
+	//  vertex texture coordinate.  This will cause
+	//  a pattern of texels (for example, the nearest 
+	//  neighbors) to be sampled into the pixel shader
+	//  texture sample registers t0 through t3.
+	// If the original texture coordinates are a one-to-one
+	//  mapping of texels in the source to pixels of the 
+	//  render target, then these offsets will sample the
+	//  same pattern of neighboring texels surrounding each
+	//  pixel rendered.
+
+	OUT.TexCoord0 = IN.TexCoord0 + T0_Offset;
+	OUT.TexCoord1 = IN.TexCoord0 + T1_Offset;
+	OUT.TexCoord2 = IN.TexCoord0 + T2_Offset;
+	OUT.TexCoord3 = IN.TexCoord0 + T3_Offset;
+
+	return( OUT );
+}
+

@@ -1,0 +1,56 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AnimationTool", "..\..\..\Tools\AnimationTool\AnimationToolUI\AnimationTool.csproj", "{56EDF427-4FE0-414F-A83E-F73D462F64BA}"
+	ProjectSection(ProjectDependencies) = postProject
+		{34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D} = {34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D}
+		{D3C782BA-178E-4235-A3BA-8C11DEBB6BEE} = {D3C782BA-178E-4235-A3BA-8C11DEBB6BEE}
+		{15001AC5-2185-4B39-BF6C-9FCDC39E7376} = {15001AC5-2185-4B39-BF6C-9FCDC39E7376}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinFormsUI", "..\..\..\Tools\AnimationTool\DockManagerPanel\WinFormsUI\WinFormsUI.csproj", "{D3C782BA-178E-4235-A3BA-8C11DEBB6BEE}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SourceGrid2", "..\..\..\Tools\AnimationTool\SourceGrid2\SourceGrid\SourceGrid2.csproj", "{15001AC5-2185-4B39-BF6C-9FCDC39E7376}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SegmentedTrackBar", "..\..\..\Tools\AnimationTool\SegmentedTrackBar\SegmentedTrackBar.csproj", "{03B7B0EE-CF52-4883-B273-629168757600}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiManagedToolInterface", "..\..\..\Tools\AnimationTool\NiManagedToolInterface\Win32\VC71\NiManagedToolInterface.vcproj", "{34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug DLL = Debug DLL
+		Release DLL = Release DLL
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{56EDF427-4FE0-414F-A83E-F73D462F64BA}.Debug DLL.ActiveCfg = Debug|.NET
+		{56EDF427-4FE0-414F-A83E-F73D462F64BA}.Debug DLL.Build.0 = Debug|.NET
+		{56EDF427-4FE0-414F-A83E-F73D462F64BA}.Release DLL.ActiveCfg = Release|.NET
+		{56EDF427-4FE0-414F-A83E-F73D462F64BA}.Release DLL.Build.0 = Release|.NET
+		{D3C782BA-178E-4235-A3BA-8C11DEBB6BEE}.Debug DLL.ActiveCfg = Debug|.NET
+		{D3C782BA-178E-4235-A3BA-8C11DEBB6BEE}.Debug DLL.Build.0 = Debug|.NET
+		{D3C782BA-178E-4235-A3BA-8C11DEBB6BEE}.Release DLL.ActiveCfg = Release|.NET
+		{D3C782BA-178E-4235-A3BA-8C11DEBB6BEE}.Release DLL.Build.0 = Release|.NET
+		{15001AC5-2185-4B39-BF6C-9FCDC39E7376}.Debug DLL.ActiveCfg = Debug|.NET
+		{15001AC5-2185-4B39-BF6C-9FCDC39E7376}.Debug DLL.Build.0 = Debug|.NET
+		{15001AC5-2185-4B39-BF6C-9FCDC39E7376}.Release DLL.ActiveCfg = Release|.NET
+		{15001AC5-2185-4B39-BF6C-9FCDC39E7376}.Release DLL.Build.0 = Release|.NET
+		{03B7B0EE-CF52-4883-B273-629168757600}.Debug DLL.ActiveCfg = Debug|.NET
+		{03B7B0EE-CF52-4883-B273-629168757600}.Debug DLL.Build.0 = Debug|.NET
+		{03B7B0EE-CF52-4883-B273-629168757600}.Release DLL.ActiveCfg = Release|.NET
+		{03B7B0EE-CF52-4883-B273-629168757600}.Release DLL.Build.0 = Release|.NET
+		{34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D}.Debug DLL.Build.0 = Debug DLL|Win32
+		{34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D}.Release DLL.ActiveCfg = Release DLL|Win32
+		{34E9B537-EDA9-4DB8-BDE0-116BE83F3C1D}.Release DLL.Build.0 = Release DLL|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiPortal"
+	ProjectGUID="{4AA1BB75-5088-47DD-AF87-C3FF0905B252}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release|Win32"
+			OutputDirectory="ReleaseLib"
+			IntermediateDirectory="ReleaseLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_LIB;STRICT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug|Win32"
+			OutputDirectory="DebugLib"
+			IntermediateDirectory="DebugLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_LIB;STRICT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPORTAL_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71.lib NiMain12VC71.lib"
+				OutputFile="..\..\..\..\sdk\Win32\DLL\$(ProjectName)12VC71.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\$(OutDir)\&quot;"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;
+if not exist &quot;..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\DLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPORTAL_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71D.lib NiMain12VC71D.lib"
+				OutputFile="..\..\..\..\sdk\Win32\DLL\$(ProjectName)12VC71D.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\$(OutDir)\&quot;"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;
+if not exist &quot;..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\DLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug NiMemory|Win32"
+			OutputDirectory="DebugMemoryLib"
+			IntermediateDirectory="DebugMemoryLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_LIB;STRICT;NI_USE_MEMORY_MANAGEMENT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release NiMemory|Win32"
+			OutputDirectory="ReleaseMemoryLib"
+			IntermediateDirectory="ReleaseMemoryLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_LIB;STRICT;NI_USE_MEMORY_MANAGEMENT;NI_RELEASE_MODE_LOGGING"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release NiProfile|Win32"
+			OutputDirectory="ReleaseProfileLib"
+			IntermediateDirectory="ReleaseProfileLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_LIB;STRICT;NIPROFILE;NI_RELEASE_MODE_LOGGING"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="VTune|Win32"
+			OutputDirectory="VTuneLib"
+			IntermediateDirectory="VTuneLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\NiMain;..\..\..\NiMain\Win32;..\..\..\NiSystem;..\..\..\NiSystem\Win32"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_LIB;STRICT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiPortalPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\Ni*.h&quot; &quot;$(TargetDir)..\..\..\Include\&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NiPortal.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiPortalPCH.cpp">
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug NiMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release NiMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="VTune|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\..\NiPortalSDM.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiRoom.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiRoomGroup.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NiPortal.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPortalLibType.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPortalPCH.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPortalSDM.h">
+			</File>
+			<File
+				RelativePath="..\..\NiRoom.h">
+			</File>
+			<File
+				RelativePath="..\..\NiRoomGroup.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

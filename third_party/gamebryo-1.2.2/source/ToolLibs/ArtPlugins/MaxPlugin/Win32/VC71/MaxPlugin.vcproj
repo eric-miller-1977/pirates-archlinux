@@ -1,0 +1,1440 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="MaxPlugin"
+	ProjectGUID="{C7048FFE-60FE-40FB-B4C6-EC9A044DA598}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Debug DLL Max51 CS4|Win32"
+			OutputDirectory="Debug_Max51_CS4"
+			IntermediateDirectory="Debug_Max51_CS4"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH51CS4)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH51CS4)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH51CS4)\cstudio\sdk&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH51CS4)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71D.lib NiPluginToolkit12VC71D.lib NiAnimation12VC71D.lib NiMain12VC71D.lib NiOldParticle12VC71D.lib NiParticle12VC71D.lib NiSystem12VC71D.lib NiCollision12VC71D.lib NiPortal12VC71D.lib NiOptimization12VC71D.lib NiStripify12VC71D.lib NiPNGReader12VC71D.lib NiDevImageQuantizer12VC71D.lib NiShaderToolkit12VC71D.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL;&quot;$(MAXINSTALLPATH51CS4)\maxsdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH51CS4)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH51CS4)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\ui&quot;
+copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Max51 CS4|Win32"
+			OutputDirectory="Release_Max51_CS4"
+			IntermediateDirectory="Release_Max51_CS4"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH51CS4)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH51CS4)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH51CS4)\cstudio\sdk&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH51CS4)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71.lib NiPluginToolkit12VC71.lib NiAnimation12VC71.lib NiMain12VC71.lib NiOldParticle12VC71.lib NiParticle12VC71.lib NiSystem12VC71.lib NiCollision12VC71.lib NiPortal12VC71.lib NiOptimization12VC71.lib NiStripify12VC71.lib NiPNGReader12VC71.lib NiDevImageQuantizer12VC71.lib NiShaderToolkit12VC71.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL;&quot;$(MAXINSTALLPATH51CS4)\maxsdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH51CS4)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH51CS4)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH51CS4)\ui&quot;
+copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH51CS4)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL Max60|Win32"
+			OutputDirectory="Debug_Max60"
+			IntermediateDirectory="Debug_Max60"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH60)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH60)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH60)\maxsdk\cssdk\include&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH60)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH60)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71D.lib NiPluginToolkit12VC71D.lib NiAnimation12VC71D.lib NiMain12VC71D.lib NiOldParticle12VC71D.lib NiParticle12VC71D.lib NiSystem12VC71D.lib NiCollision12VC71D.lib NiPortal12VC71D.lib NiOptimization12VC71D.lib NiStripify12VC71D.lib NiPNGReader12VC71D.lib NiDevImageQuantizer12VC71D.lib NiShaderToolkit12VC71D.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL;&quot;$(MAXINSTALLPATH60)\maxsdk\lib&quot;;&quot;$(MAXINSTALLPATH60)\maxsdk\cssdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH60)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH60)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH60)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH60)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH60)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH60)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH60)\ui&quot;
+REM copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH60)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Max60|Win32"
+			OutputDirectory="Release_Max60"
+			IntermediateDirectory="Release_Max60"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH60)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH60)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH60)\maxsdk\cssdk\include&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH60)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH60)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71.lib NiPluginToolkit12VC71.lib NiAnimation12VC71.lib NiMain12VC71.lib NiOldParticle12VC71.lib NiParticle12VC71.lib NiSystem12VC71.lib NiCollision12VC71.lib NiPortal12VC71.lib NiOptimization12VC71.lib NiStripify12VC71.lib NiPNGReader12VC71.lib NiDevImageQuantizer12VC71.lib NiShaderToolkit12VC71.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL;&quot;$(MAXINSTALLPATH60)\maxsdk\cssdk\lib&quot;;&quot;$(MAXINSTALLPATH60)\maxsdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH60)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH60)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH60)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH60)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH60)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH60)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH60)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH60)\ui&quot;
+REM copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH60)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL Max70|Win32"
+			OutputDirectory="Debug_Max70"
+			IntermediateDirectory="Debug_Max70"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH70)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH70)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH70)\maxsdk\include\CS&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH70)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH70)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71D.lib NiPluginToolkit12VC71D.lib NiAnimation12VC71D.lib NiMain12VC71D.lib NiOldParticle12VC71D.lib NiParticle12VC71D.lib NiSystem12VC71D.lib NiCollision12VC71D.lib NiPortal12VC71D.lib NiOptimization12VC71D.lib NiStripify12VC71D.lib NiPNGReader12VC71D.lib NiDevImageQuantizer12VC71D.lib NiShaderToolkit12VC71D.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL;&quot;$(MAXINSTALLPATH70)\maxsdk\lib&quot;;&quot;$(MAXINSTALLPATH70)\maxsdk\cssdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH70)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH70)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH70)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH70)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH70)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH70)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH70)\ui&quot;
+REM copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH70)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Max70|Win32"
+			OutputDirectory="Release_Max70"
+			IntermediateDirectory="Release_Max70"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH70)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH70)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH70)\maxsdk\include\CS&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH70)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH70)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71.lib NiPluginToolkit12VC71.lib NiAnimation12VC71.lib NiMain12VC71.lib NiOldParticle12VC71.lib NiParticle12VC71.lib NiSystem12VC71.lib NiCollision12VC71.lib NiPortal12VC71.lib NiOptimization12VC71.lib NiStripify12VC71.lib NiPNGReader12VC71.lib NiDevImageQuantizer12VC71.lib NiShaderToolkit12VC71.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL;&quot;$(MAXINSTALLPATH70)\maxsdk\cssdk\lib&quot;;&quot;$(MAXINSTALLPATH70)\maxsdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH70)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH70)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH70)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH70)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH70)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH70)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH70)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH70)\ui&quot;
+REM copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH70)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL Max80|Win32"
+			OutputDirectory="Debug_Max80"
+			IntermediateDirectory="Debug_Max80"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH80)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH80)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH80)\maxsdk\include\CS&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH80)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH80)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71D.lib NiPluginToolkit12VC71D.lib NiAnimation12VC71D.lib NiMain12VC71D.lib NiOldParticle12VC71D.lib NiParticle12VC71D.lib NiSystem12VC71D.lib NiCollision12VC71D.lib NiPortal12VC71D.lib NiOptimization12VC71D.lib NiStripify12VC71D.lib NiPNGReader12VC71D.lib NiDevImageQuantizer12VC71D.lib NiShaderToolkit12VC71D.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL;&quot;$(MAXINSTALLPATH80)\maxsdk\lib&quot;;&quot;$(MAXINSTALLPATH80)\maxsdk\cssdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH80)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH80)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH80)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH80)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH80)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH80)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH80)\ui&quot;
+REM copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH80)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL Max80|Win32"
+			OutputDirectory="Release_Max80"
+			IntermediateDirectory="Release_Max80"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories=".\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(MAXINSTALLPATH80)\maxsdk\include\MaxScrpt&quot;;&quot;$(MAXINSTALLPATH80)\maxsdk\include&quot;;&quot;$(MAXINSTALLPATH80)\maxsdk\include\CS&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;QUICKSAVE;MI_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIPARTICLE_IMPORT;NIOLDPARTICLE_IMPORT;NIOPTIMIZATION_IMPORT;NISTRIPIFY_IMPORT;NIANIMATION_IMPORT;NICOLLISION_IMPORT;NIPORTAL_IMPORT;NIDEVIMAGEQUANTIZER_IMPORT;NIPNGREADER_IMPORT;NISHADERTOOLKIT_IMPORT"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="MaxImmerse.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"
+				CommandLine="copy &quot;$(TargetPath)&quot; &quot;$(MAXINSTALLPATH80)\plugins\$(TargetFileName)&quot;
+"
+				Outputs="&quot;$(MAXINSTALLPATH80)\plugins\$(TargetFileName)&quot;"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiStandardSharedData12VC71.lib NiPluginToolkit12VC71.lib NiAnimation12VC71.lib NiMain12VC71.lib NiOldParticle12VC71.lib NiParticle12VC71.lib NiSystem12VC71.lib NiCollision12VC71.lib NiPortal12VC71.lib NiOptimization12VC71.lib NiStripify12VC71.lib NiPNGReader12VC71.lib NiDevImageQuantizer12VC71.lib NiShaderToolkit12VC71.lib bmm.lib core.lib geom.lib gup.lib maxscrpt.lib maxutil.lib mesh.lib paramblk2.lib particle.lib comctl32.lib winmm.lib Glu32.lib OpenGL32.lib poly.lib MNMath.lib"
+				OutputFile="$(OutDir)\GamebryoMaxPlugin.dlu"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL;&quot;$(MAXINSTALLPATH80)\maxsdk\cssdk\lib&quot;;&quot;$(MAXINSTALLPATH80)\maxsdk\lib&quot;"
+				ModuleDefinitionFile="..\..\MiDLL.def"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse&quot; mkdir &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse&quot;
+copy &quot;$(ProjectDir)\..\..\Data\*.*&quot; &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse&quot;
+if not exist &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse\Scripts&quot; mkdir &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse\Scripts&quot;
+copy &quot;$(ProjectDir)\..\..\Scripts\*.*&quot; &quot;$(MAXINSTALLPATH80)\plugins\MaxImmerse\Scripts&quot;
+if not exist &quot;$(MAXINSTALLPATH80)\scripts\Gamebryo&quot; mkdir &quot;$(MAXINSTALLPATH80)\scripts\Gamebryo&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Helper\*.*&quot; &quot;$(MAXINSTALLPATH80)\scripts\Gamebryo
+copy &quot;$(ProjectDir)\..\..\MaxScripts-Startup\*.*&quot; &quot;$(MAXINSTALLPATH80)\scripts\startup
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Src\*.*&quot; &quot;$(MAXINSTALLPATH80)\ui\macroscripts&quot;
+copy &quot;$(ProjectDir)\..\..\MaxScripts-MacroScript Images\*.*&quot; &quot;$(MAXINSTALLPATH80)\ui\Icons&quot;
+copy &quot;$(ProjectDir)\..\..\Toolbar Definition\*.*&quot; &quot;$(MAXINSTALLPATH80)\ui&quot;
+REM copy &quot;$(ProjectDir)\..\..\IRadiosityMesh\*.gup&quot; &quot;$(MAXINSTALLPATH80)\plugins&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include"
+				ResourceOutputFileName="$(IntDir)/MiResource.res"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\MaxImmerse.cpp">
+				<FileConfiguration
+					Name="Debug DLL Max51 CS4|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DLL Max51 CS4|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL Max60|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DLL Max60|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL Max70|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DLL Max70|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL Max80|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DLL Max80|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\..\MiDll.cpp">
+			</File>
+			<File
+				RelativePath="..\..\MiExportPlugin.cpp">
+			</File>
+			<Filter
+				Name="NiMAXShader - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\NiMAXShader.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXShaderCustAttrib.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXShaderDialog.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXShaderEval.cpp">
+				</File>
+			</Filter>
+			<Filter
+				Name="Converter - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\NiMAXAnimationConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXCameraConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXCustAttribConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXDynamicEffectConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXGeomConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXHierConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXLightConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXLODConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXMaterialConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXMeshConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXMorphConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXOldPSysConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXPSysConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXTextureConverter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXUV.cpp">
+				</File>
+			</Filter>
+			<Filter
+				Name="Viewer - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\MiViewerPlugin.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiViewerUI.cpp">
+				</File>
+			</Filter>
+			<Filter
+				Name="DialogUI - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\MiDlgProcAbout.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiDlgProcInteraction.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiDlgProcRegister.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiDlgProcRender.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiViewerLoaderDialog.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiErrorPromptDialog.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXExportSettingsDialog.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXPerTextureDialog.cpp">
+				</File>
+			</Filter>
+			<Filter
+				Name="Utility - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\MaxImmerse422Conversion.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiUtils.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXExporter.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXOptions.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXOptionsMaxScript.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXScriptUtils.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiUtils.cpp">
+				</File>
+				<Filter
+					Name="NiNBTCalculation - Source"
+					Filter="">
+					<File
+						RelativePath="..\..\NiNBTGeneration\NiNBTCalculation.cpp">
+						<FileConfiguration
+							Name="Debug DLL Max51 CS4|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max51 CS4|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Debug DLL Max60|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max60|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Debug DLL Max70|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max70|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Debug DLL Max80|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max80|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+					</File>
+					<File
+						RelativePath="..\..\NiNBTGeneration\ATI\NmFileIO.cpp">
+						<FileConfiguration
+							Name="Debug DLL Max51 CS4|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max51 CS4|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Debug DLL Max60|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max60|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Debug DLL Max70|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max70|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Debug DLL Max80|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+						<FileConfiguration
+							Name="Release DLL Max80|Win32">
+							<Tool
+								Name="VCCLCompilerTool"
+								UsePrecompiledHeader="0"/>
+						</FileConfiguration>
+					</File>
+				</Filter>
+			</Filter>
+			<Filter
+				Name="Deprecated - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\MiViewportConfigurableUIMap.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiViewportPlugin.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiViewportTimeListener.cpp">
+				</File>
+				<File
+					RelativePath="..\..\MiViewWindow.cpp">
+				</File>
+			</Filter>
+			<Filter
+				Name="NiMAXPlatformMaterial - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\NiMAXPlatformMaterial.cpp">
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="ctl3d.h">
+			</File>
+			<File
+				RelativePath="..\..\MaxImmerse.h">
+			</File>
+			<File
+				RelativePath="..\..\MiExportPlugin.h">
+			</File>
+			<Filter
+				Name="NiMAXShader - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\NiMAXShader.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXShaderClassDesc.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXShaderDialog.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="Converter - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\KTXikslaveclipobject.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAX40ExtraTypes.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAX50ExtraTypes.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAX60ExtraTypes.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAX70ExtraTypes.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAX80ExtraTypes.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXAnimationConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXCameraConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXCustAttribConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXDynamicEffectConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXGeomConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXHierConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXLightConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXLODConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXMaterialConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXMeshConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXMorphConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXOldPSysConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXPSysConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXTextureConverter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXUV.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="Viewer - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\MiViewerPlugin.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="Dialog UI - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\MiDlgProcAbout.h">
+				</File>
+				<File
+					RelativePath="..\..\MiDlgProcInteraction.h">
+				</File>
+				<File
+					RelativePath="..\..\MiDlgProcRegister.h">
+				</File>
+				<File
+					RelativePath="..\..\MiDlgProcRender.h">
+				</File>
+				<File
+					RelativePath="..\..\MiViewerLoaderDialog.h">
+				</File>
+				<File
+					RelativePath="..\..\NiErrorPromptDialog.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXExportSettingsDialog.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXPerTextureDialog.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="Utility - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\MaxImmerse422Conversion.h">
+				</File>
+				<File
+					RelativePath="..\..\MiLibTypes.h">
+				</File>
+				<File
+					RelativePath="..\..\MiUtils.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAX.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXExporter.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXOptions.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXScriptUtils.h">
+				</File>
+				<File
+					RelativePath="..\..\NiSceneGraphOptimizationDefines.h">
+				</File>
+				<File
+					RelativePath="..\..\NiStripifyDLLDefines.h">
+				</File>
+				<File
+					RelativePath="..\..\NiTHash.h">
+				</File>
+				<File
+					RelativePath="..\..\NiUtils.h">
+				</File>
+				<Filter
+					Name="NiNBTCalculation - Headers"
+					Filter="">
+					<File
+						RelativePath="..\..\NiNBTGeneration\NiNBTCalculation.h">
+					</File>
+					<File
+						RelativePath="..\..\NiNBTGeneration\ATI\NmFileIO.h">
+					</File>
+				</Filter>
+			</Filter>
+			<Filter
+				Name="Deprecated - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\MiViewportConfigurableUIMap.h">
+				</File>
+				<File
+					RelativePath="..\..\MiViewportPlugin.h">
+				</File>
+				<File
+					RelativePath="..\..\MiViewportTimeListener.h">
+				</File>
+				<File
+					RelativePath="..\..\MiViewWindow.h">
+				</File>
+			</Filter>
+			<Filter
+				Name="NiMAXPlatformMaterial - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\NiMAXPlatformMaterial.h">
+				</File>
+				<File
+					RelativePath="..\..\NiMAXPlatformMaterialClassDesc.h">
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl"
+			ParseFiles="FALSE">
+			<File
+				RelativePath="..\..\NiMAXAnimationConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXGeomConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXHierConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXMaterialConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXMeshConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXPlatformMaterial.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXPlatformMaterialClassDesc.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXShader.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXShaderClassDesc.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXShaderDialog.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXTextureConverter.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiMAXUV.inl">
+			</File>
+		</Filter>
+		<Filter
+			Name="Resource Files"
+			Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe">
+			<File
+				RelativePath="..\..\bitmap1.bmp">
+			</File>
+			<File
+				RelativePath="..\..\MiDll.def">
+			</File>
+			<File
+				RelativePath="..\..\MiResource.h">
+			</File>
+			<File
+				RelativePath="..\..\MiResource.rc">
+			</File>
+			<Filter
+				Name="User Interface Maps"
+				Filter="">
+				<File
+					RelativePath="..\..\Data\InputMap.uim">
+				</File>
+				<File
+					RelativePath="..\..\Data\MAXShooter.uim">
+				</File>
+			</Filter>
+			<Filter
+				Name="Art Assets"
+				Filter="">
+				<File
+					RelativePath="..\..\Data\asciilarge.tga">
+				</File>
+				<File
+					RelativePath="..\..\Data\asciismall.tga">
+				</File>
+				<File
+					RelativePath="..\..\Data\asciitiny.tga">
+				</File>
+				<File
+					RelativePath="..\..\Data\ndl.tga">
+				</File>
+				<File
+					RelativePath="..\..\Data\update00.tga">
+				</File>
+				<File
+					RelativePath="..\..\Data\update01.tga">
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="Plugin Scripts"
+			Filter="script">
+			<File
+				RelativePath="..\..\Scripts\Default DX Viewer Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default Export Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default KFMViewer Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default NGC Viewer Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default Process Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default PS2 Viewer Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default SceneImmerse Viewer Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Default Xbox Viewer Script.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Multiple KF Export with NIF.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Multiple KF Export without NIF.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Single KF Export with NIF.script">
+			</File>
+			<File
+				RelativePath="..\..\Scripts\Single KF Export without NIF.script">
+			</File>
+		</Filter>
+		<Filter
+			Name="MAXScripts"
+			Filter="ms">
+			<Filter
+				Name="Startup"
+				Filter="">
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoAnimationManager.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoBoneLODUtility.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoCollisionRename.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoLODUtility.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoMultiNifAttributeConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoParticleConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoPrecacheAttributeConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoSwitchNodeUtility.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoTexmapAttributeConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Startup\GamebryoUtilsv20.ms">
+				</File>
+			</Filter>
+			<Filter
+				Name="Helper"
+				Filter="">
+				<File
+					RelativePath="..\..\MaxScripts-Helper\AnimationHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\BillboardHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\BoneLODHelper.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\ClearOldCustomAttributes.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\CollisionRenaming.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\ConvertCAHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\GamebryoTestingUtils.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\LODHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\MipMapCustAttribs.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\MultiNifAttributeConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\MultiNifExportCustAttribs.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\NIF Export.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\NiOptimizationHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\NiShaderHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\NiShaderPostOpenCallback.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\ParticleConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\ParticleSystemCA.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\PrecacheGeomAttributeConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\PrecacheGeometryCA.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\SwitchNodeHelpers.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\TexMapAttributeConversion.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\TextureExportCustAttribs.ms">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-Helper\ZBufferHelpers.ms">
+				</File>
+			</Filter>
+			<Filter
+				Name="MacroScripts"
+				Filter="">
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-AnimationHelpers.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-Billboard.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-BoneLOD.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-DoExportSettingsDialog.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-DoINIFileUserPropDialog.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-DoRootNodeUserPropDialog.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-Export.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-LODHelpers.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-MultiNifExportAdd.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-NiOptimization.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-PrecacheToggle.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-Quicksave.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-SwitchNodeHelpers.mcr">
+				</File>
+				<File
+					RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-Zbuffer.mcr">
+				</File>
+				<Filter
+					Name="Materials"
+					Filter="">
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-GameCubeMaterials.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-PCMaterials.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-PS2Materials.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-TextureExportAdd.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-TextureExportAddAll.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-TextureExportRemoveAll.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-XBoxMaterials.mcr">
+					</File>
+				</Filter>
+				<Filter
+					Name="Viewers"
+					Filter="">
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-AutoPreview.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-GameCubePreview.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-KFMPreview.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-PS2Preview.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-ScenePreview.mcr">
+					</File>
+					<File
+						RelativePath="..\..\MaxScripts-MacroScript Src\Gamebryo-XBoxPreview.mcr">
+					</File>
+				</Filter>
+			</Filter>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

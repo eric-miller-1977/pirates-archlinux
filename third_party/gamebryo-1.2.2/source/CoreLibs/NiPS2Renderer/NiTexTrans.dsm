@@ -1,0 +1,191 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http: 
+
+.data
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.global g_kTexTransTag
+
+g_kTexTransTag:
+DMAnext *, g_kSphereMapTag
+
+;/---------------------------------------------------------------------------
+; Calculate texture coordinates by transforming vertex position.
+
+vifnop
+g_kTexTransVertMpgCode:
+mpg ((((((((((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 )  + 35 )  + 40 )  + 40 )  + 55 )  + 40 )  + 40 )  + 50 )  + 50 ) , *
+    NOP                                 LQ.xyz VF12, 3(VI04); first vert
+    NOP                                 LQI.xyzw VF01, (VI05++); matrix c0
+    NOP                                 LQI.xyzw VF02, (VI05++); c1
+    NOP                                 LQI.xyzw VF03, (VI05++); c2
+    NOP                                 LQI.xyzw VF04, (VI05++); c3
+    MULAx.xyz ACC, VF01, VF12x          LQ.xyz VF10, 6(VI04) 
+    MADDAy.xyz ACC, VF02, VF12y         IADD VI12, VI04, VI02
+    MADDAz.xyz ACC, VF03, VF12z         IADD VI12, VI12, VI02
+    MADDw.xyz VF13, VF04, VF00w         IADD VI12, VI12, VI02
+    NOP                                 IADD VI13, VI04, VI00
+
+TexTransVertLoop:
+    MULAw.xyz ACC, VF04, VF00w          IADDIU VI13, VI13, 3
+    MADDAy.xyz ACC, VF02, VF10y         LQ.xyz VF12, 6(VI13)
+    MADDAz.xyz ACC, VF03, VF10z         IBEQ VI13, VI12, TexTransVertLoopEnd
+    MADDx.xyz VF11, VF01, VF10x         SQ.xyz VF13, -2(VI13)
+    MULAw.xyz ACC, VF04, VF00w          IADDIU VI13, VI13, 3
+    MADDAy.xyz ACC, VF02, VF12y         LQ.xyz VF10, 6(VI13)
+    MADDAz.xyz ACC, VF03, VF12z         IBNE VI13, VI12, TexTransVertLoop
+    MADDx.xyz VF13, VF01, VF12x         SQ.xyz VF11, -2(VI13)
+
+TexTransVertLoopEnd:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+;/---------------------------------------------------------------------------
+; Calculate new texture coordinates by transforming existing texture
+; coordinates.
+
+vifnop
+g_kTexTransTexMpgCode:
+mpg (((((((((((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 )  + 35 )  + 40 )  + 40 )  + 55 )  + 40 )  + 40 )  + 50 )  + 50 )  + 25 ) , *
+    NOP                                 LQ.xy VF12, 1(VI04); tex 0
+    NOP                                 LQI.xyzw VF01, (VI05++); matrix c0
+    NOP                                 LQI.xyzw VF02, (VI05++); c1
+    NOP                                 LQI.xyzw VF03, (VI05++); c2
+    MULAx.xyz ACC, VF01, VF12x          LQ.xy VF10, 4(VI04); tex 1
+    MADDAy.xyz ACC, VF02, VF12y         IADD VI12, VI04, VI02
+    NOP                                 IADD VI12, VI12, VI02
+    MADDw.xyz VF13, VF03, VF00w         IADD VI12, VI12, VI02
+    NOP                                 IADD VI13, VI04, VI00
+
+TexTransTexLoop:
+    MULAw.xy ACC, VF03, VF00w           IADDIU VI13, VI13, 3
+    MADDAx.xy ACC, VF01, VF10x          LQ.xy VF12, 4(VI13)
+    NOP                                 IBEQ VI13, VI12, TexTransTexLoopEnd
+    MADDy.xy VF11, VF02, VF10y          SQ.xy VF13, -2(VI13)
+    MULAw.xy ACC, VF03, VF00w           IADDIU VI13, VI13, 3
+    MADDAx.xy ACC, VF01, VF12x          LQ.xy VF10, 4(VI13)
+    NOP                                 IBNE VI13, VI12, TexTransTexLoop
+    MADDy.xy VF13, VF02, VF12y          SQ.xy VF11, -2(VI13)
+
+TexTransTexLoopEnd:
+    NOP                                 JR VI15
+    NOP                                 NOP
+.endmpg
+
+.EndDmaData
+
+;/---------------------------------------------------------------------------
+.global g_kTexTransVertMpgCode
+.global g_kTexTransTexMpgCode

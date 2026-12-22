@@ -1,0 +1,267 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http: 
+
+.data
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.global g_kLinesTag
+
+; Have to be careful to propagate connectivity and clipping information
+; from one packet to the next. We leave the flag for the last vertex in VI05
+; when this code exits so it can be used for the first vertex in the next
+; packet. It does not matter that an uninitialized value is used for the
+; first vertex in the first packet, since the ADC bit is not used for the
+; first vertex.
+
+g_kLinesTag:
+DMAnext *, g_kClipTag
+vifnop
+g_kLinesMpgCode:
+mpg ((((((((((((((((((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 )  + 35 )  + 40 )  + 40 )  + 55 )  + 40 )  + 40 )  + 50 )  + 50 )  + 25 )  + 25 )  + 80 )  + 20 )  + 20 )  + 20 )  + 20 )  + 120 ) , *
+    ADDw.z VF27, VF00, VF00w            XITOP VI04             ; &giftag
+    ADDw.z VF17, VF00, VF00w            ILW.x VI02, 0(VI04)    ; numverts
+    NOP                                 ILW.y VI06, 0(VI00)    ; bClip
+
+    NOP                                 LQ.xyzw VF04, 4(VI00)
+    NOP                                 LQ.xyzw VF01, 1(VI00)
+    NOP                                 LQ.xyzw VF02, 2(VI00)
+    NOP                                 LQ.xyzw VF03, 3(VI00)
+
+    NOP                                 IADD VI09, VI04, VI02
+    NOP                                 IADD VI09, VI09, VI02
+    NOP                                 IBNE VI06, VI00, ClipLines
+    NOP                                 IADD VI09, VI09, VI02
+
+DoneClipLines:
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF20, 3(VI04); vert 0
+    MADDAx.xyzw ACC, VF01, VF20x        LQ.x VF05, 0(VI00)    ; colorscale 
+    MADDAy.xyzw ACC, VF02, VF20y        LQ.xy VF27, 1(VI04); tex 0
+    MADDz.xyzw VF21, VF03, VF20z        LQ.xyzw VF10, 6(VI04); vert 1
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF24, 2(VI04); color 0
+    MADDAx.xyzw ACC, VF01, VF10x        IADDIU VI08, VI04, 1
+    MADDAy.xyzw ACC, VF02, VF10y        NOP
+    MULx.xyzw VF25, VF24, VF05x         DIV Q, VF00w, VF21w 
+    NOP                                 IADDIU VI03, VI02, 0x4000
+    NOP                                 IADDIU VI03, VI03, 0x4000
+    NOP                                 ISW.x VI03, 0(VI04); set giftag EOP bit
+    NOP                                 WAITQ
+
+LinesLoop:
+    MADDz.xyzw VF11, VF03, VF10z        ISUBIU VI05, VI05, 1
+    MULq.xyz VF28, VF27, Q              MFIR.w VF23w, VI05
+    MULq.xyz VF22, VF21, Q              MTIR VI05, VF20w
+    FTOI0.xyzw VF26, VF25               LQ.xyzw VF14, 4(VI08)
+    NOP                                 LQ.xyzw VF20, 8(VI08)
+    NOP                                 DIV Q, VF00w, VF11w
+    FTOI4.xyz VF23, VF22                SQI.xyz VF28, (VI08++)
+    MULx.xyzw VF15, VF14, VF05x         SQI.xyzw VF26, (VI08++)
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xy VF17, 3(VI08)
+    MADDAx.xyzw ACC, VF01, VF20x        IBEQ VI08, VI09, LinesTail
+    MADDAy.xyzw ACC, VF02, VF20y        SQI.xyzw VF23, (VI08++)
+    MADDz.xyzw VF21, VF03, VF20z        ISUBIU VI05, VI05, 1
+    MULq.xyz VF18, VF17, Q              MFIR.w VF13w, VI05  
+    MULq.xyz VF12, VF11, Q              MTIR VI05, VF10w   
+    FTOI0.xyzw VF16, VF15               LQ.xyzw VF24, 4(VI08)
+    NOP                                 LQ.xyzw VF10, 8(VI08)
+    NOP                                 DIV Q, VF00w, VF21w
+    FTOI4.xyz VF13, VF12                SQI.xyz VF18, (VI08++)
+    MULx.xyzw VF25, VF24, VF05x         SQI.xyzw VF16, (VI08++)
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xy VF27, 3(VI08)
+    MADDAx.xyzw ACC, VF01, VF10x        IBNE VI08, VI09, LinesLoop
+    MADDAy.xyzw ACC, VF02, VF10y        SQI.xyzw VF13, (VI08++)
+
+LinesTail:
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI04
+    NOP[E]                              NOP
+    NOP                                 NOP
+
+ClipLines:
+
+; If a vertex is not inside the frustum, set its flag (in the w component of
+; the vertex) and the flag of the previous vertex to 0. Vertex 0 must be
+; handled differently. If vertex 0 is outside the frustum, we set its flag to
+; 0 and set VI05 to 0, since VI05 indicates the flag for the last vertex
+; in the previous packet.
+
+; Matrix that is initially loaded into VF05-VF08 is set up so that fast
+; tests against the view frustum can be done with the CLIP instruction.
+; Multiply in inverse guard ratios so that a fast test against the guard
+; frustum can be done with the CLIP instruction.
+
+    NOP                                 LQ.zw VF09, 9(VI00); (-,-,1/gx,1/gy)
+    NOP                                 LQ.xyzw VF08, 8(VI00); col3
+    NOP                                 LQ.xyzw VF05, 5(VI00); col0
+    ADDz.x VF09, VF00, VF09z            LQ.xyzw VF06, 6(VI00); col1
+    ADDw.y VF09, VF00, VF09w            LQ.xyzw VF07, 7(VI00); col2
+
+    MUL.xy VF08, VF08, VF09             LQ.xyz VF11, 3(VI04); vert 0
+    MUL.xy VF05, VF05, VF09             IADDIU VI08, VI04, 6
+    MUL.xy VF06, VF06, VF09             LQ.xyz VF21, 0(VI08); vert 1
+    MUL.xy VF07, VF07, VF09             NOP
+
+    MULAw.xyzw ACC, VF08, VF00w         LQ.xyz VF10, 3(VI08) ; vert 2
+    MADDAx.xyzw ACC, VF05, VF11x        NOP
+    MADDAy.xyzw ACC, VF06, VF11y        LQ.xyz VF20, 6(VI08) ; vert 3
+    MADDz.xyzw VF11, VF07, VF11z        NOP
+    MULAw.xyzw ACC, VF08, VF00w         NOP
+    MADDAx.xyzw ACC, VF05, VF21x        NOP
+    MADDAy.xyzw ACC, VF06, VF21y        NOP
+    CLIPw.xyz VF11, VF11w               NOP
+    MADDz.xyzw VF21, VF07, VF21z        NOP
+    MULAw.xyzw ACC, VF08, VF00w         NOP
+    MADDAx.xyzw ACC, VF05, VF10x        NOP
+
+    MADDAy.xyzw ACC, VF06, VF10y        FCAND VI01, 0x3f
+    MADDz.xyzw VF11, VF07, VF10z        IBEQ VI01, VI00, NoClipVert0
+    CLIPw.xyz VF21, VF21w               NOP
+
+    NOP                                 IADD VI05, VI05, VI00
+    NOP                                 ISW.w VI00, -3(VI08)
+NoClipVert0:
+
+    MULAw.xyzw ACC, VF08, VF00w         NOP
+    ; need some NOPs to make sure at least 3 cycles elapse between most
+    ; recent CLIP instruction and the next FCAND instruction
+    NOP                                 NOP
+    NOP                                 NOP
+
+ClipLinesLoop:
+    MADDAx.xyzw ACC, VF05, VF20x        FCAND VI01, 0x3f
+    MADDAy.xyzw ACC, VF06, VF20y        IBEQ VI01, VI00, NoClipVert1
+    CLIPw.xyz VF11, VF11w               LQ.xyz VF10, 9(VI08)
+    NOP                                 ISW.w VI00, 0(VI08)
+    NOP                                 ISW.w VI00, -3(VI08)
+NoClipVert1:
+    MADDz.xyzw VF21, VF07, VF20z        IBEQ VI08, VI09, DoneClipLines
+    MULAw.xyzw ACC, VF08, VF00w         IADDIU VI08, VI08, 3
+
+    MADDAx.xyzw ACC, VF05, VF10x        FCAND VI01, 0x3f
+    MADDAy.xyzw ACC, VF06, VF10y        IBEQ VI01, VI00, NoClipVert2
+    CLIPw.xyz VF21, VF21w               LQ.xyz VF20, 9(VI08)
+    NOP                                 ISW.w VI00, 0(VI08)
+    NOP                                 ISW.w VI00, -3(VI08)
+NoClipVert2:
+    MADDz.xyzw VF11, VF07, VF10z        IBNE VI08, VI09, ClipLinesLoop
+    MULAw.xyzw ACC, VF08, VF00w         IADDIU VI08, VI08, 3
+
+    NOP                                 B DoneClipLines
+    NOP                                 NOP
+.endmpg
+.EndDmaData
+
+;/---------------------------------------------------------------------------
+.global g_kLinesMpgCode

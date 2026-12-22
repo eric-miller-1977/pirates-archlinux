@@ -1,0 +1,99 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiApplication", "..\..\..\AppFrameworks\NiApplication\Win32\VC71\NiApplication.vcproj", "{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiFont", "..\..\..\AppFrameworks\UtilityLibs\NiFont\Win32\VC71\NiFont.vcproj", "{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiInput", "..\..\..\AppFrameworks\UtilityLibs\NiInput\Win32\VC71\NiInput.vcproj", "{2890EBD6-1C31-4366-B639-B3AE1F43FB99}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiCursor", "..\..\..\AppFrameworks\UtilityLibs\NiCursor\Win32\VC71\NiCursor.vcproj", "{4AF0A606-1615-4AED-820C-1B46EF2EC19C}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Debug DLL = Debug DLL
+		Debug NiMemory = Debug NiMemory
+		Release = Release
+		Release DLL = Release DLL
+		Release NiMemory = Release NiMemory
+		Release NiProfile = Release NiProfile
+		VTune = VTune
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Debug.ActiveCfg = Debug|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Debug.Build.0 = Debug|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Debug DLL.Build.0 = Debug DLL|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Debug NiMemory.ActiveCfg = Debug NiMemory|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Debug NiMemory.Build.0 = Debug NiMemory|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release.ActiveCfg = Release|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release.Build.0 = Release|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release DLL.ActiveCfg = Release DLL|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release DLL.Build.0 = Release DLL|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release NiMemory.ActiveCfg = Release NiMemory|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release NiMemory.Build.0 = Release NiMemory|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release NiProfile.ActiveCfg = Release NiProfile|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.Release NiProfile.Build.0 = Release NiProfile|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.VTune.ActiveCfg = VTune|Win32
+		{3ED9ED6D-E8D4-4D2B-BE17-6AF31C947650}.VTune.Build.0 = VTune|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Debug.ActiveCfg = Debug|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Debug.Build.0 = Debug|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Debug DLL.Build.0 = Debug DLL|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Debug NiMemory.ActiveCfg = Debug NiMemory|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Debug NiMemory.Build.0 = Debug NiMemory|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release.ActiveCfg = Release|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release.Build.0 = Release|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release DLL.ActiveCfg = Release DLL|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release DLL.Build.0 = Release DLL|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release NiMemory.ActiveCfg = Release NiMemory|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release NiMemory.Build.0 = Release NiMemory|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release NiProfile.ActiveCfg = Release NiProfile|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.Release NiProfile.Build.0 = Release NiProfile|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.VTune.ActiveCfg = VTune|Win32
+		{C0C771B2-BC38-4A49-86DA-8E6987FC3B34}.VTune.Build.0 = VTune|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Debug.ActiveCfg = Debug|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Debug.Build.0 = Debug|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Debug DLL.Build.0 = Debug DLL|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Debug NiMemory.ActiveCfg = Debug NiMemory|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Debug NiMemory.Build.0 = Debug NiMemory|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release.ActiveCfg = Release|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release.Build.0 = Release|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release DLL.ActiveCfg = Release DLL|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release DLL.Build.0 = Release DLL|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release NiMemory.ActiveCfg = Release NiMemory|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release NiMemory.Build.0 = Release NiMemory|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release NiProfile.ActiveCfg = Release NiProfile|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.Release NiProfile.Build.0 = Release NiProfile|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.VTune.ActiveCfg = VTune|Win32
+		{2890EBD6-1C31-4366-B639-B3AE1F43FB99}.VTune.Build.0 = VTune|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Debug.ActiveCfg = Debug|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Debug.Build.0 = Debug|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Debug DLL.Build.0 = Debug DLL|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Debug NiMemory.ActiveCfg = Debug NiMemory|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Debug NiMemory.Build.0 = Debug NiMemory|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release.ActiveCfg = Release|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release.Build.0 = Release|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release DLL.ActiveCfg = Release DLL|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release DLL.Build.0 = Release DLL|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release NiMemory.ActiveCfg = Release NiMemory|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release NiMemory.Build.0 = Release NiMemory|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release NiProfile.ActiveCfg = Release NiProfile|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.Release NiProfile.Build.0 = Release NiProfile|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.VTune.ActiveCfg = VTune|Win32
+		{4AF0A606-1615-4AED-820C-1B46EF2EC19C}.VTune.Build.0 = VTune|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,277 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http: 
+
+.global g_kSkinTag
+.global g_pkPatchSkinTags
+.global g_kSkinVertMpgCode
+.global g_kSkinVertNormMpgCode
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.data
+g_kSkinTag:
+DMAnext *, g_kUncompressTag
+vifnop
+g_kSkinVertMpgCode:
+mpg ((((((((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 )  + 35 )  + 40 )  + 40 )  + 55 )  + 40 )  + 40 ) , *
+    NOP                                 IADD VI13, VI00, VI00; loop count
+    NOP                                 IADDIU VI14, VI04, 3; &load vert addr
+    NOP                                 IADD VI12, VI06, VI02; &weight
+    NOP                                 LQ.xyz VF21, 0(VI14)
+    NOP                                 XTOP VI01
+
+    NOP                                 LQ.xyzw VF01, 0(VI01)
+    NOP                                 LQ.xyzw VF02, 1(VI01)
+    NOP                                 LQ.xyzw VF03, 2(VI01)
+    NOP                                 LQ.xyzw VF04, 3(VI01)
+
+    NOP                                 LQ.xyzw VF05, 4(VI01)
+    NOP                                 LQ.xyzw VF06, 5(VI01)
+    NOP                                 LQ.xyzw VF07, 6(VI01)
+    MULAw.xyz ACC, VF04, VF00w          LQ.xyzw VF08, 7(VI01)
+
+    MADDAx.xyz ACC, VF01, VF21x         LQ.xyzw VF09, 8(VI01)
+    MADDAy.xyz ACC, VF02, VF21y         LQ.xyzw VF10, 9(VI01)
+    MADDz.xyz VF17, VF03, VF21z         LQ.xyzw VF11, 10(VI01)
+    NOP                                 LQ.xyzw VF12, 11(VI01)
+
+    NOP                                 LQ.xyzw VF13, 12(VI01)
+    NOP                                 LQ.xyzw VF14, 13(VI01)
+    NOP                                 LQ.xyzw VF15, 14(VI01)
+    NOP                                 LQ.xyzw VF16, 15(VI01)
+
+SkinVertLoop:
+    MULAw.xyz ACC, VF08, VF00w          IADDIU VI13, VI13, 1
+    MADDAx.xyz ACC, VF05, VF21x         NOP
+    MADDAy.xyz ACC, VF06, VF21y         NOP
+    MADDz.xyz VF18, VF07, VF21z         NOP
+    MULAw.xyz ACC, VF12, VF00w          NOP
+    MADDAx.xyz ACC, VF09, VF21x         NOP
+    MADDAy.xyz ACC, VF10, VF21y         NOP
+    MADDz.xyz VF19, VF11, VF21z         NOP
+    MULAw.xyz ACC, VF16, VF00w          LQI.xyzw VF22, (VI12++)
+    MADDAx.xyz ACC, VF13, VF21x         NOP
+    MADDAy.xyz ACC, VF14, VF21y         NOP
+    MADDz.xyz VF20, VF15, VF21z         IADD VI11, VI14, VI00
+    MULAx.xyz ACC, VF17, VF22x          IADDIU VI14, VI14, 3
+    MADDAy.xyz ACC, VF18, VF22y         LQ.xyz VF21, 0(VI14)
+    MADDAz.xyz ACC, VF19, VF22z         NOP
+    MADDw.xyz VF23, VF20, VF22w         NOP
+    MULAw.xyz ACC, VF04, VF00w          NOP
+    MADDAx.xyz ACC, VF01, VF21x         NOP
+    MADDAy.xyz ACC, VF02, VF21y         IBNE VI13, VI02, SkinVertLoop
+    MADDz.xyz VF17, VF03, VF21z         SQ.xyz VF23, 0(VI11)
+
+    NOP                                 JR VI15
+    NOP                                 IADDIU VI05, VI05, 32
+.endmpg
+
+vifnop
+g_kSkinVertNormMpgCode:
+mpg (((((((((((((((((0  + 22 )  + 20 )  + 20 )  + 70 )  + 40 )  + 50 )  + 75 )  + 85 )  + 85 )  + 35 )  + 35 )  + 40 )  + 40 )  + 55 )  + 40 )  + 40 )  + 50 ) , *
+    NOP                                 XTOP VI01
+
+    NOP                                 LQ.xyz VF21, 3(VI04)
+
+    NOP                                 LQ.xyzw VF01, 0(VI01)
+    NOP                                 LQ.xyzw VF02, 1(VI01)
+    NOP                                 LQ.xyzw VF03, 2(VI01)
+    NOP                                 LQ.xyzw VF04, 3(VI01)
+
+    NOP                                 LQ.xyzw VF05, 4(VI01)
+    NOP                                 LQ.xyzw VF06, 5(VI01)
+    NOP                                 LQ.xyzw VF07, 6(VI01)
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF08, 7(VI01)
+
+    MADDAx.xyzw ACC, VF01, VF21x        LQ.xyzw VF09, 8(VI01)
+    MADDAy.xyzw ACC, VF02, VF21y        LQ.xyzw VF10, 9(VI01)
+    MADDz.xyzw VF17, VF03, VF21z        LQ.xyzw VF11, 10(VI01)
+    NOP                                 LQ.xyzw VF12, 11(VI01)
+
+    NOP                                 LQ.xyzw VF13, 12(VI01)
+    NOP                                 LQ.xyzw VF14, 13(VI01)
+    NOP                                 LQ.xyzw VF15, 14(VI01)
+    NOP                                 LQ.xyzw VF16, 15(VI01)
+
+loadindex0:
+    NOP                                 ILW.x VI09, 0(VI07)
+
+    NOP                                 IADD VI12, VI06, VI02; &weight
+    NOP                                 IADDIU VI14, VI04, 3; &vert
+    NOP                                 IADD VI13, VI00, VI00; loop count
+    NOP                                 IADDIU VI08, VI07, 0; &normal
+
+SkinVertNormLoop:
+    MULAw.xyz ACC, VF08, VF00w          NOP
+    MADDAx.xyz ACC, VF05, VF21x         IADDIU VI03, VI00, 15
+    MADDAy.xyz ACC, VF06, VF21y         IAND VI09, VI09, VI03
+    MADDz.xyz VF18, VF07, VF21z         IADD VI09, VI09, VI01
+
+    MULAw.xyz ACC, VF12, VF00w          LQ.xyzw VF25, 0(VI09)
+    MADDAx.xyz ACC, VF09, VF21x         NOP
+    MADDAy.xyz ACC, VF10, VF21y         LQ.xyzw VF26, 1(VI09)
+    MADDz.xyz VF19, VF11, VF21z         NOP
+
+    MULAw.xyz ACC, VF16, VF00w          LQI.xyzw VF22, (VI12++); weight
+    MADDAx.xyz ACC, VF13, VF21x         NOP
+    MADDAy.xyz ACC, VF14, VF21y         LQ.xyzw VF27, 2(VI09)
+    MADDz.xyz VF20, VF15, VF21z         NOP
+
+    MULAx.xyz ACC, VF17, VF22x          LQ.xyz VF24, 0(VI08); normal
+    MADDAy.xyz ACC, VF18, VF22y         NOP
+    MADDAz.xyz ACC, VF19, VF22z         NOP
+    MADDw.xyz VF23, VF20, VF22w         IADDIU VI14, VI14, 3
+
+    MULAx.xyz ACC, VF25, VF24x          LQ.xyz VF21, 0(VI14)
+    MADDAy.xyz ACC, VF26, VF24y         NOP
+loadindex1:
+    MADDz.xyz VF30, VF27, VF24z         ILW.x VI09, 1(VI08)
+
+    MULAw.xyz ACC, VF04, VF00w          IADDIU VI13, VI13, 1
+    MADDAx.xyz ACC, VF01, VF21x         SQ.xyz VF23, -3(VI14)
+    MADDAy.xyz ACC, VF02, VF21y         IBNE VI13, VI02, SkinVertNormLoop
+    MADDz.xyz VF17, VF03, VF21z         SQI.xyz VF30, (VI08++)
+
+    NOP                                 JR VI15
+    NOP                                 IADDIU VI05, VI05, 32
+.endmpg
+
+.EndDmaData
+
+;-----------------------------------------------------------------------------
+SkinNonCompressedNormalTag:
+DMAnext *, 0
+mpg loadindex0 / 1, *
+    NOP                                 ILW.x VI09, 0(VI07)
+.endmpg
+
+mpg loadindex1 / 1, *
+    MADDz.xyz VF30, VF27, VF24z         ILW.x VI09, 1(VI08)
+.endmpg
+.EndDmaData
+
+;-----------------------------------------------------------------------------
+SkinCompressedNormalTag:
+DMAnext *, 0
+mpg loadindex0 / 1, *
+    NOP                                 ILW.w VI09, 0(VI07)
+.endmpg
+
+mpg loadindex1 / 1, *
+    MADDz.xyz VF30, VF27, VF24z         ILW.w VI09, 1(VI08)
+.endmpg
+.EndDmaData
+
+g_pkPatchSkinTags:
+.int SkinNonCompressedNormalTag
+.int SkinCompressedNormalTag

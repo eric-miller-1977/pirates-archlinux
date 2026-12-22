@@ -1,0 +1,349 @@
+;/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+;/
+;/ This software is supplied under the terms of a license agreement or
+;/ nondisclosure agreement with Numerical Design Limited and may not 
+;/ be copied or disclosed except in accordance with the terms of that 
+;/ agreement.
+;/
+;/      Copyright (c) 1996-2005 Numerical Design Limited.
+;/      All Rights Reserved.
+;/
+;/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+;/ http://www.ndl.com
+
+.data
+
+#include "NiPS2Dvpasm.h"
+
+.global g_kProjectTag
+
+.global g_kProject3MpgCode
+.global g_kProject2MpgCode
+.global g_kProject3FogMpgCode
+.global g_kProject3DynTexMpgCode
+.global g_kProject3TexVertMpgCode
+
+.global g_kProjScale128Tag
+.global g_kProjScale255Tag
+
+g_kProjectTag:
+DMAnext *, g_kTexTransTag
+
+;/----------------------------------------------------------------------------
+vifnop
+g_kProject3TexVertMpgCode:
+mpg PROJECT3TEXVERT_ADDR, *
+    ADDw.z VF25, VF00, VF00w            LQ.xyzw VF04, 3(VI05);
+    ADDw.z VF15, VF00, VF00w            LQ.xyzw VF23, 3(VI04); vert0
+    NOP                                 LQ.xyzw VF01, 0(VI05)
+    NOP                                 LQ.xyzw VF02, 1(VI05)
+    NOP                                 LQ.xyzw VF03, 2(VI05)
+    MULAw.xyzw ACC, VF04, VF00w         IADD VI09, VI04, VI02
+    MADDAx.xyzw ACC, VF01, VF23x        LQ.xyzw VF10, 6(VI04); vert1
+    MADDAy.xyzw ACC, VF02, VF23y        IADD VI09, VI09, VI02
+    MADDz.xyzw VF21, VF03, VF23z        LQ.xyzw VF20, 9(VI04); vert2
+    MULAw.xyzw ACC, VF04, VF00w         IADD VI09, VI09, VI02
+    MADDAx.xyzw ACC, VF01, VF10x        IADD VI08, VI04, VI00
+    MADDAy.xyzw ACC, VF02, VF10y        LQ.xy VF25, 1(VI04); tex0
+    MADDz.xyzw VF11, VF03, VF10z        DIV Q, VF00w, VF21w
+    MULAw.xyzw ACC, VF04, VF00w         IADDIU VI03, VI02, 0x4000
+    NOP                                 IADDIU VI03, VI03, 0x4000
+    NOP                                 ISW.x VI03, 0(VI04)
+    MULq.xyz VF22, VF21, Q              WAITQ
+                                        
+Project3TexVertLoop:
+    MADDAx.xyzw ACC, VF01, VF20x        DIV Q, VF00w, VF11w
+    MULq.xyz VF26, VF25, Q              LQ.xy VF15, 4(VI08)
+    MADDAy.xyzw ACC, VF02, VF20y        MOVE.w VF13, VF10
+    FTOI4.xyz VF23, VF22                LQ.xyzw VF10, 12(VI08)
+    MADDz.xyzw VF21, VF03, VF20z        IADDIU VI08, VI08, 3
+    NOP                                 SQ.xyz VF26, -2(VI08)
+    MULAw.xyzw ACC, VF04, VF00w         IBEQ VI09, VI08, Project3TexVertTail
+    MULq.xyz VF12, VF11, Q              SQ.xyzw VF23, 0(VI08)
+    MADDAx.xyzw ACC, VF01, VF10x        DIV Q, VF00w, VF21w
+    MULq.xyz VF16, VF15, Q              LQ.xy VF25, 4(VI08)
+    MADDAy.xyzw ACC, VF02, VF10y        MOVE.w VF23, VF20
+    FTOI4.xyz VF13, VF12                LQ.xyzw VF20, 12(VI08)
+    MADDz.xyzw VF11, VF03, VF10z        IADDIU VI08, VI08, 3
+    NOP                                 SQ.xyz VF16, -2(VI08)
+    MULAw.xyzw ACC, VF04, VF00w         IBNE VI09, VI08, Project3TexVertLoop
+    MULq.xyz VF22, VF21, Q              SQ.xyzw VF13, 0(VI08)
+
+Project3TexVertTail:
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI04
+    NOP[E]                              NOP
+    NOP                                 NOP
+.endmpg
+
+;/----------------------------------------------------------------------------
+vifnop
+g_kProject3FogMpgCode:
+mpg PROJECT3FOG_ADDR, *
+    NOP                                 LQ.xyzw VF04, 3(VI05); matrix c3
+    NOP                                 LQ.xyzw VF23, 3(VI04); 1st vert
+    ADDw.z VF18, VF00, VF00w            LQ.xyzw VF01, 0(VI05); c0
+    ADDw.z VF28, VF00, VF00w            LQ.xyzw VF02, 1(VI05); c1
+    NOP                                 LQ.xyzw VF03, 2(VI05); c2
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF10, 6(VI04); 2nd vert
+    MADDAx.xyzw ACC, VF01, VF23x        MTIR VI01, VF23w
+loadcolorscale:
+    MADDAy.xyzw ACC, VF02, VF23y        LOI 128.0
+    MADDz.xyzw VF23, VF03, VF23z        LQ.xyzw VF25, 2(VI04); 1st color
+    MULi.w VF05, VF00, I                LQ.xyw VF28, 1(VI04); 1st tex,fog
+    NOP                                 LOI 255.0; fog clamp value
+    ;NOP                                 NOP
+    MINIw.xyzw VF25, VF25, VF00w        DIV Q, VF00w, VF23w
+                                        ; VI03 = EOP|numverts
+    MINIi.w VF22, VF28, I               IADDIU VI03, VI02, 0x4000
+    MULAw.xyzw ACC, VF04, VF00w         IADDIU VI03, VI03, 0x4000
+    MADDAx.xyzw ACC, VF01, VF10x        IADDIU VI13, VI04, 1
+    MADDAy.xyzw ACC, VF02, VF10y        LQ.xyw VF18, 4(VI04); 2nd tex,fog
+    MADDz.xyzw VF11, VF03, VF10z        LQ.xyzw VF14, 5(VI04); 2nd color
+    MAXx.w VF23, VF22, VF00x            IADD VI14, VI04, VI02
+    MULq.xyz VF23, VF23, Q              IADD VI14, VI14, VI02
+    MULq.xyz VF29, VF28, Q              IADD VI14, VI14, VI02
+    ;NOP                                 NOP
+    ;NOP                                 NOP
+                                        ; Store correct EOP|numverts in giftag.
+    FTOI4.xyzw VF23, VF23               ISW.x VI03, 0(VI04)
+    ;NOP                                NOP
+
+Project3FogLoop:
+    MULw.xyzw VF26, VF25, VF05w         DIV Q, VF00w, VF11w
+    MINIi.w VF12, VF18, I               LQ.xyzw VF20, 8(VI13)
+    MULAw.xyzw ACC, VF04, VF00w         MTIR VI02, VF23w
+    MINIw.xyzw VF15, VF14, VF00w        LQ.xyzw VF24, 7(VI13)
+    FTOI0.xyzw VF27, VF26               NOP
+    MAXx.w VF12, VF12, VF00x            SQI.xyz VF29, (VI13++)
+    MADDAx.xyzw ACC, VF01, VF20x        IOR VI09, VI02, VI01
+    MULq.xyz VF12, VF11, Q              MFIR.w VF23w, VI09
+    MADDAy.xyzw ACC, VF02, VF20y        SQI.xyzw VF27, (VI13++)
+    MADDz.xyzw VF21, VF03, VF20z        MTIR VI11, VF10w
+    MULq.xyz VF19, VF18, Q              LQ.xyw VF28, 4(VI13)
+    FTOI4.xyzw VF13, VF12               IBEQ VI14, VI13, Project3FogTail
+    NOP                                 SQI.xyzw VF23, (VI13++)
+
+    MULw.xyzw VF16, VF15, VF05w         DIV Q, VF00w, VF21w
+    MINIi.w VF22, VF28, I               LQ.xyzw VF10, 8(VI13)
+    MULAw.xyzw ACC, VF04, VF00w         MTIR VI12, VF13w
+    MINIw.xyzw VF25, VF24, VF00w        LQ.xyzw VF14, 7(VI13)
+    FTOI0.xyzw VF17, VF16               NOP
+    MAXx.w VF22, VF22, VF00x            SQI.xyz VF19, (VI13++)
+    MADDAx.xyzw ACC, VF01, VF10x        IOR VI10, VI12, VI11
+    MULq.xyz VF22, VF21, Q              MFIR.w VF13w, VI10
+    MADDAy.xyzw ACC, VF02, VF10y        SQI.xyzw VF17, (VI13++)
+    MADDz.xyzw VF11, VF03, VF10z        MTIR VI01, VF20w
+    MULq.xyz VF29, VF28, Q              LQ.xyw VF18, 4(VI13)
+    FTOI4.xyzw VF23, VF22               IBNE VI14, VI13, Project3FogLoop
+    NOP                                 SQI.xyzw VF13, (VI13++)
+
+Project3FogTail:
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI04
+    NOP[E]                              NOP
+    NOP                                 NOP
+.endmpg
+
+;/----------------------------------------------------------------------------
+vifnop
+g_kProject3DynTexMpgCode:
+mpg PROJECT3DYNTEX_ADDR, *
+    NOP                                 LQ.xyz VF20, 3(VI04); 1st vert
+    NOP                                 LQ.xyzw VF04, 3(VI05); matrix c0
+    NOP                                 LQ.xyzw VF01, 0(VI05); c1
+    NOP                                 LQ.xyzw VF02, 1(VI05); c2
+    NOP                                 LQ.xyzw VF03, 2(VI05); c3
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyz VF11, 6(VI04); 2nd vert
+    MADDAx.xyzw ACC, VF01, VF20x        IADDIU VI13, VI04, 1
+    MADDAy.xyzw ACC, VF02, VF20y        IADD VI14, VI04, VI02
+    MADDz.xyzw VF20, VF03, VF20z        IADD VI14, VI14, VI02
+    MULAw.xyzw ACC, VF04, VF00w         IADD VI14, VI14, VI02
+                                        ; VI03 = EOP|numverts
+    MADDAx.xyzw ACC, VF01, VF11x        IADDIU VI03, VI02, 0x4000
+    MADDAy.xyzw ACC, VF02, VF11y        IADDIU VI03, VI03, 0x4000
+    MADDz.xyzw VF11, VF03, VF11z        DIV Q, VF00w, VF20w
+                                        ; Store correct EOP|numverts in giftag.
+    NOP                                 ISW.x VI03, 0(VI04)
+
+    ; The only time the WAITQ in this loop causes a stall is for the
+    ; first iteration of the loop. (Because of the DIV instruction that
+    ; is started above.) If this loop is rewritten and lower instruction
+    ; slots are tight, the WAITQ can be moved outside the loop.
+
+Project3DynTexLoop:
+    NOP                                 NOP
+    MULq.xyz VF12, VF20, Q              WAITQ
+    NOP                                 LQ.xyz VF10, 8(VI13); load vert
+    NOP                                 DIV Q, VF00w, VF11w
+    MULAw.xyzw ACC, VF04, VF00w         MOVE.xyz VF20, VF11
+    FTOI4.xyz VF13, VF12                IADDIU VI13, VI13, 2; skip tex, color
+    MADDAx.xyzw ACC, VF01, VF10x        NOP
+    MADDAy.xyzw ACC, VF02, VF10y        NOP
+    NOP                                 IBNE VI14, VI13, Project3DynTexLoop
+    MADDz.xyzw VF11, VF03, VF10z        SQI.xyz VF13, (VI13++); store vert,ADC
+
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI04
+    NOP[E]                              NOP
+    NOP                                 NOP
+.endmpg
+
+;/----------------------------------------------------------------------------
+vifnop
+g_kProject3MpgCode:
+mpg PROJECT3_ADDR, *
+#if 0
+    ADDw.z VF18, VF00, VF00w            LQ.xyz VF20, 3(VI04); 1st vert
+    NOP                                 LQI.xyzw VF01, (VI05++); matrix c0
+    NOP                                 LQI.xyzw VF02, (VI05++); c1
+    NOP                                 LQI.xyzw VF03, (VI05++); c2
+    NOP                                 LQI.xyzw VF04, (VI05++); c3
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF16, 2(VI04); 1st color
+    MADDAx.xyzw ACC, VF01, VF20x        LOI 128.0
+    MADDAy.xyzw ACC, VF02, VF20y        LQ.xyz VF11, 6(VI04); 2nd vert
+    MADDz.xyzw VF20, VF03, VF20z        IADDIU VI13, VI04, 1
+    NOP                                 IADD VI14, VI04, VI02
+    MINIw.xyzw VF16, VF16, VF00         NOP
+    NOP                                 LQ.xy VF18, 1(VI04); 1st tex
+    MULAw.xyzw ACC, VF04, VF00w         DIV Q, VF00w, VF20w
+    MADDAx.xyzw ACC, VF01, VF11x        LQ.xyzw VF14, 5(VI04); 2nd color
+    MADDAy.xyzw ACC, VF02, VF11y        IADD VI14, VI14, VI02
+    MADDz.xyzw VF11, VF03, VF11z        IADD VI14, VI14, VI02
+                                        ; VI03 = EOP|numverts
+    MULi.xyzw VF16, VF16, I             IADDIU VI03, VI02, 0x4000
+    NOP                                 IADDIU VI03, VI03, 0x4000
+                                        ; Store correct EOP|numverts in giftag.
+    NOP                                 ISW.x VI03, 0(VI04)
+
+Project3Loop:
+    MULq.xyz VF19, VF18, Q              LQ.w VF13, 2(VI13); load ADC
+    MULq.xyz VF12, VF20, Q              LQ.xy VF18, 3(VI13); load tex
+    FTOI0.xyzw VF17, VF16               LQ.xyz VF10, 8(VI13); load vert
+    MINIw.xyzw VF15, VF14, VF00w        DIV Q, VF00w, VF11w
+    MULAw.xyzw ACC, VF04, VF00w         MOVE.xyz VF20, VF11
+    FTOI4.xyz VF13, VF12                SQI.xyz VF19, (VI13++); store tex
+    MADDAx.xyzw ACC, VF01, VF10x        SQI.xyzw VF17, (VI13++); store color
+    MADDAy.xyzw ACC, VF02, VF10y        LQ.xyzw VF14, 5(VI13); load color
+    MULi.xyzw VF16, VF15, I             IBNE VI14, VI13, Project3Loop
+    MADDz.xyzw VF11, VF03, VF10z        SQI.xyzw VF13, (VI13++); store vert,ADC
+#else
+    ; NB: Do not do any floating operations on the ADC value which is
+    ; loaded from the w component of each vertex. For example, do not
+    ; try to copy the value from one register to another with an ADD
+    ; instruction. The value of ADC might not be a valid float value,
+    ; so even float operations that seem like a NOP (add 0, for example)
+    ; can change it.
+
+    ADDw.z VF18, VF00, VF00w            LQ.xyz VF20, 3(VI04); 1st vert
+    NOP                                 LQ.xyzw VF04, 3(VI05); matrix c0
+    NOP                                 LQ.xyzw VF01, 0(VI05); c1
+    NOP                                 LQ.xyzw VF02, 1(VI05); c2
+    NOP                                 LQ.xyzw VF03, 2(VI05); c3
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF15, 2(VI04); 1st color
+    MADDAx.xyzw ACC, VF01, VF20x        LOI 128.0
+    MADDAy.xyzw ACC, VF02, VF20y        LQ.xyzw VF10, 6(VI04); 2nd vert
+    MADDz.xyzw VF20, VF03, VF20z        IADDIU VI13, VI04, 1
+    MINIw.xyzw VF15, VF15, VF00w        IADD VI14, VI04, VI02
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xy VF18, 1(VI04); 1st tex
+    MADDAx.xyzw ACC, VF01, VF10x        IADD VI14, VI14, VI02
+    MADDAy.xyzw ACC, VF02, VF10y        DIV Q, VF00w, VF20w
+    NOP                                 LQ.w VF09, 3(VI04)
+    NOP                                 IADD VI14, VI14, VI02
+                                        ; VI03 = EOP|numverts
+    NOP                                 IADDIU VI03, VI02, 0x4000
+    NOP                                 IADDIU VI03, VI03, 0x4000
+                                        ; Store correct EOP|numverts in giftag.
+    NOP                                 ISW.x VI03, 0(VI04)
+
+Project3Loop:
+    MADDz.xyzw VF11, VF03, VF10z        MOVE.w VF13, VF09
+    MULi.xyzw VF16, VF15, I             LQ.xyzw VF14, 4(VI13); load color
+    MULq.xyz VF19, VF18, Q              MOVE.w VF09, VF10
+    MULq.xyz VF12, VF20, Q              LQ.xyzw VF10, 8(VI13); load vert
+    NOP                                 MOVE.xyz VF20, VF11
+    FTOI0.xyzw VF17, VF16               LQ.xy VF18, 3(VI13); load tex
+    NOP                                 DIV Q, VF00w, VF11w
+    FTOI4.xyz VF13, VF12                SQI.xyz VF19, (VI13++); store tex
+    MINIw.xyzw VF15, VF14, VF00w        IADDIU VI10, VI13, 1
+    MULAw.xyzw ACC, VF04, VF00w         SQI.xyzw VF17, (VI13++); store color
+    MADDAx.xyzw ACC, VF01, VF10x        IBNE VI14, VI10, Project3Loop
+    MADDAy.xyzw ACC, VF02, VF10y        SQI.xyzw VF13, (VI13++); store vert,ADC
+#endif
+
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI04
+    NOP[E]                              NOP
+    NOP                                 NOP
+.endmpg
+
+;/----------------------------------------------------------------------------
+vifnop
+g_kProject2MpgCode:
+mpg PROJECT2_ADDR, *
+    NOP                                 LQ.xyz VF20, 3(VI04); 1st vert
+    NOP                                 LQI.xyzw VF01, (VI05++); matrix c0
+    NOP                                 LQI.xyzw VF02, (VI05++); c1
+    NOP                                 LQI.xyzw VF03, (VI05++); c2
+    NOP                                 LQI.xyzw VF04, (VI05++); c3
+    MULAw.xyzw ACC, VF04, VF00w         LQ.xyzw VF16, 2(VI04); 1st color
+    MADDAx.xyzw ACC, VF01, VF20x        LOI 127.0
+    MADDAy.xyzw ACC, VF02, VF20y        LQ.xyz VF11, 6(VI04); 2nd vert
+    MADDz.xyzw VF20, VF03, VF20z        IADDIU VI13, VI04, 1
+    ADDi.w VF23, VF00, I                IADD VI14, VI04, VI02
+    MINIw.xyzw VF16, VF16, VF00         LOI 255.0
+    ADDi.xyz VF23, VF00, I              NOP; VF23 = (255,255,255,128)
+    MULAw.xyzw ACC, VF04, VF00w         DIV Q, VF00w, VF20w
+    MADDAx.xyzw ACC, VF01, VF11x        LQ.xyzw VF14, 5(VI04); 2nd color
+    MADDAy.xyzw ACC, VF02, VF11y        IADD VI14, VI14, VI02
+    MADDz.xyzw VF11, VF03, VF11z        IADD VI14, VI14, VI02
+                                        ; VI03 = EOP|numverts
+    MUL.xyzw VF16, VF16, VF23           IADDIU VI03, VI02, 0x4000
+    NOP                                 IADDIU VI03, VI03, 0x4000
+                                        ; Store correct EOP|numverts in giftag.
+    NOP                                 ISW.x VI03, 0(VI04)
+
+Project2Loop:
+    NOP                                 LQ.w VF13, 2(VI13); load ADC
+    MULq.xyz VF12, VF20, Q              NOP
+    FTOI0.xyzw VF17, VF16               LQ.xyz VF10, 8(VI13); load vert
+    MINIw.xyzw VF15, VF14, VF00w        DIV Q, VF00w, VF11w
+    MULAw.xyzw ACC, VF04, VF00w         MOVE.xyz VF20, VF11
+    FTOI4.xyz VF13, VF12                IADDIU VI13, VI13, 1
+    MADDAx.xyzw ACC, VF01, VF10x        SQI.xyzw VF17, (VI13++); store color
+    MADDAy.xyzw ACC, VF02, VF10y        LQ.xyzw VF14, 5(VI13); load color
+    MUL.xyzw VF16, VF15, VF23           IBNE VI14, VI13, Project2Loop
+    MADDz.xyzw VF11, VF03, VF10z        SQI.xyzw VF13, (VI13++); store vert,ADC
+
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 NOP
+    NOP                                 XGKICK VI04
+    NOP[E]                              NOP
+    NOP                                 NOP
+.endmpg
+
+;/----------------------------------------------------------------------------
+.EndDmaData
+
+g_kProjScale128Tag:
+DMAnext *, 0
+mpg loadcolorscale / 1, *
+    MADDAy.xyzw ACC, VF02, VF23y        LOI 128.0
+.endmpg
+.EndDmaData
+
+g_kProjScale255Tag:
+DMAnext *, 0
+mpg loadcolorscale / 1, *
+    MADDAy.xyzw ACC, VF02, VF23y        LOI 255.0
+.endmpg
+.EndDmaData

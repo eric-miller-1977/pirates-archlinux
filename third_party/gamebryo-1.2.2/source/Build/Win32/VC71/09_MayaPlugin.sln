@@ -1,0 +1,67 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MDtAPI", "..\..\..\ToolLibs\ArtPlugins\MayaPlugin\MDtAPI\Win32\VC71\MDtApi.vcproj", "{EDD053F6-2312-45F9-9152-55F098D42714}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiMultiShader", "..\..\..\ToolLibs\ArtPlugins\MayaPlugin\NiMultiShader\Win32\VC71\NiMultiShader.vcproj", "{D1AC5809-8924-4FA5-AC30-053B8670DC7D}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MayaPlugin", "..\..\..\ToolLibs\ArtPlugins\MayaPlugin\MayaPlugin\Win32\VC71\MayaPlugin.vcproj", "{D7FBED9C-06E3-4793-8838-3E50B4F27390}"
+	ProjectSection(ProjectDependencies) = postProject
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D} = {D1AC5809-8924-4FA5-AC30-053B8670DC7D}
+		{EDD053F6-2312-45F9-9152-55F098D42714} = {EDD053F6-2312-45F9-9152-55F098D42714}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug DLL Maya60 = Debug DLL Maya60
+		Debug DLL Maya65 = Debug DLL Maya65
+		Debug DLL Maya70 = Debug DLL Maya70
+		Release DLL Maya60 = Release DLL Maya60
+		Release DLL Maya65 = Release DLL Maya65
+		Release DLL Maya70 = Release DLL Maya70
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Debug DLL Maya60.ActiveCfg = Debug DLL Maya60|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Debug DLL Maya60.Build.0 = Debug DLL Maya60|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Debug DLL Maya65.ActiveCfg = Debug DLL Maya65|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Debug DLL Maya65.Build.0 = Debug DLL Maya65|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Debug DLL Maya70.ActiveCfg = Debug DLL Maya70|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Debug DLL Maya70.Build.0 = Debug DLL Maya70|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Release DLL Maya60.ActiveCfg = Release DLL Maya60|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Release DLL Maya60.Build.0 = Release DLL Maya60|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Release DLL Maya65.ActiveCfg = Release DLL Maya65|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Release DLL Maya65.Build.0 = Release DLL Maya65|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Release DLL Maya70.ActiveCfg = Release DLL Maya70|Win32
+		{EDD053F6-2312-45F9-9152-55F098D42714}.Release DLL Maya70.Build.0 = Release DLL Maya70|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Debug DLL Maya60.ActiveCfg = Debug DLL Maya60|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Debug DLL Maya60.Build.0 = Debug DLL Maya60|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Debug DLL Maya65.ActiveCfg = Debug DLL Maya65|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Debug DLL Maya65.Build.0 = Debug DLL Maya65|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Debug DLL Maya70.ActiveCfg = Debug DLL Maya70|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Debug DLL Maya70.Build.0 = Debug DLL Maya70|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Release DLL Maya60.ActiveCfg = Release DLL Maya60|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Release DLL Maya60.Build.0 = Release DLL Maya60|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Release DLL Maya65.ActiveCfg = Release DLL Maya65|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Release DLL Maya65.Build.0 = Release DLL Maya65|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Release DLL Maya70.ActiveCfg = Release DLL Maya70|Win32
+		{D1AC5809-8924-4FA5-AC30-053B8670DC7D}.Release DLL Maya70.Build.0 = Release DLL Maya70|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Debug DLL Maya60.ActiveCfg = Debug DLL Maya60|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Debug DLL Maya60.Build.0 = Debug DLL Maya60|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Debug DLL Maya65.ActiveCfg = Debug DLL Maya65|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Debug DLL Maya65.Build.0 = Debug DLL Maya65|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Debug DLL Maya70.ActiveCfg = Debug DLL Maya70|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Debug DLL Maya70.Build.0 = Debug DLL Maya70|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Release DLL Maya60.ActiveCfg = Release DLL Maya60|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Release DLL Maya60.Build.0 = Release DLL Maya60|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Release DLL Maya65.ActiveCfg = Release DLL Maya65|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Release DLL Maya65.Build.0 = Release DLL Maya65|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Release DLL Maya70.ActiveCfg = Release DLL Maya70|Win32
+		{D7FBED9C-06E3-4793-8838-3E50B4F27390}.Release DLL Maya70.Build.0 = Release DLL Maya70|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

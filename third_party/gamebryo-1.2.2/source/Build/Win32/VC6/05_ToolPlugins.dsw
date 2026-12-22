@@ -1,0 +1,368 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "AnimationAnalyzerDLL"=..\..\..\ToolLibs\ToolPlugins\AnimationAnalyzerDLL\Win32\VC6\AnimationAnalyzerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "AssetAnalyzerDLL"=..\..\..\ToolLibs\ToolPlugins\AssetAnalyzerDLL\Win32\VC6\AssetAnalyzerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ControllerExtractorDLL"=..\..\..\ToolLibs\ToolPlugins\ControllerExtractorDLL\Win32\VC6\ControllerExtractorDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CreateABVDLL"=..\..\..\ToolLibs\ToolPlugins\CreateABVDLL\Win32\VC6\CreateABVDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "FLTImportDLL"=..\..\..\ToolLibs\ToolPlugins\FLTImportDLL\Win32\VC6\FLTImportDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\ToolPlugins.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name AssetAnalyzerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ControllerExtractorDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name CreateABVDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name KFMViewerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name MultiNIFExportDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NifIODLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name PortalConverterDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SceneGraphOptimizationDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SceneImmerseViewerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SkinAnalyzerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name StripifyGeometryDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NIFViewerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name RemoveHiddenObjectsDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name TextureAnalyzerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name TextureSwizzleDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SceneViewerDX8DLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SceneViewerDX9DLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NormalUnifierDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NormalVisualizerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name AnimationAnalyzerDLL
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name RemoveTaggedObjectsDLL
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "KFMViewerDLL"=..\..\..\ToolLibs\ToolPlugins\KFMViewerDLL\Win32\VC6\KFMViewerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "MultiNIFExportDLL"=..\..\..\ToolLibs\ToolPlugins\MultiNIFExportDLL\Win32\VC6\MultiNIFExportDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NIFViewerDLL"=..\..\..\ToolLibs\ToolPlugins\NIFViewerDLL\Win32\VC6\NIFViewerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiPSX2Viewer"=..\..\..\ToolLibs\ToolPlugins\NiPSX2Viewer\Win32\VC6\NiPSX2Viewer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiXBoxViewer"=..\..\..\ToolLibs\ToolPlugins\NiXBoxViewer\Win32\VC6\NiXBoxViewer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NifIODLL"=..\..\..\ToolLibs\ToolPlugins\NifIODLL\Win32\VC6\NifIODLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NormalUnifierDLL"=..\..\..\ToolLibs\ToolPlugins\NormalUnifierDLL\Win32\VC6\NormalUnifierDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NormalVisualizerDLL"=..\..\..\ToolLibs\ToolPlugins\NormalVisualizerDLL\Win32\VC6\NormalVisualizerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "PortalConverterDLL"=..\..\..\ToolLibs\ToolPlugins\PortalConverterDLL\Win32\VC6\PortalConverterDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "RemoveHiddenObjectsDLL"=..\..\..\ToolLibs\ToolPlugins\RemoveHiddenObjectsDLL\Win32\VC6\RemoveHiddenObjectsDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "RemoveTaggedObjectsDLL"=..\..\..\ToolLibs\ToolPlugins\RemoveTaggedObjectsDLL\Win32\VC6\RemoveTaggedObjectsDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SceneGraphOptimizationDLL"=..\..\..\ToolLibs\ToolPlugins\SceneGraphOptimizationDLL\Win32\VC6\SceneGraphOptimizationDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SceneViewerDX8DLL"=..\..\..\ToolLibs\ToolPlugins\SceneViewerDX8DLL\Win32\VC6\SceneViewerDX8DLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SceneViewerDX9DLL"=..\..\..\ToolLibs\ToolPlugins\SceneViewerDX9DLL\Win32\VC6\SceneViewerDX9DLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SkinAnalyzerDLL"=..\..\..\ToolLibs\ToolPlugins\SkinAnalyzerDLL\Win32\VC6\SkinAnalyzerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "StripifyGeometryDLL"=..\..\..\ToolLibs\ToolPlugins\StripifyGeometryDLL\Win32\VC6\StripifyGeometryDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "TextureAnalyzerDLL"=..\..\..\ToolLibs\ToolPlugins\TextureAnalyzerDLL\Win32\VC6\TextureAnalyzerDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "TextureSwizzleDLL"=..\..\..\ToolLibs\ToolPlugins\TextureSwizzleDLL\Win32\VC6\TextureSwizzleDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

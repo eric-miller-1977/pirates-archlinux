@@ -1,0 +1,185 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ControllerExtractor", "..\..\..\ToolLibs\ToolPlugins\ControllerExtractorDLL\Win32\VC71\ControllerExtractorDLL.vcproj", "{A27CB977-A480-4AD2-9E79-9BA2930EEC0E}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CreateABV", "..\..\..\ToolLibs\ToolPlugins\CreateABVDLL\Win32\VC71\CreateABVDLL.vcproj", "{E99DC734-293F-4E13-AAC3-30451D027312}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "KFMViewer", "..\..\..\ToolLibs\ToolPlugins\KFMViewerDLL\Win32\VC71\KFMViewerDLL.vcproj", "{A67325D0-FC51-4471-A7D7-62812FD13FF9}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NifIO", "..\..\..\ToolLibs\ToolPlugins\NifIODLL\Win32\VC71\NifIODLL.vcproj", "{CBCED59D-E20E-482A-B6CE-70F50486D9E6}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiPSX2Viewer", "..\..\..\ToolLibs\ToolPlugins\NiPSX2Viewer\Win32\VC71\NiPSX2Viewer.vcproj", "{E0B1326A-39ED-4A01-9629-968BDD1C2677}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "PortalConverter", "..\..\..\ToolLibs\ToolPlugins\PortalConverterDLL\Win32\VC71\PortalConverterDLL.vcproj", "{211C18A9-95DD-4764-8259-6C7AED166D87}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SceneGraphOptimization", "..\..\..\ToolLibs\ToolPlugins\SceneGraphOptimizationDLL\Win32\VC71\SceneGraphOptimizationDLL.vcproj", "{A8EF05F4-AD94-4A3B-979A-5FC2A5C355FC}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SkinAnalyzer", "..\..\..\ToolLibs\ToolPlugins\SkinAnalyzerDLL\Win32\VC71\SkinAnalyzerDLL.vcproj", "{4F7C85B8-3B65-4535-8BD2-0C81ED214CE7}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StripifyGeometry", "..\..\..\ToolLibs\ToolPlugins\StripifyGeometryDLL\Win32\VC71\StripifyGeometryDLL.vcproj", "{DE6C76F5-ED20-4EE9-A4A5-D32A4B030B78}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AssetAnalyzer", "..\..\..\ToolLibs\ToolPlugins\AssetAnalyzerDLL\Win32\VC71\AssetAnalyzerDLL.vcproj", "{2D2F7899-8782-42FC-9A2D-C4CED4CD5DCF}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MultiNIFExport", "..\..\..\ToolLibs\ToolPlugins\MultiNIFExportDLL\Win32\VC71\MultiNIFExportDLL.vcproj", "{7DFD1B69-6BF2-432D-AF94-4FA0FD3A1B7F}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NIFViewer", "..\..\..\ToolLibs\ToolPlugins\NIFViewerDLL\Win32\VC71\NIFViewerDLL.vcproj", "{F17B5747-1E62-4CC4-922D-4E83D77BCB9B}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TextureSwizzle", "..\..\..\ToolLibs\ToolPlugins\TextureSwizzleDLL\Win32\VC71\TextureSwizzleDLL.vcproj", "{0EA25D66-9E34-4408-B483-8719BFF3169B}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SceneViewerDX8", "..\..\..\ToolLibs\ToolPlugins\SceneViewerDX8DLL\Win32\VC71\SceneViewerDX8DLL.vcproj", "{082B1827-A57E-4824-A15F-92F17F59BE71}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SceneViewerDX9", "..\..\..\ToolLibs\ToolPlugins\SceneViewerDX9DLL\Win32\VC71\SceneViewerDX9DLL.vcproj", "{16C4429C-1ECD-409C-8AC6-002F08E2E901}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NormalUnifier", "..\..\..\ToolLibs\ToolPlugins\NormalUnifierDLL\Win32\VC71\NormalUnifierDLL.vcproj", "{DC3A0F0F-F892-4BEA-BA74-64FFAD69F34C}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NormalVisualizer", "..\..\..\ToolLibs\ToolPlugins\NormalVisualizerDLL\Win32\VC71\NormalVisualizerDLL.vcproj", "{E16E5BF3-1E5C-46AA-A6CA-C2FF4083E9A4}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RemoveHiddenObjects", "..\..\..\ToolLibs\ToolPlugins\RemoveHiddenObjectsDLL\Win32\VC71\RemoveHiddenObjectsDLL.vcproj", "{96A44B92-471D-4537-848C-177DFC4A32F9}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TextureAnalyzer", "..\..\..\ToolLibs\ToolPlugins\TextureAnalyzerDLL\Win32\VC71\TextureAnalyzerDLL.vcproj", "{E8728C29-F69A-4514-9312-BBAFBCF35CB2}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AnimationAnalyzer", "..\..\..\ToolLibs\ToolPlugins\AnimationAnalyzerDLL\Win32\VC71\AnimationAnalyzerDLL.vcproj", "{D620D5D9-AE42-47F7-97AE-524DB926D0B8}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FLTImport", "..\..\..\ToolLibs\ToolPlugins\FLTImportDLL\Win32\VC71\FLTImportDLL.vcproj", "{2565CE98-3008-4CF8-9696-EE87C7E9DCCF}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RemoveTaggedObjects", "..\..\..\ToolLibs\ToolPlugins\RemoveTaggedObjectsDLL\Win32\VC71\RemoveTaggedObjectsDLL.vcproj", "{8EC89501-C1C4-4849-837E-49BE5E8DD2AD}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug DLL = Debug DLL
+		Release DLL = Release DLL
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{A27CB977-A480-4AD2-9E79-9BA2930EEC0E}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{A27CB977-A480-4AD2-9E79-9BA2930EEC0E}.Debug DLL.Build.0 = Debug DLL|Win32
+		{A27CB977-A480-4AD2-9E79-9BA2930EEC0E}.Release DLL.ActiveCfg = Release DLL|Win32
+		{A27CB977-A480-4AD2-9E79-9BA2930EEC0E}.Release DLL.Build.0 = Release DLL|Win32
+		{E99DC734-293F-4E13-AAC3-30451D027312}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{E99DC734-293F-4E13-AAC3-30451D027312}.Debug DLL.Build.0 = Debug DLL|Win32
+		{E99DC734-293F-4E13-AAC3-30451D027312}.Release DLL.ActiveCfg = Release DLL|Win32
+		{E99DC734-293F-4E13-AAC3-30451D027312}.Release DLL.Build.0 = Release DLL|Win32
+		{A67325D0-FC51-4471-A7D7-62812FD13FF9}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{A67325D0-FC51-4471-A7D7-62812FD13FF9}.Debug DLL.Build.0 = Debug DLL|Win32
+		{A67325D0-FC51-4471-A7D7-62812FD13FF9}.Release DLL.ActiveCfg = Release DLL|Win32
+		{A67325D0-FC51-4471-A7D7-62812FD13FF9}.Release DLL.Build.0 = Release DLL|Win32
+		{CBCED59D-E20E-482A-B6CE-70F50486D9E6}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{CBCED59D-E20E-482A-B6CE-70F50486D9E6}.Debug DLL.Build.0 = Debug DLL|Win32
+		{CBCED59D-E20E-482A-B6CE-70F50486D9E6}.Release DLL.ActiveCfg = Release DLL|Win32
+		{CBCED59D-E20E-482A-B6CE-70F50486D9E6}.Release DLL.Build.0 = Release DLL|Win32
+		{E0B1326A-39ED-4A01-9629-968BDD1C2677}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{E0B1326A-39ED-4A01-9629-968BDD1C2677}.Release DLL.ActiveCfg = Release DLL|Win32
+		{211C18A9-95DD-4764-8259-6C7AED166D87}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{211C18A9-95DD-4764-8259-6C7AED166D87}.Debug DLL.Build.0 = Debug DLL|Win32
+		{211C18A9-95DD-4764-8259-6C7AED166D87}.Release DLL.ActiveCfg = Release DLL|Win32
+		{211C18A9-95DD-4764-8259-6C7AED166D87}.Release DLL.Build.0 = Release DLL|Win32
+		{A8EF05F4-AD94-4A3B-979A-5FC2A5C355FC}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{A8EF05F4-AD94-4A3B-979A-5FC2A5C355FC}.Debug DLL.Build.0 = Debug DLL|Win32
+		{A8EF05F4-AD94-4A3B-979A-5FC2A5C355FC}.Release DLL.ActiveCfg = Release DLL|Win32
+		{A8EF05F4-AD94-4A3B-979A-5FC2A5C355FC}.Release DLL.Build.0 = Release DLL|Win32
+		{4F7C85B8-3B65-4535-8BD2-0C81ED214CE7}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{4F7C85B8-3B65-4535-8BD2-0C81ED214CE7}.Debug DLL.Build.0 = Debug DLL|Win32
+		{4F7C85B8-3B65-4535-8BD2-0C81ED214CE7}.Release DLL.ActiveCfg = Release DLL|Win32
+		{4F7C85B8-3B65-4535-8BD2-0C81ED214CE7}.Release DLL.Build.0 = Release DLL|Win32
+		{DE6C76F5-ED20-4EE9-A4A5-D32A4B030B78}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{DE6C76F5-ED20-4EE9-A4A5-D32A4B030B78}.Debug DLL.Build.0 = Debug DLL|Win32
+		{DE6C76F5-ED20-4EE9-A4A5-D32A4B030B78}.Release DLL.ActiveCfg = Release DLL|Win32
+		{DE6C76F5-ED20-4EE9-A4A5-D32A4B030B78}.Release DLL.Build.0 = Release DLL|Win32
+		{2D2F7899-8782-42FC-9A2D-C4CED4CD5DCF}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{2D2F7899-8782-42FC-9A2D-C4CED4CD5DCF}.Debug DLL.Build.0 = Debug DLL|Win32
+		{2D2F7899-8782-42FC-9A2D-C4CED4CD5DCF}.Release DLL.ActiveCfg = Release DLL|Win32
+		{2D2F7899-8782-42FC-9A2D-C4CED4CD5DCF}.Release DLL.Build.0 = Release DLL|Win32
+		{7DFD1B69-6BF2-432D-AF94-4FA0FD3A1B7F}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{7DFD1B69-6BF2-432D-AF94-4FA0FD3A1B7F}.Debug DLL.Build.0 = Debug DLL|Win32
+		{7DFD1B69-6BF2-432D-AF94-4FA0FD3A1B7F}.Release DLL.ActiveCfg = Release DLL|Win32
+		{7DFD1B69-6BF2-432D-AF94-4FA0FD3A1B7F}.Release DLL.Build.0 = Release DLL|Win32
+		{F17B5747-1E62-4CC4-922D-4E83D77BCB9B}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{F17B5747-1E62-4CC4-922D-4E83D77BCB9B}.Debug DLL.Build.0 = Debug DLL|Win32
+		{F17B5747-1E62-4CC4-922D-4E83D77BCB9B}.Release DLL.ActiveCfg = Release DLL|Win32
+		{F17B5747-1E62-4CC4-922D-4E83D77BCB9B}.Release DLL.Build.0 = Release DLL|Win32
+		{0EA25D66-9E34-4408-B483-8719BFF3169B}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{0EA25D66-9E34-4408-B483-8719BFF3169B}.Debug DLL.Build.0 = Debug DLL|Win32
+		{0EA25D66-9E34-4408-B483-8719BFF3169B}.Release DLL.ActiveCfg = Release DLL|Win32
+		{0EA25D66-9E34-4408-B483-8719BFF3169B}.Release DLL.Build.0 = Release DLL|Win32
+		{082B1827-A57E-4824-A15F-92F17F59BE71}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{082B1827-A57E-4824-A15F-92F17F59BE71}.Debug DLL.Build.0 = Debug DLL|Win32
+		{082B1827-A57E-4824-A15F-92F17F59BE71}.Release DLL.ActiveCfg = Release DLL|Win32
+		{082B1827-A57E-4824-A15F-92F17F59BE71}.Release DLL.Build.0 = Release DLL|Win32
+		{16C4429C-1ECD-409C-8AC6-002F08E2E901}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{16C4429C-1ECD-409C-8AC6-002F08E2E901}.Debug DLL.Build.0 = Debug DLL|Win32
+		{16C4429C-1ECD-409C-8AC6-002F08E2E901}.Release DLL.ActiveCfg = Release DLL|Win32
+		{16C4429C-1ECD-409C-8AC6-002F08E2E901}.Release DLL.Build.0 = Release DLL|Win32
+		{DC3A0F0F-F892-4BEA-BA74-64FFAD69F34C}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{DC3A0F0F-F892-4BEA-BA74-64FFAD69F34C}.Debug DLL.Build.0 = Debug DLL|Win32
+		{DC3A0F0F-F892-4BEA-BA74-64FFAD69F34C}.Release DLL.ActiveCfg = Release DLL|Win32
+		{DC3A0F0F-F892-4BEA-BA74-64FFAD69F34C}.Release DLL.Build.0 = Release DLL|Win32
+		{E16E5BF3-1E5C-46AA-A6CA-C2FF4083E9A4}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{E16E5BF3-1E5C-46AA-A6CA-C2FF4083E9A4}.Debug DLL.Build.0 = Debug DLL|Win32
+		{E16E5BF3-1E5C-46AA-A6CA-C2FF4083E9A4}.Release DLL.ActiveCfg = Release DLL|Win32
+		{E16E5BF3-1E5C-46AA-A6CA-C2FF4083E9A4}.Release DLL.Build.0 = Release DLL|Win32
+		{96A44B92-471D-4537-848C-177DFC4A32F9}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{96A44B92-471D-4537-848C-177DFC4A32F9}.Debug DLL.Build.0 = Debug DLL|Win32
+		{96A44B92-471D-4537-848C-177DFC4A32F9}.Release DLL.ActiveCfg = Release DLL|Win32
+		{96A44B92-471D-4537-848C-177DFC4A32F9}.Release DLL.Build.0 = Release DLL|Win32
+		{E8728C29-F69A-4514-9312-BBAFBCF35CB2}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{E8728C29-F69A-4514-9312-BBAFBCF35CB2}.Debug DLL.Build.0 = Debug DLL|Win32
+		{E8728C29-F69A-4514-9312-BBAFBCF35CB2}.Release DLL.ActiveCfg = Release DLL|Win32
+		{E8728C29-F69A-4514-9312-BBAFBCF35CB2}.Release DLL.Build.0 = Release DLL|Win32
+		{D620D5D9-AE42-47F7-97AE-524DB926D0B8}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{D620D5D9-AE42-47F7-97AE-524DB926D0B8}.Debug DLL.Build.0 = Debug DLL|Win32
+		{D620D5D9-AE42-47F7-97AE-524DB926D0B8}.Release DLL.ActiveCfg = Release DLL|Win32
+		{D620D5D9-AE42-47F7-97AE-524DB926D0B8}.Release DLL.Build.0 = Release DLL|Win32
+		{2565CE98-3008-4CF8-9696-EE87C7E9DCCF}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{2565CE98-3008-4CF8-9696-EE87C7E9DCCF}.Release DLL.ActiveCfg = Release DLL|Win32
+		{8EC89501-C1C4-4849-837E-49BE5E8DD2AD}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{8EC89501-C1C4-4849-837E-49BE5E8DD2AD}.Debug DLL.Build.0 = Debug DLL|Win32
+		{8EC89501-C1C4-4849-837E-49BE5E8DD2AD}.Release DLL.ActiveCfg = Release DLL|Win32
+		{8EC89501-C1C4-4849-837E-49BE5E8DD2AD}.Release DLL.Build.0 = Release DLL|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

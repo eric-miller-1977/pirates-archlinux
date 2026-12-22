@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiOpenFlight"
+	ProjectGUID="{8F4C5FBF-F6E4-434F-BE01-2C07F9293A2C}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release|Win32"
+			OutputDirectory="ReleaseLib"
+			IntermediateDirectory="ReleaseLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\..\..\sdk\win32\Include;..\..\..\NiOptimization;&quot;$(MPI_LOCATE_OPENFLIGHT_API)\include\openflightapi&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_LIB;STRICT;API_LEV3"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiOpenFlight headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiOpenFlight.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug|Win32"
+			OutputDirectory="DebugLib"
+			IntermediateDirectory="DebugLib"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\..\..\sdk\win32\Include;..\..\..\NiOptimization;&quot;$(MPI_LOCATE_OPENFLIGHT_API)\include\openflightapi&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_LIB;STRICT;API_LEV3"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)\$(ProjectName).lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiOpenFlight headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiOpenFlight.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\$(OutDir)&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\..\..\sdk\win32\Include;..\..\..\NiOptimization;&quot;$(MPI_LOCATE_OPENFLIGHT_API)\include\openflightapi&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_LIB;STRICT;API_LEV3;NIMAIN_IMPORT;NISYSTEM_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL\$(ProjectName)12VC71.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiOpenFlight headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiOpenFlight.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\..\..\sdk\win32\Include;..\..\..\NiOptimization;&quot;$(MPI_LOCATE_OPENFLIGHT_API)\include\openflightapi&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_LIB;STRICT;API_LEV3;NIMAIN_IMPORT;NISYSTEM_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL\$(ProjectName)12VC71D.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiOpenFlight headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiOpenFlight.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL&quot; mkdir &quot;..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NiOFEyepoint.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiOFLight.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiOFPolygon.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiOFTransform.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiOpenFlight.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NiOFConst.h">
+			</File>
+			<File
+				RelativePath="..\..\NiOFEyepoint.h">
+			</File>
+			<File
+				RelativePath="..\..\NiOFLight.h">
+			</File>
+			<File
+				RelativePath="..\..\NiOFPolygon.h">
+			</File>
+			<File
+				RelativePath="..\..\NiOFTransform.h">
+			</File>
+			<File
+				RelativePath="..\..\NiOpenFlight.h">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

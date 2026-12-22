@@ -1,0 +1,139 @@
+//A true per pixel effect using a bump map and a cube map for the lookup.
+
+NSFShader BumpEnvironment
+{
+    "Create a true per-pixel environment
+    map using a normal map.  This shader
+    will not work in the art packages as
+    there is no way to attach a dynamic
+    cube map."
+    
+    //Attribute list
+    Attributes
+    {
+        //This value will scale the B and T components of the texture transform
+        //matrix resulting in a smoother look.
+        Attrib_Float
+            BumpScale
+            Hidden
+            0.4
+        //the normal map and the environment map.
+        Attrib_Texture
+            normalMap
+            Hidden
+            0
+            "normals.bmp"
+        Attrib_Texture
+            environmentMap
+            Hidden
+            1
+            "environment.tga"
+    }
+
+    PackingDef PosNBT_UV0
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+            PDP_Binormal    3   PDT_Float3
+            PDP_Tangent     4   PDT_Float3
+    }
+
+    Implementation VS11_PS11
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v1.1"
+
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.1
+            UsesNIRenderState = true
+            UsesNILighting = false 
+            Platform    = DX8|DX9|XBOX
+        }
+
+        PackingDef  PosNBT_UV0
+
+        RenderStates
+        {
+            //Turn off alpha blending for safety
+            AlphaBlendEnable    = false
+            CullMode            = CW
+            Lighting            = false Save
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+        }
+
+        Pass BumpEnvironmentPass
+        {
+            VSProgram   "BumpEnvironment"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Defined      InvViewTranspose        4       0
+                CM_Defined      WorldTranspose          8       0
+                CM_Constant     EyePosition             12  1   0.0, 0.0, 0.0, 1.0
+                CM_Attribute    BumpScale               13  1   0
+            }
+
+            Stage 0     normalMap
+            {
+                TSS_Texture     = <normalMap>
+            }
+
+            //We make the cubeMap stage three since for some reason
+            //ps.1.1 requires that the tn registers in texm3x3 instructions
+            //increase for each instruction.
+            Stage 3     cubeMap
+            {
+                TSS_Texture     = <environmentMap>
+            }
+
+            //Here we set four samplers.  
+            Sampler 0   normalMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+            
+            Sampler 1   Filler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+            Sampler 2   Filler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+            Sampler 3   EnvironmentMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+            
+            PSProgram   "BumpEnvironment"
+        }
+    }
+}

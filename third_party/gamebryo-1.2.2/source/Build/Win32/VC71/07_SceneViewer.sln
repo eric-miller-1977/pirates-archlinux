@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SceneViewer", "..\..\..\Tools\SceneViewer\Win32\VC71\SceneViewer.vcproj", "{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug DX8 = Debug DX8
+		Debug DX9 = Debug DX9
+		Release DX8 = Release DX8
+		Release DX9 = Release DX9
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Debug DX8.ActiveCfg = Debug DX8|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Debug DX8.Build.0 = Debug DX8|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Debug DX9.ActiveCfg = Debug DX9|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Debug DX9.Build.0 = Debug DX9|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Release DX8.ActiveCfg = Release DX8|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Release DX8.Build.0 = Release DX8|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Release DX9.ActiveCfg = Release DX9|Win32
+		{BD33B8E3-65A3-443E-BAA5-E1073CE90D49}.Release DX9.Build.0 = Release DX9|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

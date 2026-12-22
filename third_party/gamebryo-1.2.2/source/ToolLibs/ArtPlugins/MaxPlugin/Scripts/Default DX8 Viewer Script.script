@@ -1,0 +1,9 @@
+Script ("Default DX8 Viewer Script","Viewer")
+{
+	Plugin ("NiSceneViewerDX8Plugin","NiSceneViewerDX8","1.0","Viewer")
+	{
+		Parameter ("TREEVIEW","FALSE");
+		Parameter ("UIMFile",".\InputMap.uim");
+		Parameter ("NiPluginToolkit Renderer","0");
+	}
+}

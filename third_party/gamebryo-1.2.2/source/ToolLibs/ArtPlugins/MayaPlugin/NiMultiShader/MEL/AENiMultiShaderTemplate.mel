@@ -1,0 +1,3557 @@
+//AENiMultiShaderTemplate.mel
+
+//***************************************************************************
+global proc AENiMultiShaderTemplate( string $nodeName )
+{
+	AEswatchDisplay $nodeName;
+
+	editorTemplate -callCustom AEshaderTypeNew AEshaderTypeReplace "message";
+
+	// Put our attributes into a scrolled layout field
+	editorTemplate -beginScrollLayout;
+
+
+	// The all go into the collapsable "Parameters" section
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Performance" -collapse false;
+
+		editorTemplate -label "Single Map Only" -addControl "BaseMapOnly" "MyImmerseResetNiMultiShaderBaseMapOnly";
+
+		editorTemplate -label "Selected Texture" -addControl "SelectedTexture" "MyImmerseResetNiMultiShaderBaseMapOnly";
+
+		// Add the default controls for the scale and frames attributes
+		editorTemplate -label "In Maya Texture Size" -addControl "resolution";
+
+	editorTemplate -endLayout;
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Material" -collapse false;
+
+		editorTemplate -addControl "MaterialDiffuse";
+		editorTemplate -addControl "MaterialSpecular";
+		editorTemplate -addControl "MaterialAmbient";
+		editorTemplate -addControl "MaterialEmittance";
+		editorTemplate -addControl "MaterialShineness";
+		editorTemplate -label "Material Alpha" -addControl "transparency" "AEaimMaterialAlphaOverride";
+
+		editorTemplate -label "Shading" -addControl "Shading";
+
+ 	    editorTemplate -label "Texture Apply Mode:" -addControl "TextureApplyMode";
+ 	    
+	editorTemplate -endLayout;
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Geometry" -collapse true;
+	
+ 	    editorTemplate -label "BiNormals & Tangents" -addControl "NBTMethod";
+
+	editorTemplate -endLayout;
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Vertex Colors" -collapse true;
+
+	   editorTemplate -label "Override Default Values" -addControl "VertexColorOverride" "AEaimVertexOverride";
+
+       columnLayout -columnOffset "left" 100 -en false VertexLayout;
+
+    	   editorTemplate -label "Source Mode:" -addControl "VertexColorSrcMode";
+
+	       editorTemplate -label "Light Mode:" -addControl "VertexColorLightMode";
+
+       setParent ..; // columnLayout
+
+
+	editorTemplate -endLayout;
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Alpha Transparency" -collapse true;
+
+        editorTemplate -label "Override Default Values" -addControl "TransparencyOverride" "AEaimTransparencyOverride";
+
+        editorTemplate -beginLayout "Alpha Blending" -collapse true;
+
+    	   editorTemplate -label "Use Alpha Blending:" -addControl "TransparencyUseAlphaBlending";
+
+    	   editorTemplate -label "Source:" -addControl "TransparencySource";
+
+    	   editorTemplate -label "Destination:" -addControl "TransparencyDestination";
+
+      	editorTemplate -endLayout;
+
+        editorTemplate -beginLayout "Alpha Testing" -collapse true;
+
+            editorTemplate -label "Use Alpha Testing" -addControl "TransparencyUseAlphaTesting";
+
+            editorTemplate -label "No Sorter" -addControl "TransparencyNoTestingSorter";
+
+            editorTemplate -label "Test Refrence:" -addControl "TransparencyTestReference";
+
+            editorTemplate -label "Testing Mode:" -addControl "TransparencyTestingTestMode";
+
+      	editorTemplate -endLayout;
+
+	editorTemplate -endLayout;
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Textures" -collapse false;
+
+        // ****** BASE MAP *****
+    	editorTemplate -beginLayout "Base Map" -collapse true;
+
+	    	editorTemplate -label "Base Map Texture" -addControl "color";
+
+      	    editorTemplate -label "Filter" -addControl "colorFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "color";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Base Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "colorFlipBook" "AEaimBaseFlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false BaseMapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "colorFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "colorFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "colorFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "colorFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "colorFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+            editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+
+        	editorTemplate -beginLayout "Base Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "colorL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "colorK";
+    
+        	editorTemplate -endLayout;
+
+
+    	editorTemplate -endLayout;
+
+        // ****** DARK MAP *****
+    	editorTemplate -beginLayout "Dark Map" -collapse true;
+
+    		editorTemplate -addControl "DarkMap";
+
+      	    editorTemplate -label "Filter" -addControl "DarkMapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "DarkMap";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Dark Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "DarkMapFlipBook" "AEaimDarkFlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false DarkMapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "DarkMapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "DarkMapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "DarkMapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "DarkMapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "DarkMapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+            editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Dark Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "DarkMapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "DarkMapK";
+    
+        	editorTemplate -endLayout;
+
+    	editorTemplate -endLayout;
+
+        // ****** Detail MAP *****
+    	editorTemplate -beginLayout "Detail Map" -collapse true;
+
+		    editorTemplate -addControl "DetailMap";
+
+      	    editorTemplate -label "Filter" -addControl "DetailMapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "DetailMap";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Detail Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "DetailMapFlipBook" "AEaimDetailFlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false DetailMapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "DetailMapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "DetailMapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "DetailMapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "DetailMapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "DetailMapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+            editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Detail Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "DetailMapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "DetailMapK";
+    
+        	editorTemplate -endLayout;
+
+    	editorTemplate -endLayout;
+
+
+        // ****** DECAL 1 MAP *****
+    	editorTemplate -beginLayout "Decal 1 Map" -collapse true;
+
+		    editorTemplate -addControl "Decal1Map";
+
+      	    editorTemplate -label "Filter" -addControl "Decal1MapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "Decal1Map";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Decal 1 Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "Decal1MapFlipBook" "AEaimDecal1FlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false Decal1MapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "Decal1MapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "Decal1MapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "Decal1MapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "Decal1MapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "Decal1MapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+            editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Decal 1 Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "Decal1MapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "Decal1MapK";
+    
+        	editorTemplate -endLayout;
+    	editorTemplate -endLayout;
+
+        // ****** DECAL 2 MAP *****
+    	editorTemplate -beginLayout "Decal 2 Map" -collapse true;
+
+    		editorTemplate -addControl "Decal2Map";
+
+      	    editorTemplate -label "Filter" -addControl "Decal2MapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "Decal2Map";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Decal 2 Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "Decal2MapFlipBook" "AEaimDecal2FlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false Decal2MapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "Decal2MapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "Decal2MapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "Decal2MapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "Decal2MapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "Decal2MapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+            editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Decal 2 Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "Decal2MapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "Decal2MapK";
+    
+        	editorTemplate -endLayout;
+
+    	editorTemplate -endLayout;
+
+
+        // ****** GLOW MAP *****
+    	editorTemplate -beginLayout "Glow Map" -collapse true;
+
+		    editorTemplate -addControl "GlowMap";
+
+      	    editorTemplate -label "Filter" -addControl "GlowMapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "GlowMap";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Glow Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "GlowMapFlipBook" "AEaimGlowFlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false GlowMapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "GlowMapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "GlowMapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "GlowMapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "GlowMapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "GlowMapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+	        editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Glow Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "GlowMapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "GlowMapK";
+    
+        	editorTemplate -endLayout;
+
+    	editorTemplate -endLayout;
+
+
+        // ****** GLOSS MAP *****
+    	editorTemplate -beginLayout "Gloss Map" -collapse true;
+
+		    editorTemplate -addControl "GlossMap";
+
+      	    editorTemplate -label "Filter" -addControl "GlossMapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "GlossMap";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Gloss Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "GlossMapFlipBook" "AEaimGlossFlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false GlossMapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "GlossMapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "GlossMapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "GlossMapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "GlossMapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "GlossMapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+	        editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Gloss Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "GlossMapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "GlossMapK";
+    
+        	editorTemplate -endLayout;
+
+    	editorTemplate -endLayout;
+
+
+        // ****** BUMP MAP *****
+    	editorTemplate -beginLayout "Bump Map" -collapse true;
+
+		    editorTemplate -addControl "BumpMap";
+
+      	    editorTemplate -label "Filter" -addControl "BumpMapFilter";
+
+            editorTemplate -callCustom AENiMultiShaderUVSetUI AENiMultiShaderUVSetUI "BumpMap";
+
+		    editorTemplate -label "Lumina Scale" -addControl "BumpMapLuminaScale";
+
+		    editorTemplate -label "Lumina Offset" -addControl "BumpMapLuminaOffset";
+
+		    editorTemplate -label "Matrix 00" -addControl "BumpMapMat00";
+		    editorTemplate -label "Matrix 01" -addControl "BumpMapMat01";
+		    editorTemplate -label "Matrix 10" -addControl "BumpMapMat10";
+		    editorTemplate -label "Matrix 11" -addControl "BumpMapMat11";
+
+                // ******* FLIP BOOK TEXTURE *******
+
+           	editorTemplate -beginLayout "Bump Map Flip Book" -collapse true;
+
+    	        editorTemplate -label "Flip Book Texture" -addControl "BumpMapFlipBook" "AEaimBumpFlipBookOverride";
+    
+                columnLayout -columnOffset "left" 100 -en false BumpMapFlipBookLayout;
+    
+        	        editorTemplate -label "Start Frame (image):" -addControl "BumpMapFlipBookStartFrame";
+    
+	                editorTemplate -label "End Frame (image):" -addControl "BumpMapFlipBookEndFrame";
+
+	                editorTemplate -label "Frames Per Second:" -addControl "BumpMapFlipBookFramesPerSecond";
+
+	                editorTemplate -label "Cycle Type:" -addControl "BumpMapFlipBookCycleType";
+
+	                editorTemplate -label "Start Time (in Frames):" -addControl "BumpMapFlipBookStartTime";
+
+                setParent ..; // columnLayout
+
+            editorTemplate -endLayout;
+
+                // ****** PS2 ONLY ********
+        	editorTemplate -beginLayout "Bump Map PS2 Only" -collapse true;
+
+        	   editorTemplate -callCustom "AEMultiShaderLValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "BumpMapL";
+
+        	   editorTemplate -callCustom "AEMultiShaderKValueNew"
+	           				  "AEMultiShaderGenericReplace"
+		        			  "BumpMapK";
+    
+        	editorTemplate -endLayout;
+
+    	editorTemplate -endLayout;
+
+	editorTemplate -endLayout;
+
+
+    //***************************************************************************
+	editorTemplate -beginLayout "Gamebryo Shader" -collapse false -bn AENiMultiShaderPixelShaderLayout;
+
+        editorTemplate -callCustom AENiMultiShaderCreatePixelShaderNames AENiMultiShaderCreatePixelShaderNames "PixelShaderID";
+
+		MyImmerseCreatePixelShaderUI($nodeName);
+
+	editorTemplate -endLayout -en;
+
+	// Create an "Extras" section and also add controls for any
+	// attributes we have not explicitly mentioned.
+	editorTemplate -addExtraControls;
+
+	editorTemplate -endScrollLayout;
+
+	// Tell the attribute editor not to display the attributes we
+	// don't care about.
+   
+	editorTemplate -suppress "caching";
+	editorTemplate -suppress "nodeState";
+	editorTemplate -suppress "TextureApplyMode";
+
+    editorTemplate -suppress "VertexColorOverride";
+	editorTemplate -suppress "VertexColorSrcMode";
+	editorTemplate -suppress "VertexColorLightMode";
+
+	editorTemplate -suppress "TransparencyOverride";
+    editorTemplate -suppress "TransparencySource";
+    editorTemplate -suppress "TransparencyDestination";
+
+	editorTemplate -suppress "colorL";
+	editorTemplate -suppress "colorK";
+	editorTemplate -suppress "colorFilter";
+    editorTemplate -suppress "colorTempUVSet";
+
+	editorTemplate -suppress "DarkMapL";
+	editorTemplate -suppress "DarkMapK";
+	editorTemplate -suppress "DarkMapFilter";
+    editorTemplate -suppress "DarkMapTempUVSet";
+
+	editorTemplate -suppress "DetailMapL";
+	editorTemplate -suppress "DetailMapK";
+	editorTemplate -suppress "DetailMapFilter";
+    editorTemplate -suppress "DetailMapTempUVSet";
+
+	editorTemplate -suppress "Decal1MapL";
+	editorTemplate -suppress "Decal1MapK";
+	editorTemplate -suppress "Decal1MapFilter";
+    editorTemplate -suppress "Decal1MapTempUVSet";
+
+	editorTemplate -suppress "Decal2MapL";
+	editorTemplate -suppress "Decal2MapK";
+	editorTemplate -suppress "Decal2MapFilter";
+    editorTemplate -suppress "Decal2MapTempUVSet";
+
+	editorTemplate -suppress "GlowMapL";
+	editorTemplate -suppress "GlowMapK";
+	editorTemplate -suppress "GlowMapFilter";
+    editorTemplate -suppress "GlowMapTempUVSet";
+
+	editorTemplate -suppress "GlossMapL";
+	editorTemplate -suppress "GlossMapK";
+	editorTemplate -suppress "GlossMapFilter";
+    editorTemplate -suppress "GlossMapTempUVSet";
+
+	editorTemplate -suppress "BumpMapL";
+	editorTemplate -suppress "BumpMapK";
+	editorTemplate -suppress "BumpMapFilter";
+	editorTemplate -suppress "BumpMapLuminaScale";
+	editorTemplate -suppress "BumpMapLuminaOffset";
+	editorTemplate -suppress "BumpMapFilter";
+	editorTemplate -suppress "BumpMapMat00";
+	editorTemplate -suppress "BumpMapMat01";
+	editorTemplate -suppress "BumpMapMat10";
+	editorTemplate -suppress "BumpMapMat11";
+    editorTemplate -suppress "BumpMapTempUVSet";
+
+	editorTemplate -suppress "colorTransparency";
+	editorTemplate -suppress "outTransparency";
+
+	editorTemplate -suppress "PixelShaderName";
+	editorTemplate -suppress "PixelShaderID";
+    editorTemplate -suppress "PixelShaderImplementation";
+    editorTemplate -suppress "PixelShaderExportImplementation";
+
+}
+//***************************************************************************
+global proc AEMultiShaderGenericReplace( string $attrName )
+{
+	string $nodeName[];
+	tokenize($attrName, ".", $nodeName);
+
+    string $controlName = $nodeName[1] + "Grp";
+
+   // Install the connection between the radioButtonGrp and the
+   // actual L attribute
+   connectControl $controlName $attrName;
+
+    intSliderGrp -e -en false $controlName;
+
+}
+//***************************************************************************
+//
+//                  L VALUES
+//
+//***************************************************************************
+global proc AEMultiShaderLValueNew( string $attrName )
+{
+	string $nodeName[];
+	tokenize($attrName, ".", $nodeName);
+
+    string $controlName = $nodeName[1] + "Grp";
+
+	// Maya the "quick set" control for the L Values attribute
+    intSliderGrp 
+        -label "L Value"
+        -min 0
+        -max 3
+        -value 0
+        $controlName;
+
+	connectControl $controlName $attrName;
+}
+//***************************************************************************
+//
+//                  K VALUES
+//
+//***************************************************************************
+global proc AEMultiShaderKValueNew( string $attrName )
+{
+	string $nodeName[];
+	tokenize($attrName, ".", $nodeName);
+
+    string $controlName = $nodeName[1] + "Grp";
+
+	// Maya the "quick set" control for the K Values attribute
+    intSliderGrp 
+        -label "K Value"
+        -min -4096
+        -max 4096
+        -value 0
+        $controlName;
+
+	connectControl $controlName $attrName;
+}
+//***************************************************************************
+global proc AEaimMaterialAlphaOverride(string $nodeName)
+{
+// Read in the Transparency attributes
+	$nodeAttr = $nodeName +".transparencyR";
+    float $valueR = `getAttr $nodeAttr`;
+
+	$nodeAttr = $nodeName +".transparencyG";
+    float $valueG = `getAttr $nodeAttr`;
+
+	$nodeAttr = $nodeName +".transparencyB";
+    float $valueB = `getAttr $nodeAttr`;
+
+
+// Set the Out Transparency Attributes
+	$nodeAttr = $nodeName +".outTransparencyR";
+    setAttr $nodeAttr $valueR;
+
+	$nodeAttr = $nodeName +".outTransparencyG";
+    setAttr $nodeAttr $valueG;
+
+	$nodeAttr = $nodeName +".outTransparencyB";
+    setAttr $nodeAttr $valueB;
+}
+//***************************************************************************
+global proc AEaimVertexOverride(string $nodeName)
+{
+	$nodeAttr = $nodeName +".VertexColorOverride";
+    int $value = `getAttr $nodeAttr`;
+
+    if($value == 0)
+    {
+		editorTemplate -dimControl $nodeName "VertexColorSrcMode" true;
+		editorTemplate -dimControl $nodeName "VertexColorLightMode" true;
+	}
+    else
+    {
+		editorTemplate -dimControl $nodeName "VertexColorSrcMode" false;
+		editorTemplate -dimControl $nodeName "VertexColorLightMode" false;
+    }
+}
+//***************************************************************************
+global proc AEaimTransparencyOverride(string $nodeName)
+{
+	$nodeAttr = $nodeName +".TransparencyOverride";
+    int $value = `getAttr $nodeAttr`;
+
+    if($value == 0)
+    {
+		editorTemplate -dimControl $nodeName "TransparencyUseAlphaBlending" true;
+		editorTemplate -dimControl $nodeName "TransparencySource" true;
+		editorTemplate -dimControl $nodeName "TransparencyDestination" true;
+		editorTemplate -dimControl $nodeName "TransparencyUseAlphaTesting" true;
+		editorTemplate -dimControl $nodeName "TransparencyNoTestingSorter" true;
+		editorTemplate -dimControl $nodeName "TransparencyTestReference" true;
+		editorTemplate -dimControl $nodeName "TransparencyTestingTestMode" true;
+	}
+    else
+    {
+		editorTemplate -dimControl $nodeName "TransparencyUseAlphaBlending" false;
+		editorTemplate -dimControl $nodeName "TransparencySource" false;
+		editorTemplate -dimControl $nodeName "TransparencyDestination" false;
+		editorTemplate -dimControl $nodeName "TransparencyUseAlphaTesting" false;
+		editorTemplate -dimControl $nodeName "TransparencyNoTestingSorter" false;
+		editorTemplate -dimControl $nodeName "TransparencyTestReference" false;
+		editorTemplate -dimControl $nodeName "TransparencyTestingTestMode" false;
+    }
+}
+//***************************************************************************
+global proc AEaimFlipBookOverride(string $nodeName, string $mapName)
+{
+	$nodeAttr = $nodeName + "." + $mapName + "FlipBook";
+    int $value = `getAttr $nodeAttr`;
+
+    if($value == 0)
+    {
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookStartFrame") true;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookEndFrame") true;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookFramesPerSecond") true;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookCycleType") true;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookStartTime") true;
+	}
+    else
+    {
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookStartFrame") false;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookEndFrame") false;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookFramesPerSecond") false;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookCycleType") false;
+		editorTemplate -dimControl $nodeName ($mapName + "FlipBookStartTime") false;
+    }
+}
+//***************************************************************************
+global proc AEaimBaseFlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "color");
+}
+//***************************************************************************
+global proc AEaimDarkFlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "DarkMap");
+}
+//***************************************************************************
+global proc AEaimDetailFlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "DetailMap");
+}
+//***************************************************************************
+global proc AEaimDecal1FlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "Decal1Map");
+}
+//***************************************************************************
+global proc AEaimDecal2FlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "Decal2Map");
+}
+//***************************************************************************
+global proc AEaimGlowFlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "GlowMap");
+}
+//***************************************************************************
+global proc AEaimGlossFlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "GlossMap");
+}
+//***************************************************************************
+global proc AEaimBumpFlipBookOverride(string $nodeName)
+{
+    AEaimFlipBookOverride($nodeName, "BumpMap");
+}
+//***************************************************************************
+global proc AEaimBaseMapOnlyInitializeByConnections(string $nodeName)
+{
+    // Find if the base map has a texture
+    string $sBaseAttributeName = $nodeName + ".color";
+    string $sBaseNames[] = `listConnections $sBaseAttributeName`;
+	string $nodeAttr = $nodeName +".BaseMapOnly";
+
+    // Check there are results returned
+    if(size($sBaseNames) != 1)
+    {
+        setAttr $nodeAttr false;
+        return;
+    }
+
+    string $sBaseName = $sBaseNames[0];
+
+    // Find the Material we are connected to
+    string $sMaterialInfoNames[] = `listConnections -t materialInfo $nodeName`;
+
+    // Check there are results returned
+    if(size($sMaterialInfoNames) == 0)
+    {
+        setAttr $nodeAttr false;
+        return;
+    }
+
+    string $sMaterialInfoName = $sMaterialInfoNames[0];
+
+
+    // Setup the Messages we are going to change
+    string $sMaterialAttributeName = $nodeName + ".message";
+    string $sInfoAttributeName = $sMaterialInfoName + ".texture[0]";
+    string $sBaseMessageAttribute = $sBaseName + ".message";
+
+    // Is the correct connection already made
+    if(`isConnected $sMaterialAttributeName $sInfoAttributeName` == 1)
+        setAttr $nodeAttr false;
+    else
+        setAttr $nodeAttr true;    
+}
+//***************************************************************************
+global proc AEaimBaseMapOnly(string $nodeName)
+{
+
+    // Find if the base map has a texture
+    string $sBaseAttributeName = $nodeName + ".color";
+    string $sBaseNames[] = `listConnections $sBaseAttributeName`;
+
+    // Check there are results returned
+    if(size($sBaseNames) != 1)
+        return;
+
+    string $sBaseName = $sBaseNames[0];
+
+    // Find the Material we are connected to
+    string $sMaterialInfoNames[] = `listConnections -t materialInfo $nodeName`;
+
+    // Check there are results returned
+    if(size($sMaterialInfoNames) == 0)
+        return;
+
+    string $sMaterialInfoName = $sMaterialInfoNames[0];
+
+    // Setup the Messages we are going to change
+    string $sMaterialAttributeName = $nodeName + ".message";
+    string $sInfoAttributeName = $sMaterialInfoName + ".texture[0]";
+    string $sBaseMessageAttribute = $sBaseName + ".message";
+
+    // Read in the Base Map Only attributes
+	$nodeAttr = $nodeName +".BaseMapOnly";
+    int $iValue = `getAttr $nodeAttr`;
+
+    // Gray out the Resolution
+    editorTemplate -dimControl $nodeName "resolution" $iValue;
+
+    if($iValue == 1)
+    {
+        //disconnectAttr NiMultiShader1.message materialInfo1.texture[0];
+        //connectAttr file1.message materialInfo1.texture[0];
+
+        // Is the correct connection already made
+        if(`isConnected $sBaseMessageAttribute $sInfoAttributeName` == 1)
+            return;
+        
+        // Remove the Old Connection if it exists
+        if(`isConnected $sMaterialAttributeName $sInfoAttributeName` == 1)
+        {
+            disconnectAttr $sMaterialAttributeName $sInfoAttributeName;
+        }
+
+        connectAttr $sBaseMessageAttribute $sInfoAttributeName;
+    }
+    else
+    {
+        //disconnectAttr file1.message materialInfo1.texture[0];
+        //connectAttr NiMultiShader1.message materialInfo1.texture[0];
+
+        // Is the correct connection already made
+        if(`isConnected $sMaterialAttributeName $sInfoAttributeName` == 1)
+            return;
+
+        // Remove the Old Connection if it exists
+        if(`isConnected $sBaseMessageAttribute $sInfoAttributeName` == 1)
+        {
+            disconnectAttr $sBaseMessageAttribute $sInfoAttributeName;
+        }
+
+        connectAttr $sMaterialAttributeName $sInfoAttributeName;
+    }
+}
+//***************************************************************************
+global proc AEaimTemporaryDisableUnfinishedFeatures(string $nodeName)
+{
+    editorTemplate -suppress "colorL";
+    editorTemplate -suppress "colorK";
+    editorTemplate -suppress "colorFilter";
+    editorTemplate -suppress "colorTransparencyR";
+    editorTemplate -suppress "colorTransparencyG";
+    editorTemplate -suppress "colorTransparencyB";
+    editorTemplate -suppress "colorTransparency";
+    editorTemplate -suppress "DarkMapL";
+    editorTemplate -suppress "DarkMapK";
+    editorTemplate -suppress "DarkMapFilter";
+    editorTemplate -suppress "DetailMapL";
+    editorTemplate -suppress "DetailMapK";
+    editorTemplate -suppress "DetailMapFilter";
+    editorTemplate -suppress "Decal1MapL";
+    editorTemplate -suppress "Decal1MapK";
+    editorTemplate -suppress "Decal1MapFilter";
+    editorTemplate -suppress "Decal2MapL";
+    editorTemplate -suppress "Decal2MapK";
+    editorTemplate -suppress "Decal2MapFilter";
+    editorTemplate -suppress "GlowMapL";
+    editorTemplate -suppress "GlowMapK";
+    editorTemplate -suppress "GlowMapFilter";
+    editorTemplate -suppress "GlossMapL";
+    editorTemplate -suppress "GlossMapK";
+    editorTemplate -suppress "GlossMapFilter";
+    editorTemplate -suppress "BumpMapR";
+    editorTemplate -suppress "BumpMapG";
+    editorTemplate -suppress "BumpMapB";
+    editorTemplate -suppress "BumpMap";
+    editorTemplate -suppress "BumpMapL";
+    editorTemplate -suppress "BumpMapK";
+    editorTemplate -suppress "BumpMapFilter";
+    editorTemplate -suppress "BumpMapMat00";
+    editorTemplate -suppress "BumpMapMat01";
+    editorTemplate -suppress "BumpMapMat10";
+    editorTemplate -suppress "BumpMapMat11";
+    editorTemplate -suppress "BumpMapLuminaScale";
+    editorTemplate -suppress "BumpMapLuminaOffset";
+    editorTemplate -suppress "MaterialDiffuseR";
+    editorTemplate -suppress "MaterialDiffuseG";
+    editorTemplate -suppress "MaterialDiffuseB";
+    editorTemplate -suppress "MaterialDiffuse";
+    editorTemplate -suppress "MaterialSpecularR";
+    editorTemplate -suppress "MaterialSpecularG";
+    editorTemplate -suppress "MaterialSpecularB";
+    editorTemplate -suppress "MaterialSpecular";
+    editorTemplate -suppress "MaterialAmbientR";
+    editorTemplate -suppress "MaterialAmbientG";
+    editorTemplate -suppress "MaterialAmbientB";
+    editorTemplate -suppress "MaterialAmbient";
+    editorTemplate -suppress "MaterialEmittanceR";
+    editorTemplate -suppress "MaterialEmittanceG";
+    editorTemplate -suppress "MaterialEmittanceB";
+    editorTemplate -suppress "MaterialEmittance";
+    editorTemplate -suppress "MaterialShineness";
+    editorTemplate -suppress "MaterialAlpha";
+    editorTemplate -suppress "Shading";
+    editorTemplate -suppress "VertexColorOverride";
+    editorTemplate -suppress "VertexColorSrcMode";
+    editorTemplate -suppress "VertexColorLightMode";
+    editorTemplate -suppress "TextureApplyMode";
+    editorTemplate -suppress "TransparencyOverride";
+    editorTemplate -suppress "TransparencyUseAlphaBlending";
+    editorTemplate -suppress "TransparencySource";
+    editorTemplate -suppress "TransparencyDestination";
+    editorTemplate -suppress "TransparencyUseAlphaTesting";
+    editorTemplate -suppress "TransparencyNoTestingSorter";
+    editorTemplate -suppress "TransparencyTestReference";
+    editorTemplate -suppress "TransparencyTestingTestMode";
+    editorTemplate -suppress "outTransparency";
+    editorTemplate -suppress "BaseMapOnly";
+}
+
+
+//***************************************************************************
+global proc string MyImmerseNiMultiShaderGetSelectedShape()
+{
+    // Check for a single shape
+    string $szShapes[] = `ls -sl -typ shape`;
+
+    if (size($szShapes) > 1)
+        return "";   // To Many Shapes
+
+    if (size($szShapes) == 0)
+    {
+
+        // Check for a single tranform
+        string $szTransforms[] = `ls -sl -typ transform`;
+
+        // We only work on a single tranform
+        if(size($szTransforms) != 1)
+            return "";   // Only works on single tranform
+
+        // Get the Transform shape
+        $szShapes = `listRelatives -s -ni $szTransforms[0]`;
+
+        // WE only work on a single shape
+        if (size($szShapes) != 1)
+            return "";   // No Transform with a shape selected
+
+    }
+
+    //  print("MyImmerseNiMultiShaderGetSelectedShape " + $szShapes[0] + "\n");
+    return $szShapes[0];
+}
+//***************************************************************************
+global proc int MyImmerseNiMultiShaderGetUVSet(string $szSets[])
+{
+    
+    string $szShape = MyImmerseNiMultiShaderGetSelectedShape();
+
+    if($szShape == "")
+        return 1;
+
+    if(`attributeExists "uvSet" $szShape` == 0)
+        return 1;
+
+    string $szAttribute = $szShape + ".uvSet";
+
+    // Get the Number of UVSets
+    int $iNumUVSets = `getAttr -size $szAttribute`;
+
+    int $iLoop;
+
+    for ( $iLoop = 0; $iLoop < $iNumUVSets; $iLoop++ )
+    {
+        $szAttribute = $szShape + ".uvSet[" + $iLoop + "].uvSetName";
+
+        string $szUVSetName = `getAttr $szAttribute`;
+
+        //  print ($szUVSetName + "\n");
+
+        $szSets[$iLoop] = $szUVSetName;
+    }
+
+    return 0;
+}
+//***************************************************************************
+global proc int AEMultiGetConnectedTextureSet(string $szMapName)
+{
+
+    // Check for a single shape
+    string $szShapesList[] = `ls -sl -typ shape`;
+
+    if (size($szShapesList) > 1)
+        return 1;   // To Many Shapes
+
+    if (size($szShapesList) == 0)
+    {
+
+        // Check for a single tranform
+        string $szTransforms[] = `ls -sl -typ transform`;
+
+        // We only work on a single tranform
+        if(size($szTransforms) != 1)
+            return 2;   // Only works on single tranform
+
+        // Get the Transform shape
+        $szShapesList = `listRelatives -s $szTransforms[0]`;
+
+        // WE only work on a single shape
+        if (size($szShapesList) != 1)
+            return 3;   // No Transform with a shape selected
+
+    }
+
+    string $szShape = $szShapesList[0];
+
+    //  print ("Map " + $szMapName + "\n");
+    //  print ("shape " + $szShape + "\n");
+
+    // Get the connected texture
+    string $szConnections[] = `listConnections $szMapName`;
+    //  print ($szConnections[0] + "\n");
+
+    if (size($szConnections) != 1)
+        return -1;
+
+    string $szUVSet[] = `uvLink -q -t $szConnections[0] -qo $szShape`;
+    //  print ($szUVSet[0] + "\n");
+
+    return 0;
+}
+//***************************************************************************
+global proc string AEMyImmerseFindAttributeName(string $szName)
+{
+    string $szAttribute;
+    
+    // Would have used match but it didn't work
+    //
+
+    // Scan the name looking for a . then return everything after it
+
+    int $iLoop;
+    for($iLoop = 1; $iLoop <= size($szName); $iLoop++)
+    {
+    	if(substring($szName, $iLoop, $iLoop) == ".")
+    	{
+            $szAttribute = substring($szName, $iLoop + 1, size($szName));
+	    }
+    };
+
+    //  print("Attribute " + $szAttribute + "\n");
+    return $szAttribute;
+}
+//***************************************************************************
+global proc AEMultiRelinkTextureObjectUV(string $szMapName, string $szTempUVTag)
+{
+    //  print ("Entering Relink\n");
+
+    // Get the Map Name
+    string $szMap = AEMyImmerseFindAttributeName($szMapName);
+    //  print ("Map " + $szMap + "\n");
+  
+    // Get the Shape we are opperating on
+    string $szShape = MyImmerseNiMultiShaderGetSelectedShape();
+    if ($szShape == "")
+        return;
+
+    //  print ("Shape " + $szShape + "\n");
+
+    // Get the connected texture
+    string $szConnections[] = `listConnections $szMapName`;
+    //  print ($szConnections[0] + "\n");
+
+    if (size($szConnections) != 1)
+        return;
+
+    string $szTexture = $szConnections[0];
+
+    //  print ("Texture " + $szTexture + "\n");
+
+    // Get the Currently selected UVSet
+    string $szUVTemp;
+    
+    if($szTempUVTag == "")
+        $szUVTemp = $szMapName + "TempUVSet";
+    else
+        $szUVTemp = $szTempUVTag;
+
+    //  print ("TempUVSet " + $szUVTemp + "\n");
+
+    int $iCurrentUVSet = `getAttr $szUVTemp`;
+    //  print ("Current UVSet " + $iCurrentUVSet + "\n");
+
+
+    // Relink the UV Coordinates
+    string $szShapeUVMap = $szShape + ".uvSet[" + $iCurrentUVSet + "].uvSetName";
+    //  print ("ShapeUVMap " + $szShapeUVMap + "\n");
+
+    uvLink -make -uvSet $szShapeUVMap -texture $szTexture;
+
+    //  print ("Exiting Relink\n");
+}
+
+
+//***************************************************************************
+global proc AENiMultiShaderUVSetUI(string $szMapName)
+{
+
+    string $szMenuName = AEMyImmerseFindAttributeName($szMapName) + "UVSet";
+    // print("MenuName " + $szMenuName + "\n");
+
+
+    if(`attrEnumOptionMenu -ex $szMenuName` == 1)
+    {
+        //  print ("BEFORE THE DELETE OF" + $szMenuName + "\n");
+        deleteUI -control $szMenuName;
+    }
+
+
+    string $szSets[];
+
+    if(MyImmerseNiMultiShaderGetUVSet($szSets) > 0)
+    {
+        attrEnumOptionMenu 
+            -label "                               UV Set" 
+            -ei 0 "Select ONLY 1 shape to modify UVs"
+            -en false
+            $szMenuName;
+    }
+    else
+    {
+        string $szCommand = "attrEnumOptionMenu -label \"                               UV Set\" ";
+
+        int $iLoop;
+        for ($iLoop = 0; $iLoop < size($szSets); $iLoop++)
+        {
+            $szCommand = $szCommand + " -ei " + $iLoop + " " + $szSets[$iLoop];
+        }
+
+        $szCommand = $szCommand + " -at " + $szMapName + "TempUVSet";
+        $szCommand = $szCommand + " " + $szMenuName;
+
+        //  print ($szCommand + "\n");
+        string $szReturn = `eval $szCommand`;
+
+        // Find which UVSet Should be selected
+        int $iUVSet = AEMultiGetConnectedTextureSet($szMapName);
+
+        if($iUVSet < 0)
+            return;
+
+        scriptJob 
+            -p $szReturn
+            -rp
+            -ac ($szMapName + "TempUVSet") ("AEMultiRelinkTextureObjectUV(\"" + $szMapName + "\", \"\")");
+    }
+
+}
+//***************************************************************************
+global proc AENiMultiShaderCreatePixelShaderImplementations( string $szNode, string $szNodeName )
+{
+    // Get the Current Gamebryo Shader ID
+   	int $iPixelShaderID = `getAttr $szNodeName`;
+
+
+    // Create the Viewer Implementation
+    string $szCommand = "attrEnumOptionMenu -label \"Viewer Implementation:\" ";
+
+    int $iLoop;
+	string $szShaders[] = MyImmerseGetPixelShaderImplementations($iPixelShaderID);
+
+    $szCommand = $szCommand + " -ei 0 \"Best Available\"";
+
+    for ($iLoop = 0; $iLoop < size($szShaders); $iLoop++)
+    {	
+        $szCommand = $szCommand + " -ei " + ($iLoop+1) + " \"" + $szShaders[$iLoop] + "\"";
+    }
+
+    $szCommand = $szCommand + " -at " + $szNode + ".PixelShaderImplementation";
+	$szCommand = $szCommand + " AENiMultiShaderViewerImplementationName;";
+
+    //  print ($szCommand + "\n");
+    string $szViewerReturn = `eval $szCommand`;
+
+
+
+    // Create the Export Implementation
+    string $szCommand = "attrEnumOptionMenu -label \"Export Implementation:\" ";
+
+    $szCommand = $szCommand + " -ei 0 \"Best Available\"";
+
+    for ($iLoop = 0; $iLoop < size($szShaders); $iLoop++)
+    {	
+        $szCommand = $szCommand + " -ei " + ($iLoop+1) + " \"" + $szShaders[$iLoop] + "\"";
+    }
+
+    $szCommand = $szCommand + " -at " + $szNode + ".PixelShaderExportImplementation";
+	$szCommand = $szCommand + " AENiMultiShaderExportImplementationName;";
+
+    //  print ($szCommand + "\n");
+    string $szExporterReturn = `eval $szCommand`;
+
+
+    // Create the Implementation Description
+
+  	text -l "" AENiMultiShaderImplementationSpacer1;
+    text -l "Implementation Description:" -al "left" -fn "boldLabelFont" AENiMultiShaderImplementationDescriptionTitle;
+    text -al "left" -l "" AENiMultiShaderImplementationDescription;
+    text -l "" AENiMultiShaderImplementationSpacer2;
+
+  	// Set the Description
+    AEMultiRelinkImplementationDescription($szNode, 1);
+
+    // Create the Script Jobs to tie the interface togeather
+    scriptJob 
+        -p $szViewerReturn
+        -rp
+        -ac ($szNode + ".PixelShaderImplementation") ("AEMultiRelinkImplementationDescription(\"" + $szNode + "\", 1 )");
+
+
+    scriptJob 
+        -p $szExporterReturn
+        -rp
+        -ac ($szNode + ".PixelShaderExportImplementation") ("AEMultiRelinkImplementationDescription(\"" + $szNode + "\", 0 )");
+
+}
+//***************************************************************************
+global proc AENiMultiShaderCreatePixelShaderTextureUVs( string $szNode, string $szNodeName, string $szCurrentShaderName )
+{
+
+    // Create the Implementation Description
+
+  	text -l "" AENiMultiShaderTextureUVSpacer1;
+    text -l "Texture UV Sets:" -al "left" -fn "boldLabelFont" AENiMultiShaderTextureUVTitle;
+
+
+    // Get the Current Gamebryo Shader ID
+   	int $iPixelShaderID = `getAttr $szNodeName`;
+
+   
+    string $szTextureAttributeNames[] = MyImmersePixelShaderGetTextureAttributes($szCurrentShaderName);
+
+
+    // Get the Available UVSets
+    string $szSets[];
+
+    int $iUVFailed = MyImmerseNiMultiShaderGetUVSet($szSets);
+
+
+    // Create the UV Set Elements
+    
+    int $iLoop = 0;
+
+    for($iLoop = 0; $iLoop < size($szTextureAttributeNames); $iLoop++)
+    {
+        // print ("Att Name " + $szTextureAttributeNames[$iLoop] + "\n");
+
+        if( $iUVFailed == 1)
+        {
+            attrEnumOptionMenu 
+                -label ($szTextureAttributeNames[$iLoop] + " UVSet")
+                -en false
+                ("AEMultiShader" + $szTextureAttributeNames[$iLoop]);
+        }
+        else
+        {
+            string $szMapName = $szNode + "." + "Ni_PixelShaderAttribute_" + $szCurrentShaderName + "_" + $szTextureAttributeNames[$iLoop];
+
+            string $szCommand = "attrEnumOptionMenu -label \"       " + $szTextureAttributeNames[$iLoop] + " UVSet \" ";
+
+            int $iCommandLoop;
+
+            for ($iCommandLoop = 0; $iCommandLoop < size($szSets); $iCommandLoop++)
+            {	
+                $szCommand = $szCommand + " -ei " + $iCommandLoop + " \"" + $szSets[$iCommandLoop] + "\"";
+            }
+
+            $szCommand = $szCommand + " -at " + $szMapName + "_TempUVSet";
+	        $szCommand = $szCommand + (" AEMultiShader" + $szTextureAttributeNames[$iLoop] + ";");
+
+            // print ($szCommand + "\n");
+            string $szReturn = `eval $szCommand`;
+
+            scriptJob 
+                -p $szReturn
+                -rp
+                -ac ($szMapName + "_TempUVSet") ("AEMultiRelinkTextureObjectUV(\"" + $szMapName + "_Texture" + "\", \"" + $szMapName + "_TempUVSet\")");
+
+        }
+    }
+
+/*
+  	// Set the Description
+    AEMultiRelinkImplementationDescription($szNode, 1);
+
+    // Create the Script Jobs to tie the interface togeather
+    scriptJob 
+        -p $szViewerReturn
+        -rp
+        -ac ($szNode + ".PixelShaderImplementation") ("AEMultiRelinkImplementationDescription(\"" + $szNode + "\", 1 )");
+
+
+    scriptJob 
+        -p $szExporterReturn
+        -rp
+        -ac ($szNode + ".PixelShaderExportImplementation") ("AEMultiRelinkImplementationDescription(\"" + $szNode + "\", 0 )");
+*/
+}
+//***************************************************************************
+global proc AENiMultiShaderCreatePixelShaderNames( string $nodeName )
+{
+//	print ("AENiMultiShaderCreatePixelShaderNames\n");
+
+
+//        print ("BEFORE THE DELETE OF AENiMultiShaderPixelShaderName\n");
+// 
+//  MAKE SURE THE UI DOESN"T EXIST BEFORE WE TRY AND CREATE IT
+//
+    if (`text -ex AENiMultiShaderPixelCurrentTitle` == 1)
+		deleteUI -control AENiMultiShaderPixelCurrentTitle;
+		
+	if (`text -ex AENiMultiShaderPixelCurrentName` == 1)
+		deleteUI -control AENiMultiShaderPixelCurrentName;
+		
+	if (`rowLayout -ex AEMultiShaderPixelShaderNameLayout` == 1)
+		deleteUI -lay AEMultiShaderPixelShaderNameLayout;
+	
+	if (`attrEnumOptionMenu -ex AENiMultiShaderPixelShaderName` == 1)
+        deleteUI -control AENiMultiShaderPixelShaderName;
+        
+    if (`text -ex AENiMultiShaderPixelShaderDescription` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderDescription;
+		
+	if (`button -ex AEMultiResetPixelShaderButton` == 1)
+		deleteUI -control AEMultiResetPixelShaderButton;
+	
+	if (`button -ex AEMultiReLinkPixelShaderAttributesButton` == 1)
+		deleteUI -control AEMultiReLinkPixelShaderAttributesButton;
+		
+	if (`text -ex AENiMultiShaderPixelShaderSpacer1` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderSpacer1;
+		
+	if (`text -ex AENiMultiShaderPixelShaderSpacer2` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderSpacer2;
+		
+	if (`text -ex AENiMultiShaderPixelShaderSpacer3` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderSpacer3;
+		
+	if (`text -ex AENiMultiShaderPixelShaderSpacer4` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderSpacer4;
+		
+	if (`text -ex AENiMultiShaderPixelShaderSpacer5` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderSpacer5;
+		
+	if (`text -ex AENiMultiShaderPixelShaderSpacer6` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderSpacer6;
+		
+	if (`text -ex AENiMultiShaderPixelShaderDescriptionTitle` == 1)
+		deleteUI -control AENiMultiShaderPixelShaderDescriptionTitle;
+		
+	if (`text -ex AENiMultiShaderImplementationSpacer1` == 1)
+		deleteUI -control AENiMultiShaderImplementationSpacer1;
+		
+	if (`text -ex AENiMultiShaderImplementationSpacer2` == 1)
+		deleteUI -control AENiMultiShaderImplementationSpacer2;
+		
+	if (`text -ex AENiMultiShaderImplementationDescriptionTitle` == 1)
+		deleteUI -control AENiMultiShaderImplementationDescriptionTitle;
+		
+	if (`text -ex AENiMultiShaderImplementationDescription` == 1)
+		deleteUI -control AENiMultiShaderImplementationDescription;
+		
+	if (`attrEnumOptionMenu -ex AENiMultiShaderViewerImplementationName` == 1)
+        deleteUI -control AENiMultiShaderViewerImplementationName;
+        
+    if (`attrEnumOptionMenu -ex AENiMultiShaderExportImplementationName` == 1)
+        deleteUI -control AENiMultiShaderExportImplementationName;
+        
+    if (`rowLayout -ex AEMultiShaderPixelShaderButtonLayout` == 1)
+		deleteUI -lay AEMultiShaderPixelShaderButtonLayout;
+		
+    if (`rowLayout -ex AEMultiShaderPixelShaderRelinkButtonLayout` == 1)
+		deleteUI -lay AEMultiShaderPixelShaderRelinkButtonLayout;
+		
+	if (`columnLayout -ex AENiMultiShaderPixelShaderColumnLayout` == 1)
+		deleteUI -lay AENiMultiShaderPixelShaderColumnLayout;
+
+	// Get the Gamebryo Shader Name for this object
+	// Strip off the Attribute Name
+	string $szNode = `substitute ".PixelShaderID" $nodeName ""`;
+	string $szCurrentShaderName = `getAttr ($szNode + ".PixelShaderName")`;
+
+
+	string $szCommand = "attrEnumOptionMenu -label \"Available Gamebryo Shaders:\" ";
+
+    int $iLoop;
+	string $szShaders[] = MyImmerseGetPixelShaderNames();
+
+    $szCommand = $szCommand + " -ei 0 \"NONE\"";
+
+    for ($iLoop = 0; $iLoop < size($szShaders); $iLoop++)
+    {	
+        $szCommand = $szCommand + " -ei " + ($iLoop+1) + " \"" + $szShaders[$iLoop] + "\"";
+    }
+
+    $szCommand = $szCommand + " -at " + $nodeName;
+	$szCommand = $szCommand + " AENiMultiShaderPixelShaderName;";
+
+	//print( $szCommand +"\n");
+
+    //  print ($szCommand + "\n");
+    string $szReturn = `eval $szCommand`;
+
+	//print($szReturn + "\n");
+
+	text -l "" AENiMultiShaderPixelShaderSpacer1;
+	text -l "Gamebryo Shader Description:" -al "left" -fn "boldLabelFont" AENiMultiShaderPixelShaderDescriptionTitle;
+	text -al "left" -l "" AENiMultiShaderPixelShaderDescription;
+	text -l "" AENiMultiShaderPixelShaderSpacer2;
+
+	// Set the Description
+	AEMultiRelinkPixelShaderDescription($nodeName);
+
+    scriptJob 
+        -p $szReturn
+        -rp
+        -ac $nodeName ("AEMultiRelinkPixelShaderDescription(\"" + $nodeName + "\")");
+
+
+    rowLayout -nc 2 AEMultiShaderPixelShaderButtonLayout;
+            
+        text -label "" AENiMultiShaderPixelShaderSpacer3;
+
+        button 
+            -label "Select Gamebryo Shader" 
+            -c ("AEMultiRelinkPixelShaderName(\"" + $nodeName + "\")")
+            AEMultiResetPixelShaderButton;
+
+    setParent ..; // RowLayout
+
+	text -l "" AENiMultiShaderPixelShaderSpacer4;
+
+	// Check to see if all of the attributes are correct
+	int $iInvalidShaderName = MyImmersePixelShaderVerifyShaderName($szNode, 1);
+	int $iInvalidAttributes = MyImmersePixelShaderVerifyAttributes($szNode, 1);
+
+
+    columnLayout -adj true AENiMultiShaderPixelShaderColumnLayout;
+
+		rowLayout -nc 2 AEMultiShaderPixelShaderNameLayout;
+           
+			text -l "Current Shader:" -al "left" -fn "boldLabelFont" AENiMultiShaderPixelCurrentTitle;
+
+			if($szCurrentShaderName == "")
+			{
+				text -l "NONE" -al "left"  AENiMultiShaderPixelCurrentName;
+			}
+			else if($iInvalidAttributes == 1)
+			{
+				text -l ($szCurrentShaderName + "(Error::Invalid Arguments)") -al "left"  AENiMultiShaderPixelCurrentName;
+			}
+			else if($iInvalidShaderName == 1)
+			{
+				text -l ($szCurrentShaderName + "(Error::Gamebryo Shader Not Found)") -al "left"  AENiMultiShaderPixelCurrentName;
+			}
+			else
+			{
+				text -l $szCurrentShaderName -al "left"  AENiMultiShaderPixelCurrentName;
+			}
+
+		setParent ..; // RowLayout
+
+
+        // Create the Implementation Drop Down
+        AENiMultiShaderCreatePixelShaderImplementations( $szNode, $nodeName);
+
+        // Create the Texture UV Sets
+        AENiMultiShaderCreatePixelShaderTextureUVs( $szNode, $nodeName, $szCurrentShaderName);
+   
+
+    setParent ..; // Gamebryo Shader columnLayout
+
+	text -l "" AENiMultiShaderPixelShaderSpacer5;
+
+
+    rowLayout -nc 2 -vis $iInvalidAttributes AEMultiShaderPixelShaderRelinkButtonLayout;
+            
+        text -label "" AENiMultiShaderPixelShaderSpacer6;
+
+		button
+			-label "Relink Shader Attributes"
+			-en $iInvalidAttributes
+			-c ("AEMultiRelinkPixelShaderAttributes(\"" + $szNode + "\")")
+			AEMultiReLinkPixelShaderAttributesButton;
+
+    setParent ..; // RowLayout
+
+}
+
+//***************************************************************************
+global proc AEMultiRelinkPixelShaderDescription(string $szNodeName)
+{
+//	print ("AEMultiRelinkPixelShaderDescription\n");
+
+	// Create New Shader Options For This Object
+	int $iPixelShaderID = `getAttr $szNodeName`;
+//	print ("Shader ID " + $iPixelShaderID + "\n");
+
+	// Check for No Shaders
+	if(`optionVar -ex MyImmersePixelShaderData` == 0)
+	{
+		text -e -l "" AENiMultiShaderPixelShaderDescription;
+		return;
+	}
+
+	string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+	string $szShaderData[];
+
+	$iPixelShaderID = $iPixelShaderID - 1;
+
+	if(($iPixelShaderID < 0) || ($iPixelShaderID >= size($szShaders)))
+	{
+		text -e -l "" AENiMultiShaderPixelShaderDescription;
+		return;
+	}
+
+	tokenize($szShaders[$iPixelShaderID], ";", $szShaderData);
+
+	text -e -l $szShaderData[1] AENiMultiShaderPixelShaderDescription;
+}
+//***************************************************************************
+global proc AEMultiRelinkImplementationDescription(string $szNode, int $iViewer)
+{
+//	print ("AEMultiRelinkImplementationDescription\n");
+
+	// Create New Shader Options For This Object
+	int $iPixelShaderID = `getAttr ($szNode + ".PixelShaderID")`;
+//	print ("Shader ID " + $iPixelShaderID + "\n");
+
+	// Check for No Shaders
+	if(`optionVar -ex MyImmersePixelShaderData` == 0)
+	{
+		text -e -l "" AENiMultiShaderImplementationDescription;
+		return;
+	}
+
+    int $iImplementation = 0;
+
+    // Check to see if we are using the viewer implementation
+    if($iViewer == 1)
+    {
+        $iImplementation = `getAttr ($szNode + ".PixelShaderImplementation")`;
+    }
+    else
+    {
+        $iImplementation = `getAttr ($szNode + ".PixelShaderExportImplementation")`;
+    }
+
+    string $szDescription;
+
+    if($iImplementation > 0)
+    {
+        // The Interface for Implementations is 1 Based
+        $szDescription = MyImmerseGetPixelShaderImplementationDescription($iPixelShaderID, $iImplementation - 1);
+    }
+
+    print ($szDescription + "\n");
+
+	text -e -l $szDescription AENiMultiShaderImplementationDescription;
+}
+//***************************************************************************
+global proc AEMultiRelinkPixelShaderName(string $szNodeName)
+{
+//	print ("Enter:: AEMultiRelinkPixelShaderName\n");
+
+	// Create New Shader Options For This Object
+	int $iPixelShaderID = `getAttr $szNodeName`;
+
+//	print ("Shader ID " + $iPixelShaderID + "\n");
+
+	// Strip off the Attribute Name
+	string $szNode = `substitute ".PixelShaderID" $szNodeName ""`;
+
+	// Remove all of the old attributes
+	MyImmerseRemovePixelShaderAttributes($szNode);
+
+	string $szShaderName = MyImmerseGetPixelShaderName($iPixelShaderID);
+
+	setAttr ($szNode + ".PixelShaderName") -type "string" $szShaderName;
+
+    // Clear the Viewer Implementation
+    setAttr ($szNode + ".PixelShaderImplementation") 0;
+
+    // Clear the Export Implementation
+    setAttr ($szNode + ".PixelShaderExportImplementation") 0;
+
+	// Check for an invalid shader
+	if($szShaderName == "")
+	{
+		text -e  -l "NONE" AENiMultiShaderPixelCurrentName;
+	}
+	else
+	{
+		text -e -l $szShaderName AENiMultiShaderPixelCurrentName;
+	}
+	
+	MyImmerseCreatePixelShaderAttributes($szNode, $szShaderName);
+
+	//print ("Exit:: AEMultiRelinkPixelShaderName\n");
+}
+//***************************************************************************
+global proc string[] MyImmerseGetPixelShaderNames()
+{
+	string $szShaderNames[];
+	string $szShaderData[];
+
+	// Check for No Shaders
+	if(`optionVar -ex "MyImmersePixelShaderData"` == 0)
+	{
+		return $szShaderNames;
+	}
+
+	string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+
+	int $iShaderLoop = 0;
+
+	for($iShaderLoop = 0; $iShaderLoop < size($szShaders); $iShaderLoop++)
+	{
+		tokenize($szShaders[$iShaderLoop], ";", $szShaderData);
+
+		// Name;Description;Implementations;Attributes
+		$szShaderNames[$iShaderLoop] = $szShaderData[0];
+	}
+
+	return $szShaderNames;
+}
+//***************************************************************************
+global proc string MyImmerseGetPixelShaderName(int $iPixelShaderID)
+{
+	// Check for No Shaders
+	if(`optionVar -ex "MyImmersePixelShaderData"` == 0)
+	{
+		return "";
+	}
+
+	string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+	string $szShaderData[];
+
+	$iPixelShaderID = $iPixelShaderID - 1;
+
+	if(($iPixelShaderID < 0) || ($iPixelShaderID >= size($szShaders)))
+	{
+		return "";
+	}
+
+	tokenize($szShaders[$iPixelShaderID], ";", $szShaderData);
+
+	return $szShaderData[0];
+}
+//***************************************************************************
+global proc string MyImmerseGetPixelShaderEntry(string $szShaderName)
+{
+	// Check for No Shaders
+	if(`optionVar -ex "MyImmersePixelShaderData"` == 0)
+	{
+		return "";
+	}
+
+	string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+	string $szShaderData[];
+
+	int $iShaderLoop = 0;
+
+	for($iShaderLoop = 0; $iShaderLoop < size($szShaders); $iShaderLoop++)
+	{
+		tokenize($szShaders[$iShaderLoop], ";", $szShaderData);
+
+		// Name;Description;Implementations;Attributes
+		if($szShaderName == $szShaderData[0])
+			return $szShaders[$iShaderLoop];
+	}
+
+	// shader not found return ""
+	return "";
+}
+//***************************************************************************
+global proc string[] MyImmerseGetPixelShaderImplementations(int $iPixelShaderID)
+{
+	string $szShaderImplementations[];
+	string $szShaderData[];
+    string $szImpNames[];
+
+	// Check for No Shaders
+	if(`optionVar -ex "MyImmersePixelShaderData"` == 0)
+	{
+		return $szImpNames;
+	}
+
+    if($iPixelShaderID == 0)
+    {
+        return $szImpNames;
+    }
+
+
+    string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+
+    // Get the Shader Entry
+	// Shader ID is 1 based
+	tokenize($szShaders[$iPixelShaderID - 1], ";", $szShaderData);
+
+    // print ($szShaderData[2] + "\n");
+
+    // Get the Implementations
+    // Num Implementations|Name0|Desc0|Name1|Desc1......
+    tokenize($szShaderData[2], "|", $szShaderImplementations);
+
+	int $iImpLoop = 0;
+    int $iNumImp = $szShaderImplementations[0];
+
+	for($iImpLoop = 0; $iImpLoop < $iNumImp; $iImpLoop++)
+	{
+		$szImpNames[$iImpLoop] = $szShaderImplementations[(($iImpLoop * 2) + 1)];
+	}
+
+	return $szImpNames;
+}
+//***************************************************************************
+global proc string MyImmerseGetPixelShaderImplementationDescription(
+        int $iPixelShaderID, int $iImplementation)
+{
+    print ("MyImmerseGetPixelShaderImplementationDescription\n");
+
+	string $szShaderImplementations[];
+	string $szShaderData[];
+    string $szDescription;
+
+	// Check for No Shaders
+	if(`optionVar -ex "MyImmersePixelShaderData"` == 0)
+	{
+		return $szDescription;
+	}
+
+    if($iPixelShaderID == 0)
+    {
+        return $szDescription;
+    }
+
+
+    string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+
+    // Get the Shader Entry
+	// Shader ID is 1 based
+	tokenize($szShaders[$iPixelShaderID - 1], ";", $szShaderData);
+
+    // print ($szShaderData[2] + "\n");
+
+    // Get the Implementations
+    // Num Implementations|Name0|Desc0|Name1|Desc1......
+    tokenize($szShaderData[2], "|", $szShaderImplementations);
+
+
+    // Check for an Implementation beyond the range
+    int $iNumImp = $szShaderImplementations[0];
+    
+    if($iNumImp < $iImplementation)
+    {
+        return $szDescription;
+    }
+
+    $szDescription = ($szShaderImplementations[($iImplementation * 2) + 1] + ":: " + $szShaderImplementations[($iImplementation * 2) + 2]);
+
+    print ($szDescription + "\n");
+
+	return $szDescription;
+}
+
+//***************************************************************************
+global proc int MyImmersePixelShaderGetNumAttributes(string $szShaderEntry)
+{
+	string $szShaderData[];
+
+	// Name;Description;Implementations;Attributes
+	tokenize($szShaderEntry, ";", $szShaderData);
+
+	string $szAttributeData[];
+
+	tokenize($szShaderData[3], "#", $szAttributeData);
+
+	// NumAttributes#Attribute0#Attribute1#.....
+	int $iNumAttributes = $szAttributeData[0];
+	return $iNumAttributes;
+}
+//***************************************************************************
+global proc string MyImmersePixelShaderGetAttribute(string $szShaderEntry, int $iAttribute)
+{
+	string $szShaderData[];
+
+	// Name;Description;Implementations;Attributes
+	tokenize($szShaderEntry, ";", $szShaderData);
+
+	string $szAttributeData[];
+
+	// NumAttributes#Attribute0#Attribute1#.....
+	tokenize($szShaderData[3], "#", $szAttributeData);
+
+	return $szAttributeData[$iAttribute + 1];
+}
+//***************************************************************************
+global proc string[] MyImmersePixelShaderGetTextureAttributes(string $szShaderName)
+{
+	string $szShaderEntry = MyImmerseGetPixelShaderEntry($szShaderName);
+    string $szTextureAttributeNames[];
+
+	// Check for the entry not being found
+	if($szShaderEntry == "")
+	{
+		return $szTextureAttributeNames;
+	}
+
+	int $iLoop = 0;
+    int $iNumTextures = 0;
+	int $iNumAttributes = MyImmersePixelShaderGetNumAttributes($szShaderEntry);
+
+
+    for($iLoop = 0; $iLoop < $iNumAttributes; $iLoop++)
+    {
+        string $szAttribute = MyImmersePixelShaderGetAttribute($szShaderEntry, $iLoop);
+        string $szAttributeData[];
+
+	    // NumAttributes#Attribute0#Attribute1#.....
+
+	    tokenize($szAttribute, "|", $szAttributeData);
+
+        if( $szAttributeData[2] == "Texture" )
+        {
+            $szTextureAttributeNames[$iNumTextures] = $szAttributeData[0];
+
+//            print ("TextureName ::" + $szTextureAttributeNames[$iNumTextures] + "\n");
+            $iNumTextures = $iNumTextures + 1;
+        }
+    }
+
+	return $szTextureAttributeNames;
+}
+//***************************************************************************
+global proc MyImmerseCreatePixelShaderAttributes(string  $szNodeName, string $szShaderName)
+{
+	string $szShaderEntry = MyImmerseGetPixelShaderEntry($szShaderName);
+	string $szShaderData[];
+
+	// Check for the entry not being found
+	if($szShaderEntry == "")
+	{
+		return;
+	}
+
+	int $iLoop = 0;
+	int $iNumAttributes = MyImmersePixelShaderGetNumAttributes($szShaderEntry);
+
+	for($iLoop = 0; $iLoop < $iNumAttributes; $iLoop++)
+	{
+		string $szAttribute = MyImmersePixelShaderGetAttribute($szShaderEntry, $iLoop);
+
+		// Attribute = AttName|AttType|AttMin|AttMax|AttDefault
+		MyImmerseCreatePixelShaderAttribute($szNodeName, $szShaderName, $szAttribute);		
+	}
+}
+//***************************************************************************
+global proc MyImmerseCreatePixelShaderUI(string $szNodeName)
+{
+	// Check for No Shaders
+	if(`optionVar -ex "MyImmersePixelShaderData"` == 0)
+	{
+		return;
+	}
+
+	string $szShaders[] = `optionVar -q "MyImmersePixelShaderData"`;
+	string $szShaderData[];
+
+	int $iShaderLoop = 0;
+
+	for($iShaderLoop = 0; $iShaderLoop < size($szShaders); $iShaderLoop++)
+	{
+		tokenize($szShaders[$iShaderLoop], ";", $szShaderData);
+
+		// Name;Description;Implementations;Attributes
+		MyImmerseCreatePixelShaderAttributesUI($szNodeName, $szShaderData[0]);
+	}
+}
+//***************************************************************************
+global proc MyImmerseCreatePixelShaderAttributesUI(string  $szNodeName, string $szShaderName)
+{
+	string $szShaderEntry = MyImmerseGetPixelShaderEntry($szShaderName);
+
+	// Check for the entry not being found
+	if($szShaderEntry == "")
+	{
+		return;
+	}
+
+	int $iLoop = 0;
+	int $iNumAttributes = MyImmersePixelShaderGetNumAttributes($szShaderEntry);
+
+	for($iLoop = 0; $iLoop < $iNumAttributes; $iLoop++)
+	{
+		string $szAttribute = MyImmersePixelShaderGetAttribute($szShaderEntry, $iLoop);
+
+		MyImmerseCreatePixelShaderAttributeUI($szNodeName, $szShaderName, $szAttribute);
+	}
+
+}
+//***************************************************************************
+global proc MyImmerseCreatePixelShaderAttribute(string $szNodeName, string $szShaderName, string $szAttribute)
+{
+	string $szAttributeData[];
+	tokenize($szAttribute, "|", $szAttributeData);
+
+	string $szAttributeName = "Ni_PixelShaderAttribute_" + $szShaderName + "_" + $szAttributeData[0];
+
+	// This is the general form of all attributes
+	// Attribute = Name|Description|Type|DefaultValue|IsRanged|Min|Max
+
+	if($szAttributeData[2] == "String")
+	{
+		print("String " + $szAttributeName + "\n");
+
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			addAttr -ln $szAttributeName -dt "string" -k false $szNodeName;
+			setAttr ($szNodeName + "." + $szAttributeName) -type "string" $szAttributeData[3];
+		}
+	}
+	else if($szAttributeData[2] == "Boolean")
+	{
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			addAttr -ln $szAttributeName -at bool $szNodeName;
+
+			int $iDefault = $szAttributeData[3];
+			setAttr ($szNodeName + "." + $szAttributeName) $iDefault;
+		}
+	}
+	else if($szAttributeData[2] == "UnsignedInt")
+	{
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			addAttr -ln $szAttributeName -at long $szNodeName;
+
+			int $iDefault = $szAttributeData[3];
+			setAttr ($szNodeName + "." + $szAttributeName) $iDefault;
+		}
+	}
+	else if($szAttributeData[2] == "Float")
+	{
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			// Get the Default Values
+			float $fDefault = $szAttributeData[3];
+			int $iRanged = $szAttributeData[4];
+
+			if($iRanged == 1)
+			{
+				float $fMin = $szAttributeData[5];
+				float $fMax = $szAttributeData[6];
+				addAttr -ln $szAttributeName -at "float" -min $fMin -max $fMax -dv $fDefault $szNodeName;
+			}
+			else
+				addAttr -ln $szAttributeName -at "float" -dv $fDefault $szNodeName;
+		}
+	}
+	else if($szAttributeData[2] == "Point2")
+	{
+		// Get the Default Values
+
+		float $fDefault1 = $szAttributeData[3];
+		float $fDefault2 = $szAttributeData[4];
+		int $iRanged = $szAttributeData[5];
+
+		if($iRanged == 1)
+		{
+
+			float $fMin1 = $szAttributeData[6];
+			float $fMin2 = $szAttributeData[7];
+			float $fMax1 = $szAttributeData[8];
+			float $fMax2 = $szAttributeData[9];
+
+			if(`attributeExists ($szAttributeName + "_1") $szNodeName` == 0)
+			{	
+				addAttr -ln ($szAttributeName + "_1") -at "float" -min $fMin1 -max $fMax1 -dv $fDefault1 $szNodeName;
+			}
+
+			if(`attributeExists ($szAttributeName + "_2") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_2") -at "float" -min $fMin2 -max $fMax2 -dv $fDefault2 $szNodeName;
+			}
+		}
+		else
+		{
+			if(`attributeExists ($szAttributeName + "_1") $szNodeName` == 0)
+			{	
+				addAttr -ln ($szAttributeName + "_1") -at "float" -dv $fDefault1 $szNodeName;
+			}
+
+			if(`attributeExists ($szAttributeName + "_2") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_2") -at "float" -dv $fDefault2 $szNodeName;
+			}
+		}
+	}
+	else if($szAttributeData[2] == "Point3")
+	{
+		// Get the Default Values
+		float $fDefault1 = $szAttributeData[3];
+		float $fDefault2 = $szAttributeData[4];
+		float $fDefault3 = $szAttributeData[5];
+		int $iRanged = $szAttributeData[6];
+
+		if($iRanged == 1)
+		{
+			float $fMin1 = $szAttributeData[7];
+			float $fMin2 = $szAttributeData[8];
+			float $fMin3 = $szAttributeData[9];
+			float $fMax1 = $szAttributeData[10];
+			float $fMax2 = $szAttributeData[11];
+			float $fMax3 = $szAttributeData[12];
+	
+			if(`attributeExists ($szAttributeName + "_1") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_1") -at "float" -min $fMin1 -max $fMax1 -dv $fDefault1 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_2") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_2") -at "float" -min $fMin2 -max $fMax2 -dv $fDefault2 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_3") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_3") -at "float" -min $fMin3 -max $fMax3 -dv $fDefault3 $szNodeName;
+			}
+		}
+		else
+		{
+			if(`attributeExists ($szAttributeName + "_1") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_1") -at "float" -dv $fDefault1 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_2") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_2") -at "float" -dv $fDefault2 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_3") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_3") -at "float" -dv $fDefault3 $szNodeName;
+			}
+		}
+	}
+	else if($szAttributeData[2] == "Point4")
+	{
+		float $fDefault1 = $szAttributeData[3];
+		float $fDefault2 = $szAttributeData[4];
+		float $fDefault3 = $szAttributeData[5];
+		float $fDefault4 = $szAttributeData[6];
+		int $iRanged = $szAttributeData[7];
+
+		if($iRanged == 1)
+		{
+			float $fMin1 = $szAttributeData[8];
+			float $fMin2 = $szAttributeData[9];
+			float $fMin3 = $szAttributeData[10];
+			float $fMin4 = $szAttributeData[11];
+			float $fMax1 = $szAttributeData[12];
+			float $fMax2 = $szAttributeData[13];
+			float $fMax3 = $szAttributeData[14];
+			float $fMax4 = $szAttributeData[15];
+	
+			if(`attributeExists ($szAttributeName + "_1") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_1") -at "float" -min $fMin1 -max $fMax1 -dv $fDefault1 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_2") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_2") -at "float" -min $fMin2 -max $fMax2 -dv $fDefault2 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_3") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_3") -at "float" -min $fMin3 -max $fMax3 -dv $fDefault3 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_4") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_4") -at "float" -min $fMin4 -max $fMax4 -dv $fDefault4 $szNodeName;
+			}
+		}
+		else
+		{
+			if(`attributeExists ($szAttributeName + "_1") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_1") -at "float" -dv $fDefault1 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_2") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_2") -at "float" -dv $fDefault2 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_3") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_3") -at "float" -dv $fDefault3 $szNodeName;
+			}
+	
+			if(`attributeExists ($szAttributeName + "_4") $szNodeName` == 0)
+			{
+				addAttr -ln ($szAttributeName + "_4") -at "float" -dv $fDefault4 $szNodeName;
+			}
+		}
+	}
+	else if($szAttributeData[2] == "Matrix")
+	{
+		// Matrixes have no default min max or default falues so We use Identity as our default
+		if(`attributeExists ($szAttributeName + "_00") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_00") -at "float" -dv 1.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_01") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_01") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_02") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_02") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_10") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_10") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_11") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_11") -at "float" -dv 1.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_12") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_12") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_20") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_20") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_21") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_21") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_22") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_22") -at "float" -dv 1.0 $szNodeName;
+		}
+	}
+	else if($szAttributeData[2] == "Transform")
+	{
+		// Matrixes have no default min max or default falues so We use Identity as our default
+
+		if(`attributeExists ($szAttributeName + "_00") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_00") -at "float" -dv 1.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_01") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_01") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_02") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_02") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_03") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_03") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_10") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_10") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_11") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_11") -at "float" -dv 1.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_12") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_12") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_13") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_13") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_20") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_20") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_21") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_21") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_22") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_22") -at "float" -dv 1.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_23") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_23") -at "float" -dv 1.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_30") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_30") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_31") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_31") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_32") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_32") -at "float" -dv 0.0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_33") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_33") -at "float" -dv 1.0 $szNodeName;
+		}
+	}
+	else if($szAttributeData[2] == "Color")
+	{
+		float $fDefaultR = $szAttributeData[3];
+		float $fDefaultG = $szAttributeData[4];
+		float $fDefaultB = $szAttributeData[5];
+		int $iRanged = $szAttributeData[6];
+		float $fMinR = 0.0;
+		float $fMinG = 0.0;
+		float $fMinB = 0.0;
+		float $fMaxR = 1.0;
+		float $fMaxG = 1.0;
+		float $fMaxB = 1.0;
+
+		if($iRanged == 1)
+		{
+			$fMinR = $szAttributeData[7];
+			$fMinG = $szAttributeData[8];
+			$fMinB = $szAttributeData[9];
+			$fMaxR = $szAttributeData[10];
+			$fMaxG = $szAttributeData[11];
+			$fMaxB = $szAttributeData[12];
+		}
+
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			addAttr -ln $szAttributeName -nc 3 -at float3 -uac $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Red") $szNodeName` == 0)
+		{
+		    addAttr -ln ($szAttributeName + "Red") -at "float" -min $fMinR -max $fMaxR -dv $fDefaultR -p $szAttributeName $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Green") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "Green") -at "float" -min $fMinG -max $fMaxG -dv $fDefaultG -p $szAttributeName $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Blue") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "Blue") -at "float" -min $fMinB -max $fMaxB -dv $fDefaultB -p $szAttributeName $szNodeName;
+		}
+	}
+	else if($szAttributeData[2] == "ColorA")
+	{
+		float $fDefaultR = $szAttributeData[3];
+		float $fDefaultG = $szAttributeData[4];
+		float $fDefaultB = $szAttributeData[5];
+		float $fDefaultA = $szAttributeData[6];
+		int $iRanged = $szAttributeData[7];
+		float $fMinR = 0.0;
+		float $fMinG = 0.0;
+		float $fMinB = 0.0;
+		float $fMinA = 0.0;
+		float $fMaxR = 1.0;
+		float $fMaxG = 1.0;
+		float $fMaxB = 1.0;
+		float $fMaxA = 1.0;
+
+		if($iRanged == 1)
+		{
+			$fMinR = $szAttributeData[8];
+			$fMinG = $szAttributeData[9];
+			$fMinB = $szAttributeData[10];
+			$fMinA = $szAttributeData[11];
+			$fMaxR = $szAttributeData[12];
+			$fMaxG = $szAttributeData[13];
+			$fMaxB = $szAttributeData[14];
+			$fMaxA = $szAttributeData[15];
+		}
+
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			addAttr -ln $szAttributeName -nc 3 -at float3 -uac $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Red") $szNodeName` == 0)
+		{
+		    addAttr -ln ($szAttributeName + "Red") -at "float" -min $fMinR -max $fMaxR -dv $fDefaultR -p $szAttributeName $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Green") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "Green") -at "float" -min $fMinG -max $fMaxG -dv $fDefaultG -p $szAttributeName $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Blue") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "Blue") -at "float" -min $fMinB -max $fMaxB -dv $fDefaultB -p $szAttributeName $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_Alpha") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_Alpha") -at "float" -min $fMinA -max $fMaxA -dv $fDefaultA $szNodeName;
+		}
+
+	}
+	else if($szAttributeData[2] == "Texture")
+	{
+   		int $iDefaultMap = $szAttributeData[3];
+
+		if(`attributeExists ($szAttributeName + "_Texture") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_Texture") -nc 3 -at float3 -uac $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_TextureRed") $szNodeName` == 0)
+		{
+		    addAttr -ln ($szAttributeName + "_TextureRed") -at "float" -min 0.0 -max 1.0 -dv 1.0 -p ($szAttributeName + "_Texture") $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_TextureGreen") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_TextureGreen") -at "float" -min 0.0 -max 1.0 -dv 1.0 -p ($szAttributeName + "_Texture") $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "Blue") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_TextureBlue") -at "float" -min 0.0 -max 1.0 -dv 1.0 -p ($szAttributeName + "_Texture") $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_Filter") $szNodeName` == 0)
+		{
+		    addAttr -ln ($szAttributeName + "_Filter") -at enum -enumName "Nearest:BILerp:Nearest MIP Nearest:BILerp MIP Nearest:Nearest MIPLerp:TriLerp" $szNodeName;
+            setAttr ($szNodeName + "." + $szAttributeName + "_Filter") 5;
+		}
+
+		if(`attributeExists ($szAttributeName + "_TempUVSet") $szNodeName` == 0)
+		{
+		    addAttr -ln ($szAttributeName + "_TempUVSet") -at enum -enumName "E0:E1:E2:E3:E4:E5:E6:E7:E8:E9:E10:E11:E12:E13:E14:E15" $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_FlipBook") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_FlipBook") -at bool -dv 0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_FlipBookStartFrame") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_FlipBookStartFrame") -at short -dv 0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_FlipBookEndFrame") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_FlipBookEndFrame") -at short -dv 0 $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_FlipBookFramesPerSecond") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_FlipBookFramesPerSecond") -at "float" -dv 25 $szNodeName;
+		}
+		
+		if(`attributeExists ($szAttributeName + "_FlipBookStartTime") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_FlipBookStartTime") -at "float" -dv 0 $szNodeName;
+		}
+		
+		if(`attributeExists ($szAttributeName + "_FlipBookCycleType") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_FlipBookCycleType") -at enum -enumName "Looping:Reverse:Clamped" $szNodeName;
+		}
+
+		if(`attributeExists ($szAttributeName + "_Map") $szNodeName` == 0)
+		{
+			addAttr -ln ($szAttributeName + "_Map") -at char -min 0 -max 32 -dv $iDefaultMap $szNodeName;
+		}
+	}
+	else
+	{
+		warning ("Unknown Attribute Type:: Name=" + $szAttributeName + " Type=" + $szAttributeData[1]);
+	}
+
+}
+//***************************************************************************
+global proc MyImmerseRemovePixelShaderAttributes(string $szNodeName)
+{
+	string $szAttributes[] = `listAttr -ud $szNodeName`;
+
+	int $iLoop = 0;
+	for($iLoop = 0; $iLoop < size($szAttributes); $iLoop++)
+	{
+		if(`gmatch $szAttributes[$iLoop] "Ni_PixelShaderAttribute_*"` == 1)
+		{
+			if(`attributeExists $szAttributes[$iLoop] $szNodeName` == 1)
+			{
+				catch (`deleteAttr -at $szAttributes[$iLoop] $szNodeName`);
+			}
+		}
+	}
+}
+//***************************************************************************
+global proc MyImmerseCreatePixelShaderAttributeUI(string $szNodeName, string $szShaderName, string $szAttribute)
+{
+//	print ("MyImmerseCreatePixelShaderAttributeUI\n");
+
+	string $szAttributeData[];
+	tokenize($szAttribute, "|", $szAttributeData);
+
+	string $szAttributeName = "Ni_PixelShaderAttribute_" + $szShaderName + "_" + $szAttributeData[0];
+	string $szAttributUIName = "MyImmersePixelShaderAttribute_" + $szAttributeData[0];
+
+	// This is the general form of all attributes
+	// Attribute = Name|Description|Type|DefaultValue|IsRanged|Min|Max
+
+	if($szAttributeData[2] == "String")
+	{
+//		print ("String UI\n");
+
+		editorTemplate -label $szAttributeData[0] -adc $szAttributeName;
+	}
+	else if($szAttributeData[2] == "Boolean")
+	{
+//		print ("Boolean UI\n");
+
+		editorTemplate -label $szAttributeData[0] -adc $szAttributeName;
+	}
+	else if($szAttributeData[2] == "UnsignedInt")
+	{
+//		print("UnsignedInt UI\n");
+		editorTemplate -label $szAttributeData[0] -adc $szAttributeName;
+
+	}
+	else if($szAttributeData[2] == "Float")
+	{
+//		print("float UI\n");
+
+		editorTemplate -label $szAttributeData[0] -adc $szAttributeName;
+	}
+	else if($szAttributeData[2] == "Point2")
+	{
+
+		editorTemplate -label ($szAttributeData[0] + "_X") -adc ($szAttributeName + "_1");
+		editorTemplate -label ($szAttributeData[0] + "_Y") -adc ($szAttributeName + "_2");
+	}
+	else if($szAttributeData[2] == "Point3")
+	{
+		editorTemplate -label ($szAttributeData[0] + "_X") -adc ($szAttributeName + "_1");
+		editorTemplate -label ($szAttributeData[0] + "_Y") -adc ($szAttributeName + "_2");
+		editorTemplate -label ($szAttributeData[0] + "_Z") -adc ($szAttributeName + "_3");
+	}
+	else if($szAttributeData[2] == "Point4")
+	{
+
+		editorTemplate -label ($szAttributeData[0] + "_X") -adc ($szAttributeName + "_1");
+		editorTemplate -label ($szAttributeData[0] + "_Y") -adc ($szAttributeName + "_2");
+		editorTemplate -label ($szAttributeData[0] + "_Z") -adc ($szAttributeName + "_3");
+		editorTemplate -label ($szAttributeData[0] + "_W") -adc ($szAttributeName + "_4");
+	}
+	else if($szAttributeData[2] == "Matrix")
+	{
+		editorTemplate -label ($szAttributeData[0] + "_00") -adc ($szAttributeName + "_00");
+		editorTemplate -label ($szAttributeData[0] + "_01") -adc ($szAttributeName + "_01");
+		editorTemplate -label ($szAttributeData[0] + "_02") -adc ($szAttributeName + "_02");
+
+		editorTemplate -label ($szAttributeData[0] + "_10") -adc ($szAttributeName + "_10");
+		editorTemplate -label ($szAttributeData[0] + "_11") -adc ($szAttributeName + "_11");
+		editorTemplate -label ($szAttributeData[0] + "_12") -adc ($szAttributeName + "_12");
+
+		editorTemplate -label ($szAttributeData[0] + "_20") -adc ($szAttributeName + "_20");
+		editorTemplate -label ($szAttributeData[0] + "_21") -adc ($szAttributeName + "_21");
+		editorTemplate -label ($szAttributeData[0] + "_22") -adc ($szAttributeName + "_22");
+
+	}
+	else if($szAttributeData[2] == "Transform")
+	{
+		editorTemplate -label ($szAttributeData[0] + "_00") -adc ($szAttributeName + "_00");
+		editorTemplate -label ($szAttributeData[0] + "_01") -adc ($szAttributeName + "_01");
+		editorTemplate -label ($szAttributeData[0] + "_02") -adc ($szAttributeName + "_02");
+		editorTemplate -label ($szAttributeData[0] + "_03") -adc ($szAttributeName + "_03");
+
+		editorTemplate -label ($szAttributeData[0] + "_10") -adc ($szAttributeName + "_10");
+		editorTemplate -label ($szAttributeData[0] + "_11") -adc ($szAttributeName + "_11");
+		editorTemplate -label ($szAttributeData[0] + "_12") -adc ($szAttributeName + "_12");
+		editorTemplate -label ($szAttributeData[0] + "_13") -adc ($szAttributeName + "_13");
+
+		editorTemplate -label ($szAttributeData[0] + "_20") -adc ($szAttributeName + "_20");
+		editorTemplate -label ($szAttributeData[0] + "_21") -adc ($szAttributeName + "_21");
+		editorTemplate -label ($szAttributeData[0] + "_22") -adc ($szAttributeName + "_22");
+		editorTemplate -label ($szAttributeData[0] + "_23") -adc ($szAttributeName + "_23");
+
+		editorTemplate -label ($szAttributeData[0] + "_30") -adc ($szAttributeName + "_30");
+		editorTemplate -label ($szAttributeData[0] + "_31") -adc ($szAttributeName + "_31");
+		editorTemplate -label ($szAttributeData[0] + "_32") -adc ($szAttributeName + "_32");
+		editorTemplate -label ($szAttributeData[0] + "_33") -adc ($szAttributeName + "_33");
+
+	}
+	else if($szAttributeData[2] == "Color")
+	{
+		editorTemplate -label $szAttributeData[0] -adc $szAttributeName;
+	}
+	else if($szAttributeData[2] == "ColorA")
+	{
+		editorTemplate -label $szAttributeData[0] -adc $szAttributeName;
+		editorTemplate -label ($szAttributeData[0] + "_Alpha") -adc ($szAttributeName + "_Alpha");
+	}
+	else if($szAttributeData[2] == "Texture")
+	{
+		editorTemplate -label ($szAttributeData[0] + "_Texture") -adc ($szAttributeName + "_Texture");
+		editorTemplate -label ($szAttributeData[0] + "_Filter") -adc ($szAttributeName + "_Filter");
+		editorTemplate -s ($szAttributeData[0] + "_TempUVSet");
+		editorTemplate -label ($szAttributeData[0] + "_FlipBook") -adc ($szAttributeName + "_FlipBook");
+		editorTemplate -label ($szAttributeData[0] + "_FlipBookStartFrame") -adc ($szAttributeName + "_FlipBookStartFrame");
+		editorTemplate -label ($szAttributeData[0] + "_FlipBookEndFrame") -adc ($szAttributeName + "_FlipBookEndFrame");
+		editorTemplate -label ($szAttributeData[0] + "_FlipBookFramesPerSecond") -adc ($szAttributeName + "_FlipBookFramesPerSecond");
+		editorTemplate -label ($szAttributeData[0] + "_FlipBookStartTime") -adc ($szAttributeName + "_FlipBookStartTime");
+		editorTemplate -label ($szAttributeData[0] + "_FlipBookCycleType") -adc ($szAttributeName + "_FlipBookCycleType");
+		editorTemplate -s ($szAttributeData[0] + "_Map");
+	}
+	else
+	{
+		warning ("Unknown Attribute Type:: Name=" + $szAttributeName + " Type=" + $szAttributeData[1]);
+	}
+}
+//***************************************************************************
+global proc int MyImmersePixelShaderVerifyShaderName(string $szNodeName, int $iShowWarning)
+{
+	string $szShaderName = `getAttr ($szNodeName + ".PixelShaderName")`;
+
+	if($szShaderName == "")
+	{
+		return 0;
+	}
+
+	string $szShaderEntry = MyImmerseGetPixelShaderEntry($szShaderName);
+
+	// Check for the entry not being found
+	if($szShaderEntry == "")
+	{
+		if($iShowWarning == 1)
+		{
+			warning ( $szNodeName + " references a Gamebryo Shader (" + $szShaderName + ") which was not found.");
+		}
+
+		return 1;
+	}
+
+	return 0;
+}
+//***************************************************************************
+global proc int MyImmersePixelShaderVerifyAttributes(string $szNodeName, int $iShowWarning)
+{
+	string $szShaderName = `getAttr ($szNodeName + ".PixelShaderName")`;
+
+	if($szShaderName == "")
+	{
+		return 0;
+	}
+
+	string $szShaderEntry = MyImmerseGetPixelShaderEntry($szShaderName);
+
+	// Check for the entry not being found
+	if($szShaderEntry == "")
+	{
+		return 0;
+	}
+
+	int $iLoop = 0;
+	int $iNumAttributes = MyImmersePixelShaderGetNumAttributes($szShaderEntry);
+	int $iTotalExpectedAttributes = 0;
+
+	// Check each attribute to verify it is correct
+	for($iLoop = 0; $iLoop < $iNumAttributes; $iLoop++)
+	{
+		// This is the general form of all attributes
+		// Attribute = Name|Description|Type|DefaultValue|IsRanged|Min|Max
+		string $szAttribute = MyImmersePixelShaderGetAttribute($szShaderEntry, $iLoop);
+
+		int $iExtraAttributes = MyImmersePixelShaderVerifyAttribute($szNodeName, $szShaderName, $szAttribute);
+
+		if($iExtraAttributes == 0)
+		{
+			if($iShowWarning == 1)
+			{
+				warning ( $szNodeName + " has a Gamebryo Shader (" + $szShaderName + ") attributes do not match the Gamebryo Shader Definition found.");
+			}
+			return 1;
+		}
+
+		$iTotalExpectedAttributes = $iTotalExpectedAttributes + $iExtraAttributes;
+			
+	}
+
+	// Count the attributes to make sure there are not extras.
+	string $szAttributes[] = `listAttr -ud $szNodeName`;
+	int $iNumFound = 0;
+
+	for($iLoop = 0; $iLoop < size($szAttributes); $iLoop++)
+	{
+		if(`gmatch $szAttributes[$iLoop] "Ni_PixelShaderAttribute_*"` == 1)
+		{
+			$iNumFound = $iNumFound + 1;
+		}
+	}
+
+	if($iNumFound != $iTotalExpectedAttributes)
+	{
+		if($iShowWarning == 1)
+		{
+			warning ( $szNodeName + " has a Gamebryo Shader (" + $szShaderName + ") attributes do not match the Gamebryo Shader Definition found.");
+		}
+		return 1;
+	}
+
+	return 0;
+}
+//***************************************************************************
+global proc int MyImmersePixelShaderVerifyAttribute(string $szNodeName, string $szShaderName, string $szAttribute)
+{
+//	print ("MyImmerseCreatePixelShaderVerifyAttribute\n");
+
+	string $szAttributeData[];
+	tokenize($szAttribute, "|", $szAttributeData);
+
+	string $szAttributeName = "Ni_PixelShaderAttribute_" + $szShaderName + "_" + $szAttributeData[0];
+	string $szNodeAttrName = ($szNodeName + "." + $szAttributeName);
+
+
+	// This is the general form of all attributes
+	// Attribute = Name|Description|Type|DefaultValue|IsRanged|Min|Max
+	if($szAttributeData[2] == "String")
+	{
+//		print ("String UI\n");
+
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "string")
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 1;
+	}
+	else if($szAttributeData[2] == "Boolean")
+	{
+//		print ("Boolean UI\n");
+
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "bool")
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 1;
+	}
+	else if($szAttributeData[2] == "UnsignedInt")
+	{
+//		print("UnsignedInt UI\n");
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "long")
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 1;
+	}
+	else if($szAttributeData[2] == "Float")
+	{
+//		print("float UI\n");
+
+		if(`attributeExists $szAttributeName $szNodeName` == 0)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 1;
+	}
+	else if($szAttributeData[2] == "Point2")
+	{
+		if((`attributeExists ($szAttributeName + "_1") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_2") $szNodeName` == 0))
+		{
+			warning ("Attribute Name:: Name=" + $szAttributeName);
+			return 0;
+		}
+
+		if((`getAttr -type ($szNodeAttrName + "_1")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_2")` != "float"))	
+		{
+			warning ("Attribute Type:: Name=" + $szAttributeName);
+
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 2;
+
+	}
+	else if($szAttributeData[2] == "Point3")
+	{
+		if((`attributeExists ($szAttributeName + "_1") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_2") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_3") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type ($szNodeAttrName + "_1")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_2")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_3")` != "float"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 3;
+	}
+	else if($szAttributeData[2] == "Point4")
+	{
+		if((`attributeExists ($szAttributeName + "_1") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_2") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_3") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_4") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type ($szNodeAttrName + "_1")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_2")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_3")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_4")` != "float"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 4;
+	}
+	else if($szAttributeData[2] == "Matrix")
+	{
+
+		if((`attributeExists ($szAttributeName + "_00") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_01") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_02") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_10") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_11") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_12") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_20") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_21") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_22") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type ($szNodeAttrName + "_00")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_01")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_02")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_10")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_11")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_12")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_20")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_21")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_22")` != "float"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 9;
+	}
+	else if($szAttributeData[2] == "Transform")
+	{
+
+		if((`attributeExists ($szAttributeName + "_00") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_01") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_02") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_03") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_10") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_11") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_12") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_13") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_20") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_21") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_22") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_23") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_30") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_31") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_32") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_33") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type ($szNodeAttrName + "_00")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_01")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_02")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_03")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_10")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_11")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_12")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_13")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_20")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_21")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_22")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_23")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_30")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_31")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_32")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_33")` != "float"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 16;
+	}
+	else if($szAttributeData[2] == "Color")
+	{
+		if((`attributeExists $szAttributeName $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "Red") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "Green") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "Blue") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type $szNodeAttrName` != "float3") ||
+		   (`getAttr -type ($szNodeAttrName + "Red")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "Green")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "Blue")` != "float"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 4;
+	}
+	else if($szAttributeData[2] == "ColorA")
+	{
+		if((`attributeExists $szAttributeName $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "Red") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "Green") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "Blue") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_Alpha") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type $szNodeAttrName` != "float3") ||
+		   (`getAttr -type ($szNodeAttrName + "Red")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "Green")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "Blue")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_Alpha")` != "float"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 5;
+	}
+	else if($szAttributeData[2] == "Texture")
+	{
+		if((`attributeExists ($szAttributeName + "_Texture") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_TextureRed") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_TextureGreen") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_TextureBlue") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_Filter") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_TempUVSet") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_FlipBook") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_FlipBookStartFrame") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_FlipBookEndFrame") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_FlipBookFramesPerSecond") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_FlipBookStartTime") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_FlipBookCycleType") $szNodeName` == 0) ||
+		   (`attributeExists ($szAttributeName + "_Map") $szNodeName` == 0))
+		{
+			return 0;
+		}
+
+		if((`getAttr -type ($szNodeAttrName + "_Texture")` != "float3") ||
+		   (`getAttr -type ($szNodeAttrName + "_TextureRed")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_TextureGreen")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_TextureBlue")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_Filter")` != "enum") ||
+		   (`getAttr -type ($szNodeAttrName + "_TempUVSet")` != "enum") ||
+		   (`getAttr -type ($szNodeAttrName + "_FlipBook")` != "bool") ||
+		   (`getAttr -type ($szNodeAttrName + "_FlipBookStartFrame")` != "short") ||
+		   (`getAttr -type ($szNodeAttrName + "_FlipBookEndFrame")` != "short") ||
+		   (`getAttr -type ($szNodeAttrName + "_FlipBookFramesPerSecond")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_FlipBookStartTime")` != "float") ||
+		   (`getAttr -type ($szNodeAttrName + "_FlipBookCycleType")` != "enum") ||	
+		   (`getAttr -type ($szNodeAttrName + "_Map")` != "char"))	
+		{
+			return 0;
+		}
+
+		// return the number of Extra Attributes which represents this Gamebryo Shader Attribute
+		return 13;
+	}
+	else
+	{
+		warning ("Unknown Attribute Type:: Name=" + $szAttributeName + " Type=" + $szAttributeData[1]);
+	}
+
+	return 0;
+}
+//***************************************************************************
+global proc int MyImmersePixelShaderVerifyExtraAttribute(string $szNodeName, string $szShaderName, string $szAttribute, string $szExtraAttribute)
+{
+//	print ("MyImmerseCreatePixelShaderVerifyAttribute\n");
+
+	string $szAttributeData[];
+	tokenize($szAttribute, "|", $szAttributeData);
+
+	string $szAttributeName = "Ni_PixelShaderAttribute_" + $szShaderName + "_" + $szAttributeData[0];
+	string $szNodeAttrName = ($szNodeName + "." + $szExtraAttribute);
+
+
+	// This is the general form of all attributes
+	// Attribute = Name|Description|Type|DefaultValue|IsRanged|Min|Max
+	if($szAttributeData[2] == "String")
+	{
+//		print ("String UI\n");
+
+		if($szExtraAttribute != $szAttributeName)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "string")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "Boolean")
+	{
+//		print ("Boolean UI\n");
+
+		if($szExtraAttribute != $szAttributeName)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "bool")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "UnsignedInt")
+	{
+//		print ("UnsignedInt UI\n");
+
+		if($szExtraAttribute != $szAttributeName)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "long")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "Float")
+	{
+//		print("float UI\n");
+
+		if($szExtraAttribute != $szAttributeName)
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "Point2")
+	{
+		if(($szExtraAttribute != ($szAttributeName + "_1")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_2")))
+		{
+			warning ("Attribute Name:: Name=" + $szAttributeName);
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "Point3")
+	{
+		if(($szExtraAttribute != ($szAttributeName + "_1")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_2")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_3")))
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "Point4")
+	{
+		if(($szExtraAttribute != ($szAttributeName + "_1")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_2")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_3")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_4")))
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+	}
+	else if($szAttributeData[2] == "Matrix")
+	{
+
+		if(($szExtraAttribute != ($szAttributeName + "_00")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_01")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_02")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_10")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_11")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_12")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_20")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_21")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_22")))
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+
+	}
+	else if($szAttributeData[2] == "Transform")
+	{
+
+		if(($szExtraAttribute != ($szAttributeName + "_00")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_01")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_02")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_03")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_10")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_11")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_12")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_13")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_20")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_21")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_22")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_23")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_30")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_31")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_32")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_33")))
+		{
+			return 0;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+
+	}
+	else if($szAttributeData[2] == "Color")
+	{
+		if(($szExtraAttribute != $szAttributeName) &&
+		   ($szExtraAttribute != ($szAttributeName + "Red")) &&
+		   ($szExtraAttribute != ($szAttributeName + "Green")) &&
+		   ($szExtraAttribute != ($szAttributeName + "Blue")))
+		{
+			return 0;
+		}
+
+		if(($szExtraAttribute == $szAttributeName) &&
+		   (`getAttr -type $szNodeAttrName` == "float3"))
+		{
+			return 1;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+
+	}
+	else if($szAttributeData[2] == "ColorA")
+	{
+		if(($szExtraAttribute != $szAttributeName) &&
+		   ($szExtraAttribute != ($szAttributeName + "Red")) &&
+		   ($szExtraAttribute != ($szAttributeName + "Green")) &&
+		   ($szExtraAttribute != ($szAttributeName + "Blue")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_Alpha")))
+		{
+			return 0;
+		}
+
+		if(($szExtraAttribute == $szAttributeName) &&
+		   (`getAttr -type $szNodeAttrName` == "float3"))
+		{
+			return 1;
+		}
+
+		if(`getAttr -type $szNodeAttrName` != "float")
+		{
+			return 0;
+		}
+
+	}
+	else if($szAttributeData[2] == "Texture")
+	{
+		if(($szExtraAttribute != ($szAttributeName + "_Texture")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_TextureRed")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_TextureGreen")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_TextureBlue")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_Filter")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_TempUVSet")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_FlipBook")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_FlipBookStartFrame")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_FlipBookEndFrame")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_FlipBookFramesPerSecond")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_FlipBookStartTime")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_FlipBookCycleType")) &&
+		   ($szExtraAttribute != ($szAttributeName + "_Map")))
+		{
+			return 0;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_Texture")) &&
+		   (`getAttr -type $szNodeAttrName` == "float3"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_TextureRed")) &&
+		   (`getAttr -type $szNodeAttrName` == "float"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_TextureGreen")) &&
+		   (`getAttr -type $szNodeAttrName` == "float"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_TextureBlue")) &&
+		   (`getAttr -type $szNodeAttrName` == "float"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_Filter")) &&
+		   (`getAttr -type $szNodeAttrName` == "enum"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_FlipBook")) &&
+		   (`getAttr -type $szNodeAttrName` == "bool"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_FlipBookStartFrame")) &&
+		   (`getAttr -type $szNodeAttrName` == "short"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_FlipBookEndFrame")) &&
+		   (`getAttr -type $szNodeAttrName` == "short"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_FlipBookFramesPerSecond")) &&
+		   (`getAttr -type $szNodeAttrName` == "float"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_FlipBookStartTime")) &&
+		   (`getAttr -type $szNodeAttrName` == "float"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_FlipBookCycleType")) &&
+		   (`getAttr -type $szNodeAttrName` == "enum"))
+		{
+			return 1;
+		}
+
+		if(($szExtraAttribute == ($szAttributeName + "_Map")) &&
+		   (`getAttr -type $szNodeAttrName` == "char"))
+		{
+			return 1;
+		}
+	}
+	else
+	{
+		warning ("Unknown Attribute Type:: Name=" + $szAttributeName + " Type=" + $szAttributeData[1]);
+		return 0;
+	}
+
+	return 1;
+}
+//***************************************************************************
+global proc AEMultiRelinkPixelShaderAttributes(string $szNodeName)
+{
+	string $szShaderName = `getAttr ($szNodeName + ".PixelShaderName")`;
+
+	if($szShaderName == "")
+	{
+		return;
+	}
+
+	string $szShaderEntry = MyImmerseGetPixelShaderEntry($szShaderName);
+
+	// Check for the entry not being found
+	if($szShaderEntry == "")
+	{
+		return;
+	}
+
+	int $iLoop = 0;
+	int $iNumAttributes = MyImmersePixelShaderGetNumAttributes($szShaderEntry);
+	int $iTotalExpectedAttributes = 0;
+
+	// Count the attributes to make sure there are not extras.
+	string $szAttributes[] = `listAttr -ud $szNodeName`;
+	int $iNumFound = 0;
+
+	// Loop Through Each Attribute to determine if it should be deleted
+	for($iLoop = 0; $iLoop < size($szAttributes); $iLoop++)
+	{
+		if(`gmatch $szAttributes[$iLoop] "Ni_PixelShaderAttribute_*"` == 1)
+		{
+			if(`attributeExists $szAttributes[$iLoop] $szNodeName` == 1)
+			{
+				int $iValidAttribute = 0;
+				// Check each attribute to verify it is correct
+				int $iPALoop = 0;
+
+				for($iPALoop = 0; (($iPALoop < $iNumAttributes) && ($iValidAttribute == 0)); $iPALoop++)
+				{
+					string $szShaderAttribute = MyImmersePixelShaderGetAttribute($szShaderEntry, $iPALoop);
+
+					// This is the general form of all attributes
+					// Attribute = Name|Description|Type|DefaultValue|IsRanged|Min|Max
+					$iValidAttribute = MyImmersePixelShaderVerifyExtraAttribute($szNodeName, $szShaderName, $szShaderAttribute, $szAttributes[$iLoop]);
+				}
+
+//				print ("Valid Attr " + $szAttributes[$iLoop] + " " + $iValidAttribute + "\n");
+
+				// Delete the Attibute if it is unnecessary
+				if($iValidAttribute == 0)
+				{
+					deleteAttr ($szNodeName + "." + $szAttributes[$iLoop]);
+				}
+			}
+		}
+	}
+
+	MyImmerseCreatePixelShaderAttributes($szNodeName, $szShaderName);
+}
+//***************************************************************************
+global proc MyImmersePixelShaderVerifyAllNiMultiShaders()
+{
+    string $szNiMultiShaderNodes[] = `ls -l -typ NiMultiShader`;
+
+	int $iInvalidShaderName = 0;
+	int $iInvalidAttributes = 0;
+	    
+	int $iCount = 0;
+    for($iCount = 0; $iCount < size($szNiMultiShaderNodes); $iCount++)
+    {
+		if(MyImmersePixelShaderVerifyShaderName($szNiMultiShaderNodes[$iCount], 1) == 1)
+			$iInvalidShaderName = 1;
+
+		if(MyImmersePixelShaderVerifyAttributes($szNiMultiShaderNodes[$iCount], 1) == 1)
+			$iInvalidAttributes = 1;
+    }
+
+	if(($iInvalidShaderName == 1) || ($iInvalidAttributes == 1))
+	{
+		MyImmersePixelShaderErrorDialog($iInvalidShaderName, $iInvalidAttributes);
+	}
+}
+//***************************************************************************
+global proc MyImmersePixelShaderClearAllUnFoundShaders()
+{
+    string $szNiMultiShaderNodes[] = `ls -l -typ NiMultiShader`;
+
+	int $iCount = 0;
+    for($iCount = 0; $iCount < size($szNiMultiShaderNodes); $iCount++)
+    {
+		if(MyImmersePixelShaderVerifyShaderName($szNiMultiShaderNodes[$iCount], 0) == 1)
+		{
+			// Clear the Shader Name, ID and remove any extra attributes
+			setAttr ($szNiMultiShaderNodes[$iCount] + ".PixelShaderName") -typ "string" "";
+			setAttr ($szNiMultiShaderNodes[$iCount] + ".PixelShaderID") 0;
+
+			MyImmerseRemovePixelShaderAttributes($szNiMultiShaderNodes[$iCount]);
+		}
+    }
+
+	// Gray out the button we only work once
+	if(`button -ex MyImmersePixelShaderClearUnkownButton` == 1)
+	{
+		button -e -en false MyImmersePixelShaderClearUnkownButton;
+	}
+
+	// If the other button doesn't exist the close the error dialog
+	if(`button -ex MyImmersePixelShaderRelinkAttributesButton` == 0)
+	{
+		deleteUI Ni_PixelShaderErrorWindow;
+		return;
+	}
+
+	// delete the dialog if the button is already grayed out
+	if(`button -q -en MyImmersePixelShaderRelinkAttributesButton` == 0)
+	{
+		deleteUI Ni_PixelShaderErrorWindow;
+		return;
+	}
+
+}
+//***************************************************************************
+global proc MyImmersePixelShaderRelinkAllInvalidShaders()
+{
+    string $szNiMultiShaderNodes[] = `ls -l -typ NiMultiShader`;
+
+	int $iCount = 0;
+    for($iCount = 0; $iCount < size($szNiMultiShaderNodes); $iCount++)
+    {
+		if((MyImmersePixelShaderVerifyShaderName($szNiMultiShaderNodes[$iCount], 0) == 0) &&
+		   (MyImmersePixelShaderVerifyAttributes($szNiMultiShaderNodes[$iCount], 0) == 1))
+		{
+			AEMultiRelinkPixelShaderAttributes($szNiMultiShaderNodes[$iCount]);
+		}
+    }
+
+	// Gray out the button we only work once
+	if(`button -ex MyImmersePixelShaderRelinkAttributesButton` == 1)
+	{
+		button -e -en false MyImmersePixelShaderRelinkAttributesButton;
+	}
+
+	// If the other button doesn't exist the close the error dialog
+	if(`button -ex MyImmersePixelShaderClearUnkownButton` == 0)
+	{
+		deleteUI Ni_PixelShaderErrorWindow;
+		return;
+	}
+
+	// delete the dialog if the button is already grayed out
+	if(`button -q -en MyImmersePixelShaderClearUnkownButton` == 0)
+	{
+		deleteUI Ni_PixelShaderErrorWindow;
+		return;
+	}
+}
+//***************************************************************************
+global proc MyImmersePixelShaderErrorDialog(int $iInvalidShader, int $iInvalidAttributes)
+{
+	if(MyImmerseWindowExists("Ni_PixelShaderErrorWindow"))
+	{
+		deleteUI Ni_PixelShaderErrorWindow;
+	}
+
+	window -title "Gamebryo Shader Error" -widthHeight 400 250 Ni_PixelShaderErrorWindow;
+
+    columnLayout;
+
+
+		text -label "";
+
+		if($iInvalidShader == 1)
+		{
+			text -label "     The scene graph contains references to Unkown Gamebryo Shaders.\n Please check the script output window for more details.";
+			text -label "";
+		}
+
+		if($iInvalidAttributes == 1)
+		{
+			text -label "     The scene graph contains Gamebryo Shaders with invalid attributes.\n Please check the script output window for more details.";
+			text -label "";
+		}
+
+		if($iInvalidShader == 1)
+		{
+			rowLayout -nc 2;
+	            
+				text -label "";
+
+		        button 
+					-label "Clear All Unknown Shaders" 
+					-c "MyImmersePixelShaderClearAllUnFoundShaders"
+					MyImmersePixelShaderClearUnkownButton;
+
+			setParent ..; // RowLayout
+		 
+			text -label "";
+		}
+
+		if($iInvalidAttributes == 1)
+		{
+			rowLayout -nc 2;
+	            
+				text -label "";
+
+		        button 
+					-label "Relink All Invalid Shader Attributes" 
+					-c "MyImmersePixelShaderRelinkAllInvalidShaders"
+					MyImmersePixelShaderRelinkAttributesButton;
+
+				setParent ..; // RowLayout
+			text -label "";
+		}
+
+		rowLayout -nc 2;
+	            
+			text -label "";
+
+	        button 
+				-label "Leave the Gamebryo Shader Data." 
+				-c "deleteUI Ni_PixelShaderErrorWindow"
+				MyImmersePixelShaderLeavePixelDataButton;
+
+		setParent ..; // RowLayout
+
+    setParent ..; // columnLayout
+
+	showWindow Ni_PixelShaderErrorWindow;
+}
+
+
+/*
+// Shader Entries = Name;Description;Implementations;Attributes
+// Implementations = Num Implementations|Name0|Desc0|Name1|Desc1......
+// Attributes = NumAttributes#Attr0#Attr1#Attr2......
+// Attribute = Name|Description|Type|Default|IsRanged|Min|Max
+
+optionVar -sv "MyImmersePixelShaderData" "Thurmal_Vision;Thurmal Vision Description;1|ImpName|ImpDesc;0";
+optionVar -sva "MyImmersePixelShaderData" "String_Test;String Description;1|ImpName|ImpDesc;1#SName|ADesc|String|AttDefault";
+optionVar -sva "MyImmersePixelShaderData" "Boolean_Test;Boolean Description;1|ImpName|ImpDesc;1#BName|BDesc|Boolean|1";
+optionVar -sva "MyImmersePixelShaderData" "Float_Test;Float Description;1|ImpName|ImpDesc;1#FName|FDesc|Float|1.0|0";
+optionVar -sva "MyImmersePixelShaderData" "Point2_Test;Point2 Description;1|ImpName|ImpDesc;1#P2Name|P2Desc|Point2|1.0|1.0|1|0.0|0.0|5.0|5.0";
+optionVar -sva "MyImmersePixelShaderData" "Point3_Test;Point3 Description;1|ImpName|ImpDesc;1#P3Name|P3Desc|Point3|1.0|1.0|1.0|1|0.0|0.0|0.0|5.0|5.0|5.0";
+optionVar -sva "MyImmersePixelShaderData" "Point4_Test;Point4 Description;1|ImpName|ImpDesc;1#P4Name|P4Desc|Point4|1.0|1.0|1.0|1.0|1|0.0|0.0|0.0|0.0|5.0|5.0|5.0|5.0";
+optionVar -sva "MyImmersePixelShaderData" "Matrix_Test;Matrix Description;1|ImpName|ImpDesc;1#MName|MDesc|Matrix";
+optionVar -sva "MyImmersePixelShaderData" "Transform_Test;Transform Description;1|ImpName|ImpDesc;1#TName|TDesc|Transform";
+optionVar -sva "MyImmersePixelShaderData" "Color_Test;Color Description;1|ImpName|ImpDesc;1#ColorName|ColorDesc|Color|1.0|1.0|1.0|1|0.0|0.0|0.0|1.0|1.0|1.0";
+optionVar -sva "MyImmersePixelShaderData" "ColorA_Test;ColorA Description;1|ImpName|ImpDesc;1#ColorAName|ColorADesc|ColorA|1.0|1.0|1.0|1.0|1|0.0|0.0|0.0|0.0|1.0|1.0|1.0|1.0";
+optionVar -sva "MyImmersePixelShaderData" "Texture_Test;Texture Description;1|ImpName|ImpDesc;1#ColorTextureName|TDesc|Texture|0|DefaultTexture";
+
+
+addAttr -ln NiData_DoubleXYZ -nc 3 -at double3  -uac pSphere1;
+addAttr -ln NiData_DoubleXYZX -at double -p NiData_DoubleXYZ pSphere1;
+addAttr -ln NiData_DoubleXYZY -at double -p NiData_DoubleXYZ pSphere1;
+addAttr -ln NiData_DoubleXYZZ -at double -p NiData_DoubleXYZ pSphere1;
+*/

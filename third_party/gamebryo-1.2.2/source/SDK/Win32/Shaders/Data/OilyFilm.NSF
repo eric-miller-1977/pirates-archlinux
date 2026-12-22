@@ -1,0 +1,185 @@
+//Oily Film effect for the alien's metal gauntlets.  The gauntlet's are lit
+//from two lights.  The diffuse is used to modulate the base map.  The specular
+//is used to modulate a lookup into a 1D ramp for the oily effect.  The
+//ramp is sampled based off of N dot V.
+
+NSFShader OilyFilm
+{
+    "Oily Metal Effect.  This shader
+    calculates a specular effect and
+    uses it to modulate a thin film 
+    interference effect.  Exponent 
+    is the power of the specular 
+    effect.  The light parameters
+    should be specified in world
+    space.  Applications will 
+    need to update them.  The thin 
+    film texture should be a 1D 
+    thin film destuctive interference
+    pattern.  The warp effect is 
+    looked up with N dot V as the U
+    coordinate and warpAlpha as the
+    V."
+    
+    Global_Attributes
+    {
+        Attrib_Point4   Light1Direction      Hidden  0.0, 0.0, 1.0, 1.0
+        Attrib_Point4   Light1Color          Hidden  1.0, 0.9294, 0.7804, 1.0
+        Attrib_Point4   Light2Direction      Hidden  0.0, 0.0, -1.0, 1.0
+        Attrib_Point4   Light2Color          Hidden  0.7529, 0.7216, 0.9412, 1.0
+    }
+
+    //Attribute list
+    Attributes
+    {
+        //This is the specular exponent for the effect.
+        Attrib_Float
+            Exponent
+            Artist
+            48.0
+            [8.0 64.0]
+        //The V coordinate for the warpEffect lookup.
+        Attrib_Float
+            WarpAlpha
+            Artist
+            1.0
+            [0.0 1.0]
+        //The 1D ramp texture for the thin film interference effect.  The
+        //texture should be approximately the interference pattern for thin
+        //film interactions where increasing S is increasing thickness of the
+        //film.
+        Attrib_Texture
+            filmRamp
+            Artist
+            0
+            "thinFilmRamp.bmp"
+        Attrib_Texture
+            warpEffect
+            Artist
+            1
+            "WarpEffects.tga"
+    }
+
+    PackingDef PosNormUV0
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+    }
+
+    Implementation VS11_PS14
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.0 and pixel shader v1.4"
+
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.4
+            UsesNIRenderState = true
+            Platform    = DX8|DX9
+        }
+
+        PackingDef  PosNormUV0
+
+        RenderStates
+        {
+            //Turn off alpha blending for safety
+            AlphaBlendEnable    = true
+            CullMode            = CW
+            SrcBlend            = SrcAlpha
+            DestBlend           = InvSrcAlpha
+            //Enable specular since we are using oD1 for specular.  On XBox 
+            //and hence potentially on some PC cards, this must be enabled for
+            //oD1 to get passed through correctly.
+            SpecularEnable      = true
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+        }
+
+        Pass OilyFilmSinglePass
+        {
+            VSProgram   "OilyFilm"
+
+            //Nothing incredibly exciting here.  Zoze is a standard constant
+            //that I use.  Zoze is short for zero-one-zero.  The inverse world
+            //view matrix is used to convert the eye position in the shader
+            //to object space.  Transpose is sent because we use column major
+            //matrices in the shaders.  Eye position is not sent since it is
+            //assumed to be (0,0,0,1) and we construct it from Zoze.xxxy.
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0       0
+                CM_Defined      InvWorldViewTranspose   4       0
+                CM_Attribute    Exponent                8   1   0
+                CM_Constant     Zoze                    10  1   0.0, 1.0, 0.0, 1.0
+                CM_Defined      InvWorldTranspose       11      0
+                CM_Attribute    WarpAlpha               15  1   0
+                CM_Global       Light1Direction         16  1   
+                CM_Global       Light2Direction         17  1   
+                CM_Global       Light1Color             18  1   
+                CM_Global       Light2Color             19  1   
+            }
+
+            Stage 0     BaseMapApplication
+            {
+                TSS_Texture     = NTM_Base
+            }
+
+            //Grab the thin film interference texture and the warp effect
+            //texture from the extra data attributes.
+            Stage 1     OilyFilmInterference
+            {
+                TSS_Texture     = <filmRamp>
+            }
+
+            Stage 2     WarpEffect
+            {
+                TSS_Texture     = <warpEffect>
+            }
+
+            //Here we set three samplers.  We want to disable mipmapping on
+            //the warp texture since it will cause visible artifacts as the
+            //box filtering downsamples it.  The warp texture is essentially
+            //an array of 1D textures.  Box filtering violates that 
+            //assumption.
+            Sampler 0   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_Linear
+            }
+            Sampler 1   OilyFilm
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+            Sampler 2   WarpSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter    = TEXF_Linear
+                TSAMP_MinFilter    = TEXF_Linear
+                TSAMP_MipFilter    = TEXF_None
+            }
+
+            PSProgram   "OilyFilm"
+
+            PS_Constantmap
+            {
+                CM_Attribute    WarpAlpha               1   1   0
+            }
+        }
+    }
+}

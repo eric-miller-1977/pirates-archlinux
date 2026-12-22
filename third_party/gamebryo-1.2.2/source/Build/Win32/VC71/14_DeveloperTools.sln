@@ -1,0 +1,77 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MatchPal", "..\..\..\Tools\DeveloperTools\MatchPal\Win32\VC71\MatchPal.vcproj", "{1F79E7AA-C541-45B2-8DF0-C343123AC82A}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NSFParserUtility", "..\..\..\Tools\DeveloperTools\NSFParserUtility\Win32\VC71\NSFParserUtility.vcproj", "{685B4F18-96E1-4A4A-B41D-BC23C9C167CE}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SceneGraphPrinter", "..\..\..\Tools\DeveloperTools\SceneGraphPrinter\Win32\VC71\SceneGraphPrinter.vcproj", "{1816C438-39DB-421D-B6E0-B3753C6E95EB}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TGAQuant", "..\..\..\Tools\DeveloperTools\TGAQuant\Win32\VC71\TGAQuant.vcproj", "{B508FBAF-7E42-49E5-954D-D1DE3C0023B8}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ToolPluginTestbed", "..\..\..\Tools\DeveloperTools\ToolPluginTestbed\Win32\VC71\ToolPluginTestbed.vcproj", "{32FABD9D-CC89-4D8E-B913-C9D35BDC3AB1}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiFontCreator", "..\..\..\Tools\DeveloperTools\NiFontCreator\Win32\VC71\NiFontCreator.vcproj", "{4FD38EA8-A3CD-4939-8BA7-25FE551F7B27}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NifConvert", "..\..\..\Tools\DeveloperTools\NifConvert\Win32\VC71\NifConvert.vcproj", "{42BEF8B9-D576-4FDC-B5E2-8A999AD365DF}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ToolPluginBatch", "..\..\..\Tools\DeveloperTools\ToolPluginBatch\Win32\VC71\ToolPluginBatch.vcproj", "{AD26BF0B-1D39-41B3-A62A-93BD6B3D06A6}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{1F79E7AA-C541-45B2-8DF0-C343123AC82A}.Debug.ActiveCfg = Debug|Win32
+		{1F79E7AA-C541-45B2-8DF0-C343123AC82A}.Debug.Build.0 = Debug|Win32
+		{1F79E7AA-C541-45B2-8DF0-C343123AC82A}.Release.ActiveCfg = Release|Win32
+		{1F79E7AA-C541-45B2-8DF0-C343123AC82A}.Release.Build.0 = Release|Win32
+		{685B4F18-96E1-4A4A-B41D-BC23C9C167CE}.Debug.ActiveCfg = Debug DX9|Win32
+		{685B4F18-96E1-4A4A-B41D-BC23C9C167CE}.Debug.Build.0 = Debug DX9|Win32
+		{685B4F18-96E1-4A4A-B41D-BC23C9C167CE}.Release.ActiveCfg = Release DX9|Win32
+		{685B4F18-96E1-4A4A-B41D-BC23C9C167CE}.Release.Build.0 = Release DX9|Win32
+		{1816C438-39DB-421D-B6E0-B3753C6E95EB}.Debug.ActiveCfg = Debug|Win32
+		{1816C438-39DB-421D-B6E0-B3753C6E95EB}.Debug.Build.0 = Debug|Win32
+		{1816C438-39DB-421D-B6E0-B3753C6E95EB}.Release.ActiveCfg = Release|Win32
+		{1816C438-39DB-421D-B6E0-B3753C6E95EB}.Release.Build.0 = Release|Win32
+		{B508FBAF-7E42-49E5-954D-D1DE3C0023B8}.Debug.ActiveCfg = Debug|Win32
+		{B508FBAF-7E42-49E5-954D-D1DE3C0023B8}.Debug.Build.0 = Debug|Win32
+		{B508FBAF-7E42-49E5-954D-D1DE3C0023B8}.Release.ActiveCfg = Release|Win32
+		{B508FBAF-7E42-49E5-954D-D1DE3C0023B8}.Release.Build.0 = Release|Win32
+		{32FABD9D-CC89-4D8E-B913-C9D35BDC3AB1}.Debug.ActiveCfg = Debug|Win32
+		{32FABD9D-CC89-4D8E-B913-C9D35BDC3AB1}.Debug.Build.0 = Debug|Win32
+		{32FABD9D-CC89-4D8E-B913-C9D35BDC3AB1}.Release.ActiveCfg = Release|Win32
+		{32FABD9D-CC89-4D8E-B913-C9D35BDC3AB1}.Release.Build.0 = Release|Win32
+		{4FD38EA8-A3CD-4939-8BA7-25FE551F7B27}.Debug.ActiveCfg = Debug|Win32
+		{4FD38EA8-A3CD-4939-8BA7-25FE551F7B27}.Debug.Build.0 = Debug|Win32
+		{4FD38EA8-A3CD-4939-8BA7-25FE551F7B27}.Release.ActiveCfg = Release|Win32
+		{4FD38EA8-A3CD-4939-8BA7-25FE551F7B27}.Release.Build.0 = Release|Win32
+		{42BEF8B9-D576-4FDC-B5E2-8A999AD365DF}.Debug.ActiveCfg = Debug|Win32
+		{42BEF8B9-D576-4FDC-B5E2-8A999AD365DF}.Debug.Build.0 = Debug|Win32
+		{42BEF8B9-D576-4FDC-B5E2-8A999AD365DF}.Release.ActiveCfg = Release|Win32
+		{42BEF8B9-D576-4FDC-B5E2-8A999AD365DF}.Release.Build.0 = Release|Win32
+		{AD26BF0B-1D39-41B3-A62A-93BD6B3D06A6}.Debug.ActiveCfg = DebugDLL|Win32
+		{AD26BF0B-1D39-41B3-A62A-93BD6B3D06A6}.Debug.Build.0 = DebugDLL|Win32
+		{AD26BF0B-1D39-41B3-A62A-93BD6B3D06A6}.Release.ActiveCfg = ReleaseDLL|Win32
+		{AD26BF0B-1D39-41B3-A62A-93BD6B3D06A6}.Release.Build.0 = ReleaseDLL|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

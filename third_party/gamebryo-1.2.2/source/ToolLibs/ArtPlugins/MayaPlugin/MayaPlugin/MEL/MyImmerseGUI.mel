@@ -1,0 +1,2228 @@
+//
+// MEL Script for generating user interface and collecting
+// user data regarding viewing and exporting.
+//
+
+//---------------------------------------------------------------------------
+
+global proc
+MayaNifBrowseForScript()
+{
+    string $file = `fileDialog`;
+    textField -e -text $file MayaNifScript;
+}
+
+//---------------------------------------------------------------------------
+
+proc string MyImmerseGetLastSceneGUIOptions()
+{
+
+    // Check to see if the Locator exists
+    if(`objExists |Please_Dont_Delete_MyImmerse_Export_Options` == 0)
+        return "";
+
+    // Chech to see if the Attribute exists
+    if(`attributeExists MyImmerseNIFOptionsVar |Please_Dont_Delete_MyImmerse_Export_Options` == 0)
+        return "";
+
+    return `getAttr |Please_Dont_Delete_MyImmerse_Export_Options.MyImmerseNIFOptionsVar`;
+}
+
+//---------------------------------------------------------------------------
+
+global proc MyImmerseSetLastSceneGUIOptions(string $sGUIOptions)
+{
+    // Save the Current Selection list
+    string $sSelectList[] = `ls -sl`;
+
+
+    // Create the Locator if it doesn't exists
+    if(`objExists |Please_Dont_Delete_MyImmerse_Export_Options` == 0)
+    {
+        spaceLocator -p 0 0 0 -n |Please_Dont_Delete_MyImmerse_Export_Options;
+
+        // Hide it by default
+        setAttr |Please_Dont_Delete_MyImmerse_Export_Options.visibility false;
+    }
+
+    if(`attributeExists MyImmerseNIFOptionsVar |Please_Dont_Delete_MyImmerse_Export_Options` == 0)
+    {
+        addAttr -dt "string" -ln MyImmerseNIFOptionsVar;
+    }
+    setAttr |Please_Dont_Delete_MyImmerse_Export_Options.MyImmerseNIFOptionsVar -type "string" $sGUIOptions;
+
+    if(`attributeExists MyImmerseNIFOptimizationVar |Please_Dont_Delete_MyImmerse_Export_Options` == 0)
+    {
+        addAttr -dt "string" -ln MyImmerseNIFOptimizationVar |Please_Dont_Delete_MyImmerse_Export_Options;
+        setAttr |Please_Dont_Delete_MyImmerse_Export_Options.MyImmerseNIFOptimizationVar -type "string" "";
+    }
+
+
+    // Reselect the selection list
+    select -r $sSelectList;
+}
+
+//---------------------------------------------------------------------------
+
+global proc int MyImmerseIsViewerAvailable(string $szViewer)
+{
+    if (`optionVar -ex GamebryoAvailableViewers` == 0)
+        return 0;
+
+    string $szAvailableViewers[] = `optionVar -q GamebryoAvailableViewers`;
+
+    int $iLoop;
+
+    for ($iLoop = 0; $iLoop < size($szAvailableViewers); $iLoop++)
+    {
+        if ($szAvailableViewers[$iLoop] == $szViewer)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+//---------------------------------------------------------------------------
+
+global proc MyImmerseSetGUIOptions(string $initialSettings)
+{
+	int		$intVal;
+    int     $intVals[];
+	float	$floatVal;
+	string	$currentOptions;
+	string	$optionList[];
+	string	$optionBreakDown[];
+	int		$index;
+
+
+    int     $iLegacyTexturePlatform;
+
+		// Now set to current settings.
+
+	$currentOptions = $initialSettings;
+	if (size($currentOptions) > 0) 
+    {
+		tokenize($currentOptions, ";", $optionList);
+		for ($index = 0; $index < size($optionList); $index++) 
+        {
+			tokenize($optionList[$index], "=", $optionBreakDown);
+
+            // Frame settings
+
+
+    // *************
+    //  Export - Display Options
+    // *************
+			if ( $optionBreakDown[0] == "ExportDisplayFrame") {
+
+                // Stubbing print("1\n");                    
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) {
+                    frameLayout -e -cl true MayaNifExportDisplayFrame;
+                } else {
+                    frameLayout -e -cl false MayaNifExportDisplayFrame;
+                }
+            }
+			else if ($optionBreakDown[0] == "ScriptTemplateDirectoryText")
+			{
+				// Stubbing print ($optionBreakDown[1] + "\n");
+				text -e -label $optionBreakDown[1] ScriptTemplateDirectoryText;
+			}
+			else if ($optionBreakDown[0] == "ScriptDirectoryText")
+			{
+				text -e -label $optionBreakDown[1] ScriptDirectoryText;
+			}
+            else if ($optionBreakDown[0] == "SaveDisplayExport") {
+                // Stubbing print("2\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) 
+				{
+                    radioButtonGrp -e -sl 1 MayaNifSaveDisplayExport;
+                } else if ($intVal == 2) {
+                    radioButtonGrp -e -sl 2 MayaNifSaveDisplayExport;
+				} else {
+                    radioButtonGrp -e -sl 3 MayaNifSaveDisplayExport;
+				}
+
+
+			}
+			else if ( $optionBreakDown[0] == "ExportNonVisible" ) {
+                // Stubbing print("3\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportNonVisible;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportNonVisible;          
+                }
+             }
+             else if ( $optionBreakDown[0] == "MayaNifExportDefaultCameras" ) {
+                // Stubbing print("4\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportDefaultCameras;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportDefaultCameras;          
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportWorkingUnits" ) {
+                // Stubbing print("5\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportWorkingUnits;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportWorkingUnits;          
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportAutoCenterLODs" ) {
+                // Stubbing print("5\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportAutoCenterLODs;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportAutoCenterLODs;          
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportFlipTexturesInsteadOfUVs" ) {
+                // Stubbing print("5.5\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportFlipTexturesInsteadOfUVs;          
+        			radioButtonGrp -e -en3 true MayaNifTextureSaveLocation;
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportFlipTexturesInsteadOfUVs; 
+		            radioButtonGrp -e -en3 false MayaNifTextureSaveLocation;
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportAddDefaultAmbientForMayaLights" ) {
+                // Stubbing print("5.5\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportAddDefaultAmbientForMayaLights;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportAddDefaultAmbientForMayaLights; 
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportGuaranteeObjectNamesAreUnique" ) {
+                // Stubbing print("5.6\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportGuaranteeObjectNamesAreUnique;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportGuaranteeObjectNamesAreUnique; 
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportUseOldParticleSystems" ) {
+                // Stubbing print("5.7\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportUseOldParticleSystems;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportUseOldParticleSystems; 
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportUseOldParticleSystemFields" ) {
+                // Stubbing print("5.8\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportUseOldParticleSystemFields;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportUseOldParticleSystemFields; 
+                }
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifWindowSize" ) {
+                // Stubbing print("6\n");
+                $intVal = $optionBreakDown[1];
+				switch( $intVal )
+				{
+					case 1:
+                        radioButtonGrp -e -sl 1 MayaNifWindowSize;
+						break;
+					case 2:
+                        radioButtonGrp -e -sl 2 MayaNifWindowSize;
+						break;
+					case 3:
+                        radioButtonGrp -e -sl 3 MayaNifWindowSize;
+						break;
+					case 4:
+                        radioButtonGrp -e -sl 4 MayaNifWindowSize;
+						break;
+					default:
+						// ERROR USE THE DEFAULT OF 640/480
+                        radioButtonGrp -e -sl 1 MayaNifWindowSize;  
+						break;
+				}
+             }  
+             else if ( $optionBreakDown[0] == "MayaNifExportFullScreen" ) {
+                // Stubbing print("6.5\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportFullScreen;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportFullScreen;          
+                }
+             }  
+                // ***** LEGACY VIEWER CONVERSION
+            else if ($optionBreakDown[0] == "MayaNifViewerType") 
+            {
+                // Stubbing print("7\n");
+                $intVal = $optionBreakDown[1];
+
+                if ( $intVal == 1 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType;
+                } else if ( $intVal == 2 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType2;
+				} else if ( $intVal == 3 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType2;
+                } else if ( $intVal == 4 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType3;
+                } else if ( $intVal == 5 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType3;
+                } else if ( $intVal == 6 ) {
+                    radioButtonGrp -e -sl 3 MayaNifSceneViewerType3;
+                } else if ( $intVal == 7 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType4;
+                } else if ( $intVal == 8 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType4;
+                } else if ( $intVal == 9 ) {
+
+					if(`optionVar -arraySize CustomNIFViewers` == 0)
+					{
+                        radioButtonGrp -e -sl 2 MayaNifSceneViewerType;
+						attrEnumOptionMenu -e -en false MayaNifCustomViewer;
+					}
+					else
+					{
+						radioButtonGrp -e -sl 1 MayaNifSceneViewerType5;
+						attrEnumOptionMenu -e -en true MayaNifCustomViewer;
+					}
+				}
+            }  
+            else if ($optionBreakDown[0] == "MayaNifSceneViewerType") 
+            {
+                // Stubbing print("7\n");
+                $intVal = $optionBreakDown[1];
+
+                if ( $intVal == 1 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType;
+                } else if ( $intVal == 2 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType;
+				} else if ( $intVal == 3 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType2;
+                } else if ( $intVal == 4 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType2;
+                } else if ( $intVal == 5 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType3;
+                } else if ( $intVal == 6 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType3;
+                } else if ( $intVal == 7 ) {
+                    radioButtonGrp -e -sl 3 MayaNifSceneViewerType3;
+                } else if ( $intVal == 8 ) {
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType4;
+                } else if ( $intVal == 9 ) {
+                    radioButtonGrp -e -sl 2 MayaNifSceneViewerType4;
+                }  else if ( $intVal == 10 ) {
+
+					if(`optionVar -arraySize CustomNIFViewers` == 0)
+					{
+                        radioButtonGrp -e -sl 2 MayaNifSceneViewerType;
+						attrEnumOptionMenu -e -en false MayaNifCustomViewer;
+					}
+					else
+					{
+						radioButtonGrp -e -sl 1 MayaNifSceneViewerType5;
+						attrEnumOptionMenu -e -en true MayaNifCustomViewer;
+					}
+				}
+            }  
+            else if ($optionBreakDown[0] == "MayaNifExportForPlatformType") 
+            {
+                // Stubbing print("7.1\n");
+                $intVal = $optionBreakDown[1];
+
+                if ( $intVal == 1 ) {
+                    radioButtonGrp -e -sl 1 MayaNifExportForPlatformType;
+                } else if ( $intVal == 2 ) {
+                    radioButtonGrp -e -sl 2 MayaNifExportForPlatformType;
+				} else if ( $intVal == 3 ) {
+                    radioButtonGrp -e -sl 1 MayaNifExportForPlatformType2;
+                } else if ( $intVal == 4 ) {
+                    radioButtonGrp -e -sl 2 MayaNifExportForPlatformType2;
+                } else if ( $intVal == 5 ) {
+                    radioButtonGrp -e -sl 1 MayaNifExportForPlatformType3;
+                } 
+            } 
+             else if ( $optionBreakDown[0] == "MayaNifExportStripifyForViewer" ) {
+                // Stubbing print("7.2\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) {
+                    checkBoxGrp -e -v1 false MayaNifExportStripifyForViewer;          
+                } else { 
+                    checkBoxGrp -e -v1 true MayaNifExportStripifyForViewer;          
+                }
+             }  
+            
+             
+    // *************
+    //  Background Color
+    // *************
+			else
+			 if ( $optionBreakDown[0] == "Red" ) {
+                // Stubbing print("8\n");
+				$intVal = $optionBreakDown[1];
+				intSliderGrp -e -v $intVal MayaNifRed;
+			 }
+			else
+			 if ( $optionBreakDown[0] == "Green" ) {
+                // Stubbing print("9\n");
+				$intVal = $optionBreakDown[1];
+				intSliderGrp -e -v $intVal MayaNifGreen;
+			 }
+			else
+			 if ( $optionBreakDown[0] == "Blue" ) {
+                // Stubbing print("10\n");
+				$intVal = $optionBreakDown[1];
+				intSliderGrp -e -v $intVal MayaNifBlue;
+			 }
+
+
+
+    // *************
+    //  Filter Options
+    // *************
+			else if ( $optionBreakDown[0] == "FilterFrame") {
+                // Stubbing print("11\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) {
+                    frameLayout -e -cl true MayaNifFilterFrame;
+                } else {
+                    frameLayout -e -cl false MayaNifFilterFrame;
+                }
+            }
+            else if ($optionBreakDown[0] == "FilterType") {
+                // Stubbing print("12\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) {
+                    radioButtonGrp -e -sl 1 MayaNifFilterType;
+                } else if ( $intVal == 2 ) {
+                    radioButtonGrp -e -sl 2 MayaNifFilterType;
+				} else if ( $intVal == 3 ) {
+                    radioButtonGrp -e -sl 1 MayaNifFilterType2;
+                } else if ( $intVal == 4 ) {
+                    radioButtonGrp -e -sl 2 MayaNifFilterType2;
+                } else if ( $intVal == 5 ) {
+                    radioButtonGrp -e -sl 1 MayaNifFilterType3;
+                } else if ( $intVal == 6 ) {
+                    radioButtonGrp -e -sl 2 MayaNifFilterType3;
+                } else
+				{
+                    radioButtonGrp -e -sl 2 MayaNifFilterType;
+					$optionBreakDown[1] = 2;
+				}  
+            }  
+
+
+    // *************
+    // Shading Options
+    // *************
+			else if ( $optionBreakDown[0] == "ShadingFrame") {
+                // Stubbing print("13\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) {
+                    frameLayout -e -cl true MayaNifShadingFrame;
+                } else {
+                    frameLayout -e -cl false MayaNifShadingFrame;
+                }
+            }
+
+            else if ($optionBreakDown[0] == "ShadingType") {
+                // Stubbing print("14\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) 
+				{
+                    radioButtonGrp -e -sl 1 MayaNifShadingType;
+                } else 
+				{
+                    radioButtonGrp -e -sl 2 MayaNifShadingType;
+				}
+			}
+
+
+    // *************
+    // Texture Options
+    // *************
+			else if ( $optionBreakDown[0] == "textureFrame") {
+                // Stubbing print("15\n");
+                $intVal = $optionBreakDown[1];
+                if ( $intVal == 1 ) {
+                    frameLayout -e -cl true MayaNifTextureFrame;
+                } else {
+                    frameLayout -e -cl false MayaNifTextureFrame;
+                }
+            }
+            else
+             if ( $optionBreakDown[0] == "Xtexres" ) {
+                // Stubbing print("16\n");
+                $intVal = $optionBreakDown[1];
+                intSliderGrp -e -v $intVal MayaNifXtexres;
+             }
+            else
+             if ( $optionBreakDown[0] == "Ytexres" ) {
+                // Stubbing print("17\n");
+                $intVal = $optionBreakDown[1];
+                intSliderGrp -e -v $intVal MayaNifYtexres;
+             }
+            else
+             if ( $optionBreakDown[0] == "MaxXtexres" ) {
+                // Stubbing print("18\n");
+                $intVal = $optionBreakDown[1];
+                intSliderGrp -e -v $intVal MayaNifMaxXtexres;
+             }
+            else
+             if ( $optionBreakDown[0] == "MaxYtexres" ) {
+                // Stubbing print("19\n");
+                $intVal = $optionBreakDown[1];
+                intSliderGrp -e -v $intVal MayaNifMaxYtexres;
+             }
+			else if ($optionBreakDown[0] == "saveTextureNameAsExtraData")
+			{
+                // Stubbing print("20\n");
+			    $intVal = $optionBreakDown[1];
+                if ( $intVal == 0 ) 
+				{
+					checkBoxGrp -e -v1 false MayaNifSaveTextureNameAsExtraData; 
+				}
+				else 
+				{ 
+					checkBoxGrp -e -v1 true MayaNifSaveTextureNameAsExtraData; 
+				}
+             }
+			 else if ($optionBreakDown[0] == "MayaNifTextureSaveLocation")
+			 {
+                // Stubbing print("22\n");
+			    $intVal = $optionBreakDown[1];
+                radioButtonGrp -e -sl $intVal MayaNifTextureSaveLocation;
+
+			 }  
+			 else if ($optionBreakDown[0] == "MayaNifExportTextureAmbientDefault")
+			 {
+                // Stubbing print("24\n");
+			    $intVal = $optionBreakDown[1];
+				if ($intVal == 1)
+				{
+                    checkBoxGrp -e -v1 true MayaNifExportTextureAmbientDefault;
+                } else 
+				{
+                    checkBoxGrp -e -v1 false MayaNifExportTextureAmbientDefault;
+                }
+
+			 }  
+			 else if ($optionBreakDown[0] == "MayaNifPlatformType")
+			 {
+
+                // Stubbing print("25\n");
+                $iLegacyTexturePlatform = $optionBreakDown[1];
+
+			 }
+			 else if ($optionBreakDown[0] == "MayaNifPlatformExportDirectory")
+			 {
+                if ( $iLegacyTexturePlatform == 1 )
+                {
+                    // PC                        
+                    textFieldGrp -e -tx $optionBreakDown[1] MayaNifPCTextureDirectory;
+                } 
+                else if ( $iLegacyTexturePlatform == 2 )
+                {
+                    print ("ERROR Invalid Legacy Texture Platform\n");
+                }
+                else if ( $iLegacyTexturePlatform == 3 )
+                {
+                    print ("ERROR Invalid Legacy Texture Platform\n");
+                }
+                else if ( $iLegacyTexturePlatform == 4 )
+                {
+                    // PS2
+                    textFieldGrp -e -tx $optionBreakDown[1] MayaNifPS2TextureDirectory;
+                }
+                else if ( $iLegacyTexturePlatform == 5 )
+                {
+                    // XBox
+                    textFieldGrp -e -tx $optionBreakDown[1] MayaNifXBoxTextureDirectory;
+                }
+                else
+                {
+                    print ("ERROR Invalid Legacy Texture Platform\n");
+                }
+			 }
+			 else if ($optionBreakDown[0] == "MayaNifTextureDefaultQuality")
+			 {
+
+                $intVal = $optionBreakDown[1];
+
+                // Stubbing print("26\n");
+                if ( $iLegacyTexturePlatform == 1 )
+                {
+                    // PC
+                    if ($intVal == 1)
+                    {
+                        // 16 bit
+                        textScrollList -e -selectIndexedItem 3 MayaNifPCTextureType;
+                    }
+                    else if ($intVal == 2)
+                    {
+                        // 24 bit
+                        textScrollList -e -selectIndexedItem 2 MayaNifPCTextureType;
+                    }
+                    else if ($intVal == 3)
+                    {
+                        // Compressed
+                        textScrollList -e -selectIndexedItem 8 MayaNifPCTextureType;
+                    }
+                    else if ($intVal == 4)
+                    {
+                        // Default
+                        textScrollList -e -selectIndexedItem 1 MayaNifPCTextureType;
+                    }
+                } 
+                else if ( $iLegacyTexturePlatform == 2 )
+                {
+                    print ("ERROR Invalid Legacy Texture Platform\n");
+                }
+                else if ( $iLegacyTexturePlatform == 3 )
+                {
+                    print ("ERROR Invalid Legacy Texture Platform\n");
+                }
+                else if ( $iLegacyTexturePlatform == 4 )
+                {
+                    // PS2
+                    if ($intVal == 1)
+                    {
+                        // 16 bit
+                        textScrollList -e -selectIndexedItem 3 MayaNifPS2TextureType;
+                    }
+                    else if ($intVal == 2)
+                    {
+                        // 24 bit
+                        textScrollList -e -selectIndexedItem 2 MayaNifPS2TextureType;
+                    }
+                    else if ($intVal == 3)
+                    {
+                        // Compressed
+                        textScrollList -e -selectIndexedItem 8 MayaNifPS2TextureType;
+                    }
+                    else if ($intVal == 4)
+                    {
+                        // Default
+                        textScrollList -e -selectIndexedItem 1 MayaNifPS2TextureType;
+                    }
+                }
+                else if ( $iLegacyTexturePlatform == 5 )
+                {
+                    // XBox
+                    if ($intVal == 1)
+                    {
+                        // 16 bit
+                        textScrollList -e -selectIndexedItem 3 MayaNifXBoxTextureType;
+                    }
+                    else if ($intVal == 2)
+                    {
+                        // 24 bit
+                        textScrollList -e -selectIndexedItem 2 MayaNifXBoxTextureType;
+                    }
+                    else if ($intVal == 3)
+                    {
+                        // Compressed
+                        textScrollList -e -selectIndexedItem 8 MayaNifXBoxTextureType;
+                    }
+                    else if ($intVal == 4)
+                    {
+                        // Default
+                        textScrollList -e -selectIndexedItem 1 MayaNifXBoxTextureType;
+                    }
+                }
+                else
+                {
+                    print ("ERROR Invalid Legacy Texture Platform\n");
+                }
+
+			 }
+
+             // PC
+             else if ( $optionBreakDown[0] == "MayaNifPCTextureType" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifPCTextureType;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifPCTextureReduction" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifPCTextureReduction;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifPCTextureDirectory" )
+             {
+                $strVal = $optionBreakDown[1];
+                textFieldGrp -e -text $strVal MayaNifPCTextureDirectory;
+             }
+
+             // PS2
+             else if ( $optionBreakDown[0] == "MayaNifPS2TextureType" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifPS2TextureType;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifPS2TextureReduction" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifPS2TextureReduction;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifPS2TextureDirectory" )
+             {
+                $strVal = $optionBreakDown[1];
+                textFieldGrp -e -text $strVal MayaNifPS2TextureDirectory;
+             }
+
+             // XBox
+             else if ( $optionBreakDown[0] == "MayaNifXBoxTextureType" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifXBoxTextureType;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifXBoxTextureReduction" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifXBoxTextureReduction;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifXBoxTextureDirectory" )
+             {
+                $strVal = $optionBreakDown[1];
+                textFieldGrp -e -text $strVal MayaNifXBoxTextureDirectory;
+             }
+
+             // Game Cube
+             else if ( $optionBreakDown[0] == "MayaNifGameCubeTextureType" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifGameCubeTextureType;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifGameCubeTextureReduction" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifGameCubeTextureReduction;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifGameCubeTextureDirectory" )
+             {
+                $strVal = $optionBreakDown[1];
+                textFieldGrp -e -text $strVal MayaNifGameCubeTextureDirectory;
+             }
+
+             // Hurricane
+             else if ( $optionBreakDown[0] == "MayaNifHurricaneTextureType" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifHurricaneTextureType;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifHurricaneTextureReduction" )
+             {
+                $intVal = $optionBreakDown[1];
+                textScrollList -e -selectIndexedItem $intVal MayaNifHurricaneTextureReduction;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifHurricaneTextureDirectory" )
+             {
+                $strVal = $optionBreakDown[1];
+                textFieldGrp -e -text $strVal MayaNifHurricaneTextureDirectory;
+             }
+
+
+
+    // *************
+    // Lighting 
+    // *************
+
+			 else if( $optionBreakDown[0] == "LightingFrame" )
+			 {
+                // Stubbing print("27\n");
+				$intVal = $optionBreakDown[1];
+				if( $intVal == 1 )
+				{
+                    frameLayout -e -cl true MayaNifLightingFrame;
+				}
+				else
+				{ 
+				    frameLayout -e -cl false MayaNifLightingFrame;
+				}
+			 }
+			 else if( $optionBreakDown[0] == "LightingOptimizeSceneRoot" )
+			 {
+                // Stubbing print("28\n");
+				$intVal = $optionBreakDown[1];
+
+				if($intVal == 1)
+                    checkBoxGrp -e -v1 true MayaNifExportLightingOptimizeSceneRoot;          
+				else
+                    checkBoxGrp -e -v1 false MayaNifExportLightingOptimizeSceneRoot;          
+
+			 }
+
+
+
+
+		  
+
+    // *************
+    // Animation Options
+    // *************
+			 else if( $optionBreakDown[0] == "AnimationFrame" )
+			 {
+                // Stubbing print("41\n");
+				$intVal = $optionBreakDown[1];
+				if( $intVal == 1 )
+				{
+                    frameLayout -e -cl true MayaNifAnimationFrame;
+				}
+				else
+				{ 
+				    frameLayout -e -cl false MayaNifAnimationFrame;
+				}
+			 }
+             else if ($optionBreakDown[0] == "AnimationExportAnimationRange") 
+             {
+                // Stubbing print("42\n");
+                 $intVal = $optionBreakDown[1];
+                 if ( $intVal == 1 ) 
+			  	 {
+                     radioButtonGrp -e -sl 1 MayaNifAnimationExportAnimationRange;
+                 } else if ($intVal == 2) 
+                 {
+                     radioButtonGrp -e -sl 2 MayaNifAnimationExportAnimationRange;
+                 }
+			 }
+             else if ( $optionBreakDown[0] == "MayaNifAnimationLoopOverRange" ) {
+                // Stubbing print("42.5\n");
+                $intVal = $optionBreakDown[1];
+                if($intVal == 1)
+                {
+                    checkBoxGrp -e -v1 true MayaNifAnimationLoopOverRange;
+                }
+                else
+                {
+                    checkBoxGrp -e -v1 false MayaNifAnimationLoopOverRange;
+                }
+             }
+             else if ( $optionBreakDown[0] == "AnimationMaxFrameRate" ) {
+                // Stubbing print("43\n");
+                $intVal = $optionBreakDown[1];
+                intSliderGrp -e -v $intVal MayaNifAnimationMaxFrameRate;
+             }
+             else if ( $optionBreakDown[0] == "MayaNifAnimationMinimumBoneInfluence" ) {
+                // Stubbing print("43\n");
+                $intVal = $optionBreakDown[1];
+                intSliderGrp -e -v $intVal MayaNifAnimationMinimumBoneInfluence;
+             }
+		}
+	}
+}
+//---------------------------------------------------------------------------
+global proc MyImmerseGUICreateCustomViewers()
+{
+	string $szCustomViewers[];
+	
+	if(`optionVar -ex CustomNIFViewers` == 1)
+	{
+		$szCustomViewers = `optionVar -q CustomNIFViewers`;
+	}
+
+	if(size($szCustomViewers) == 0)
+	{
+
+		attrEnumOptionMenu 
+			-label "                             Custom Viewer::" 
+			-en false
+			MayaNifCustomViewer;
+
+		radioButtonGrp -e -en1 false MayaNifSceneViewerType5;
+	}
+	else
+	{
+
+	    string $szCommand = "attrEnumOptionMenu -en false -label \"                             Custom Viewer::\" ";
+
+        int $iLoop;
+        for ($iLoop = 0; $iLoop < size($szCustomViewers); $iLoop++)
+        {
+            $szCommand = $szCommand + " -ei " + $iLoop + " " + $szCustomViewers[$iLoop];
+        }
+
+        $szCommand = $szCommand + " MayaNifCustomViewer";
+
+        //  print ($szCommand + "\n");
+        string $szReturn = `eval $szCommand`;
+
+		radioButtonGrp -e -en1 true MayaNifSceneViewerType5;
+	}
+}
+//---------------------------------------------------------------------------
+global proc MyImmerseGUIChangeTemplateDirectory(string $directory, string $callType)
+{
+	// Stubbing print ($directory + "\n");
+	text -e -label $directory ScriptTemplateDirectoryText;
+}
+//---------------------------------------------------------------------------
+global proc MyImmerseGUIChangeScriptDirectory(string $directory, string $callType)
+{
+	text -e -label $directory ScriptDirectoryText;
+}
+//---------------------------------------------------------------------------
+global proc MyImmerseGUICreatePlatformTextureProperties()
+{
+    int $iEdgeWidth = 10;
+
+    // PC TEXTURE PROPERTIES
+    
+    rowLayout -nc 2 -cw 1 $iEdgeWidth -cw 2 500;
+    	text -l "" -w $iEdgeWidth;
+
+        frameLayout
+        -cll true
+        -cl true
+        -bv true
+        -bs "etchedIn"
+        -l "PC Texture Properties";
+
+        columnLayout
+            -rs 10;
+    
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Default Texture Format" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "24/32 bit"
+                -append "16 bit"
+                -append "8 bit palettized"
+                -append "4 bit palettized"
+                -append "Compress DXT1"
+                -append "Compress DXT3"
+                -append "Compress DXT5"
+                -selectIndexedItem 1
+                MayaNifPCTextureType;
+
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Reduce Texture Size" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "1 / 2"
+                -append "1 / 4"
+                -append "1 / 8"
+                -append "1 / 16"
+                -append "1 / 32"
+                -append "1 / 64"
+                -selectIndexedItem 1
+                MayaNifPCTextureReduction;
+
+        setParent ..; // RowLayout
+
+        textFieldGrp
+            -label "PC Directory"
+            MayaNifPCTextureDirectory;
+
+        setParent ..; // ColumnLayout
+
+	    setParent ..; // FrameLayout
+
+    setParent ..; // RowLayout
+
+
+    // PS2 TEXTURE PROPERTIES
+    
+    rowLayout -nc 2 -cw 1 $iEdgeWidth -cw 2 500;
+    	text -l "" -w $iEdgeWidth;
+
+        frameLayout
+        -cll true
+        -cl true
+        -bv true
+        -bs "etchedIn"
+        -l "PS2 Texture Properties";
+
+        columnLayout
+            -rs 10;
+    
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Default Texture Format" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "24/32 bit"
+                -append "16 bit"
+                -append "8 bit palettized"
+                -append "4 bit palettized"
+                -append "Compress DXT1"
+                -append "Compress DXT3"
+                -append "Compress DXT5"
+                -selectIndexedItem 1
+                MayaNifPS2TextureType;
+
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Reduce Texture Size" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "1 / 2"
+                -append "1 / 4"
+                -append "1 / 8"
+                -append "1 / 16"
+                -append "1 / 32"
+                -append "1 / 64"
+                -selectIndexedItem 1
+                MayaNifPS2TextureReduction;
+
+        setParent ..; // RowLayout
+
+        textFieldGrp
+            -label "PS2 Directory"
+            MayaNifPS2TextureDirectory;
+
+        setParent ..; // ColumnLayout
+
+	    setParent ..; // FrameLayout
+
+    setParent ..; // RowLayout
+
+
+    // XBox TEXTURE PROPERTIES
+    
+    rowLayout -nc 2 -cw 1 $iEdgeWidth -cw 2 500;
+    	text -l "" -w $iEdgeWidth;
+
+        frameLayout
+        -cll true
+        -cl true
+        -bv true
+        -bs "etchedIn"
+        -l "XBox Texture Properties";
+
+        columnLayout
+            -rs 10;
+    
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Default Texture Format" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "24/32 bit"
+                -append "16 bit"
+                -append "8 bit palettized"
+                -append "4 bit palettized"
+                -append "Compress DXT1"
+                -append "Compress DXT3"
+                -append "Compress DXT5"
+                -selectIndexedItem 1
+                MayaNifXBoxTextureType;
+
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Reduce Texture Size" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "1 / 2"
+                -append "1 / 4"
+                -append "1 / 8"
+                -append "1 / 16"
+                -append "1 / 32"
+                -append "1 / 64"
+                -selectIndexedItem 1
+                MayaNifXBoxTextureReduction;
+
+        setParent ..; // RowLayout
+
+        textFieldGrp
+            -label "XBox Directory"
+            MayaNifXBoxTextureDirectory;
+
+        setParent ..; // ColumnLayout
+
+	    setParent ..; // FrameLayout
+
+    setParent ..; // RowLayout
+
+
+    // GAME CUBE TEXTURE PROPERTIES
+    
+    rowLayout -nc 2 -cw 1 $iEdgeWidth -cw 2 500;
+    	text -l "" -w $iEdgeWidth;
+
+        frameLayout
+        -cll true
+        -cl true
+        -bv true
+        -bs "etchedIn"
+        -l "Game Cube Texture Properties";
+
+        columnLayout
+            -rs 10;
+    
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Default Texture Format" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "24/32 bit"
+                -append "16 bit"
+                -append "8 bit palettized"
+                -append "4 bit palettized"
+                -append "Compress DXT1"
+                -append "Compress DXT3"
+                -append "Compress DXT5"
+                -selectIndexedItem 1
+                MayaNifGameCubeTextureType;
+
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Reduce Texture Size" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "1 / 2"
+                -append "1 / 4"
+                -append "1 / 8"
+                -append "1 / 16"
+                -append "1 / 32"
+                -append "1 / 64"
+                -selectIndexedItem 1
+                MayaNifGameCubeTextureReduction;
+
+        setParent ..; // RowLayout
+
+        textFieldGrp
+            -label "Game Cube Directory"
+            MayaNifGameCubeTextureDirectory;
+
+        setParent ..; // ColumnLayout
+
+	    setParent ..; // FrameLayout
+
+    setParent ..; // RowLayout
+
+    // Hurricane TEXTURE PROPERTIES
+    
+    rowLayout -nc 2 -cw 1 $iEdgeWidth -cw 2 500;
+    	text -l "" -w $iEdgeWidth;
+
+        frameLayout
+        -cll true
+        -cl true
+        -bv true
+        -bs "etchedIn"
+        -l "Hurricane Texture Properties";
+
+        columnLayout
+            -rs 10;
+    
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Default Texture Format" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "24/32 bit"
+                -append "16 bit"
+                -append "8 bit palettized"
+                -append "4 bit palettized"
+                -append "Compress DXT1"
+                -append "Compress DXT3"
+                -append "Compress DXT5"
+                -selectIndexedItem 1
+                MayaNifHurricaneTextureType;
+
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            text -l "Reduce Texture Size" -fn "boldLabelFont" -w 300 -al "left";
+        setParent ..; // RowLayout
+
+        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+		    text -l "" -w $iEdgeWidth;
+            textScrollList
+                -numberOfRows 4
+                -allowMultiSelection false
+                -append "Default (Match Source Image)"
+                -append "1 / 2"
+                -append "1 / 4"
+                -append "1 / 8"
+                -append "1 / 16"
+                -append "1 / 32"
+                -append "1 / 64"
+                -selectIndexedItem 1
+                MayaNifHurricaneTextureReduction;
+
+        setParent ..; // RowLayout
+
+        textFieldGrp
+            -label "Hurricane Directory"
+            MayaNifHurricaneTextureDirectory;
+
+        setParent ..; // ColumnLayout
+
+	    setParent ..; // FrameLayout
+
+    setParent ..; // RowLayout
+
+
+
+
+}
+//---------------------------------------------------------------------------
+
+global proc int MyImmerseGUI ( string $parent,
+								string $action,
+								string $initialSettings,
+								string $resultCallback )
+//
+//	Description:
+//		This script posts the MayaNif file translator options.
+//		The optionsString is of the form:
+//			varName1=value1;varName2=value2;...
+//
+//	Parameters:
+//		$parent	- the elf parent layout for this options layout. It is
+//					always a scrollLayout.
+//		$action	- the action that is to be performed with this invokation
+//					of this proc. Valid options are:
+//						"query" - construct the options string and pass it
+//									to the resultCallback.
+//						"post"	- post all the elf controls.
+//		$initialSettings - the current options string in effect at the
+//						   time this script is invoked.
+//		$resultCallback	-
+//				This is the proc to be called with the result string. 
+//				resultCallback ( string $optionsString )
+//
+//	Returns:
+//		1 if successfull.
+//		0 otherwise.
+//
+{
+	int		$intVal;
+	float	$floatVal;
+	int		$bResult;
+	string	$currentOptions;
+	string	$optionList[];
+	string	$optionBreakDown[];
+	int		$index;
+    int     $iEdgeWidth = 10;
+
+
+
+
+	if ($action == "post") {
+		setParent $parent;
+
+
+
+        //
+        // Check for the plugins and load them if available
+        //
+		string $szPluginName = MyImmerseGetPluginName();
+        if( MyImmerseCheckAndLoadPlugin($szPluginName))
+            return 0;
+
+		string $szShaderPluginName = MyImmerseGetNiMultiShaderPluginName();
+        if( MyImmerseCheckAndLoadPlugin($szShaderPluginName))
+            return 0;
+
+
+		// We would like to hide some of the generation of the UI here.
+		// So we are going to hide the current optionsBoxForm
+		// Will make it visible after all of this is done.
+		// The scroll bars update while doing this.
+
+		// Magic name of "optionsBoxForm"
+
+        setUITemplate -pushTemplate DefaultTemplate;
+
+		formLayout -e -vis false optionsBoxForm;
+
+	    columnLayout -adj true;
+
+// 
+// VERSION INFORMATION
+//
+
+		string $myImmerseVersion = `pluginInfo -q -v $szPluginName`;
+		string $version = "\n          Gamebryo Maya Version Information:";
+
+		text -align "left" -label $version MyImmerseVersionTitleText;
+		text -align "center" -label $myImmerseVersion MyImmerseVersionText;
+
+		string $multiShaderVersion = `pluginInfo -q -v $szShaderPluginName`;
+		string $shaderVersion = "\n          Multi Shader Version Information:";
+
+		text -align "left" -label $shaderVersion MultiShaderVersionTitleText;
+		text -align "center" -label $multiShaderVersion MultiShaderVersionText;
+
+        text -label "";
+
+//
+// EXPORT/VISUAL OPTIONS
+//
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Export-Display Options"
+                    MayaNifExportDisplayFrame;
+                    
+                columnLayout -adj true MayaNifExportDisplayOptions;
+
+					// Spacer
+					text -label "";
+
+					// Create the Default Director for scripts and plug-ins
+					string $szDefaultDirectory = `getenv MAYA_LOCATION`;
+					$szDefaultDirectory = $szDefaultDirectory + "/bin/plug-ins/Gamebryo Scripts";
+
+					// Stubbing print( $szDefaultDirectory + "\n");
+
+					text -label "Script Template Directory::" -align "left";
+					text -label $szDefaultDirectory -align "left" ScriptTemplateDirectoryText;
+
+					button 
+						-label "Change Script Template Directory" 
+						-align "center"
+						-command "fileBrowserDialog -m 4 -fc \"MyImmerseGUIChangeTemplateDirectory\" -an \"Change Script Template Directory\""
+						MayaNifTemplateDirectoryButton;
+
+					text -label "Script Directory::" -align "left";
+					text -label $szDefaultDirectory -align "left" ScriptDirectoryText;
+
+					button 
+						-label "Change Script Directory" 
+						-align "center"
+						-command "fileBrowserDialog -m 4 -fc \"MyImmerseGUIChangeScriptDirectory\" -an \"Change Script Directory\""
+						MayaNifScriptDirectoryButton;
+
+
+					// Spacer
+					text -label "";
+
+
+            		radioButtonGrp
+                	    -l "Export"
+                	    -nrb 3
+                	    -la3 "Save Only" "View Only" "Save and View" MayaNifSaveDisplayExport;
+                    radioButtonGrp -e -sl 3 MayaNifSaveDisplayExport;
+
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 true
+						-l1 "Export NonVisible Objects (as culled)" MayaNifExportNonVisible;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 true
+						-l1 "Export Default Maya Cameras" MayaNifExportDefaultCameras;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 true
+						-l1 "Use Current Linear Working Units" MayaNifExportWorkingUnits;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Auto Center LODs by Child Bounds" MayaNifExportAutoCenterLODs;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Flip Textures instead of UV coordinates" MayaNifExportFlipTexturesInsteadOfUVs;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 true
+						-l1 "Add default ambient for Maya lights" MayaNifExportAddDefaultAmbientForMayaLights;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Guarantee object names are unique" MayaNifExportGuaranteeObjectNamesAreUnique;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Use Old Particle Systems (Not Recommended)" MayaNifExportUseOldParticleSystems;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Use Old Particle Systems Fields (Not Recommended)" MayaNifExportUseOldParticleSystemFields;
+
+            		radioButtonGrp
+                	    -l "Window Size"
+                	    -nrb 4
+                	    -la4 "640/480" "800/600" "1024/768" "1280/1024" MayaNifWindowSize;
+                    radioButtonGrp -e -sl 1 MayaNifWindowSize;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Full Screen" MayaNifExportFullScreen;
+
+
+
+					// The New Scene Viewers
+
+            		radioButtonGrp
+                	    -l "Scene Viewers:"
+                	    -nrb 2
+                	    -la2 "Maya Viewer DX 8" "Maya Viewer DX 9" 
+                        -en1 `MyImmerseIsViewerAvailable("NiSceneViewerDX8Plugin")`
+                        -en2 `MyImmerseIsViewerAvailable("NiSceneViewerDX9Plugin")`
+                        MayaNifSceneViewerType;
+					radioButtonGrp
+						-nrb 2
+						-la2 "Gamebryo KFM Viewer" "Gamebryo Scene Viewer" 
+                        -en1 `MyImmerseIsViewerAvailable("KFMViewerPlugin")`
+                        -en2 `MyImmerseIsViewerAvailable("NIFViewerPlugin")`
+						-scl MayaNifSceneViewerType 
+                        MayaNifSceneViewerType2;
+					radioButtonGrp
+						-nrb 3
+						-la3 "PS2" "Game Cube" "XBox" 
+                        -en1 `MyImmerseIsViewerAvailable("NiPS2ViewerPlugin")`
+                        -en2 `MyImmerseIsViewerAvailable("NiNGCViewerPlugin")`
+                        -en3 `MyImmerseIsViewerAvailable("NiXBoxViewerPlugin")`
+						-scl MayaNifSceneViewerType 
+                        MayaNifSceneViewerType3;
+					radioButtonGrp
+						-nrb 1
+						-l1 "Custom Viewer"
+						-on1 "attrEnumOptionMenu -e -en true MayaNifCustomViewer"
+						-of1 "attrEnumOptionMenu -e -en false MayaNifCustomViewer"
+						-scl MayaNifSceneViewerType 
+                        MayaNifSceneViewerType5;
+
+                    radioButtonGrp -e -sl 1 MayaNifSceneViewerType;
+
+					// Create the Custom Viewers Drop Down
+					MyImmerseGUICreateCustomViewers();
+
+
+					// The New Scene Viewers
+            		radioButtonGrp
+                	    -l "Export for Platform/Renderer:"
+                	    -nrb 2
+                	    -la2 "DX 8/9" "PS2" MayaNifExportForPlatformType;
+					radioButtonGrp
+						-nrb 2
+						-la2 "Game Cube" "XBox" 
+						-scl MayaNifExportForPlatformType MayaNifExportForPlatformType2;
+					radioButtonGrp
+						-nrb 1
+						-l1 "Hurricane"
+						-scl MayaNifExportForPlatformType MayaNifExportForPlatformType3;
+
+                    radioButtonGrp -e -sl 1 MayaNifExportForPlatformType;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 false
+						-l1 "Stripify For Viewer" MayaNifExportStripifyForViewer;
+
+
+//checkBoxGrp
+//    -l " "
+//    -ncb 1
+//    -v1 true
+//    -l1 "View Export via NetImmerse" MayaNifDisplayExport;
+
+                setParent ..; // columnLayout
+            setParent ..; // frameLayout
+
+//
+// BACKGROUND COLOR SLIDERS
+//
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Background Color"
+                    MayaNifBackgroundFrame;
+
+                columnLayout -adj true MayaNifBackgroundOptions;
+
+            		intSliderGrp -l "Red:" -f true 
+									-min 0 -max 255 MayaNifRed;
+
+        		    intSliderGrp -l "Green:" -f true 
+									-min 0 -max 255 MayaNifGreen;
+
+		            intSliderGrp -l "Blue:" -f true 
+									-min 0 -max 255 MayaNifBlue;
+
+                setParent ..; // columnLayout
+            setParent ..; // frameLayout
+
+//
+// FILTERING PROPERTIES
+//
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Filtering Options"
+                    MayaNifFilterFrame;
+                    
+                columnLayout -adj true MayaNifFilteringOptions;
+
+            		radioButtonGrp
+                	    -l "Filters:"
+                	    -nrb 2
+                	    -la2 "NEAREST" "BILERP" MayaNifFilterType;
+					radioButtonGrp
+						-nrb 2
+						-la2 "NEAREST_MIPNEAREST" "BILERP_MIPNEAREST" 
+						-scl MayaNifFilterType MayaNifFilterType2;
+					radioButtonGrp
+						-nrb 2
+						-la2 "NEAREST_MIPLERP" "TRILERP" 
+						-scl MayaNifFilterType MayaNifFilterType3;
+                    radioButtonGrp -e -sl 2 MayaNifFilterType3;
+
+                setParent ..; // columnLayout
+            setParent ..; // frameLayout
+//
+// VERTEX COLOR PROPERTIES
+//
+
+//            frameLayout
+//                    -cll true
+//                    -cl true
+//                    -bv true
+//                    -bs "etchedIn"
+//                    -l "Vertex Color Properties"
+//                    MayaNifVertexColorPropertiesFrame;
+//                    
+//                columnLayout -adj true MayaNifVertexColorProperties;
+//
+//            		radioButtonGrp
+//                	    -l "Filters:"
+//                	    -nrb 3
+//                	    -la3 "LIT" "WHITE" "VERTEX" MayaNifVertexColorType;
+//					radioButtonGrp
+//						-nrb 2
+//						-la2 "LIT_X_VERTEX" "MAT_AMB" 
+//						-scl MayaNifVertexColorType MayaNifVertexColorType2;
+//					radioButtonGrp
+//						-nrb 2
+//						-la2 "LIT_PLUS_VERTEX" "MAT_AMB_X_VERTEX" 
+//						-scl MayaNifVertexColorType MayaNifVertexColorType3;
+//                    radioButtonGrp -e -sl 1 MayaNifVertexColorType;
+//
+//                setParent ..; // columnLayout
+//            setParent ..; // frameLayout
+
+
+
+//
+// SHADING PROPERTIES
+//
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Shading Options"
+                    MayaNifShadingFrame;
+                    
+                columnLayout -adj true MayaNifShadingOptions;
+
+            		radioButtonGrp
+                	    -l "Shading:"
+                	    -nrb 2
+                	    -la2 "Flat" "Gouraud" MayaNifShadingType;
+                    radioButtonGrp -e -sl 2 MayaNifShadingType;
+
+                setParent ..; // columnLayout
+            setParent ..; // frameLayout
+
+
+
+// 
+// TEXTURE PROPERTIES
+//
+//The controls are the X/Y sizes of the procedural textures
+//The maximum X/Y sizes will ensure that the file textures 
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Texture Options"
+                    MayaNifTextureFrame;
+
+                columnLayout -adj true MayaNifTextureOptions;
+
+					frameLayout
+						-cll false
+						-cl false
+						-bv true
+						-bs "etchedIn"
+						-label "Control the default X/Y sizes of procedural textures"
+						MayaNifProceduralFrame;
+
+		                columnLayout -adj true MayaNifProceduralOptions;
+	
+		            		intSliderGrp -l "X Texture Resolution" -field true 
+											-max 4096 -fmx 4096 MayaNifXtexres;
+	
+		            		intSliderGrp -l "Y Texture Resolution" -field true 
+											-max 4096 -fmx 4096 MayaNifYtexres;
+
+		                setParent ..; // columnLayout
+	
+		            setParent ..; // frameLayout
+
+
+					frameLayout
+						-cll false
+						-cl false
+						-bv true
+						-bs "etchedIn"
+						-label "Control the maximum X/Y sizes of all textures"
+						MayaNifTextureSizeFrame;
+
+		                columnLayout -adj true MayaNifTextureSizeOptions;
+
+		            		intSliderGrp -l "Max X Texture Resolution" -field true 
+											-max 4096 -fmx 4096 MayaNifMaxXtexres;
+
+			        		intSliderGrp -l "Max Y Texture Resolution" -field true 
+											-max 4096 -fmx 4096 MayaNifMaxYtexres;
+
+		                setParent ..; // columnLayout
+	
+		            setParent ..; // frameLayout
+
+            		intSliderGrp -e -v 256 MayaNifXtexres;
+            		intSliderGrp -e -v 256 MayaNifYtexres;
+            		intSliderGrp -e -v 4096 MayaNifMaxXtexres;
+            		intSliderGrp -e -v 4096 MayaNifMaxYtexres;
+
+                    checkBoxGrp
+                        -l " "
+                        -ncb 1
+                        -v1 false
+                        -l1 "Save texture name as extra data" MayaNifSaveTextureNameAsExtraData;
+
+					radioButtonGrp
+                		-l "Save Location"
+                		-nrb 3
+                		-l1 "Internal" 
+                        -l2 "External NIF" 
+                        -l3 "External Original"
+                        MayaNifTextureSaveLocation;
+                    radioButtonGrp -e -sl 1 MayaNifTextureSaveLocation;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 true
+						-l1 "Use default value for Ambient color in a Texture Material." MayaNifExportTextureAmbientDefault;
+
+                    
+                    // CREATE PLATFORM TEXTURE PROPERTIES
+
+                    MyImmerseGUICreatePlatformTextureProperties();
+
+                setParent ..; // columnLayout               
+
+            setParent ..; // frameLayout
+
+
+//
+// LIGHTING PROPERTIES
+//
+
+
+
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Lighting Options"
+                    MayaNifLightingFrame;
+ 
+                columnLayout -adj true MayaNifLightingProperties;
+
+					checkBoxGrp
+						-l " "
+						-ncb 1
+						-v1 true
+						-l1 "Optimize Scene Root Lights" MayaNifExportLightingOptimizeSceneRoot;
+
+				setParent ..;
+
+            setParent ..; // frameLayout
+
+
+
+//
+// ANIMATION PROPERTIES
+//
+
+
+            frameLayout
+                    -cll true
+                    -cl true
+                    -bv true
+                    -bs "etchedIn"
+                    -l "Animation Options"
+                    -en true
+                    MayaNifAnimationFrame;
+                    
+                columnLayout -adj true MayaAnimationOptions;
+
+            		radioButtonGrp
+						-l "Export Animation Range:"
+                	    -nrb 2
+                	    -la2 "All" "Playback Start/End" 
+                        -sl 1
+                        MayaNifAnimationExportAnimationRange;
+
+   					checkBoxGrp
+   						-l " "
+    			        -ncb 1
+				        -v1 false
+				        -l1 "Loop over the Animation Range" MayaNifAnimationLoopOverRange;
+
+            		intSliderGrp 
+                        -l "Maximum Frame Rate" 
+                        -field true 
+                        -v 250
+						-max 250 
+                        -fmx 250 MayaNifAnimationMaxFrameRate;
+
+                    intSliderGrp
+                        -l "Minimum Bone Influence %"
+                        -min 1
+                        -max 50
+                        -v 10
+                        MayaNifAnimationMinimumBoneInfluence;
+
+                setParent ..; // columnLayout
+            setParent ..; // frameLayout
+
+
+
+
+
+		// ---------------------------------------------------
+        //  Control to enable and disable items
+		// ---------------------------------------------------
+
+
+		checkBoxGrp
+			-e
+			-on1 ("radioButtonGrp -e -en3 false MayaNifTextureSaveLocation;")
+			-of1 ("radioButtonGrp -e -en3 true MayaNifTextureSaveLocation;")
+            MayaNifExportFlipTexturesInsteadOfUVs;
+
+		// ---------------------------------------------------
+		//
+		// End of the UI generation portion
+		//
+		// ---------------------------------------------------
+
+
+        // ---------------------------------------------------
+        // if they are available else use the 
+        // current export settings
+        // ---------------------------------------------------
+        MyImmerseSetGUIOptions($initialSettings);
+
+
+		$result = 1;
+	
+
+		formLayout -e -vis true optionsBoxForm;
+
+        setUITemplate -popTemplate;
+
+
+	} else if ($action == "query") {
+
+
+
+// Frame layouts
+//
+        $intVal = `frameLayout -q -cl MayaNifExportDisplayFrame`;
+        $currentOptions = $currentOptions + "ExportDisplayFrame=" + $intVal + ";";
+        $intVal = `frameLayout -q -cl MayaNifFilterFrame`;
+        $currentOptions = $currentOptions + "FilterFrame=" + $intVal + ";";
+//        $intVal = `frameLayout -q -cl MayaNifVertexColorPropertiesFrame`;
+//        $currentOptions = $currentOptions + "VertexColorPropertiesFrame=" + $intVal + ";";
+        $intVal = `frameLayout -q -cl MayaNifShadingFrame`;
+        $currentOptions = $currentOptions + "ShadingFrame=" + $intVal + ";";
+
+        $intVal = `frameLayout -q -cl MayaNifTextureFrame`;
+        $currentOptions = $currentOptions + "textureFrame=" + $intVal + ";";
+        
+		$intVal = `frameLayout -q -cl MayaNifLightingFrame`;
+		$currentOptions = $currentOptions + "LightingFrame=" + $intVal + ";";
+
+		$intVal = `frameLayout -q -cl MayaNifAnimationFrame`;
+		$currentOptions = $currentOptions + "AnimationFrame=" + $intVal + ";";
+
+// see about the file format  unix/dos style
+
+
+// Query vertex color type
+//
+//      $intVal = `radioButtonGrp -q -sl MayaNifVertexColorType`;
+//		if ( $intVal == 1 )
+//			$currentOptions = $currentOptions + "VertexColorType=1;";
+//		else if ( $intVal == 2 )
+//			$currentOptions = $currentOptions + "VertexColorType=2;";
+//		else if ( $intVal == 3 )
+//			$currentOptions = $currentOptions + "VertexColorType=3;";
+//		else
+//		{
+//	        $intVal = `radioButtonGrp -q -sl MayaNifVertexColorType2`;
+//			if ( $intVal == 1 )
+//				$currentOptions = $currentOptions + "VertexColorType=4;";
+// 			else if ( $intVal == 2 )
+//				$currentOptions = $currentOptions + "VertexColorType=5;";
+//			else
+//			{
+//		        $intVal = `radioButtonGrp -q -sl MayaNifVertexColorType3`;
+//
+//				 if ( $intVal == 1 )
+//				 	$currentOptions = $currentOptions + "VertexColorType=6;";
+//				 else 
+//					$currentOptions = $currentOptions + "VertexColorType=7;";
+//			}
+//		}
+//
+
+// Query Filtering selection
+//
+        $intVal = `radioButtonGrp -q -sl MayaNifFilterType`;
+		if ( $intVal == 1 )
+			$currentOptions = $currentOptions + "FilterType=1;";
+		else if ( $intVal == 2 )
+			$currentOptions = $currentOptions + "FilterType=2;";
+		else
+		{
+	        $intVal = `radioButtonGrp -q -sl MayaNifFilterType2`;
+			if ( $intVal == 1 )
+				$currentOptions = $currentOptions + "FilterType=3;";
+ 			else if ( $intVal == 2 )
+				$currentOptions = $currentOptions + "FilterType=4;";
+			else
+			{
+		        $intVal = `radioButtonGrp -q -sl MayaNifFilterType3`;
+
+				 if ( $intVal == 1 )
+				 	$currentOptions = $currentOptions + "FilterType=5;";
+				 else 
+					$currentOptions = $currentOptions + "FilterType=6;";
+			}
+		}
+
+
+// Query RGB
+		$intVal = `intSliderGrp -q -v MayaNifRed`;
+		$currentOptions = $currentOptions + "Red=" + $intVal + ";";
+
+		$intVal = `intSliderGrp -q -v MayaNifGreen`;
+		$currentOptions = $currentOptions + "Green=" + $intVal + ";";
+		
+		$intVal = `intSliderGrp -q -v MayaNifBlue`;
+		$currentOptions = $currentOptions + "Blue=" + $intVal + ";";
+
+// Query Save/Display
+        //if (`checkBoxGrp -q -v1 MayaNifDisplayExport` == 1) {
+        //    $currentOptions = $currentOptions + "DisplayExport=1;";
+        //} else {
+        //    $currentOptions = $currentOptions + "DisplayExport=0;";
+        //}
+
+		//if (`checkBoxGrp -q -v1 MayaNifSaveExport` == 1) {
+        //    $currentOptions = $currentOptions + "SaveExport=1;";
+        //} else {
+        //    $currentOptions = $currentOptions + "SaveExport=0;";
+        //}
+
+
+		// Save Script and Plugin Directories
+		$currentOptions = $currentOptions + "ScriptTemplateDirectoryText=" + `text -q -l ScriptTemplateDirectoryText` + ";";
+
+		// Stubbing print ($currentOptions + "\n");
+
+		$currentOptions = $currentOptions + "ScriptDirectoryText=" + `text -q -l ScriptDirectoryText` + ";";
+
+        $intVal = `radioButtonGrp -q -sl MayaNifSaveDisplayExport`;
+		switch ( $intVal )
+		{
+		 case 1:	$currentOptions = $currentOptions + "SaveDisplayExport=1;";break;
+		 case 2:	$currentOptions = $currentOptions + "SaveDisplayExport=2;";break;
+ 		 case 3:	$currentOptions = $currentOptions + "SaveDisplayExport=3;";break;
+		}
+
+        if (`checkBoxGrp -q -v1 MayaNifExportNonVisible` == 1) {
+            $currentOptions = $currentOptions + "ExportNonVisible=1;";
+        } else {
+            $currentOptions = $currentOptions + "ExportNonVisible=0;";
+        }   
+
+
+        $intVal = `radioButtonGrp -q -sl MayaNifSceneViewerType`;
+		if ( $intVal == 1 )
+			$currentOptions = $currentOptions + "MayaNifSceneViewerType=1;";
+		else if ( $intVal == 2 )
+			$currentOptions = $currentOptions + "MayaNifSceneViewerType=2;";
+		else
+		{
+	        $intVal = `radioButtonGrp -q -sl MayaNifSceneViewerType2`;
+			if ( $intVal == 1 )
+				$currentOptions = $currentOptions + "MayaNifSceneViewerType=3;";
+ 			else if ( $intVal == 2 )
+				$currentOptions = $currentOptions + "MayaNifSceneViewerType=4;";
+			else
+			{
+				$intVal = `radioButtonGrp -q -sl MayaNifSceneViewerType3`;
+
+				if ( $intVal == 1 )
+				 	$currentOptions = $currentOptions + "MayaNifSceneViewerType=5;";
+         		else if ( $intVal == 2 )
+				{
+					$currentOptions = $currentOptions + "MayaNifSceneViewerType=6;";
+				}
+         		else if ( $intVal == 3 )
+				{
+					$currentOptions = $currentOptions + "MayaNifSceneViewerType=7;";
+				}
+				else 
+				{
+					$intVal = `radioButtonGrp -q -sl MayaNifSceneViewerType4`;
+
+					if ( $intVal == 1 )
+				 		$currentOptions = $currentOptions + "MayaNifSceneViewerType=8;";
+                    else if ($intVal == 2)
+                    {
+				 		$currentOptions = $currentOptions + "MayaNifSceneViewerType=9;";
+                    }
+    				else 
+	    			{
+		    			$intVal = `radioButtonGrp -q -sl MayaNifSceneViewerType5`;
+    
+	    				if ( $intVal == 1 )
+		    		 		$currentOptions = $currentOptions + "MayaNifSceneViewerType=10;";
+
+			    	}
+				}
+			}
+		}
+
+
+        $intVal = `radioButtonGrp -q -sl MayaNifExportForPlatformType`;
+		if ( $intVal == 1 )
+			$currentOptions = $currentOptions + "MayaNifExportForPlatformType=1;";
+		else if ( $intVal == 2 )
+			$currentOptions = $currentOptions + "MayaNifExportForPlatformType=2;";
+		else
+		{
+	        $intVal = `radioButtonGrp -q -sl MayaNifExportForPlatformType2`;
+			if ( $intVal == 1 )
+				$currentOptions = $currentOptions + "MayaNifExportForPlatformType=3;";
+ 			else if ( $intVal == 2 )
+				$currentOptions = $currentOptions + "MayaNifExportForPlatformType=4;";
+			else
+			{
+				$intVal = `radioButtonGrp -q -sl MayaNifExportForPlatformType3`;
+
+				if ( $intVal == 1 )
+    			 	$currentOptions = $currentOptions + "MayaNifExportForPlatformType=5;";
+			}
+		}
+
+
+        if (`checkBoxGrp -q -v1 MayaNifExportStripifyForViewer` == 1) {
+            $currentOptions = $currentOptions + "MayaNifExportStripifyForViewer=1;";
+        } else {
+            $currentOptions = $currentOptions + "MayaNifExportStripifyForViewer=0;";
+        }   
+
+
+// Query Shading type
+
+
+        $intVal = `radioButtonGrp -q -sl MayaNifShadingType`;
+		switch ( $intVal )
+		{
+		 case 1:	$currentOptions = $currentOptions + "ShadingType=1;";break;
+		 case 2:	$currentOptions = $currentOptions + "ShadingType=2;";break;
+		}
+
+
+        $intVal = `intSliderGrp -q -v MayaNifXtexres`;
+        $currentOptions = $currentOptions + "Xtexres=" + $intVal + ";";
+
+        $intVal = `intSliderGrp -q -v MayaNifYtexres`;
+        $currentOptions = $currentOptions + "Ytexres=" + $intVal + ";";
+
+        $intVal = `intSliderGrp -q -v MayaNifMaxXtexres`;
+        $currentOptions = $currentOptions + "MaxXtexres=" + $intVal + ";";
+        
+        $intVal = `intSliderGrp -q -v MayaNifMaxYtexres`;
+        $currentOptions = $currentOptions + "MaxYtexres=" + $intVal + ";";
+
+// SAVE Textures separtely option
+// Here...
+
+
+		if (`checkBoxGrp -q -v1 MayaNifSaveTextureNameAsExtraData` == 1) 
+		{
+            $currentOptions = $currentOptions + "saveTextureNameAsExtraData=1;";
+        } else 
+		{
+            $currentOptions = $currentOptions + "saveTextureNameAsExtraData=0;";
+        }   
+
+        // PC
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifPCTextureType`;
+        $currentOptions = $currentOptions +  "MayaNifPCTextureType=" + $intVals[0] + ";";
+
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifPCTextureReduction`;
+        $currentOptions = $currentOptions +  "MayaNifPCTextureReduction=" + $intVals[0] + ";";
+
+        $strVal = `textFieldGrp -q -text MayaNifPCTextureDirectory`;
+        $currentOptions = $currentOptions +  "MayaNifPCTextureDirectory=" + $strVal + ";";
+
+        // PS2
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifPS2TextureType`;
+        $currentOptions = $currentOptions +  "MayaNifPS2TextureType=" + $intVals[0] + ";";
+
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifPS2TextureReduction`;
+        $currentOptions = $currentOptions +  "MayaNifPS2TextureReduction=" + $intVals[0] + ";";
+
+        $strVal = `textFieldGrp -q -text MayaNifPS2TextureDirectory`;
+        $currentOptions = $currentOptions +  "MayaNifPS2TextureDirectory=" + $strVal + ";";
+        
+        // XBox
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifXBoxTextureType`;
+        $currentOptions = $currentOptions +  "MayaNifXBoxTextureType=" + $intVals[0] + ";";
+
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifXBoxTextureReduction`;
+        $currentOptions = $currentOptions +  "MayaNifXBoxTextureReduction=" + $intVals[0] + ";";
+
+        $strVal = `textFieldGrp -q -text MayaNifXBoxTextureDirectory`;
+        $currentOptions = $currentOptions +  "MayaNifXBoxTextureDirectory=" + $strVal + ";";
+
+        // Game Cube
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifGameCubeTextureType`;
+        $currentOptions = $currentOptions +  "MayaNifGameCubeTextureType=" + $intVals[0] + ";";
+
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifGameCubeTextureReduction`;
+        $currentOptions = $currentOptions +  "MayaNifGameCubeTextureReduction=" + $intVals[0] + ";";
+
+        $strVal = `textFieldGrp -q -text MayaNifGameCubeTextureDirectory`;
+        $currentOptions = $currentOptions +  "MayaNifGameCubeTextureDirectory=" + $strVal + ";";
+
+        // Hurricane
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifHurricaneTextureType`;
+        $currentOptions = $currentOptions +  "MayaNifHurricaneTextureType=" + $intVals[0] + ";";
+
+        $intVals = `textScrollList -q -selectIndexedItem MayaNifHurricaneTextureReduction`;
+        $currentOptions = $currentOptions +  "MayaNifHurricaneTextureReduction=" + $intVals[0] + ";";
+
+        $strVal = `textFieldGrp -q -text MayaNifHurricaneTextureDirectory`;
+        $currentOptions = $currentOptions +  "MayaNifHurricaneTextureDirectory=" + $strVal + ";";
+
+        $intVal = `radioButtonGrp -q -sl MayaNifTextureSaveLocation`;
+        $currentOptions = $currentOptions + "MayaNifTextureSaveLocation=" + $intVal + ";";
+
+		if (`checkBoxGrp -q -v1 MayaNifExportTextureAmbientDefault` == 1) 
+		{
+            $currentOptions = $currentOptions + "MayaNifExportTextureAmbientDefault=1;";
+        } else 
+		{
+            $currentOptions = $currentOptions + "MayaNifExportTextureAmbientDefault=0;";
+        }   
+
+
+		
+// TEXTURE SAVE FORMATS
+// Here...
+
+// SAVE LIGHTING
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportLightingOptimizeSceneRoot`;
+		$currentOptions = $currentOptions + "LightingOptimizeSceneRoot=" + $intVal + ";";
+
+
+// EXPORT DEFAULT MAYA CAMERAS
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportDefaultCameras`;
+		$currentOptions = $currentOptions + "MayaNifExportDefaultCameras=" + $intVal + ";";
+
+// EXPORT WORKING UNITS
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportWorkingUnits`;
+		$currentOptions = $currentOptions + "MayaNifExportWorkingUnits=" + $intVal + ";";
+
+// EXPORT AUTO CENTER LODS
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportAutoCenterLODs`;
+		$currentOptions = $currentOptions + "MayaNifExportAutoCenterLODs=" + $intVal + ";";
+
+// EXPORT FLIP TEXTURES INSTEAD OF FLIPPING UV COORDINATES
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportFlipTexturesInsteadOfUVs`;
+		$currentOptions = $currentOptions + "MayaNifExportFlipTexturesInsteadOfUVs=" + $intVal + ";";
+
+// EXPORT ADD DEFAULT AMBIENT FOR MAYA LIGHTS
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportAddDefaultAmbientForMayaLights`;
+		$currentOptions = $currentOptions + "MayaNifExportAddDefaultAmbientForMayaLights=" + $intVal + ";";
+
+// EXPORT GUARANTEE OBJECT NAMES ARE UNIQUE
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportGuaranteeObjectNamesAreUnique`;
+		$currentOptions = $currentOptions + "MayaNifExportGuaranteeObjectNamesAreUnique=" + $intVal + ";";
+
+// EXPORT USE OLD PARTICLE SYSTEMS
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportUseOldParticleSystems`;
+		$currentOptions = $currentOptions + "MayaNifExportUseOldParticleSystems=" + $intVal + ";";
+
+// EXPORT USE OLD PARTICLE SYSTEM FIELDS
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportUseOldParticleSystemFields`;
+		$currentOptions = $currentOptions + "MayaNifExportUseOldParticleSystemFields=" + $intVal + ";";
+
+// SAVE WINDOW SIZE
+		$intVal = `radioButtonGrp -q -sl MayaNifWindowSize`;
+		$currentOptions = $currentOptions + "MayaNifWindowSize=" + $intVal + ";";
+
+// EXPORT FULL SCREEN
+		$intVal = `checkBoxGrp -q -v1 MayaNifExportFullScreen`;
+		$currentOptions = $currentOptions + "MayaNifExportFullScreen=" + $intVal + ";";
+
+
+// *******
+// Animation Options
+// *******
+
+        // Stubbing print ("9\n");
+
+        $intVal = `radioButtonGrp -q -sl MayaNifAnimationExportAnimationRange`;
+		switch ( $intVal )
+		{
+		 case 1:	$currentOptions = $currentOptions + "AnimationExportAnimationRange=1;";break;
+		 case 2:	$currentOptions = $currentOptions + "AnimationExportAnimationRange=2;";break;
+		}
+
+		$intVal = `checkBoxGrp -q -v1 MayaNifAnimationLoopOverRange`;
+		$currentOptions = $currentOptions + "MayaNifAnimationLoopOverRange=" + $intVal + ";";
+
+        $intVal = `intSliderGrp -q -v MayaNifAnimationMaxFrameRate`;
+        $currentOptions = $currentOptions + "AnimationMaxFrameRate=" + $intVal + ";";
+
+
+        $intVal = `intSliderGrp -q -v MayaNifAnimationMinimumBoneInfluence`;
+        $currentOptions = $currentOptions + "MayaNifAnimationMinimumBoneInfluence=" + $intVal + ";";
+
+
+// *******
+// CREATE THE SCENE GUI EXPORT OPTIONS
+// *******
+        MyImmerseSetLastSceneGUIOptions($currentOptions);
+
+		eval($resultCallback+" \""+$currentOptions+"\"");
+		
+		$result = 1;
+	} else {
+		
+		eval($resultCallback+" \""+$currentOptions+"\"");
+		$bResult = 0;
+	}
+	
+	return $bResult;
+}

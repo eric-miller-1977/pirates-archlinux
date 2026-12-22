@@ -1,0 +1,101 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\D3DShaderLibs.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiBinaryShaderLib
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NSBShaderLib
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NSFParserLib
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiD3DXEffectShaderLib
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NSBShaderLib"=..\..\..\ToolLibs\D3DShaderLibs\NSBShaderLib\Win32\VC6\NSBShaderLib.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NSFParserLib"=..\..\..\ToolLibs\D3DShaderLibs\NSFParserLib\Win32\VC6\NSFParserLib.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiBinaryShaderLib"=..\..\..\ToolLibs\D3DShaderLibs\NiBinaryShaderLib\Win32\VC6\NiBinaryShaderLib.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiCgShaderLib"=..\..\..\ToolLibs\D3DShaderLibs\NiCgShaderLib\Win32\VC6\NiCgShaderLib.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiD3DXEffectShaderLib"=..\..\..\ToolLibs\D3DShaderLibs\NiD3DXEffectShaderLib\Win32\VC6\NiD3DXEffectShaderLib.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

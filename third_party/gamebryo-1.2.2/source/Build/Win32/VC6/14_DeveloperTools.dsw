@@ -1,0 +1,149 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\DeveloperTools.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name MatchPal
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NSFParserUtility
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name SceneGraphPrinter
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name TGAQuant
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiFontCreator
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NifConvert
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ToolPluginTestbed
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name ToolPluginBatch
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "MatchPal"=..\..\..\Tools\DeveloperTools\MatchPal\Win32\VC6\MatchPal.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NSFParserUtility"=..\..\..\Tools\DeveloperTools\NSFParserUtility\Win32\VC6\NSFParserUtility.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiFontCreator"=..\..\..\Tools\DeveloperTools\NiFontCreator\Win32\VC6\NiFontCreator.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NifConvert"=..\..\..\Tools\DeveloperTools\NifConvert\Win32\VC6\NifConvert.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SceneGraphPrinter"=..\..\..\Tools\DeveloperTools\SceneGraphPrinter\Win32\VC6\SceneGraphPrinter.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "TGAQuant"=..\..\..\Tools\DeveloperTools\TGAQuant\Win32\VC6\TGAQuant.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ToolPluginBatch"=..\..\..\Tools\DeveloperTools\ToolPluginBatch\Win32\VC6\ToolPluginBatch.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ToolPluginTestbed"=..\..\..\Tools\DeveloperTools\ToolPluginTestbed\Win32\VC6\ToolPluginTestbed.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

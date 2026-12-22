@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiPortal"
+	SccProjectName=""
+	SccLocalPath="">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="PS2 EE SnProfile|Win32"
+			OutputDirectory=".\SnProfileGNU"
+			IntermediateDirectory=".\SnProfileGNU"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="-mvu0-use-vf0-vf31 -mno-check-zero-division -fno-rtti -ffast-math -fopt-stack -Wall -Wno-uninitialized -Wno-switch -Wno-reorder -Wno-parentheses -Wpromote-doubles -Wsoftware-math-library -G0 /debug "
+				Optimization="2"
+				InlineFunctionExpansion="1"
+				AdditionalIncludeDirectories="..\..\NiSystem,..\..\NiSystem\PS2,..\..\NiMain,..\..\NiMain\PS2,$(PS2_DRIVE):\usr\local\sce\ee\include,$(PS2_DRIVE):\usr\local\sce\common\include,.."
+				PreprocessorDefinitions="NDEBUG;SN_TARGET_PS2;PS2;NO_TIMELOCK;SNPROFILE"
+				StringPooling="TRUE"
+				RuntimeLibrary="5"
+				EnableFunctionLevelLinking="TRUE"
+				PrecompiledHeaderFile=".\SnProfileGNU/NiPortal.pch"
+				AssemblerListingLocation=".\SnProfileGNU/"
+				ObjectFile=".\SnProfileGNU/"
+				ProgramDataBaseFileName=".\SnProfileGNU/"
+				SuppressStartupBanner="TRUE"
+				CompileAs="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\PS2\Lib\SnProfileGNU\NiPortal.lib"
+				SuppressStartupBanner="TRUE"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if   exist   &quot;..\..\..\sdk\PS2\Include&quot;   (attrib   /S   -R   ..\..\..\sdk\PS2\Include\*)   ELSE   mkdir   &quot;..\..\..\sdk\PS2\Include&quot;
+copy    ..\Ni*.h    ..\..\..\sdk\PS2\Include\
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="PS2 EE Release|Win32"
+			OutputDirectory=".\ReleaseGNU"
+			IntermediateDirectory=".\ReleaseGNU"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="-mvu0-use-vf0-vf31 -mno-check-zero-division -fno-rtti -ffast-math -fopt-stack -Wall -Wno-uninitialized -Wno-switch -Wno-reorder -Wno-parentheses -Wpromote-doubles -Wsoftware-math-library -G0 "
+				Optimization="2"
+				InlineFunctionExpansion="1"
+				AdditionalIncludeDirectories="..\..\NiSystem,..\..\NiSystem\PS2,..\..\NiMain,..\..\NiMain\PS2,$(PS2_DRIVE):\usr\local\sce\ee\include,$(PS2_DRIVE):\usr\local\sce\common\include,.."
+				PreprocessorDefinitions="NDEBUG;SN_TARGET_PS2;PS2;NO_TIMELOCK"
+				StringPooling="TRUE"
+				RuntimeLibrary="5"
+				EnableFunctionLevelLinking="TRUE"
+				PrecompiledHeaderFile=".\ReleaseGNU/NiPortal.pch"
+				AssemblerListingLocation=".\ReleaseGNU/"
+				ObjectFile=".\ReleaseGNU/"
+				ProgramDataBaseFileName=".\ReleaseGNU/"
+				SuppressStartupBanner="TRUE"
+				CompileAs="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\PS2\Lib\ReleaseGNU\NiPortal.lib"
+				SuppressStartupBanner="TRUE"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if   exist   &quot;..\..\..\sdk\PS2\Include&quot;   (attrib   /S   -R   ..\..\..\sdk\PS2\Include\*)   ELSE   mkdir   &quot;..\..\..\sdk\PS2\Include&quot;
+copy    ..\Ni*.h    ..\..\..\sdk\PS2\Include\
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="PS2 EE Debug|Win32"
+			OutputDirectory=".\DebugGNU"
+			IntermediateDirectory=".\DebugGNU"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="-mvu0-use-vf0-vf31 -mno-check-zero-division -fno-rtti -ffast-math -Wall -Wno-uninitialized -Wno-switch -Wno-reorder -Wno-parentheses -Wpromote-doubles -Wsoftware-math-library -G0 "
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\NiSystem,..\..\NiSystem\PS2,..\..\NiMain,..\..\NiMain\PS2,$(PS2_DRIVE):\usr\local\sce\ee\include,$(PS2_DRIVE):\usr\local\sce\common\include,.."
+				PreprocessorDefinitions="_DEBUG;SN_TARGET_PS2;PS2;NO_TIMELOCK"
+				RuntimeLibrary="5"
+				PrecompiledHeaderFile=".\DebugGNU/NiPortal.pch"
+				AssemblerListingLocation=".\DebugGNU/"
+				ObjectFile=".\DebugGNU/"
+				ProgramDataBaseFileName=".\DebugGNU/"
+				SuppressStartupBanner="TRUE"
+				CompileAs="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\PS2\Lib\DebugGNU\NiPortal.lib"
+				SuppressStartupBanner="TRUE"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if   exist   &quot;..\..\..\sdk\PS2\Include&quot;   (attrib   /S   -R   ..\..\..\sdk\PS2\Include\*)   ELSE   mkdir   &quot;..\..\..\sdk\PS2\Include&quot;
+copy    ..\Ni*.h    ..\..\..\sdk\PS2\Include\
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="PS2 EE NiProfile|Win32"
+			OutputDirectory=".\NiProfileGNU"
+			IntermediateDirectory=".\NiProfileGNU"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="-mvu0-use-vf0-vf31 -mno-check-zero-division -fno-rtti -ffast-math -fopt-stack -Wall -Wno-uninitialized -Wno-switch -Wno-reorder -Wno-parentheses -Wpromote-doubles -Wsoftware-math-library -G0 "
+				Optimization="2"
+				InlineFunctionExpansion="1"
+				AdditionalIncludeDirectories="..\..\NiSystem,..\..\NiSystem\PS2,..\..\NiMain,..\..\NiMain\PS2,$(PS2_DRIVE):\usr\local\sce\ee\include,$(PS2_DRIVE):\usr\local\sce\common\include,.."
+				PreprocessorDefinitions="NDEBUG;SN_TARGET_PS2;PS2;NO_TIMELOCK;NIPROFILE"
+				StringPooling="TRUE"
+				RuntimeLibrary="5"
+				EnableFunctionLevelLinking="TRUE"
+				PrecompiledHeaderFile=".\NiProfileGNU/NiPortal.pch"
+				AssemblerListingLocation=".\NiProfileGNU/"
+				ObjectFile=".\NiProfileGNU/"
+				ProgramDataBaseFileName=".\NiProfileGNU/"
+				SuppressStartupBanner="TRUE"
+				CompileAs="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\PS2\Lib\NiProfileGNU\NiPortal.lib"
+				SuppressStartupBanner="TRUE"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if   exist   &quot;..\..\..\sdk\PS2\Include&quot;   (attrib   /S   -R   ..\..\..\sdk\PS2\Include\*)   ELSE   mkdir   &quot;..\..\..\sdk\PS2\Include&quot;
+copy    ..\Ni*.h    ..\..\..\sdk\PS2\Include\
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="PS2 EE DebugMemory|Win32"
+			OutputDirectory=".\DebugMemoryGNU"
+			IntermediateDirectory=".\DebugMemoryGNU"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="-mvu0-use-vf0-vf31 -mno-check-zero-division /debug -fno-rtti -ffast-math -Wall -Wno-uninitialized -Wno-switch -Wno-reorder -Wno-parentheses -Wpromote-doubles -Wsoftware-math-library -G0 "
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\NiSystem,..\..\NiSystem\PS2,..\..\NiMain,..\..\NiMain\PS2,$(PS2_DRIVE):\usr\local\sce\ee\include,$(PS2_DRIVE):\usr\local\sce\common\include,.."
+				PreprocessorDefinitions="NI_USE_MEMORY_MANAGEMENT;_DEBUG;SN_TARGET_PS2;PS2;NO_TIMELOCK"
+				RuntimeLibrary="5"
+				PrecompiledHeaderFile=".\DebugMemoryGNU/NiPortal.pch"
+				AssemblerListingLocation=".\DebugMemoryGNU/"
+				ObjectFile=".\DebugMemoryGNU/"
+				ProgramDataBaseFileName=".\DebugMemoryGNU/"
+				SuppressStartupBanner="TRUE"
+				CompileAs="0"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\PS2\Lib\DebugMemoryGNU\NiPortal.lib"
+				SuppressStartupBanner="TRUE"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiPortal headers to SDK"
+				CommandLine="if   exist   &quot;..\..\..\sdk\PS2\Include&quot;   (attrib   /S   -R   ..\..\..\sdk\PS2\Include\*)   ELSE   mkdir   &quot;..\..\..\sdk\PS2\Include&quot;
+copy    ..\Ni*.h    ..\..\..\sdk\PS2\Include\
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\NiPortal.cpp">
+				<FileConfiguration
+					Name="PS2 EE SnProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE DebugMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\NiPortalSDM.cpp">
+				<FileConfiguration
+					Name="PS2 EE SnProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE DebugMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\NiRoom.cpp">
+				<FileConfiguration
+					Name="PS2 EE SnProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE DebugMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\NiRoomGroup.cpp">
+				<FileConfiguration
+					Name="PS2 EE SnProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="2"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="PS2 EE DebugMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						Optimization="0"
+						AdditionalIncludeDirectories=""
+						PreprocessorDefinitions=""/>
+				</FileConfiguration>
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\NiPortal.h">
+			</File>
+			<File
+				RelativePath="..\NiPortalLibType.h">
+			</File>
+			<File
+				RelativePath="..\NiPortalSDM.h">
+			</File>
+			<File
+				RelativePath="..\NiRoom.h">
+			</File>
+			<File
+				RelativePath="..\NiRoomGroup.h">
+			</File>
+			<File
+				RelativePath="PS2_in_VC.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

@@ -1,0 +1,85 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial09", "..\..\..\Samples\Tutorials\09 - Rendered Texture\Win32\VC71\Tutorial09.vcproj", "{77534AAC-B6D4-442A-8DAB-3E3523FE2A56}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial08", "..\..\..\Samples\Tutorials\08 - Screen Texture\Win32\VC71\Tutorial08.vcproj", "{DC485710-74DB-49C8-9E6C-2185A28F353C}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial07", "..\..\..\Samples\Tutorials\07 - User Input\Win32\VC71\Tutorial07.vcproj", "{AEDAAF5F-12B3-4425-9FD1-98B159D9FC77}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial06", "..\..\..\Samples\Tutorials\06 - Time Controllers\Win32\VC71\Tutorial06.vcproj", "{967E271E-835D-4C2D-8FC7-0D30FA79DAAE}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial05", "..\..\..\Samples\Tutorials\05 - Transforms\Win32\VC71\Tutorial05.vcproj", "{D515B38E-A051-4030-BCDA-A161D14123DF}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial04", "..\..\..\Samples\Tutorials\04 - Scene Attachment\Win32\VC71\Tutorial04.vcproj", "{97557336-8F63-4206-B843-D19C72BCF01C}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial03", "..\..\..\Samples\Tutorials\03 - NIF Files\Win32\VC71\Tutorial03.vcproj", "{EFCD45AA-BA12-48E7-B530-437505226001}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial02", "..\..\..\Samples\Tutorials\02 - Renderers\Win32\VC71\Tutorial02.vcproj", "{8849E27F-6EA4-4F8B-ABF5-80BAD548A3F0}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Tutorial01", "..\..\..\Samples\Tutorials\01 - Basic\Win32\VC71\Tutorial01.vcproj", "{C1C9A5D7-BFD2-4E59-9F3E-733CDA66D045}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{77534AAC-B6D4-442A-8DAB-3E3523FE2A56}.Debug.ActiveCfg = Debug|Win32
+		{77534AAC-B6D4-442A-8DAB-3E3523FE2A56}.Debug.Build.0 = Debug|Win32
+		{77534AAC-B6D4-442A-8DAB-3E3523FE2A56}.Release.ActiveCfg = Release|Win32
+		{77534AAC-B6D4-442A-8DAB-3E3523FE2A56}.Release.Build.0 = Release|Win32
+		{DC485710-74DB-49C8-9E6C-2185A28F353C}.Debug.ActiveCfg = Debug|Win32
+		{DC485710-74DB-49C8-9E6C-2185A28F353C}.Debug.Build.0 = Debug|Win32
+		{DC485710-74DB-49C8-9E6C-2185A28F353C}.Release.ActiveCfg = Release|Win32
+		{DC485710-74DB-49C8-9E6C-2185A28F353C}.Release.Build.0 = Release|Win32
+		{AEDAAF5F-12B3-4425-9FD1-98B159D9FC77}.Debug.ActiveCfg = Debug|Win32
+		{AEDAAF5F-12B3-4425-9FD1-98B159D9FC77}.Debug.Build.0 = Debug|Win32
+		{AEDAAF5F-12B3-4425-9FD1-98B159D9FC77}.Release.ActiveCfg = Release|Win32
+		{AEDAAF5F-12B3-4425-9FD1-98B159D9FC77}.Release.Build.0 = Release|Win32
+		{967E271E-835D-4C2D-8FC7-0D30FA79DAAE}.Debug.ActiveCfg = Debug|Win32
+		{967E271E-835D-4C2D-8FC7-0D30FA79DAAE}.Debug.Build.0 = Debug|Win32
+		{967E271E-835D-4C2D-8FC7-0D30FA79DAAE}.Release.ActiveCfg = Release|Win32
+		{967E271E-835D-4C2D-8FC7-0D30FA79DAAE}.Release.Build.0 = Release|Win32
+		{D515B38E-A051-4030-BCDA-A161D14123DF}.Debug.ActiveCfg = Debug|Win32
+		{D515B38E-A051-4030-BCDA-A161D14123DF}.Debug.Build.0 = Debug|Win32
+		{D515B38E-A051-4030-BCDA-A161D14123DF}.Release.ActiveCfg = Release|Win32
+		{D515B38E-A051-4030-BCDA-A161D14123DF}.Release.Build.0 = Release|Win32
+		{97557336-8F63-4206-B843-D19C72BCF01C}.Debug.ActiveCfg = Debug|Win32
+		{97557336-8F63-4206-B843-D19C72BCF01C}.Debug.Build.0 = Debug|Win32
+		{97557336-8F63-4206-B843-D19C72BCF01C}.Release.ActiveCfg = Release|Win32
+		{97557336-8F63-4206-B843-D19C72BCF01C}.Release.Build.0 = Release|Win32
+		{EFCD45AA-BA12-48E7-B530-437505226001}.Debug.ActiveCfg = Debug|Win32
+		{EFCD45AA-BA12-48E7-B530-437505226001}.Debug.Build.0 = Debug|Win32
+		{EFCD45AA-BA12-48E7-B530-437505226001}.Release.ActiveCfg = Release|Win32
+		{EFCD45AA-BA12-48E7-B530-437505226001}.Release.Build.0 = Release|Win32
+		{8849E27F-6EA4-4F8B-ABF5-80BAD548A3F0}.Debug.ActiveCfg = Debug|Win32
+		{8849E27F-6EA4-4F8B-ABF5-80BAD548A3F0}.Debug.Build.0 = Debug|Win32
+		{8849E27F-6EA4-4F8B-ABF5-80BAD548A3F0}.Release.ActiveCfg = Release|Win32
+		{8849E27F-6EA4-4F8B-ABF5-80BAD548A3F0}.Release.Build.0 = Release|Win32
+		{C1C9A5D7-BFD2-4E59-9F3E-733CDA66D045}.Debug.ActiveCfg = Debug|Win32
+		{C1C9A5D7-BFD2-4E59-9F3E-733CDA66D045}.Debug.Build.0 = Debug|Win32
+		{C1C9A5D7-BFD2-4E59-9F3E-733CDA66D045}.Release.ActiveCfg = Release|Win32
+		{C1C9A5D7-BFD2-4E59-9F3E-733CDA66D045}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

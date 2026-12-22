@@ -1,0 +1,160 @@
+//Microsoft Developer Studio generated resource script.
+//
+#include "NiPSX2ViewerRes.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "NiPSX2ViewerRes.h\0"
+END
+
+2 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "#include ""afxres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE DISCARDABLE 
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_VIEWER DIALOGEX 0, 0, 336, 231
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_NOPARENTNOTIFY
+CAPTION "NiPSX2Viewer - Control Dialog"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LISTBOX         IDC_TOOL_MESSAGES,7,26,321,162,LBS_SORT | 
+                    LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Shutdown",IDC_SHUTDOWN,143,210,50,14
+    LTEXT           "Messages:",IDC_STATIC,11,14,35,8
+    LTEXT           "Current State:",IDC_STATIC,115,13,44,8
+    EDITTEXT        IDC_COMM_CURRSTATE,162,9,166,14,ES_AUTOHSCROLL | 
+                    WS_DISABLED | NOT WS_TABSTOP
+    LTEXT           "L and K values cannot be saved back to MAX/Maya after shutting down.",
+                    IDC_STATIC,52,195,232,8
+END
+
+IDD_PSX2_PANEL DIALOG DISCARDABLE  0, 0, 181, 189
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "PS2 Viewer Configuration"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL         "SN Target Manager",IDC_TARGET_MANAGER_SEL,"Button",
+                    BS_AUTORADIOBUTTON | WS_GROUP,24,18,142,13
+    CONTROL         "Debug ATWINMON",IDC_ATWINMON,"Button",
+                    BS_AUTORADIOBUTTON,23,47,132,13
+    PUSHBUTTON      "...",IDC_CHOOSETARGET,158,31,12,16
+    CONTROL         "NTSC",IDC_NTSC,"Button",BS_AUTORADIOBUTTON | WS_GROUP,
+                    77,114,35,10
+    CONTROL         "PAL",IDC_PAL,"Button",BS_AUTORADIOBUTTON,111,114,29,10
+    LTEXT           "Z Buffer",IDC_STATIC,47,131,26,8
+    CONTROL         "24-bit",IDC_Z24,"Button",BS_AUTORADIOBUTTON | WS_GROUP,
+                    77,131,33,10
+    CONTROL         "16-bit",IDC_Z16,"Button",BS_AUTORADIOBUTTON,111,131,33,
+                    10
+    DEFPUSHBUTTON   "OK",IDOK,8,167,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,65,167,50,14
+    LTEXT           "IP Address:",IDC_STATIC,56,62,37,10
+    LTEXT           "Video",IDC_STATIC,54,114,19,8
+    LTEXT           "Target:",IDC_STATIC,54,34,23,11
+    GROUPBOX        "Viewer Type:",IDC_STATIC,7,8,166,72
+    GROUPBOX        "General Options:",IDC_STATIC,8,83,165,78
+    EDITTEXT        IDC_TARGETNAME,90,32,63,13,ES_AUTOHSCROLL | WS_DISABLED
+    EDITTEXT        IDC_DEBUG_IPADDRESS,95,59,69,14,ES_AUTOHSCROLL
+    CONTROL         "Field",IDC_FIELD_MODE,"Button",BS_AUTORADIOBUTTON,77,98,
+                    31,8
+    CONTROL         "Frame",IDC_FRAME_MODE,"Button",BS_AUTORADIOBUTTON,111,
+                    98,35,8
+    LTEXT           "Framebuffer",IDC_STATIC,35,98,38,8
+    PUSHBUTTON      "Help",IDHELP,123,167,50,14
+    CONTROL         "Compress vertices",IDC_COMPRESS,"Button",
+                    BS_AUTOCHECKBOX | BS_LEFTTEXT | WS_TABSTOP,13,145,73,10
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO DISCARDABLE 
+BEGIN
+    IDD_VIEWER, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 329
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 224
+    END
+
+    IDD_PSX2_PANEL, DIALOG
+    BEGIN
+        RIGHTMARGIN, 180
+        BOTTOMMARGIN, 188
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE 
+BEGIN
+    IDS_NIPSX2VIEWER_LIB_DESC "Gamebryo PS2 Viewer for 3D Studio MAX"
+    IDS_NIPSX2VIEWER_CLASS_0 "NiPSX2CBData"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
+

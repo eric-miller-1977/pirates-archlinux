@@ -1,0 +1,68 @@
+// Copyright (C) 1997-2004 Alias Systems Corp.
+// 
+// The information in this file is provided for the exclusive use of the
+// licensees of Alias.  Such users have the right to use, modify,
+// and incorporate this code into other products for purposes authorized
+// by the Alias license agreement, without fee.
+// 
+// ALIAS DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+// INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS, IN NO
+// EVENT SHALL ALIAS BE LIABLE FOR ANY SPECIAL, INDIRECT OR
+// CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+// DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+// TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+// PERFORMANCE OF THIS SOFTWARE.
+
+//
+//	Alias|Wavefront Script File
+//	MODIFY THIS AT YOUR OWN RISK
+//
+//	Creation Date:	August 12, 2003
+//
+//<doc>
+//<name endString>
+//<owner "Alias|Wavefront Unsupported">
+//
+//<synopsis>
+//		string endString(string $s, int $count)
+//
+//<returns>
+//		string : last $count characters of $s
+//
+//<description>
+//		This procedure returns the last $count characters of the string $s.
+//		If $count is zero or negative, then an empty string is returned.
+//		If $count is greater than or equal to the number of characters in $s,
+//		then the entire string is returned.
+//
+//<examples>
+//		endString("abc", 1);
+//		// Result: c //
+//
+//		endString("abc", 8);
+//		// Result: abc //
+//
+//		endString("abc", 0);
+//		endString("", 3);
+//
+//</doc>
+
+global proc string MyImmerseEndString(string $s, int $count)
+{
+	string $out;
+
+	int $sLength = size($s);
+	if (($count > 0) && ($sLength > 0))
+	{
+		if ($count > $sLength)
+		{
+			$count = $sLength;
+		}
+
+		$out = substring($s, $sLength - $count + 1, $sLength);
+	}
+
+	return $out;
+}
+
+//	=== END OF FILE endString.mel ============================================

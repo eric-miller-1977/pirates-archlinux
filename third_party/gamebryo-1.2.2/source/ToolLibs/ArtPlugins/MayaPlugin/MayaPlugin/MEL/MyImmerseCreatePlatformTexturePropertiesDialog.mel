@@ -1,0 +1,476 @@
+//
+// MyImmerseCreatePlatformTexturePropertiesDialog.mel
+//
+// Mel script for applying Net Immerse Attributes to a File Texture
+
+
+global proc MyImmerseCreatePlatformTextureProperties()
+{
+    // Return dag objects only
+    string $FileTextures[];
+    $FileTextures = `ls -sl -typ file`;
+
+    if(size($FileTextures) <= 0)
+    {
+        print("ERROR::Create Texture Properties. No file textures selected.\n");
+        return;
+    }
+
+    int $iLoop = 0;
+
+    while($iLoop < size($FileTextures))
+    {
+        if(`attributeExists Ni_PC_Format $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PC_Format -at enum -enumName "Platform Default (Match Default Platform Format):Texture Default (Match Source Image):24/32 bit:16 bit:8 bit palettized:4 bit palettized:Compress DXT1:Compress DXT3:Compress DXT5" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_PC_Texture_Size $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PC_Texture_Size -at enum -enumName "Platform Default (Match Default Platform Reduction):Default (Match Source Image):1 / 2:1 / 4: 1 / 8: 1 / 16: 1 / 32: 1 / 64" $FileTextures[$iLoop];
+        }
+        
+        if(`attributeExists Ni_PC_Location $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PC_Location -at enum -enumName "Scene Default:Internal to NIF :External as NIF:External Original Format" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_PC_Load_Directly_To_Renderer $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PC_Load_Directly_To_Renderer -at bool -dv false $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_PS2_Format $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PS2_Format -at enum -enumName "Platform Default (Match Default Platform Format):Default (Match Source Image):24/32 bit:16 bit:8 bit palettized:4 bit palettized:Compress DXT1:Compress DXT3:Compress DXT5" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_PS2_Texture_Size $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PS2_Texture_Size -at enum -enumName "Platform Default (Match Default Platform Reduction):Default (Match Source Image):1 / 2:1 / 4: 1 / 8: 1 / 16: 1 / 32: 1 / 64" $FileTextures[$iLoop];
+        }
+        
+        if(`attributeExists Ni_PS2_Location $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_PS2_Location -at enum -enumName "Scene Default:Internal to NIF :External as NIF:External Original Format" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_XBOX_Format $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_XBOX_Format -at enum -enumName "Platform Default (Match Default Platform Format):Default (Match Source Image):24/32 bit:16 bit:8 bit palettized:4 bit palettized:Compress DXT1:Compress DXT3:Compress DXT5" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_XBOX_Texture_Size $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_XBOX_Texture_Size -at enum -enumName "Platform Default (Match Default Platform Reduction):Default (Match Source Image):1 / 2:1 / 4: 1 / 8: 1 / 16: 1 / 32: 1 / 64" $FileTextures[$iLoop];
+        }
+        
+        if(`attributeExists Ni_XBOX_Location $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_XBOX_Location -at enum -enumName "Scene Default:Internal to NIF :External as NIF:External Original Format" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_XBOX_Load_Directly_To_Renderer $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_XBOX_Load_Directly_To_Renderer -at bool -dv false $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_GameCube_Format $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_GameCube_Format -at enum -enumName "Platform Default (Match Default Platform Format):Default (Match Source Image):24/32 bit:16 bit:8 bit palettized:4 bit palettized:Compress DXT1:Compress DXT3:Compress DXT5" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_GameCube_Texture_Size $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_GameCube_Texture_Size -at enum -enumName "Platform Default (Match Default Platform Reduction):Default (Match Source Image):1 / 2:1 / 4: 1 / 8: 1 / 16: 1 / 32: 1 / 64" $FileTextures[$iLoop];
+        }
+        
+        if(`attributeExists Ni_GameCube_Location $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_GameCube_Location -at enum -enumName "Scene Default:Internal to NIF :External as NIF:External Original Format" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_Hurricane_Format $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_Hurricane_Format -at enum -enumName "Platform Default (Match Default Platform Format):Default (Match Source Image):24/32 bit:16 bit:8 bit palettized:4 bit palettized:Compress DXT1:Compress DXT3:Compress DXT5" $FileTextures[$iLoop];
+        }
+
+        if(`attributeExists Ni_Hurricane_Texture_Size $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_Hurricane_Texture_Size -at enum -enumName "Platform Default (Match Default Platform Reduction):Default (Match Source Image):1 / 2:1 / 4: 1 / 8: 1 / 16: 1 / 32: 1 / 64" $FileTextures[$iLoop];
+        }
+        
+        if(`attributeExists Ni_Hurricane_Location $FileTextures[$iLoop]` == false)
+        {
+            addAttr -ln Ni_Hurricane_Location -at enum -enumName "Scene Default:Internal to NIF :External as NIF:External Original Format" $FileTextures[$iLoop];
+        }
+
+        // Incroment the current Node
+        $iLoop = $iLoop + 1;
+    }
+
+}
+//---------------------------------------------------------------------------
+global proc MyImmersePlatformTextureUpdate(string $szObject, string $szPlatform)
+{
+    
+    if (`getAttr ($szObject + ".Ni_" + $szPlatform + "_Location")` == 3)
+    {
+        attrEnumOptionMenu -e -en false ($szPlatform + "TextureFormatEnum");
+        attrEnumOptionMenu -e -en false ($szPlatform + "TextureSizeEnum");
+        
+        if (($szPlatform == "PC") || ($szPlatform == "XBOX"))
+        {
+            checkBox -e -en true ($szPlatform + "TextureLoadDirectlyCheckBox");
+        }
+    }
+    else
+    {
+        attrEnumOptionMenu -e -en true ($szPlatform + "TextureFormatEnum");
+        attrEnumOptionMenu -e -en true ($szPlatform + "TextureSizeEnum");
+
+        if (($szPlatform == "PC") || ($szPlatform == "XBOX"))
+        {
+            checkBox -e -en false -v false ($szPlatform + "TextureLoadDirectlyCheckBox");
+            
+            setAttr ($szObject + ".Ni_" + $szPlatform + "_Load_Directly_To_Renderer") 0;
+        }
+    }
+}
+//---------------------------------------------------------------------------
+global proc MyImmerseCreatePlatformTexturePropertiesDialog()
+{
+    MyImmerseCreatePlatformTextureProperties();
+
+	// ONLY ALLOW ONE WINDOW AT A TIME SO WE WILL DELETE IT IF IT EXISTS
+
+	// Check if the window exists
+	if( MyImmerseWindowExists("PlatformTexturePropertiesWindow") )
+	{
+		deleteUI PlatformTexturePropertiesWindow;
+	}
+
+	window -title "Platform Texture Properties" -widthHeight 380 768 PlatformTexturePropertiesWindow;
+
+    columnLayout -rs 10;
+
+
+    // Return dag objects only
+    string $dagnodes[];
+    $dagnodes = `ls -sl -typ file`;
+
+    if(size($dagnodes) == 0)
+    {
+        text -label "ERROR::No file textures Selected" SequenceCurrent;
+    }
+    else
+    {
+        string $sObject = $dagnodes[0];
+        int $iEdgeWidth = 10;
+
+        
+        string $sTitle = ("      Texture: " + $sObject);
+
+	    rowLayout -nc 2 -cw 1 $iEdgeWidth;
+			text -l "" -w $iEdgeWidth;
+            text -label ("Texture: " + $sObject) -al "left" -fn "boldLabelFont" -w 200;
+		setParent ..; // RowLayout
+
+        // PC Attributes
+
+	    rowLayout -nc 2 -cw 1 $iEdgeWidth;
+			text -l "" -w $iEdgeWidth;
+
+            frameLayout
+                -cll false
+                -cl false
+                -bv true
+                -bs "etchedIn"
+                -l "PC Texture Properties";
+    
+            columnLayout
+                -rs 10;
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Format" 
+                    -attribute ($sObject + ".Ni_PC_Format")
+                    PCTextureFormatEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Size" 
+                    -attribute ($sObject + ".Ni_PC_Texture_Size")
+                    PCTextureSizeEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Location" 
+                    -attribute ($sObject + ".Ni_PC_Location")
+                    PCTextureLocationEnum;
+		    setParent ..; // RowLayout
+
+            scriptJob 
+                -p PCTextureLocationEnum
+                -rp
+                -ac ($sObject + ".Ni_PC_Location") ("MyImmersePlatformTextureUpdate(\"" + $sObject + "\", \"PC\")");
+
+
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                checkBox
+                    -label "Load Directly To Renderer (Hint)" 
+                    -en (`getAttr ($sObject + ".Ni_PC_Location")` == 3)
+                    -v `getAttr ($sObject + ".Ni_PC_Load_Directly_To_Renderer")`
+                    -onc ("setAttr " + $sObject + ".Ni_PC_Load_Directly_To_Renderer" + " 1")
+                    -ofc ("setAttr " + $sObject + ".Ni_PC_Load_Directly_To_Renderer" + " 0")
+                    PCTextureLoadDirectlyCheckBox;
+
+		    setParent ..; // RowLayout
+
+
+            MyImmersePlatformTextureUpdate($sObject, "PC");
+		    setParent ..; // ColumnLayout
+    
+		    setParent ..; // FrameLayout
+
+		setParent ..; // RowLayout
+
+
+        // PS2 Attributes
+
+	    rowLayout -nc 2 -cw 1 $iEdgeWidth;
+			text -l "" -w $iEdgeWidth;
+
+            frameLayout
+                -cll false
+                -cl false
+                -bv true
+                -bs "etchedIn"
+                -l "PS2 Texture Properties";
+    
+            columnLayout
+                -rs 10;
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Format" 
+                    -attribute ($sObject + ".Ni_PS2_Format")
+                    PS2TextureFormatEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Size" 
+                    -attribute ($sObject + ".Ni_PS2_Texture_Size")
+                    PS2TextureSizeEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Location" 
+                    -attribute ($sObject + ".Ni_PS2_Location")
+                    PS2TextureLocationEnum;
+		    setParent ..; // RowLayout
+    
+            scriptJob 
+                -p PS2TextureLocationEnum
+                -rp
+                -ac ($sObject + ".Ni_PS2_Location") ("MyImmersePlatformTextureUpdate(\"" + $sObject + "\", \"PS2\")");
+
+            MyImmersePlatformTextureUpdate($sObject, "PS2");
+
+		    setParent ..; // ColumnLayout
+    
+		    setParent ..; // FrameLayout
+
+		setParent ..; // RowLayout
+
+
+        // X Box
+
+	    rowLayout -nc 2 -cw 1 $iEdgeWidth;
+			text -l "" -w $iEdgeWidth;
+
+            frameLayout
+                -cll false
+                -cl false
+                -bv true
+                -bs "etchedIn"
+                -l "XBox Texture Properties";
+    
+            columnLayout
+                -rs 10;
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Format" 
+                    -attribute ($sObject + ".Ni_XBOX_Format")
+                    XBOXTextureFormatEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Size" 
+                    -attribute ($sObject + ".Ni_XBOX_Texture_Size")
+                    XBOXTextureSizeEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Location" 
+                    -attribute ($sObject + ".Ni_XBOX_Location")
+                    XBOXTextureLocationEnum;
+		    setParent ..; // RowLayout
+
+            scriptJob 
+                -p XBOXTextureLocationEnum
+                -rp
+                -ac ($sObject + ".Ni_XBOX_Location") ("MyImmersePlatformTextureUpdate(\"" + $sObject + "\", \"XBOX\")");
+
+
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                checkBox
+                    -label "Load Directly To Renderer (Hint)" 
+                    -en (`getAttr ($sObject + ".Ni_XBOX_Location")` == 3)
+                    -v `getAttr ($sObject + ".Ni_XBOX_Load_Directly_To_Renderer")`
+                    -onc ("setAttr " + $sObject + ".Ni_XBOX_Load_Directly_To_Renderer" + " 1")
+                    -ofc ("setAttr " + $sObject + ".Ni_XBOX_Load_Directly_To_Renderer" + " 0")
+                    XBOXTextureLoadDirectlyCheckBox;
+		    setParent ..; // RowLayout
+
+            MyImmersePlatformTextureUpdate($sObject, "XBOX");
+
+		    setParent ..; // ColumnLayout
+    
+		    setParent ..; // FrameLayout
+
+		setParent ..; // RowLayout
+
+        // Game Cube
+
+	    rowLayout -nc 2 -cw 1 $iEdgeWidth;
+			text -l "" -w $iEdgeWidth;
+
+            frameLayout
+                -cll false
+                -cl false
+                -bv true
+                -bs "etchedIn"
+                -l "Game Cube Texture Properties";
+    
+            columnLayout
+                -rs 10;
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Format" 
+                    -attribute ($sObject + ".Ni_GameCube_Format")
+                    GameCubeTextureFormatEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Size" 
+                    -attribute ($sObject + ".Ni_GameCube_Texture_Size")
+                    GameCubeTextureSizeEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Location" 
+                    -attribute ($sObject + ".Ni_GameCube_Location")
+                    GameCubeTextureLocationEnum;
+		    setParent ..; // RowLayout
+    
+            scriptJob 
+                -p GameCubeTextureLocationEnum
+                -rp
+                -ac ($sObject + ".Ni_GameCube_Location") ("MyImmersePlatformTextureUpdate(\"" + $sObject + "\", \"GameCube\")");
+
+            MyImmersePlatformTextureUpdate($sObject, "GameCube");
+
+		    setParent ..; // ColumnLayout
+    
+		    setParent ..; // FrameLayout
+
+		setParent ..; // RowLayout
+
+
+        // Hurricane
+
+	    rowLayout -nc 2 -cw 1 $iEdgeWidth;
+			text -l "" -w $iEdgeWidth;
+
+            frameLayout
+                -cll false
+                -cl false
+                -bv true
+                -bs "etchedIn"
+                -l "Hurricane Texture Properties";
+    
+            columnLayout
+                -rs 10;
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Format" 
+                    -attribute ($sObject + ".Ni_Hurricane_Format")
+                    HurricaneTextureFormatEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Size" 
+                    -attribute ($sObject + ".Ni_Hurricane_Texture_Size")
+                    HurricaneTextureSizeEnum;
+		    setParent ..; // RowLayout
+    
+	        rowLayout -nc 2 -cw 1 $iEdgeWidth;
+    			text -l "" -w $iEdgeWidth;
+                attrEnumOptionMenu 
+                    -label "Texture Location" 
+                    -attribute ($sObject + ".Ni_Hurricane_Location")
+                    HurricaneTextureLocationEnum;
+		    setParent ..; // RowLayout
+    
+            scriptJob 
+                -p HurricaneTextureLocationEnum
+                -rp
+                -ac ($sObject + ".Ni_Hurricane_Location") ("MyImmersePlatformTextureUpdate(\"" + $sObject + "\", \"Hurricane\")");
+
+            MyImmersePlatformTextureUpdate($sObject, "Hurricane");
+
+		    setParent ..; // ColumnLayout
+    
+		    setParent ..; // FrameLayout
+
+		setParent ..; // RowLayout
+
+
+    }
+
+    setParent ..; // columnLayout
+
+	showWindow PlatformTexturePropertiesWindow;
+}
+//---------------------------------------------------------------------------
+
+

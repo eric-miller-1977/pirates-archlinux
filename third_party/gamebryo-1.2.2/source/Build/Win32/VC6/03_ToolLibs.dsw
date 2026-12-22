@@ -1,0 +1,224 @@
+Microsoft Developer Studio Workspace File, Format Version 6.00
+# WARNING: DO NOT EDIT OR DELETE THIS WORKSPACE FILE!
+
+###############################################################################
+
+Project: "FullBuild"=.\FullBuild\ToolLibs.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiStripify
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiOptimization
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiControllerExtractor
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiTextureSwizzle
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiDevImageQuantizer
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiPNGReader
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiPluginToolkit
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiStandardSharedData
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiShaderToolkit
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiExportPlatformGeometry
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiOldParticleConversion
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name NiAnimationCompression
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NiAnimationCompression"=..\..\..\ToolLibs\NiAnimationCompression\Win32\VC6\NiAnimationCompression.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiControllerExtractor"=..\..\..\ToolLibs\NiControllerExtractor\Win32\VC6\NiControllerExtractor.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiDevImageQuantizer"=..\..\..\ToolLibs\NiDevImageQuantizer\Win32\VC6\NiDevImageQuantizer.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiExportPlatformGeometry"=..\..\..\ToolLibs\NiExportPlatformGeometry\Win32\VC6\NiExportPlatformGeometry.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiOldParticleConversion"=..\..\..\ToolLibs\NiOldParticleConversion\Win32\VC6\NiOldParticleConversion.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiOpenFlight"=..\..\..\ToolLibs\NiOpenFlight\Win32\VC6\NiOpenFlight.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiOptimization"=..\..\..\ToolLibs\NiOptimization\Win32\VC6\NiOptimization.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiPNGReader"=..\..\..\ToolLibs\NiPNGReader\Win32\VC6\NiPNGReader.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiPluginToolkit"=..\..\..\ToolLibs\NiPluginToolkit\Win32\VC6\NiPluginToolkit.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiShaderToolkit"=..\..\..\ToolLibs\NiShaderToolkit\Win32\VC6\NiShaderToolkit.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiStandardSharedData"=..\..\..\ToolLibs\NiStandardSharedData\Win32\VC6\NiStandardSharedData.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name NiPluginToolkit
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "NiStripify"=..\..\..\ToolLibs\NiStripify\Win32\VC6\NiStripify.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "NiTextureSwizzle"=..\..\..\ToolLibs\NiTextureSwizzle\Win32\VC6\NiTextureSwizzle.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
+

@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="ShaderLibrary"
+	ProjectGUID="{C738634D-328B-4DA0-9E20-5EF90C1610F7}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="DX8 Release|Win32"
+			OutputDirectory="ReleaseLibDX8"
+			IntermediateDirectory="ReleaseLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\Win32\Lib\VC71\ReleaseLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseLib&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseLib&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Debug|Win32"
+			OutputDirectory="DebugLibDX8"
+			IntermediateDirectory="DebugLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\Win32\Lib\VC71\DebugLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\DebugLib&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\DebugLib&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Release DLL|Win32"
+			OutputDirectory="ReleaseDLLDX8"
+			IntermediateDirectory="ReleaseDLLDX8"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;SHADERLIBRARYLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX8RENDERER_IMPORT;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71.lib NiMain12VC71.lib NiDX8Renderer12VC71.lib"
+				OutputFile="..\..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX812VC71.nl8"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL"
+				IgnoreDefaultLibraryNames="libci.lib"
+				ImportLibrary="..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary lib to SDK"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot;
+copy &quot;$(TargetDir)\$(TargetFileName)&quot; &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71\$(ProjectName)$(TargetExt)&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot;
+if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Debug DLL|Win32"
+			OutputDirectory="DebugDLLDX8"
+			IntermediateDirectory="DebugDLLDX8"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;SHADERLIBRARYLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX8RENDERER_IMPORT;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71D.lib NiMain12VC71D.lib NiDX8Renderer12VC71D.lib"
+				OutputFile="..\..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX812VC71.dl8"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL"
+				IgnoreDefaultLibraryNames="libci.lib"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="..\..\..\sdk\Win32\Lib\VC71\DebugDLL\$(TargetName)D.lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary lib to SDK"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot;
+copy &quot;$(TargetDir)\$(TargetFileName)&quot; &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71\$(ProjectName)$(TargetExt)&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot;
+if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\DebugDLL&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\DebugDLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Debug|Win32"
+			OutputDirectory="DebugLibDX9"
+			IntermediateDirectory="DebugLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9;D3D_DEBUG_INFO"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\Win32\Lib\VC71\DebugLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\DebugLib&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\DebugLib&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Debug DLL|Win32"
+			OutputDirectory="DebugDLLDX9"
+			IntermediateDirectory="DebugDLLDX9"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;SHADERLIBRARYLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX9RENDERER_IMPORT;_DX9;D3D_DEBUG_INFO"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71D.lib NiMain12VC71D.lib NiDX9Renderer12VC71D.lib"
+				OutputFile="..\..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX912VC71.dl9"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\..\sdk\Win32\Lib\VC71\DebugDLL"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="..\..\..\sdk\Win32\Lib\VC71\DebugDLL\$(TargetName)D.lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary lib to SDK"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot;
+copy &quot;$(TargetDir)\$(TargetFileName)&quot; &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71\$(ProjectName)$(TargetExt)&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot;
+if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\DebugDLL&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\DebugDLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Release|Win32"
+			OutputDirectory="ReleaseLibDX9"
+			IntermediateDirectory="ReleaseLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\sdk\Win32\Lib\VC71\ReleaseLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;..\..\ShaderLibraryLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseLib&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseLib&quot;"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Release DLL|Win32"
+			OutputDirectory="ReleaseDLLDX9"
+			IntermediateDirectory="ReleaseDLLDX9"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\..\sdk\Win32\Include"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;SHADERLIBRARYLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX9RENDERER_IMPORT;_DX9"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71.lib NiMain12VC71.lib NiDX9Renderer12VC71.lib"
+				OutputFile="..\..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX912VC71.nl9"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="..\..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL"
+				ImportLibrary="..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying ShaderLibrary lib to SDK"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71&quot;
+copy &quot;$(TargetDir)\$(TargetFileName)&quot; &quot;..\..\..\..\..\..\sdk\Win32\Shaders\Lib\VC71\$(ProjectName)$(TargetExt)&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot; mkdir &quot;..\..\..\..\..\..\sdk\Win32\DLL&quot;
+if not exist &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL&quot; mkdir &quot;..\..\..\sdk\Win32\Lib\VC71\ReleaseDLL&quot;
+"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\ShaderLibrary.cpp">
+			</File>
+			<File
+				RelativePath="..\..\ShaderLibraryLib.cpp">
+			</File>
+			<File
+				RelativePath="..\..\ShaderLibraryLibSDM.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\ShaderLibrary.h">
+			</File>
+			<File
+				RelativePath="..\..\ShaderLibraryLib.h">
+			</File>
+			<File
+				RelativePath="..\..\ShaderLibraryLibSDM.h">
+			</File>
+			<File
+				RelativePath="..\..\ShaderLibraryLibType.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+		<Filter
+			Name="Shader Files"
+			Filter="">
+			<File
+				RelativePath="..\..\AnisoShader.cpp">
+			</File>
+			<File
+				RelativePath="..\..\AnisoShader.h">
+			</File>
+			<File
+				RelativePath="..\..\HaloConstants.h">
+			</File>
+			<File
+				RelativePath="..\..\HaloShader.cpp">
+			</File>
+			<File
+				RelativePath="..\..\HaloShader.h">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

@@ -1,0 +1,11 @@
+Script ("FLTImport_SeparateLODs","Import")
+{
+	Plugin ("FLTImportPlugin","FLT Importer","1.0","IMPORT")
+	{
+		Parameter ("UseInternalTextures","TRUE");
+		Parameter ("AddDefaultLights","TRUE");
+		Parameter ("UseTrueDoubleSided","TRUE");
+		Parameter ("ForceMergeSiblingSwitchNodes","FALSE");
+		Parameter ("ForceMergeSiblingLODNodes","FALSE");
+	}
+}

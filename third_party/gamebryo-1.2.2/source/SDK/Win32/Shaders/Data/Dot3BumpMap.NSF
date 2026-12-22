@@ -1,0 +1,147 @@
+//Implements a diffuse bump map effect with one directional light and an 
+//ambient light.  The code is block commented to allow programmers to expand
+//the effect as necessary.  Note that you will have limits on the number of
+//lights imposed essentially by the pixel shader instruction count since dot3
+//bump mapping is a per pixel effect.  Adding lights beyond that limit will
+//require extra passes.
+
+NSFShader Dot3BumpMap
+{
+    "Apply a dot3 bump mapping effect to
+    a static object with one direcional
+    light and an ambient light.  The lights
+    are set with global attributes and 
+    cannot be modified in the art package.
+    The directional is set to 0.9 in all
+    channels, and the ambient light is 
+    a light grey(0.4).  The directional 
+    light vector, unnormalized, is (0,1,1)."
+
+    Global_Attributes
+    {
+        //Duplicate this block and insert them into the constant map for 
+        //additional directional lights.
+        //LIGHT BLOCK 1
+        Attrib_Point4   DirLight1Direction      Hidden  0.0, 0.707, 0.707, 1.0
+        Attrib_Point4   DirLight1Color          Hidden  0.9, 0.9, 0.9, 1.0
+        //END LIGHT BLOCK 1
+        Attrib_Point4   AmbLightColor           Hidden  0.4, 0.4, 0.4, 1.0
+    }
+
+    Attributes
+    {
+        //The normal map for the bump mapping.  This is done as an extra 
+        //attribute so that the texture is not forward differenced when loaded
+        //from the bump map slot.
+        Attrib_Texture
+            normalMap
+            Artist
+            0
+            "normals.bmp"
+    }
+
+    //We pack the binormal and tangent vectors here to move light vectors
+    //into tangent space in the vertex shader.  We could just pack the tangent
+    //and calculate the binormal in the vertex shaders.  Applications with \
+    //bus bandwidth issues should experiment with this approach.
+    PackingDef PosNormUV0BinormalTangent
+    {
+        PD_Stream   0
+            PDP_Position    0   PDT_Float3
+            PDP_Normal      1   PDT_Float3
+            PDP_TexCoord0   2   PDT_Float2
+            PDP_Tangent     3   PDT_Float3
+            PDP_Binormal    4   PDT_Float3
+    }
+
+    Implementation VS11_PS11
+    {
+        "This implementation requires hardware that supports
+        vertex shader v1.1 and pixel shader v1.1"
+
+        //We set UsesNIRenderState for safety.  Applications wishing to
+        //optimize fully with a sorted rendering order should consider 
+        //setting this value to false to avoid setting duplicate render
+        //states.
+        Requirements
+        {
+            VSVersion   = v1.1
+            UserVersion = v0.0
+            PSVersion   = v1.1
+            Platform    = DX8|DX9|XBOX
+            UsesNIRenderState = true
+            BinormalTangentMethod = NBTMethod_ATI
+        }
+
+        PackingDef  PosNormUV0BinormalTangent
+
+        RenderStates
+        {
+            //Turn off alpha blending for safety
+            AlphaBlendEnable    = false 
+            CullMode            = CW
+            //Set some Z stuff for safety as well since it could be disabled
+            //by screen textures or whatnot.
+            ZEnable             = ZB_True
+            ZWriteEnable        = true
+            ZFunc               = LessEqual
+            
+        }
+
+        Pass Dot3Bump
+        {
+            VSProgram   "Dot3BumpMap"
+
+            VS_Constantmap
+            {
+                CM_Defined      WorldViewProjTranspose  0  0
+                CM_Defined      InvWorldTranspose       4  0
+                //This constant is necessary in the vertex shader for each
+                //light that is added.
+                CM_Global       DirLight1Direction      8  1
+                CM_Global       AmbLightColor           9  1   
+                CM_Defined      MaterialAmbient         10  0
+                CM_Defined      MaterialDiffuse         11  0
+                CM_Constant     Half                    12  1   0.5,0.5,0.5,0.5
+            }
+
+            Stage 0     BaseMapApplication
+            {
+                TSS_Texture     = NTM_Base
+            }
+
+            Stage 1     BumpMapApplication
+            {
+                TSS_Texture     = <normalMap>
+            }
+
+            Sampler 0   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_Linear
+            }
+            Sampler 1   BaseMapSampler
+            {
+                TSAMP_AddressU  = TADDR_Wrap
+                TSAMP_AddressV  = TADDR_Wrap
+                TSAMP_AddressW  = TADDR_Wrap
+                TSAMP_MagFilter = TEXF_Linear
+                TSAMP_MinFilter = TEXF_Linear
+                TSAMP_MipFilter = TEXF_Linear
+            }
+
+            PSProgram   "Dot3BumpMap"
+            
+            PS_Constantmap
+            {
+                //Applications with multiple lights should set more constants
+                //here.
+                CM_Global       DirLight1Color       2  1   
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+;Simple toon shading.
+ps.1.1
+
+def c0, 1.0, 1.0, 1.0, 1.0
+
+tex t0                       ;sample the base map
+tex t1                       ;sample the toon ramp ramp
+
+mul r0, t0, v0               ;Base map * Material Color
+mul r0.rgb, r0, t1           ;Base map * toon lighting
++mov r0.a, c0
+

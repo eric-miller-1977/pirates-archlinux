@@ -1,0 +1,1037 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiCgShaderLib"
+	ProjectGUID="{74A2F2B2-88D2-431D-9672-481D830F2B7B}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="DX8 Release|Win32"
+			OutputDirectory="ReleaseLibDX8"
+			IntermediateDirectory="ReleaseLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Debug|Win32"
+			OutputDirectory="DebugLibDX8"
+			IntermediateDirectory="DebugLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Release DLL|Win32"
+			OutputDirectory="ReleaseDLLDX8"
+			IntermediateDirectory="ReleaseDLLDX8"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NICGSHADERLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX8RENDERER_IMPORT;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71.lib NiMain12VC71.lib NiDX8Renderer12VC71.lib cg.lib cgD3D8.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX812VC71.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\ReleaseDLL\&quot;;$(CG_LIB_PATH)"
+				IgnoreDefaultLibraryNames="libci.lib"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\ReleaseDLL\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Debug DLL|Win32"
+			OutputDirectory="DebugDLLDX8"
+			IntermediateDirectory="DebugDLLDX8"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NICGSHADERLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX8RENDERER_IMPORT;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71D.lib NiMain12VC71D.lib NiDX8Renderer12VC71D.lib cg.lib cgD3D8.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX812VC71D.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\DebugDLL\&quot;;$(CG_LIB_PATH)"
+				IgnoreDefaultLibraryNames="libci.lib"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\DebugDLL\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Debug|Win32"
+			OutputDirectory="DebugLibDX9"
+			IntermediateDirectory="DebugLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9;D3D_DEBUG_INFO"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Debug DLL|Win32"
+			OutputDirectory="DebugDLLDX9"
+			IntermediateDirectory="DebugDLLDX9"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NICGSHADERLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX9RENDERER_IMPORT;_DX9;D3D_DEBUG_INFO"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71D.lib NiMain12VC71D.lib NiDX9Renderer12VC71D.lib cg.lib cgD3D9.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX912VC71D.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\DebugDLL\&quot;;$(CG_LIB_PATH)"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\DebugDLL\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Release|Win32"
+			OutputDirectory="ReleaseLibDX9"
+			IntermediateDirectory="ReleaseLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Release DLL|Win32"
+			OutputDirectory="ReleaseDLLDX9"
+			IntermediateDirectory="ReleaseDLLDX9"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NICGSHADERLIB_EXPORT;NISYSTEM_IMPORT;NIMAIN_IMPORT;NIDX9RENDERER_IMPORT;_DX9"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiSystem12VC71.lib NiMain12VC71.lib NiDX9Renderer12VC71.lib cg.lib cgD3D9.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\DLL\$(ProjectName)DX912VC71.dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\Lib\VC71\ReleaseDLL\&quot;;$(CG_LIB_PATH)"
+				ImportLibrary="$(TargetDir)..\Lib\VC71\ReleaseDLL\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\Include&quot; mkdir &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 VTune|Win32"
+			OutputDirectory="VTuneLibDX9"
+			IntermediateDirectory="VTuneLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\VTuneLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Debug NiMemory|Win32"
+			OutputDirectory="DebugMemoryLibDX8"
+			IntermediateDirectory="DebugMemoryLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8;NI_USE_MEMORY_MANAGEMENT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugMemoryLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 VTune|Win32"
+			OutputDirectory="VTuneLibDX8"
+			IntermediateDirectory="VTuneLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\VTuneLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Debug NiMemory|Win32"
+			OutputDirectory="DebugMemoryLibDX9"
+			IntermediateDirectory="DebugMemoryLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;_DEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9;D3D_DEBUG_INFO;NI_USE_MEMORY_MANAGEMENT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\DebugMemoryLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Release NiMemory|Win32"
+			OutputDirectory="ReleaseMemoryLibDX8"
+			IntermediateDirectory="ReleaseMemoryLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8;NI_USE_MEMORY_MANAGEMENT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseMemoryLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Release NiMemory|Win32"
+			OutputDirectory="ReleaseMemoryLibDX9"
+			IntermediateDirectory="ReleaseMemoryLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9;NI_USE_MEMORY_MANAGEMENT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseMemoryLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX8 Release NiProfile|Win32"
+			OutputDirectory="ReleaseProfileLibDX8"
+			IntermediateDirectory="ReleaseProfileLibDX8"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX8;ReleaseProfileLibDX8"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseProfileLib\$(ProjectName)DX8.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="DX9 Release NiProfile|Win32"
+			OutputDirectory="ReleaseProfileLibDX9"
+			IntermediateDirectory="ReleaseProfileLibDX9"
+			ConfigurationType="4"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalOptions="/Yl$(TargetName)"
+				AdditionalIncludeDirectories="..\;..\..\;..\..\..\..\..\sdk\Win32\Include;&quot;$(CG_INC_PATH)&quot;"
+				PreprocessorDefinitions="NI_USE_PCH;NDEBUG;WIN32;_WINDOWS;STRICT;_LIB;_DX9;NIPROFILE"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="3"
+				PrecompiledHeaderThrough="NiCgShaderLibPCH.h"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLibrarianTool"
+				OutputFile="..\..\..\..\..\sdk\Win32\Lib\VC71\ReleaseProfileLib\$(ProjectName)DX9.lib"/>
+			<Tool
+				Name="VCMIDLTool"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				Description="Copying NiCgShaderLib headers to SDK"
+				CommandLine="if not exist &quot;$(TargetDir)..\..\..\Include&quot; mkdir &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLib.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+copy &quot;$(ProjectDir)..\..\NiCgShaderLibType.h&quot; &quot;$(TargetDir)..\..\..\Include&quot;
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NiCgShaderContext.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLib.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLibPCH.cpp">
+				<FileConfiguration
+					Name="DX8 Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 Release DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 Debug DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Debug DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Release DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 VTune|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 Debug NiMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 VTune|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Debug NiMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 Release NiMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Release NiMemory|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX8 Release NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="DX9 Release NiProfile|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLibSDM.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DCgPixelShader.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DCgVertexShader.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DShaderProgramCreatorCg.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DShaderProgramCreatorCgObj.cpp">
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NiCgHeaders.h">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderContext.h">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLib.h">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLibPCH.h">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLibSDM.h">
+			</File>
+			<File
+				RelativePath="..\..\NiCgShaderLibType.h">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DCgPixelShader.h">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DCgVertexShader.h">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DShaderProgramCreatorCg.h">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DShaderProgramCreatorCgObj.h">
+			</File>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+			<File
+				RelativePath="..\..\NiD3DCgPixelShader.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DCgVertexShader.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DShaderProgramCreatorCg.inl">
+			</File>
+			<File
+				RelativePath="..\..\NiD3DShaderProgramCreatorCgObj.inl">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

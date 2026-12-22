@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<VisualStudioProject
+	ProjectType="Visual C++"
+	Version="7.10"
+	Name="NiPSX2Viewer"
+	ProjectGUID="{E0B1326A-39ED-4A01-9629-968BDD1C2677}">
+	<Platforms>
+		<Platform
+			Name="Win32"/>
+	</Platforms>
+	<Configurations>
+		<Configuration
+			Name="Release DLL|Win32"
+			OutputDirectory="ReleaseDLL"
+			IntermediateDirectory="ReleaseDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include;&quot;$(PS2TMAPI_PATH)&quot;"
+				PreprocessorDefinitions="NDEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPLUGINDLL_EXPORT;NIMAIN_IMPORT;NIANIMATION_IMPORT;NISYSTEM_IMPORT;NIEXPORTPLATFORMGEOMETRY_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="2"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiPluginToolkit12VC71.lib NiStandardSharedData12VC71.lib NiMain12VC71.lib NiAnimation12VC71.lib NiSystem12VC71.lib ps2tmapi.lib wsock32.lib winmm.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71\$(ProjectName).dll"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\..\..\Lib\VC71\$(OutDir)&quot;;&quot;$(PS2TMAPI_PATH)&quot;"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="NDEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Data mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Data
+if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\ELF\NifViewer.elf ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\..\..\..\sdk\PS2\IOPRP*.IMG ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\..\..\..\sdk\PS2\*.irx ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\COURIER10.TGA ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\COURIER8.TGA ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="NDEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+		<Configuration
+			Name="Debug DLL|Win32"
+			OutputDirectory="DebugDLL"
+			IntermediateDirectory="DebugDLL"
+			ConfigurationType="2"
+			UseOfMFC="0"
+			ATLMinimizesCRunTimeLibraryUsage="FALSE"
+			CharacterSet="2">
+			<Tool
+				Name="VCCLCompilerTool"
+				Optimization="0"
+				AdditionalIncludeDirectories="..\..\..\..\..\sdk\Win32\Include;&quot;$(PS2TMAPI_PATH)&quot;"
+				PreprocessorDefinitions="_DEBUG;WIN32;_WINDOWS;_USRDLL;STRICT;NIPLUGINDLL_EXPORT;NIMAIN_IMPORT;NIANIMATION_IMPORT;NISYSTEM_IMPORT;NIEXPORTPLATFORMGEOMETRY_IMPORT"
+				ExceptionHandling="FALSE"
+				RuntimeLibrary="3"
+				ForceConformanceInForLoopScope="TRUE"
+				UsePrecompiledHeader="2"
+				WarningLevel="3"
+				DebugInformationFormat="3"/>
+			<Tool
+				Name="VCCustomBuildTool"/>
+			<Tool
+				Name="VCLinkerTool"
+				AdditionalDependencies="NiPluginToolkit12VC71D.lib NiStandardSharedData12VC71D.lib NiMain12VC71D.lib NiAnimation12VC71D.lib NiSystem12VC71D.lib ps2tmapi.lib wsock32.lib winmm.lib"
+				OutputFile="..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71\$(ProjectName).dld"
+				LinkIncremental="1"
+				SuppressStartupBanner="TRUE"
+				AdditionalLibraryDirectories="&quot;$(TargetDir)..\..\..\Lib\VC71\$(OutDir)&quot;;&quot;$(PS2TMAPI_PATH)&quot;"
+				GenerateDebugInformation="TRUE"
+				ProgramDatabaseFile="$(OutDir)\$(TargetName).pdb"
+				ImportLibrary="$(OutDir)\$(TargetName).lib"/>
+			<Tool
+				Name="VCMIDLTool"
+				PreprocessorDefinitions="_DEBUG"
+				MkTypLibCompatible="TRUE"/>
+			<Tool
+				Name="VCPostBuildEventTool"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Data mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Data
+if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\ELF\NifViewer.elf ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\..\..\..\sdk\PS2\IOPRP*.IMG ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\..\..\..\sdk\PS2\*.irx ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\COURIER10.TGA ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+copy ..\..\COURIER8.TGA ..\..\..\..\..\sdk\Win32\ToolPlugins\Data\PS2
+"/>
+			<Tool
+				Name="VCPreBuildEventTool"/>
+			<Tool
+				Name="VCPreLinkEventTool"
+				Description="Creating SDK directories"
+				CommandLine="if not exist ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71 mkdir ..\..\..\..\..\sdk\Win32\ToolPlugins\Lib\VC71"/>
+			<Tool
+				Name="VCResourceCompilerTool"
+				PreprocessorDefinitions="_DEBUG"
+				Culture="1033"/>
+			<Tool
+				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
+		</Configuration>
+	</Configurations>
+	<References>
+	</References>
+	<Files>
+		<Filter
+			Name="Source Files"
+			Filter="cpp">
+			<File
+				RelativePath="..\..\NiPS2ConfigDialog.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiPS2ViewerPlugin.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiPS2ViewerPluginDLLSDM.cpp">
+			</File>
+			<File
+				RelativePath="..\..\NiPSX2Viewer_Interface.cpp">
+			</File>
+			<File
+				RelativePath="..\..\StdAfx.cpp">
+				<FileConfiguration
+					Name="Release DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DLL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"/>
+				</FileConfiguration>
+			</File>
+			<Filter
+				Name="Debug Station - Source"
+				Filter="">
+				<File
+					RelativePath="..\..\NiPSX2DbgSt_MCP.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiPSX2DbgSt_RFSV.cpp">
+				</File>
+				<File
+					RelativePath="..\..\NiPSX2DbgStViewer.cpp">
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h">
+			<File
+				RelativePath="..\..\NiPS2ConfigDialog.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPS2ViewerPlugin.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPS2ViewerPluginDLLSDM.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPSX2CommLibType.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPSX2Viewer_Interface.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPSX2ViewerLibType.h">
+			</File>
+			<File
+				RelativePath="..\..\NiPSX2ViewerRes.h">
+			</File>
+			<File
+				RelativePath="..\..\StdAfx.h">
+			</File>
+			<Filter
+				Name="Debug Station - Headers"
+				Filter="">
+				<File
+					RelativePath="..\..\DCP.h">
+				</File>
+				<File
+					RelativePath="..\..\DCP_MCP.h">
+				</File>
+				<File
+					RelativePath="..\..\NiPSX2DbgSt_MCP.h">
+				</File>
+				<File
+					RelativePath="..\..\NiPSX2DbgSt_RFSV.h">
+				</File>
+				<File
+					RelativePath="..\..\NiPSX2DbgStViewer.h">
+				</File>
+			</Filter>
+		</Filter>
+		<Filter
+			Name="Inline Files"
+			Filter="inl">
+		</Filter>
+		<Filter
+			Name="Resource Files"
+			Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe">
+			<File
+				RelativePath="..\..\NiPSX2Viewer.rc">
+			</File>
+		</Filter>
+	</Files>
+	<Globals>
+	</Globals>
+</VisualStudioProject>

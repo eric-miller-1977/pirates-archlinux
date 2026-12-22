@@ -1,0 +1,289 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "AdvancedMultitexture", "..\..\..\Samples\Demos\AdvancedMultitexture\Win32\VC71\AdvancedMultitexture.vcproj", "{339F8193-4E4D-454A-8284-841734AE63E3}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ATLDemo", "..\..\..\Samples\Demos\ATLActiveXDemo\Win32\VC71\ATLDemo.vcproj", "{85886D4F-692F-478F-8B2D-87B09A430E19}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BackgroundLoad", "..\..\..\Samples\Demos\BackgroundLoad\Win32\VC71\BackgroundLoad.vcproj", "{FABCCFCE-304C-48B5-A025-569704CD7D0A}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CharacterAnimationDemo", "..\..\..\Samples\Demos\CharacterAnimationDemo\Win32\VC71\CharacterAnimationDemo.vcproj", "{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CharacterPerformanceDemo", "..\..\..\Samples\Demos\CharacterPerformanceDemo\Win32\VC71\CharacterPerformanceDemo.vcproj", "{4E12240B-3EBF-4D98-A012-6E513A37E77F}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CollisionTestDynamic", "..\..\..\Samples\Demos\CollisionTestDynamic\Win32\VC71\CollisionTestDynamic.vcproj", "{A786AA74-8557-409F-A325-117C2D43F87E}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CollisionTestStatic", "..\..\..\Samples\Demos\CollisionTestStatic\Win32\VC71\CollisionTestStatic.vcproj", "{982740B1-1475-48FA-A652-1060F48A1397}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Compressor", "..\..\..\Samples\Demos\Compressor\Win32\VC71\Compressor.vcproj", "{45760E06-B04C-4FDF-B24C-CCABD736EAC2}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CubeMap", "..\..\..\Samples\Demos\CubeMap\Win32\VC71\CubeMap.vcproj", "{A1C34436-576E-4A7E-A95A-CAF3421A7636}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DotProduct3", "..\..\..\Samples\Demos\DotProduct3\Win32\VC71\DotProduct3.vcproj", "{CBA3FFDC-0D26-408E-93E4-F312860320B5}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DynamicTexture", "..\..\..\Samples\Demos\DynamicTexture\Win32\VC71\DynamicTexture.vcproj", "{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MatrixPaletteSkinning", "..\..\..\Samples\Demos\MatrixPaletteSkinning\Win32\VC71\MatrixPaletteSkinning.vcproj", "{A1C62B30-7E32-4F46-930C-AD9560380B3A}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MousePicking", "..\..\..\Samples\Demos\MousePicking\Win32\VC71\MousePicking.vcproj", "{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ProfileSample", "..\..\..\Samples\Demos\ProfileSample\Win32\VC71\ProfileSample.vcproj", "{6320E254-7EBE-4641-B81D-B53E6B1E3F66}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SimpleApp", "..\..\..\Samples\Demos\SimpleApp\Win32\VC71\SimpleApp.vcproj", "{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StencilShadow", "..\..\..\Samples\Demos\StencilShadow\Win32\VC71\StencilShadow.vcproj", "{597112CD-8937-452A-9FF8-14468013C562}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VertexLightingPipeline", "..\..\..\Samples\Demos\VertexLightingPipeline\Win32\VC71\VertexLightingPipeline.vcproj", "{673C102A-2B33-4B50-8854-B6830ECD5421}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VertexMorphing", "..\..\..\Samples\Demos\VertexMorphing\Win32\VC71\VertexMorphing.vcproj", "{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ShaderSample", "..\..\..\Samples\Demos\ShaderSample\Win32\VC71\ShaderSample.vcproj", "{787C59FB-2963-481A-A212-590D8B2C0F83}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ShaderLibrary", "..\..\..\Samples\Demos\ShaderSample\ShaderLibrary\Win32\VC71\ShaderLibrary.vcproj", "{C738634D-328B-4DA0-9E20-5EF90C1610F7}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "InputDemo", "..\..\..\Samples\Demos\InputDemo\Win32\VC71\InputDemo.vcproj", "{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ObjectPick", "..\..\..\Samples\Demos\ObjectPick\Win32\VC71\ObjectPick.vcproj", "{EDC7D2A0-E527-454A-A4E8-D914323926A5}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "NiBinaryShaderExtension", "..\..\..\Samples\Demos\NiBinaryShaderExtension\Win32\VC71\NiBinaryShaderExtension.vcproj", "{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ShadowMap", "..\..\..\Samples\Demos\ShadowMap\Win32\VC71\ShadowMap.vcproj", "{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Debug DLL = Debug DLL
+		Release = Release
+		Release DLL = Release DLL
+		Release NiProfile = Release NiProfile
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Debug.ActiveCfg = Debug|Win32
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Debug.Build.0 = Debug|Win32
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Debug DLL.ActiveCfg = Debug|Win32
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Release.ActiveCfg = Release|Win32
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Release.Build.0 = Release|Win32
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Release DLL.ActiveCfg = Release|Win32
+		{339F8193-4E4D-454A-8284-841734AE63E3}.Release NiProfile.ActiveCfg = Release|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Debug.ActiveCfg = Debug|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Debug.Build.0 = Debug|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Debug DLL.ActiveCfg = Debug|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Release.ActiveCfg = Release|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Release.Build.0 = Release|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Release DLL.ActiveCfg = Release|Win32
+		{85886D4F-692F-478F-8B2D-87B09A430E19}.Release NiProfile.ActiveCfg = Release|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Debug.ActiveCfg = Debug|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Debug.Build.0 = Debug|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Debug DLL.ActiveCfg = Debug|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Release.ActiveCfg = Release|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Release.Build.0 = Release|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Release DLL.ActiveCfg = Release|Win32
+		{FABCCFCE-304C-48B5-A025-569704CD7D0A}.Release NiProfile.ActiveCfg = Release|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Debug.ActiveCfg = Debug|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Debug.Build.0 = Debug|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Debug DLL.ActiveCfg = Debug|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Release.ActiveCfg = Release|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Release.Build.0 = Release|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Release DLL.ActiveCfg = Release|Win32
+		{AE1E5DD4-5065-42F0-BD65-63BFF0901B8C}.Release NiProfile.ActiveCfg = Release|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Debug.ActiveCfg = Debug|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Debug.Build.0 = Debug|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Debug DLL.ActiveCfg = Debug|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Release.ActiveCfg = Release|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Release.Build.0 = Release|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Release DLL.ActiveCfg = Release|Win32
+		{4E12240B-3EBF-4D98-A012-6E513A37E77F}.Release NiProfile.ActiveCfg = Release|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Debug.ActiveCfg = Debug|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Debug.Build.0 = Debug|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Debug DLL.ActiveCfg = Debug|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Release.ActiveCfg = Release|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Release.Build.0 = Release|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Release DLL.ActiveCfg = Release|Win32
+		{A786AA74-8557-409F-A325-117C2D43F87E}.Release NiProfile.ActiveCfg = Release|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Debug.ActiveCfg = Debug|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Debug.Build.0 = Debug|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Debug DLL.ActiveCfg = Debug|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Release.ActiveCfg = Release|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Release.Build.0 = Release|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Release DLL.ActiveCfg = Release|Win32
+		{982740B1-1475-48FA-A652-1060F48A1397}.Release NiProfile.ActiveCfg = Release|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Debug.ActiveCfg = Debug|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Debug.Build.0 = Debug|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Debug DLL.ActiveCfg = Debug|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Release.ActiveCfg = Release|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Release.Build.0 = Release|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Release DLL.ActiveCfg = Release|Win32
+		{45760E06-B04C-4FDF-B24C-CCABD736EAC2}.Release NiProfile.ActiveCfg = Release|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Debug.ActiveCfg = Debug|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Debug.Build.0 = Debug|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Debug DLL.ActiveCfg = Debug|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Release.ActiveCfg = Release|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Release.Build.0 = Release|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Release DLL.ActiveCfg = Release|Win32
+		{A1C34436-576E-4A7E-A95A-CAF3421A7636}.Release NiProfile.ActiveCfg = Release|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Debug.ActiveCfg = Debug|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Debug.Build.0 = Debug|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Debug DLL.ActiveCfg = Debug|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Release.ActiveCfg = Release|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Release.Build.0 = Release|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Release DLL.ActiveCfg = Release|Win32
+		{CBA3FFDC-0D26-408E-93E4-F312860320B5}.Release NiProfile.ActiveCfg = Release|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Debug.ActiveCfg = Debug|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Debug.Build.0 = Debug|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Debug DLL.ActiveCfg = Debug|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Release.ActiveCfg = Release|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Release.Build.0 = Release|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Release DLL.ActiveCfg = Release|Win32
+		{14A941FE-FA6B-4CAA-B820-FCA2691B36FA}.Release NiProfile.ActiveCfg = Release|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Debug.ActiveCfg = Debug|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Debug.Build.0 = Debug|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Debug DLL.Build.0 = Debug DLL|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Release.ActiveCfg = Release|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Release.Build.0 = Release|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Release DLL.ActiveCfg = Release DLL|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Release DLL.Build.0 = Release DLL|Win32
+		{A1C62B30-7E32-4F46-930C-AD9560380B3A}.Release NiProfile.ActiveCfg = Release|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Debug.ActiveCfg = Debug|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Debug.Build.0 = Debug|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Debug DLL.ActiveCfg = Debug|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Release.ActiveCfg = Release|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Release.Build.0 = Release|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Release DLL.ActiveCfg = Release|Win32
+		{B7EB5FD1-F785-4742-8B62-F37783B8EE8D}.Release NiProfile.ActiveCfg = Release|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Debug.ActiveCfg = Debug|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Debug.Build.0 = Debug|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Debug DLL.ActiveCfg = Debug|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Release.ActiveCfg = Release|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Release.Build.0 = Release|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Release DLL.ActiveCfg = Release|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Release NiProfile.ActiveCfg = Release NiProfile|Win32
+		{6320E254-7EBE-4641-B81D-B53E6B1E3F66}.Release NiProfile.Build.0 = Release NiProfile|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Debug.ActiveCfg = Debug|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Debug.Build.0 = Debug|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Debug DLL.ActiveCfg = Debug|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Release.ActiveCfg = Release|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Release.Build.0 = Release|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Release DLL.ActiveCfg = Release|Win32
+		{AB5B7C2A-9D68-49AA-93A3-677BF8F61E6F}.Release NiProfile.ActiveCfg = Release|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Debug.ActiveCfg = Debug|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Debug.Build.0 = Debug|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Debug DLL.ActiveCfg = Debug|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Release.ActiveCfg = Release|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Release.Build.0 = Release|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Release DLL.ActiveCfg = Release|Win32
+		{597112CD-8937-452A-9FF8-14468013C562}.Release NiProfile.ActiveCfg = Release|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Debug.ActiveCfg = Debug|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Debug.Build.0 = Debug|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Debug DLL.ActiveCfg = Debug|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Release.ActiveCfg = Release|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Release.Build.0 = Release|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Release DLL.ActiveCfg = Release|Win32
+		{673C102A-2B33-4B50-8854-B6830ECD5421}.Release NiProfile.ActiveCfg = Release|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Debug.ActiveCfg = Debug|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Debug.Build.0 = Debug|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Debug DLL.ActiveCfg = Debug|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Release.ActiveCfg = Release|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Release.Build.0 = Release|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Release DLL.ActiveCfg = Release|Win32
+		{7776B6DE-A2A6-4B10-9CBC-F231B8C8820B}.Release NiProfile.ActiveCfg = Release|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Debug.ActiveCfg = Debug|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Debug.Build.0 = Debug|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Debug DLL.Build.0 = Debug DLL|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Release.ActiveCfg = Release|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Release.Build.0 = Release|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Release DLL.ActiveCfg = Release DLL|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Release DLL.Build.0 = Release DLL|Win32
+		{787C59FB-2963-481A-A212-590D8B2C0F83}.Release NiProfile.ActiveCfg = Release|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Debug.ActiveCfg = DX9 Debug|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Debug.Build.0 = DX9 Debug|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Debug DLL.ActiveCfg = DX9 Debug DLL|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Debug DLL.Build.0 = DX9 Debug DLL|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Release.ActiveCfg = DX9 Release|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Release.Build.0 = DX9 Release|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Release DLL.ActiveCfg = DX9 Release DLL|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Release DLL.Build.0 = DX9 Release DLL|Win32
+		{C738634D-328B-4DA0-9E20-5EF90C1610F7}.Release NiProfile.ActiveCfg = DX9 Release|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Debug.ActiveCfg = Debug|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Debug.Build.0 = Debug|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Debug DLL.ActiveCfg = Debug|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Release.ActiveCfg = Release|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Release.Build.0 = Release|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Release DLL.ActiveCfg = Release|Win32
+		{A0A37B3C-8C93-4B6E-A042-4C4D8F7676B8}.Release NiProfile.ActiveCfg = Release|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Debug.ActiveCfg = Debug|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Debug.Build.0 = Debug|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Debug DLL.ActiveCfg = Debug|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Release.ActiveCfg = Release|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Release.Build.0 = Release|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Release DLL.ActiveCfg = Release|Win32
+		{EDC7D2A0-E527-454A-A4E8-D914323926A5}.Release NiProfile.ActiveCfg = Release|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Debug.ActiveCfg = Debug|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Debug.Build.0 = Debug|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Debug DLL.ActiveCfg = Debug DLL|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Debug DLL.Build.0 = Debug DLL|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Release.ActiveCfg = Release|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Release.Build.0 = Release|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Release DLL.ActiveCfg = Release DLL|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Release DLL.Build.0 = Release DLL|Win32
+		{04893326-8FB2-4A3F-9E63-6AE46ACBBE0C}.Release NiProfile.ActiveCfg = Release|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Debug.ActiveCfg = Debug|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Debug.Build.0 = Debug|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Debug DLL.ActiveCfg = Debug|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Release.ActiveCfg = Release|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Release.Build.0 = Release|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Release DLL.ActiveCfg = Release|Win32
+		{8B49E9E2-755C-41E1-A30D-EE46E1362FAD}.Release NiProfile.ActiveCfg = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

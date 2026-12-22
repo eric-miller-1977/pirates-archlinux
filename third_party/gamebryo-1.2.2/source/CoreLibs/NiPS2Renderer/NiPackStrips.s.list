@@ -1,0 +1,396 @@
+                             #/ NUMERICAL DESIGN LIMITED PROPRIETARY INFORMATION
+                             #/
+                             #/ This software is supplied under the terms of a license agreement or
+                             #/ nondisclosure agreement with Numerical Design Limited and may not 
+                             #/ be copied or disclosed except in accordance with the terms of that 
+                             #/ agreement.
+                             #/
+                             #/      Copyright (c) 1996-2005 Numerical Design Limited.
+                             #/      All Rights Reserved.
+                             #/
+                             #/ Numerical Design Limited, Chapel Hill, North Carolina 27514
+                             #/ http:
+                                                .set         noat             
+                                                .set         noreorder        
+                                                .text                         
+                                                .global      PackTex          
+                             PackTex                                          
+0x00000000: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x00000004: c0280500                            sll          $5, $5, 3        # $5 = 8 * uiVerts
+0x00000008: 1800988c                            lw           $24, 24($4)      # $24 = m_pkPackedTex
+0x0000000c: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x00000010: 2028b800                            add          $5, $5, $24      # $5 = &m_pkPackedTex[uiVerts]
+0x00000014: c0700300                            sll          $14, $3, 3       # $14 = 8 * uiIndex
+0x00000018: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x0000001c: 04008f8c                            lw           $15, 4($4)       # $15 = m_pSourceTex
+0x00000020: 00000000                            nop                           
+0x00000024: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiIndex]
+                             TexLoop                                          
+0x00000028: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x0000002c: c0700300                            sll          $14, $3, 3       # $14 = 8 * uiNextIndex
+0x00000030: 000027df                            ld           $7, 0($25)       # load m_pSourceTex[uiIndex].xy
+0x00000034: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiNextIndex]
+0x00000038: 000007ff                            sd           $7, 0($24)       # store m_pkPackedTex.xy
+0x0000003c: 08001823                            add          $24, $24, 8      # m_pkPackedTex += 8
+0x00000040: f9ffb814                            bne          $5, $24, TexLoop 
+0x00000044: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000048: 0800e003                            j            $31              
+0x0000004c: 00000000                            nop                           
+                                                .end         PackTex          
+                                                .global      PackVert         
+                             PackVert                                         
+0x00000050: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x00000054: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x00000058: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x0000005c: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x00000060: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x00000064: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x00000068: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x0000006c: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x00000070: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000074: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x00000078: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+                             VertLoop                                         
+0x0000007c: 0000866d                            ldr          $6, 0($12)       # partial load m_pSouceVert[uiIndex].xy
+0x00000080: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x00000084: 07008669                            ldl          $6, 7($12)       # partial load m_pSourceVert[uiIndex].xy
+0x00000088: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x0000008c: 0800879d                            lwu          $7, 8($12)       # load m_pSourceVert[uiIndex].z
+0x00000090: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x00000094: 8933e670                            pcpyld       $6, $7, $6       # $6 = (0, z, y, x)
+0x00000098: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x0000009c: 0000467d                            sq           $6, 0($10)       # store m_pkPackedVert.xyzw
+0x000000a0: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x000000a4: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x000000a8: f4ffaa14                            bne          $5, $10, VertLoop # $5 == &m_pkPackedVert[uiVerts] ?
+0x000000ac: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000000b0: 0800e003                            j            $31              
+0x000000b4: 00000000                            nop                           
+                                                .end         PackVert         
+                                                .global      PackVertNorm     
+                             PackVertNorm                                     
+0x000000b8: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x000000bc: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x000000c0: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x000000c4: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x000000c8: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x000000cc: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x000000d0: 0800898c                            lw           $9, 8($4)        # $9 = m_pSourceNorm
+0x000000d4: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x000000d8: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000000dc: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x000000e0: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x000000e4: 20682201                            add          $13, $9, $2      # $13 = &m_pSourceNorm[uiIndex]
+0x000000e8: 1c008b8c                            lw           $11, 28($4)      # $11 = m_pkPackedNorm
+0x000000ec: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+                             VertNormLoop                                     
+0x000000f0: 0000866d                            ldr          $6, 0($12)       # partial load m_pSouceVert[uiIndex].xy
+0x000000f4: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x000000f8: 07008669                            ldl          $6, 7($12)       # partial load m_pSourceVert[uiIndex].xy
+0x000000fc: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x00000100: 0800849d                            lwu          $4, 8($12)       # load m_pSourceVert[uiIndex].z
+0x00000104: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x00000108: 0000a4c5                            lwc1         $f4, 0($13)      # load m_pSourceNorm[uiIndex].x
+0x0000010c: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x00000110: 0400a5c5                            lwc1         $f5, 4($13)      # load m_pSourceNorm[uiIndex].y
+0x00000114: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x00000118: 0800a6c5                            lwc1         $f6, 8($13)      # load m_pSourceNorm[uiIndex].z
+0x0000011c: 20682301                            add          $13, $9, $3      # $13 = &m_pSourceNorm[uiNextIndex]
+0x00000120: 89338670                            pcpyld       $6, $4, $6       # $6 = (0, z, y, x)
+0x00000124: 0000467d                            sq           $6, 0($10)       # store m_pkPackedVert.xyzw
+0x00000128: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x0000012c: 000064e5                            swc1         $f4, 0($11)      # store m_pkPackedNorm.x
+0x00000130: 040065e5                            swc1         $f5, 4($11)      # store m_pkPackedNorm.y
+0x00000134: 080066e5                            swc1         $f6, 8($11)      # store m_pkPackedNorm.z
+0x00000138: 0c006b21                            add          $11, $11, 12     # m_pkPackedNorm += 12
+0x0000013c: ecffaa14                            bne          $5, $10, VertNormLoop 
+0x00000140: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000144: 0800e003                            j            $31              
+0x00000148: 00000000                            nop                           
+                                                .end         PackVertNorm     
+                                                .global      PackVertColor    
+                             PackVertColor                                    
+0x0000014c: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x00000150: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x00000154: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x00000158: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x0000015c: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x00000160: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x00000164: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x00000168: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x0000016c: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000170: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x00000174: 0c008f8c                            lw           $15, 12($4)      # $15 = m_pSourceColor
+0x00000178: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiIndex
+0x0000017c: 2000988c                            lw           $24, 32($4)      # $24 = m_pkPackedColor
+0x00000180: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceColor[uiIndex]
+0x00000184: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+                             VertColorLoop                                    
+0x00000188: 0000277b                            lq           $7, 0($25)       # $7 = m_pSourceColor[uiIndex]
+0x0000018c: 0000866d                            ldr          $6, 0($12)       # partial load m_pSourceVert[uiIndex].xy
+0x00000190: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x00000194: 07008669                            ldl          $6, 7($12)       # partial load m_pSourceVert[uiIndex].xy
+0x00000198: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x0000019c: 0800849d                            lwu          $4, 8($12)       # load m_pSourceVert[uiIndex].z
+0x000001a0: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x000001a4: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x000001a8: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x000001ac: 0000077f                            sq           $7, 0($24)       # store m_pkPackedColor
+0x000001b0: 10001823                            add          $24, $24, 16     # m_pkPackedColor += 16
+0x000001b4: 89338670                            pcpyld       $6, $4, $6       # $6 = (0, z, y, x)
+0x000001b8: 0000467d                            sq           $6, 0($10)       # store m_pkPackedVert.xyzw
+0x000001bc: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiNextIndex
+0x000001c0: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x000001c4: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceColor[uiNextIndex]
+0x000001c8: efffaa14                            bne          $5, $10, VertColorLoop 
+0x000001cc: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000001d0: 0800e003                            j            $31              
+0x000001d4: 00000000                            nop                           
+                                                .end         PackVertColor    
+                                                .global      PackVertColorNorm 
+                             PackVertColorNorm                                
+0x000001d8: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x000001dc: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x000001e0: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x000001e4: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x000001e8: 0800898c                            lw           $9, 8($4)        # $9 = m_pSourceNorm
+0x000001ec: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x000001f0: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x000001f4: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x000001f8: 1c008b8c                            lw           $11, 28($4)      # $11 = m_pkPackedNorm
+0x000001fc: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x00000200: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000204: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x00000208: 0c008f8c                            lw           $15, 12($4)      # $15 = m_pSourceColor
+0x0000020c: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiIndex
+0x00000210: 2000988c                            lw           $24, 32($4)      # $24 = m_pkPackedColor
+0x00000214: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceColor[uiIndex]
+0x00000218: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+0x0000021c: 20682201                            add          $13, $9, $2      # $13 = &m_pSourceNorm[uiIndex]
+                             VertColorNormLoop                                
+0x00000220: 0000277b                            lq           $7, 0($25)       # $7 = m_pSourceColor[uiIndex]
+0x00000224: 0000866d                            ldr          $6, 0($12)       # partial load m_pSouceVert[uiIndex].xy
+0x00000228: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x0000022c: 07008669                            ldl          $6, 7($12)       # partial load m_pSouceVert[uiIndex].xy
+0x00000230: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x00000234: 0800849d                            lwu          $4, 8($12)       # load m_pSouceVert[uiIndex].z
+0x00000238: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x0000023c: 0000a4c5                            lwc1         $f4, 0($13)      # load m_pSourceNorm[uiIndex].x
+0x00000240: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x00000244: 0400a5c5                            lwc1         $f5, 4($13)      # load m_pSourceNorm[uiIndex].y
+0x00000248: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x0000024c: 0800a6c5                            lwc1         $f6, 8($13)      # load m_pSourceNorm[uiIndex].z
+0x00000250: 10001823                            add          $24, $24, 16     # m_pkPackedColor += 16
+0x00000254: f0ff077f                            sq           $7, -16($24)     # store m_pkPackedColor
+0x00000258: 89338670                            pcpyld       $6, $4, $6       # $6 = (0, z, y, x)
+0x0000025c: 0000467d                            sq           $6, 0($10)       # # store m_pkPackedVert.xyzw
+0x00000260: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiNextIndex
+0x00000264: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x00000268: 000064e5                            swc1         $f4, 0($11)      # store m_pkPackedNorm.x
+0x0000026c: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceColor[uiNextIndex]
+0x00000270: 040065e5                            swc1         $f5, 4($11)      # store m_pkPackedNorm.y
+0x00000274: 20682301                            add          $13, $9, $3      # $13 = &m_pSourceNorm[uiNextIndex]
+0x00000278: 080066e5                            swc1         $f6, 8($11)      # store m_pkPackedNorm.z
+0x0000027c: 0c006b21                            add          $11, $11, 12     # m_pkPackedNorm += 12
+0x00000280: e7ffaa14                            bne          $5, $10, VertColorNormLoop 
+0x00000284: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000288: 0800e003                            j            $31              
+0x0000028c: 00000000                            nop                           
+                                                .end         PackVertColorNorm 
+                                                .global      PackVertTex      
+                             PackVertTex                                      
+0x00000290: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x00000294: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x00000298: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x0000029c: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x000002a0: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x000002a4: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x000002a8: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x000002ac: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x000002b0: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000002b4: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x000002b8: 04008f8c                            lw           $15, 4($4)       # $15 = m_pSourceTex
+0x000002bc: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+0x000002c0: 1800988c                            lw           $24, 24($4)      # $24 = m_pkPackedTex
+0x000002c4: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiIndex]
+                             VertTexLoop                                      
+0x000002c8: 0000866d                            ldr          $6, 0($12)       # partial load m_pSourceVert[uiIndex].xy
+0x000002cc: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x000002d0: 07008669                            ldl          $6, 7($12)       # partial load m_pSourceVert[uiIndex].xy
+0x000002d4: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x000002d8: 0800899d                            lwu          $9, 8($12)       # load m_pSourceVert[uiIndex].z
+0x000002dc: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x000002e0: 000027df                            ld           $7, 0($25)       # load m_pSourceTex[uiIndex].xy
+0x000002e4: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x000002e8: 89332671                            pcpyld       $6, $9, $6       # $6 = (0, z, y, x)
+0x000002ec: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x000002f0: 0000467d                            sq           $6, 0($10)       # store m_pkPackedVert.xyzw
+0x000002f4: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiNextIndex]
+0x000002f8: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x000002fc: 000007ff                            sd           $7, 0($24)       # store m_pkPackedTex.xy
+0x00000300: 08001823                            add          $24, $24, 8      # m_pkPackedTex += 8
+0x00000304: f0ffaa14                            bne          $5, $10, VertTexLoop 
+0x00000308: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x0000030c: 0800e003                            j            $31              
+0x00000310: 00000000                            nop                           
+                                                .end         PackVertTex      
+                                                .global      PackVertTexNorm  
+                             PackVertTexNorm                                  
+0x00000314: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x00000318: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x0000031c: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x00000320: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x00000324: 0800898c                            lw           $9, 8($4)        # $9 = m_pSourceNorm
+0x00000328: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x0000032c: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x00000330: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x00000334: 1c008b8c                            lw           $11, 28($4)      # $11 = m_pkPackedNorm
+0x00000338: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x0000033c: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000340: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x00000344: 04008f8c                            lw           $15, 4($4)       # $15 = m_pSourceTex
+0x00000348: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+0x0000034c: 1800988c                            lw           $24, 24($4)      # $24 = m_pkPackedTex
+0x00000350: 20682201                            add          $13, $9, $2      # $13 = &m_pSourceNorm[uiIndex]
+0x00000354: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiIndex]
+                             VertTexNormLoop                                  
+0x00000358: 0000866d                            ldr          $6, 0($12)       # partial load m_pSouceVert[uiIndex].xy
+0x0000035c: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x00000360: 07008669                            ldl          $6, 7($12)       # partial load m_pSouceVert[uiIndex].xy
+0x00000364: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x00000368: 0800849d                            lwu          $4, 8($12)       # load m_pSouceVert[uiIndex].z
+0x0000036c: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x00000370: 0000a4c5                            lwc1         $f4, 0($13)      # load m_pSourceNorm[uiIndex].x
+0x00000374: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x00000378: 0400a5c5                            lwc1         $f5, 4($13)      # load m_pSourceNorm[uiIndex].y
+0x0000037c: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x00000380: 0800a6c5                            lwc1         $f6, 8($13)      # load m_pSourceNorm[uiIndex].z
+0x00000384: 20682301                            add          $13, $9, $3      # $13 = &m_pSourceNorm[uiNextIndex]
+0x00000388: 000027df                            ld           $7, 0($25)       # load m_pSourceTex[uiIndex].xy
+0x0000038c: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiNextIndex]
+0x00000390: 89338670                            pcpyld       $6, $4, $6       # $6 = (0, z, y, x)
+0x00000394: 0000467d                            sq           $6, 0($10)       # store m_pkPackedVert.xyzw
+0x00000398: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x0000039c: 000064e5                            swc1         $f4, 0($11)      # store m_pkPackedNorm.x
+0x000003a0: 040065e5                            swc1         $f5, 4($11)      # store m_pkPackedNorm.y
+0x000003a4: 080066e5                            swc1         $f6, 8($11)      # store m_pkPackedNorm.z
+0x000003a8: 0c006b21                            add          $11, $11, 12     # m_pkPackedNorm += 12
+0x000003ac: 000007ff                            sd           $7, 0($24)       # store m_pkPackedTex.xy
+0x000003b0: 08001823                            add          $24, $24, 8      # m_pkPackedTex += 8
+0x000003b4: e8ffaa14                            bne          $5, $10, VertTexNormLoop 
+0x000003b8: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000003bc: 0800e003                            j            $31              
+0x000003c0: 00000000                            nop                           
+                                                .end         PackVertTexNorm  
+                                                .global      PackVertTexColor 
+                             PackVertTexColor                                 
+0x000003c4: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x000003c8: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x000003cc: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x000003d0: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x000003d4: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x000003d8: 04008f8c                            lw           $15, 4($4)       # $15 = m_pSourceTex
+0x000003dc: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x000003e0: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x000003e4: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x000003e8: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiIndex]
+0x000003ec: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000003f0: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x000003f4: 0c008b8c                            lw           $11, 12($4)      # $11 = m_pSourceColor
+0x000003f8: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiIndex
+0x000003fc: 2000898c                            lw           $9, 32($4)       # $9 = m_pkPackedColor
+0x00000400: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+0x00000404: 1800988c                            lw           $24, 24($4)      # $24 = m_pkPackedTex
+0x00000408: 20686e01                            add          $13, $11, $14    # $13 = &m_pSourceColor[uiIndex]
+                             VertTexColorLoop                                 
+0x0000040c: 0000a279                            lq           $2, 0($13)       # $2 = m_pSourceColor[uiIndex]
+0x00000410: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x00000414: 0000866d                            ldr          $6, 0($12)       # partial load m_pSourceVert[uiIndex].xy
+0x00000418: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x0000041c: 07008669                            ldl          $6, 7($12)       # partial load m_pSourceVert[uiIndex].xy
+0x00000420: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x00000424: 0800849d                            lwu          $4, 8($12)       # load m_pSourceVert[uiIndex].z
+0x00000428: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x0000042c: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x00000430: 10002921                            add          $9, $9, 16       # m_pkPackedColor += 16
+0x00000434: 000027df                            ld           $7, 0($25)       # load m_pSourceTex[uiIndex].xy
+0x00000438: f0ff227d                            sq           $2, -16($9)      # store m_pkPackedColor
+0x0000043c: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiNextIndex]
+0x00000440: 89338670                            pcpyld       $6, $4, $6       # $6 = (0, z, y, x)
+0x00000444: 0000467d                            sq           $6, 0($10)       # store m_pkPackedVert.xyzw
+0x00000448: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x0000044c: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiNextIndex
+0x00000450: 20686e01                            add          $13, $11, $14    # $13 = &m_pSourceColor[uiNextIndex]
+0x00000454: 000007ff                            sd           $7, 0($24)       # store m_pkPackedTex.xy
+0x00000458: 08001823                            add          $24, $24, 8      # m_pkPackedTex += 8
+0x0000045c: ebffaa14                            bne          $5, $10, VertTexColorLoop 
+0x00000460: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x00000464: 0800e003                            j            $31              
+0x00000468: 00000000                            nop                           
+                                                .end         PackVertTexColor 
+                                                .global      PackVertTexColorNorm 
+                             PackVertTexColorNorm                               
+0x0000046c: c0ffbd27                            addiu        $sp, $sp, -64    # create stack space for saved regs
+0x00000470: 3000b0ff                            sd           $16, 48($sp)     # save regs
+0x00000474: 2000b1ff                            sd           $17, 32($sp)     
+0x00000478: 1000b2ff                            sd           $18, 16($sp)     
+0x0000047c: 0000b3ff                            sd           $19,  0($sp)     
+0x00000480: 1000818c                            lw           $1, 16($4)       # $1 = m_pusTriList
+0x00000484: 00290500                            sll          $5, $5, 4        # $5 = 16 * uiVerts
+0x00000488: 14008a8c                            lw           $10, 20($4)      # $10 = m_pkPackedVert
+0x0000048c: 00002394                            lhu          $3, 0($1)        # $3 = uiIndex
+0x00000490: 0800898c                            lw           $9, 8($4)        # $9 = m_pSourceNorm
+0x00000494: 2028aa00                            add          $5, $5, $10      # $5 = &m_pkPackedVert[uiVerts]
+0x00000498: 04008f8c                            lw           $15, 4($4)       # $15 = m_pSourceTex
+0x0000049c: 80100300                            sll          $2, $3, 2        # $2 = 4 * uiIndex
+0x000004a0: 1c008b8c                            lw           $11, 28($4)      # $11 = m_pkPackedNorm
+0x000004a4: 40700200                            sll          $14, $2, 1       # $14 = 8 * uiIndex
+0x000004a8: 0000888c                            lw           $8, 0($4)        # $8 = m_pSourceVert
+0x000004ac: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiIndex]
+0x000004b0: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x000004b4: 2010c201                            add          $2, $14, $2      # $2 = 12 * uiIndex
+0x000004b8: 0c00918c                            lw           $17, 12($4)      # $17 = m_pSourceColor
+0x000004bc: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiIndex
+0x000004c0: 2000908c                            lw           $16, 32($4)      # $16 = m_pkPackedColor
+0x000004c4: 20600201                            add          $12, $8, $2      # $12 = &m_pSourceVert[uiIndex]
+0x000004c8: 1800988c                            lw           $24, 24($4)      # $24 = m_pkPackedTex
+0x000004cc: 20902e02                            add          $18, $17, $14    # $18 = &m_pSourceColor[uiIndex]
+0x000004d0: 20682201                            add          $13, $9, $2      # $13 = &m_pSourceNorm[uiIndex]
+                             VertTexColorNormLoop                               
+0x000004d4: 0000467a                            lq           $6, 0($18)       # $6 = m_pSourceColor[uiIndex]
+0x000004d8: 0000846d                            ldr          $4, 0($12)       # partial load m_pSourceVert[uiIndex].xy
+0x000004dc: 02002120                            add          $1, $1, 2        # m_pusTriList += 2
+0x000004e0: 07008469                            ldl          $4, 7($12)       # partial load m_pSourceVert[uiIndex].xy
+0x000004e4: 80180300                            sll          $3, $3, 2        # $3 = 4 * uiNextIndex
+0x000004e8: 0800939d                            lwu          $19, 8($12)      # load m_pSourceVert[uiIndex].z
+0x000004ec: 40700300                            sll          $14, $3, 1       # $14 = 8 * uiNextIndex
+0x000004f0: 0000a4c5                            lwc1         $f4, 0($13)      # load m_pSourceNorm[uiIndex].x
+0x000004f4: 2018c301                            add          $3, $14, $3      # $3 = 12 * uiNextIndex
+0x000004f8: 0400a5c5                            lwc1         $f5, 4($13)      # load m_pSourceNorm[uiIndex].y
+0x000004fc: 20600301                            add          $12, $8, $3      # $12 = &m_pSourceVert[uiNextIndex]
+0x00000500: 0800a6c5                            lwc1         $f6, 8($13)      # load m_pSourceNorm[uiIndex].z
+0x00000504: 10001022                            add          $16, $16, 16     # m_pkPackedColor += 16
+0x00000508: 000027df                            ld           $7, 0($25)       # load m_pSourceTex[uiIndex].xy
+0x0000050c: f0ff067e                            sq           $6, -16($16)     # store m_pkPackedColor
+0x00000510: 20c8ee01                            add          $25, $15, $14    # $25 = &m_pSourceTex[uiNextIndex]
+0x00000514: 20682301                            add          $13, $9, $3      # $13 = &m_pSourceNorm[uiNextIndex]
+0x00000518: 89236472                            pcpyld       $4, $19, $4      # $4 = (0, z, y, x)
+0x0000051c: 0000447d                            sq           $4, 0($10)       # store m_pkPackedVert.xyzw
+0x00000520: 10004a21                            add          $10, $10, 16     # m_pkPackedVert += 16
+0x00000524: 000064e5                            swc1         $f4, 0($11)      # store m_pkPackedNorm.x
+0x00000528: 40700e00                            sll          $14, $14, 1      # $14 = 16 * uiNextIndex
+0x0000052c: 040065e5                            swc1         $f5, 4($11)      # store m_pkPackedNorm.y
+0x00000530: 20902e02                            add          $18, $17, $14    # $18 = &m_pSourceColor[uiNextIndex]
+0x00000534: 080066e5                            swc1         $f6, 8($11)      # store m_pkPackedNorm.z
+0x00000538: 0c006b21                            add          $11, $11, 12     # m_pkPackedNorm += 12
+0x0000053c: 000007ff                            sd           $7, 0($24)       # store m_pkPackedTex.xy
+0x00000540: 08001823                            add          $24, $24, 8      # m_pkPackedTex += 8
+0x00000544: e3ffaa14                            bne          $5, $10, VertTexColorNormLoop 
+0x00000548: 02002394                            lhu          $3, 2($1)        # $3 = uiNextIndex
+0x0000054c: 3000b0df                            ld           $16, 48($sp)     # restore regs
+0x00000550: 2000b1df                            ld           $17, 32($sp)     
+0x00000554: 1000b2df                            ld           $18, 16($sp)     
+0x00000558: 0000b3df                            ld           $19,  0($sp)     
+0x0000055c: 0800e003                            j            $31              
+0x00000560: 4000bd27                            addiu        $sp, $sp, 64     # restore stack pointer
+                                                .end         PackVertTexColorNorm 

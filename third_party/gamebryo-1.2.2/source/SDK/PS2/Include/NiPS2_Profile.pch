@@ -1,0 +1,8 @@
+#include <PREFIX_PS2_TC296.h>
+
+#pragma	divbyzerocheck		off
+
+#define PS2
+#define NDEBUG
+#define NO_TIMELOCK
+#define NIPROFILE
