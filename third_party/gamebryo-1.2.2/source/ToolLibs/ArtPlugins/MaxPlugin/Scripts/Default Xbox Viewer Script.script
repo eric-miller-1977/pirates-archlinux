@@ -1,8 +1,0 @@
-Script ("Default XBox Viewer Script","Viewer")
-{
-	Plugin ("NiXBoxViewerPlugin","NiXBoxViewer","2.0","Viewer")
-	{
-		Parameter ("IP Address","Xbox");
-		Parameter ("NiPluginToolkit Renderer","3");
-	}
-}
