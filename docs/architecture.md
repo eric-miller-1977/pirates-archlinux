@@ -20,6 +20,7 @@ This document complements, and does not replace:
 - [docs/engine_changes.md](engine_changes.md): differences between Firaxis's Gamebryo and the available engine source.
 - [docs/features/DECISIONS.md](features/DECISIONS.md): accepted modern features and gameplay-fix decisions.
 - [localization/README.md](../localization/README.md): current localization overlay layout.
+- [docs/ship-content-audit.md](ship-content-audit.md): the source-level audit and compatibility boundary for the first content pilot.
 
 ## 1. Non-negotiable constraints
 
@@ -344,7 +345,137 @@ When adding a new C++ subsystem:
 Content definitions belong outside recovered C++ structures and should not require one new C++ translation unit per
 entity. Generated build files remain generated; update their source or generator rather than editing generated output.
 
-## 9. Explicit non-goals
+
+## 9. Rules for new subsystems
+
+These rules apply to new systems and to code materially changed for a new feature. They are not a mandate to retrofit
+all reconstructed code. Existing dependencies are documented facts; new dependencies should not make them worse.
+
+### Ownership and public interfaces
+
+- Each new subsystem has one clear owner for its mutable state and lifetime.
+- Other subsystems use a small public header or adapter rather than reaching into private implementation details.
+- A subsystem exposes operations and read-only results; it does not expose mutable storage for arbitrary callers.
+- Do not add new shared mutable variables to `GameGlobals.h` merely to make a new feature convenient.
+- Do not introduce a service locator, singleton registry or generic event bus as a substitute for deciding who owns an
+  object and who calls it. Add an indirection only when a concrete dependency requires it.
+
+A definition, a live instance and a presentation cache are different things:
+
+- **Definition**: immutable authored data shared by instances.
+- **Runtime state**: mutable state owned by the gameplay subsystem responsible for that instance.
+- **Presentation state**: temporary models, animation state, UI selection and caches. It must not become the authority
+  for gameplay rules or persistent identity.
+
+Configuration is separate again: user preferences and feature switches belong in the existing configuration path;
+they must not become an alternative content catalogue. Save data stores the mutable state needed to resume a game, not
+copies of static definitions.
+
+### Dependency direction
+
+For new code, keep these boundaries:
+
+- Platform adapters depend on OS and device facilities; gameplay rules do not depend on concrete platform classes.
+- Engine and core infrastructure do not acquire knowledge of specific ships, quests, characters or story rules.
+- Content definitions refer to stable IDs, asset references and localization keys, not renderer objects, UI widgets or
+  platform handles.
+- UI and scene code present information and forward player intent. New gameplay rules should remain in their owning
+  game subsystem rather than being implemented in menu or rendering code.
+- Prefer dependencies in one direction. Avoid new include cycles and cross-subsystem calls that require two modules to
+  know each other's private state.
+
+When two systems need coordination, put that flow in the subsystem that owns the use case or in a narrow application
+coordinator. Do not create a general-purpose framework until several real use cases demonstrate the same requirement.
+
+### Recovered code remains a special boundary
+
+The rules above do not justify moving or rewriting reconstructed functions simply to make the directory graph look
+cleaner. Keep the existing function boundaries, shared structures, enum values and matching-build behaviour unless a
+specific task has evidence and compatibility checks for changing them. New functionality should normally connect
+through an adapter at the edge of the old representation.
+
+## 10. Initialization and content lifecycle
+
+The following is the intended lifecycle for a future content-enabled path. It describes ordering constraints; it does
+not claim that the current startup sequence already has these phases or that all legacy initialization should be reordered.
+
+1. Initialize the required platform and engine services.
+2. Mount the base resources and overlays through the existing asset system.
+3. Load the localization catalogues needed to validate content text keys.
+4. Discover, parse and validate content definitions.
+5. Build the registry and publish it as read-only data.
+6. Initialize the gameplay systems that consume those definitions.
+
+Integrate this sequence at the earliest safe point before the relevant consumers start. Do not reorder unrelated legacy
+initialization just to match this conceptual list.
+
+Validation should happen before a definition is used in gameplay. Diagnostics should identify at least the source file,
+content ID (when known), field or reference, and reason for failure.
+
+Classify references deliberately:
+
+- A missing **required** model, definition or localization key is an initialization error for the affected content set;
+  it must not silently become an unrelated null dereference or an invented default.
+- A missing **optional** asset may use a documented fallback, but the fallback must be explicit and produce a useful
+  warning.
+- Unsupported schema versions, duplicate IDs and invalid required references must be rejected before the registry is
+  published.
+
+The registry should be constructed privately and published only after validation succeeds. Consumers must never observe
+a partially loaded catalogue. Runtime mutation, hot reload and background replacement are not requirements for the
+first implementation.
+
+## 11. Determinism and side effects
+
+Content discovery and validation must not change the game's behaviour merely by running:
+
+- File enumeration order must not determine registry order, IDs, spawn priority or saved values. Define a stable ordering
+  wherever iteration order is observable.
+- Duplicate IDs are errors, not "first file wins" or "last file wins" behaviour.
+- Lookup containers may be hash-based, but gameplay decisions must not depend on unspecified hash iteration order.
+- Loading and validation must not consume the game's random-number stream, call gameplay random helpers, or mutate
+  recovered game globals as a side effect.
+- A content ID must never be inferred from array position, file discovery order, translated text or an asset filename.
+
+These rules matter especially where random-call order is part of the original game's behaviour and is checked by the
+differential logic harness.
+
+## 12. Text, localization and encoding boundaries
+
+New content should refer to localized text by stable keys; player-facing prose must not be embedded in gameplay
+definitions.
+
+Keep source encoding and runtime representation explicit. The Russian source catalogues are UTF-8, while existing
+legacy text and bitmap-font paths still have one-byte encoding constraints and an explicit conversion boundary.
+Do not pass UTF-8 byte sequences directly into a legacy one-byte API, and do not add locale-dependent implicit
+conversions.
+
+A future change to make a runtime text path fully Unicode is a separate, testable migration of that path and its
+renderer/font consumers. It must not be smuggled into a content-loader change. New keys should have a documented
+fallback policy, and missing translations should be caught by validation where the content requires them.
+
+## 13. Testing and diagnostics
+
+Tests should follow the same boundaries as the implementation:
+
+- **Parsing and schema tests** run without launching the game. Cover malformed files, unsupported versions, duplicate
+  IDs, missing fields and invalid references using small fixtures.
+- **Asset and localization validation tests** use the existing resource and catalogue mechanisms. Distinguish a missing
+  optional asset from a missing required one.
+- **Adapter tests** prove the mapping between a new definition and the legacy representation. For the ship pilot this
+  includes every legacy ID, all fields in the current table and all hull-family mappings.
+- **Gameplay parity tests** use the original-executable differential harness when a change can affect reconstructed
+  behaviour. If random calls are involved, compare the resulting random state as well as output state.
+- **Save compatibility tests** cover original saves, current saves, unknown extension chunks and content IDs that are
+  unavailable at load time once the policy for that case is implemented.
+- **Build checks** cover the build configurations and platforms affected by the change; a passing unit test or compile is
+  not evidence of full gameplay parity.
+
+Validation errors should be actionable and stable enough for tests and tooling to consume. Prefer structured fields
+(severity, file, content ID, field/reference and error code) over parsing free-form log text. The first implementation
+does not need a global diagnostics framework: a focused result type for the content loader is sufficient.
+
+## 14. Explicit non-goals
 
 The architecture does not currently call for:
 
@@ -360,7 +491,7 @@ The project does not have a public modding API as a goal in CLAUDE.md. The propo
 authoring and runtime boundary for this project. A future decision to support external mods would require a separate
 security, compatibility, packaging and support design.
 
-## 10. Implementation sequence
+## 15. Implementation sequence
 
 Proceed in small steps and keep the game runnable.
 
