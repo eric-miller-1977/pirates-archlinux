@@ -281,8 +281,8 @@ class TextEncodingTests(unittest.TestCase):
         expected = (
             b"Pirates!",
             b"The family\x92s prosperity",
-            bytes.fromhex("8020a9209620ae"),
-            b"Cafe\xe9",
+            bytes.fromhex("8020a92096ae"),
+            b"Caf\xe9",
         )
         decoded = self.decode_utf8(samples)
         self.assertEqual([ok for ok, _ in decoded], [True] * len(samples))
