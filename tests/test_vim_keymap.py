@@ -78,7 +78,7 @@ class VimKeymapTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "src" / "land" / "LandBattleLoop.cpp").read_text(
             encoding="utf-8"
         )
-        conditions = re.findall(r"if\\s*\\((.*?)\\)\\s*\\{", source, re.DOTALL)
+        conditions = re.findall(r"if\s*\((.*?)\)\s*\{", source, re.DOTALL)
         shift_conditions = [
             condition for condition in conditions
             if "IsLandShiftHeld()" in condition or "GetAsyncKeyState(VK_SHIFT)" in condition
@@ -86,7 +86,7 @@ class VimKeymapTests(unittest.TestCase):
         self.assertEqual(len(shift_conditions), 2)
         for condition in shift_conditions:
             with self.subTest(condition=condition.strip()):
-                self.assertRegex(condition, r"key\\s*!=\\s*'h'")
+                self.assertRegex(condition, r"key\s*!=\s*'h'")
 
     def test_quick_save_and_load_do_not_collide_with_hjkl(self):
         self.assertEqual(self.groups["Sail"].get("I"), "L")
