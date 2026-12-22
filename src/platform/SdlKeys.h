@@ -80,6 +80,42 @@ static const KeyName* KeyOfScancode(SDL_Scancode scancode) {
     return NULL;
 }
 
+// Returns the printable character at a physical US keyboard position, independent of SDL's active layout.
+// Custom keyboard maps use these positions; Caps Lock affects letters and Shift reverses it.
+inline int USCharacterForScancode(SDL_Scancode scancode, SDL_Keymod modifiers) {
+    const KeyName* key = KeyOfScancode(scancode);
+    if (key == NULL) {
+        return 0;
+    }
+    const bool shift = (modifiers & SDL_KMOD_SHIFT) != 0;
+    const bool caps = (modifiers & SDL_KMOD_CAPS) != 0;
+    const int vk = key->vk;
+    if (vk >= 'A' && vk <= 'Z') {
+        return shift != caps ? vk : vk + ('a' - 'A');
+    }
+    if (vk >= '0' && vk <= '9') {
+        static const char shiftedDigits[] = ")!@#$%^&*(";
+        return shift ? shiftedDigits[vk - '0'] : vk;
+    }
+    if (vk == VK_SPACE) {
+        return ' ';
+    }
+    switch (vk) {
+    case VK_OEM_MINUS: return shift ? '_' : '-';
+    case VK_OEM_PLUS: return shift ? '+' : '=';
+    case VK_OEM_COMMA: return shift ? '<' : ',';
+    case VK_OEM_PERIOD: return shift ? '>' : '.';
+    case VK_OEM_1: return shift ? ':' : ';';
+    case VK_OEM_2: return shift ? '?' : '/';
+    case VK_OEM_3: return shift ? '~' : '`';
+    case VK_OEM_4: return shift ? '{' : '[';
+    case VK_OEM_5: return shift ? '|' : '\\';
+    case VK_OEM_6: return shift ? '}' : ']';
+    case VK_OEM_7: return shift ? '"' : '\'';
+    default: return 0;
+    }
+}
+
 
 // The virtual key a key event posts. The pad's keys are the Num-Lock-off ones, except while text is being typed:
 // SDL's text event then delivers the digit, and a VK_HOME or VK_END before it would move the caret.

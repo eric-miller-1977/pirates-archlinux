@@ -44,8 +44,9 @@ reuse the checkouts and installed dependency libraries.
 ## Running
 
 Run the executable with a working directory containing the original game's `Assets/` and `custom/` directories,
-plus `pirates64_assets/` and `KeyMap_WASD.ini` from `dist/`. The directory must be writable because the game
-creates `Config.ini` there.
+plus `pirates64_assets/`, `KeyMap_WASD.ini` and `KeyMap_Vim.ini` from `dist/`. The directory must be writable
+because the game creates `Config.ini` there. The custom schemes use physical US/QWERTY key positions regardless of
+the active desktop layout; text entry for names continues to use the active layout.
 
 ```bash
 PIRATES_GAME_DIR=/path/to/game-data build/linux/pirates64

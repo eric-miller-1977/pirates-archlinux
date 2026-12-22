@@ -16,8 +16,17 @@ add_test(NAME winshim.random COMMAND randcheck)
 
 add_executable(iocheck iocheck.cpp)
 target_link_libraries(iocheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
+
 add_test(NAME winshim.file_io COMMAND iocheck)
 
 add_executable(synccheck synccheck.cpp)
 target_link_libraries(synccheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
+
 add_test(NAME winshim.sync_and_time COMMAND synccheck)
+
+# Physical US-layout character translation used by the WASD and Vim custom maps.
+add_executable(keycharcheck keycharcheck.cpp)
+target_include_directories(keycharcheck PRIVATE ${ROOT}/src)
+target_link_libraries(keycharcheck PRIVATE win_compat SDL3::SDL3)
+add_test(NAME linux.keycharcheck COMMAND keycharcheck)
+set_tests_properties(linux.keycharcheck PROPERTIES LABELS "linux;unit" TIMEOUT 30)

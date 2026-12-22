@@ -37,8 +37,9 @@ The game needs a writable working directory containing `resources/Assets/` and `
 beside the executable, or uses `Config64.ini` in the user game directory when that folder is not writable.
 The extracted resource files are read directly, so the original FPK archives are not needed at runtime.
 
-Copy `pirates64_assets/` and `KeyMap_WASD.ini` from `dist/` into the working directory. The keypad images and
-key map are used by the optional WASD control scheme.
+Copy `pirates64_assets/`, `KeyMap_WASD.ini` and `KeyMap_Vim.ini` from `dist/` into the working directory.
+The two key maps are used by the optional custom keyboard schemes. WASD and Vim controls use physical US/QWERTY
+key positions, independent of the active desktop keyboard layout; text entry for names still uses the active layout.
 
 For example, from a directory containing `resources/` and the copied runtime files:
 

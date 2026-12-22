@@ -2015,6 +2015,10 @@ static void LoadKeyMapFile(const char* path) {
 void LoadKeyMaps() {
     String path;
 #ifdef PIRATES_MODERN
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+    // The custom maps name physical US positions, not the characters produced by the current desktop layout.
+    SdlSetPhysicalKeyMap(g_controlScheme != CTRL_SCHEME_Numpad);
+#endif
     // Each custom scheme has one map for every language: the user's copy in the user's game directory when there is
     // one, else the release's beside the exe, read where it is (never copied).
     if (g_controlScheme != CTRL_SCHEME_Numpad) {
@@ -2031,6 +2035,15 @@ void LoadKeyMaps() {
             } else {
                 path = keyMapFile;
             }
+        }
+        // Source checkouts keep the shipped maps in dist/. The root working directory is often the game directory
+        // during development, so use that copy before silently starting with an empty custom map.
+        if (!DoesPathExist(path.m_chars)) {
+            path = "dist\\";
+            path += keyMapFile;
+        }
+        if (!DoesPathExist(path.m_chars)) {
+            OutputMenuRemarksF(RL_Warning, "Keyboard map not found: %s", path.m_chars);
         }
         LoadKeyMapFile(path.m_chars);
         return;

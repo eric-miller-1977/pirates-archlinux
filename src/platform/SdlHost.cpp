@@ -37,6 +37,7 @@ static std::mutex& s_queueLock = *new std::mutex;
 static std::deque<MSG> s_queue;
 
 static SHORT (*s_keyHook)(int virtualKey);
+static bool s_bPhysicalKeyMap;
 
 bool g_bSteamKeyboard = true;
 #if defined(PIRATES_MACOS)
@@ -108,6 +109,10 @@ static bool VirtualKeyDown(int vk) {
 
 void SdlSetKeyHook(SHORT (*hook)(int virtualKey)) {
     s_keyHook = hook;
+}
+
+void SdlSetPhysicalKeyMap(bool enabled) {
+    s_bPhysicalKeyMap = enabled;
 }
 
 SHORT SdlKeyState(int virtualKey) {
@@ -269,9 +274,9 @@ static void PostSize() {
     Post(WM_SIZE, kind, MAKELPARAM(width, height));
 }
 
-// The printable character a key press types (0: none) while SDL's text input is off (SdlHost.h, "Typed text"): the
-// key's in the keyboard's layout with the modifiers held, as far as one key gives one Latin-1 character. The number
-// pad's digits never: Num Lock is off.
+// The printable character a key press types (0: none) while SDL's text input is off (SdlHost.h, "Typed text"):
+// the active layout for the original map, or the physical US position for a custom map. The number pad's digits
+// never: Num Lock is off.
 static WPARAM TypedCharacter(const SDL_KeyboardEvent* key) {
     if ((key->mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) != 0) {
         return 0;
@@ -287,6 +292,11 @@ static WPARAM TypedCharacter(const SDL_KeyboardEvent* key) {
     }
     if (key->scancode >= SDL_SCANCODE_KP_1 && key->scancode <= SDL_SCANCODE_KP_PERIOD) {
         return 0;  // Num Lock is off: the pad types nothing (SDL's text input still gives digits to text fields)
+    }
+    if (s_bPhysicalKeyMap) {
+        // Do not fall back to SDL's active layout: a Russian or other non-US layout has no ASCII character for
+        // the physical key positions named by KeyMap_WASD.ini and KeyMap_Vim.ini.
+        return (WPARAM)USCharacterForScancode(key->scancode, key->mod);
     }
     SDL_Keycode code = SDL_GetKeyFromScancode(key->scancode, key->mod, false);
     if (code >= 32 && code < 256 && code != SDLK_DELETE) {

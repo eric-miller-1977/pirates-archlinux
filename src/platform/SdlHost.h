@@ -75,11 +75,11 @@ void SdlPostQuit(int exitCode);
 LONG SdlMessageTime();
 
 // ---- Typed text
-// Printable characters come as WM_CHAR two ways. Outside a text entry they are made of the key presses themselves
-// (the key's character in the keyboard's layout, with Shift and Caps Lock): the game's keys are characters (KeyMap.ini
-// binds 'a', not VK_A), and SDL's text input stays off, so no input method or on-screen keyboard is up while the game
-// is played. Between SdlBeginTextEntry and SdlEndTextEntry (a name being typed) SDL's text input is on and the
-// characters are its text events: input methods and dead keys work, and where SDL has an on-screen keyboard to ask
+// Printable characters come as WM_CHAR two ways. Outside a text entry, the original NumPad map uses the active
+// keyboard layout; custom WASD / Vim maps use the physical US key position (with Shift and Caps Lock), so the controls
+// are stable when the desktop layout changes. The game's maps bind characters ('a', not VK_A), and SDL text input
+// stays off during play. Between SdlBeginTextEntry and SdlEndTextEntry (a name being typed), SDL text input is on and
+// the characters are its text events: input methods and dead keys work, and where SDL has an on-screen keyboard to ask
 // for, it asks (on X11, Steam's: Steam sets SDL_HINT_ENABLE_STEAM_SCREEN_KEYBOARD for a game started from Big Picture
 // or the Deck's Gaming Mode, and SDL then opens Steam's keyboard at SDL_StartTextInput and closes it at
 // SDL_StopTextInput).
@@ -100,6 +100,8 @@ SHORT SdlKeyState(int virtualKey);
 SHORT SdlKeyToggle(int virtualKey);
 // Keys a scripted run holds down, asked before the keyboard.
 void SdlSetKeyHook(SHORT (*hook)(int virtualKey));
+// Custom keyboard maps use physical US key positions outside text-entry fields; the original map uses the active layout.
+void SdlSetPhysicalKeyMap(bool enabled);
 // MapVirtualKey's MAPVK_VK_TO_VSC, MAPVK_VSC_TO_VK and MAPVK_VK_TO_CHAR, for a US keyboard.
 UINT SdlMapVirtualKey(UINT code, UINT type);
 // The key (low byte) and Shift (0x100) that type a character.

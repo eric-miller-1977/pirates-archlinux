@@ -125,6 +125,17 @@ class VimKeymapTests(unittest.TestCase):
         self.assertEqual(self.groups["Map"].get("q"), "Num7")
         self.assertEqual(self.groups["Map"].get("e"), "Num9")
 
+    def test_custom_maps_use_physical_keyboard_positions_on_sdl_platforms(self):
+        root = Path(__file__).resolve().parents[1]
+        input_source = (root / "src" / "input" / "Input.cpp").read_text(encoding="utf-8")
+        host_source = (root / "src" / "platform" / "SdlHost.cpp").read_text(encoding="utf-8")
+        self.assertRegex(
+            input_source,
+            r"SdlSetPhysicalKeyMap\s*\(\s*g_controlScheme\s*!=\s*CTRL_SCHEME_Numpad\s*\)",
+        )
+        self.assertIn("if (s_bPhysicalKeyMap)", host_source)
+        self.assertIn("USCharacterForScancode(key->scancode, key->mod)", host_source)
+
     def test_menu_and_shell_remain_unmapped(self):
         self.assertEqual(self.groups["Menu"], {})
         self.assertEqual(self.groups["Shell"], {})
