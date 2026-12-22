@@ -5,7 +5,7 @@ What this is
 ------------
 A rebuild of Sid Meier's Pirates! (2004) from reconstructed source, as a 64-bit Windows program. It plays the
 game from your own copy: it needs an installed Pirates! (GOG, Steam or the retail CD version) and uses that
-install's game data. It adds widescreen and modern resolutions, instant alt-tab, an optional WASD control scheme
+install's game data. It adds widescreen and modern resolutions, instant alt-tab, an optional WASD and Vim keyboard schemes
 and fixes for bugs of the original. pirates64_changelog.txt lists every difference from the original.
 
 Install
@@ -13,7 +13,7 @@ Install
 For this Linux port, run `pirates64` from a working directory containing `resources/Assets/` and
 `resources/custom/`. The default configuration template is `resources/Config.ini`; the original Windows
 `Pirates!.exe` is not required.
-Copy `pirates64_assets/` and `KeyMap_WASD.ini` from `dist/` into that working directory. Set
+Copy `pirates64_assets/`, `KeyMap_WASD.ini` and `KeyMap_Vim.ini` from `dist/` into that working directory. Set
 `PIRATES_GAME_DIR` to the working directory when launching from elsewhere.
 
 Graphics: DXVK and Vulkan
@@ -39,10 +39,11 @@ Settings and saves
 - Saved games, the Hall of Fame and KeyMap.ini stay where the original keeps them, in
   Documents\My Games\<name of your Pirates! folder>\. Your existing careers load, and the original can load
   saves made with this version.
-- The WASD controls: Options, "Controls: Numpad / WASD" (or ControlScheme = 1 in the [Modern] group of
-  Config.ini). Their keys are in KeyMap_WASD.ini in the Pirates! folder. To change them, copy that file into
-  the My Games folder above and edit the copy: the game reads the My Games copy when there is one. The number
-  pad and the arrow keys keep working with WASD on. On the pause menu's map page, W A S D scroll and E / Q zoom.
+- Keyboard controls: Options, "Controls: Numpad / WASD / Vim" cycles the original NumPad map, WASD and Vim
+  (ControlScheme = 0, 1 or 2 in the [Modern] group of Config.ini). The custom maps are KeyMap_WASD.ini and
+  KeyMap_Vim.ini in the Pirates! folder. To edit one, copy it into the My Games folder above; the game reads the
+  My Games copy when there is one. The arrow keys and physical number pad keep working with either custom layout.
+  On the pause menu's map page, WASD uses W A S D to scroll; Vim uses H J K L. Both use E / Q to zoom.
 - Controllers (Xbox, PlayStation, Switch Pro and most others) work without setup, plugged in before or during
   the game. Options, "Controller Layout" shows what each button does in every scene, and a bar along the bottom
   of the screen shows it while you play with the controller. Names (your captain's, a ship's) are picked from a
@@ -116,87 +117,86 @@ Settings and saves
 
 Keyboard controls
 -----------------
-Numpad columns are the original's keys, WASD columns the WASD scheme's. Letters are the plain keys. The arrow keys,
-Home, End, Page Up and Page Down act as the number pad's 8 2 4 6 and 7 1 9 3 (the game keeps Num Lock off), and the
-number pad and the arrows keep working with WASD on. To change a key, see "The WASD controls" under Settings and
-saves above.
+NumPad is the original layout; the other two presets use letters. The arrow keys, Home, End, Page Up and Page Down
+act as the number pad's 8 2 4 6 and 7 1 9 3 (the game keeps Num Lock off). The physical number pad and arrows keep
+working with either custom layout. To change a key, edit KeyMap_WASD.ini or KeyMap_Vim.ini as described under
+Settings and saves above.
 
-Menus: Up / Down (or the number pad's 8 / 2) move, Enter chooses, Esc backs out, the same in both schemes (the WASD
-scheme binds nothing in menus, so names type normally). In a scene, Esc opens the pause menu's Options page (the
+Menus: Up / Down (or the number pad's 8 / 2) move, Enter chooses, Esc backs out. Both custom schemes leave the menu
+map empty, so captain and ship names still type normally. In a scene, Esc opens the pause menu's Options page (the
 dance pauses instead). The pause menu's pages: F1 Status, F2 Fleet, F3 Player, F4 Log, F5 Treasure Maps, F6 Map,
 F7 Top Ten, F8 Pedia, F9 Options, F10 Load / Save; F11 / F12 (or End / Page Down) go to the previous / next page.
 
 Sailing
-                         Numpad                  WASD
-  Full sails / battle    8 / 2                   W / S
-  Rudder (hold)          4 / 6                   A / D
-  Attack ship in range   A or 5                  F
-  Spyglass               S (or right click)      X (or right click)
-  Return (ashore)        R or 5                  R
-  Close view             V or 9                  V
-  Pause                  P or 7                  P
-  Fleet / Map page       1 / 3                   F2 / F6
-  Also in both: Tab next flagship, Space fires on a town in range (ashore it stops the party), T treasure maps,
-  H shows or hides the key pad, + / - zoom.
-  Save and load:         Shift+S quick save      Shift+K quick save
-                         Shift+L quick load      Shift+L quick load
-                         Shift+A arrival load    Shift+R arrival load
-  The Load / Save page is F10 (Files tab of the pause menu).
+                         Numpad                  WASD                    Vim
+  Full sails / battle    8 / 2                   W / S                   K / J
+  Rudder (hold)          4 / 6                   A / D                   H / L
+  Attack ship in range   A or 5                  F                       F
+  Spyglass               S (or right click)      X (or right click)      X (or right click)
+  Return (ashore)        R or 5                  R                       R
+  Close view             V or 9                  V                       V
+  Pause                  P or 7                  P                       P
+  Fleet / Map page       1 / 3                   F2 / F6                 F2 / F6
+  Also in all three: Tab next flagship, Space fires on a town in range (ashore it stops the party), T treasure maps,
+  + / - zoom. H shows or hides the keypad in NumPad / WASD; ? does so in Vim.
+  Save and load:         Shift+S quick save      Shift+K quick save      Shift+O quick save
+                         Shift+L quick load      Shift+L quick load      Shift+I quick load
+                         Shift+A arrival load    Shift+R arrival load    Shift+R arrival load
 
 Pause pages and the map
-                         Numpad                  WASD
-  Scroll the map         arrows                  W A S D
-  Zoom in / out          9 / 7 (or + / -)        E / Q (or + / -)
-  Page back / forward    End / Page Down (or F11 / F12), in both
+                         Numpad                  WASD                    Vim
+  Scroll the map         arrows                  W A S D                 H J K L
+  Zoom in / out          9 / 7 (or + / -)        E / Q (or + / -)        E / Q (or + / -)
+  Page back / forward    End / Page Down (or F11 / F12), in all three
 
 Sea battle
-                         Numpad                  WASD
-  Full sails / battle    8 / 2 (or /)            W / S (or /)
-  Helm (hold)            4 / 6                   A / D
-  Fire                   Space or 5              Space
-  Chain shot             C or 7                  C
-  Grape shot             G or 1                  G
-  Round shot             R or 3                  R
-  Next / previous shot   Q / Shift+Q or Enter    Q / Shift+Q or Enter
-  Chase view             V or 9                  V
-  Pause, zoom            P, + / -                P, + / -
+                         Numpad                  WASD                    Vim
+  Full sails / battle    8 / 2 (or /)            W / S (or /)            K / J (or /)
+  Helm (hold)            4 / 6                   A / D                   H / L
+  Fire                   Space or 5              Space                   Space
+  Chain shot             C or 7                  C                       C
+  Grape shot             G or 1                  G                       G
+  Round shot             R or 3                  R                       R
+  Next / previous shot   Q / Shift+Q or Enter    Q / Shift+Q or Enter    Q / Shift+Q or Enter
+  Chase view             V or 9                  V                       V
+  Pause, zoom            P, + / -                P, + / -               P, + / -
 
 Land battle
-                         Numpad                  WASD
-  Move the unit          8 2 4 6, 7 9 1 3        W S A D, Q E Z C
-  Turn in place          Ctrl + a move key       Ctrl + the same letter
-  Advance a step         A                       R
-  Fire at the target     F or 5                  F
-  Next target            Tab or Shift+6          Tab or Shift+D
-  Hold                   Space or Shift+8        Space or Shift+W
-  Centre camera          C or Shift+5            X or Shift+X
-  Next unit              N or Shift+7            N or Shift+Q
-  Grid                   G or Shift+4            G or Shift+A
-  Zoom view              V or Shift+9            V or Shift+E
-  Retreat                Shift+Q or Shift+3      Shift+C
-  Pause                  P                       P
+                         Numpad                  WASD                    Vim
+  Move the unit          8 2 4 6, 7 9 1 3        W S A D, Q E Z C        K J H L, Y U B N
+  Turn in place          Ctrl + a move key       Ctrl + the same letter  Ctrl + the same Vim key
+  Advance a step         A                       R                       R
+  Fire at the target     F or 5                  F                       F
+  Next target            Tab or Shift+6          Tab or Shift+D          Tab or Shift+L
+  Hold                   Space or Shift+8        Space or Shift+W        Space or Shift+K
+  Centre camera          C or Shift+5            X or Shift+X            X or Shift+X
+  Next unit              N or Shift+7            N or Shift+Q            M or Shift+Y
+  Grid                   G or Shift+4            G or Shift+A            G or Shift+H
+  Zoom view              V or Shift+9            V or Shift+E            V or Shift+U
+  Retreat                Shift+Q or Shift+3      Shift+C                Shift+N
+  Pause                  P                       P                       P
 
 Duel (sword fighting)
-                         Numpad                  WASD
-  Thrust / chop / slash  4 / 7 / 1               A / Q / Z
-  Jump / duck            8 / 2                   W / S
-  Parry                  5                       Space
-  Taunt                  6                       D
-  Pause                  P                       P
+                         Numpad                  WASD                    Vim
+  Thrust / chop / slash  4 / 7 / 1               A / Q / Z               H / Y / B
+  Jump / duck            8 / 2                   W / S                   K / J
+  Parry                  5                       Space                   Space
+  Taunt                  6                       D                       L
+  Pause                  P                       P                       P
 
 Dancing
-                         Numpad                  WASD
-  Forward / back         8 / 2                   W / S
-  Left / right           4 / 6                   A / D
-  Circle left            3 or 7                  C or Q
-  Circle right           1 or 9                  Z or E
+                         Numpad                  WASD                    Vim
+  Forward / back         8 / 2                   W / S                   K / J
+  Left / right           4 / 6                   A / D                   H / L
+  Circle left            3 or 7                  C or Q                  N or Y
+  Circle right           1 or 9                  Z or E                  B or U
 
 Sneaking into town
-                         Numpad                  WASD
-  Walk forward / back    8 / 2 (hold)            W / S (hold)
-  Turn left / right      4 / 6 (hold)            A / D (hold)
-  Run                    hold Shift              hold Shift
-  Pause                  P                       P
+                         Numpad                  WASD                    Vim
+  Walk forward / back    8 / 2 (hold)            W / S (hold)            K / J (hold)
+  Turn left / right      4 / 6 (hold)            A / D (hold)            H / L (hold)
+  Run                    hold Shift              hold Shift              hold Shift
+  Pause                  P                       P                       P
 
 Walking in town is done with the mouse and the menus.
 
