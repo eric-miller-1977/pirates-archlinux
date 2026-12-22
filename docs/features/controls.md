@@ -178,3 +178,36 @@ is in Config.ini's `[Modern]` group.
    are all pause pages in sailing, so it would have to be F11/F12.
 2. Do the keypad face textures carry digits? That needs a look at the art; it is your lane.
 3. The options row: the page has unused console rows 22..27 (OptionsMenu). Reuse one, or add a row to the layout?
+
+
+## Vim-like keyboard scheme (ControlScheme = 2)
+
+The third option in the settings cycles **Numpad → WASD → Vim**. The Vim scheme uses the same key-map
+parser and game actions as the existing WASD scheme; it does not change the original NumPad map or gamepad maps.
+
+The movement cluster is arranged around the home row:
+
+```text
+      Y  K  U
+      H     L
+      B  J  N
+```
+
+- **H / J / K / L** map to left / down / up / right (Num4 / Num2 / Num8 / Num6).
+- **Y / U / B / N** map to the four diagonals (Num7 / Num9 / Num1 / Num3).
+- In land battles, Shift plus the same movement keys keeps the original secondary command layer; Ctrl plus them
+  keeps directional facing. Space still holds a unit.
+- In duels, Y / H / B are the high / middle / low attacks, K jumps, Space parries, J ducks and L taunts.
+- In dances, H / J / K / L are the four steps; Y / U / B / N are the four turning steps.
+- On the map page, H / J / K / L scroll and Q / E zoom out / in.
+- At sea, K / J set full / battle sails and H / L steer. F attacks; X opens the spyglass. Shift+I quick-loads,
+  Shift+O quick-saves, and Shift+R loads the arrival save.
+- **?** opens the on-screen keypad in scenes where H did so before; H is now the left-direction key. In land battles,
+  **M** replaces N for the separate "next unit" command, because N is now down-right movement.
+- The pause-menu/name-entry maps remain empty, so letters can still be typed. The arrow keys and physical number pad
+  remain usable in all custom schemes. The digit-free keypad faces and their dynamic labels are reused; the labels
+  read the active key map, so Vim keys appear on the existing keypad hints.
+
+As with WASD, the map binds typed characters rather than physical key positions. On a non-QWERTY layout, edit
+`KeyMap_Vim.ini` in the user's game folder to match the letters produced by that layout. Physical scancode-based
+bindings are a separate future improvement.

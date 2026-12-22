@@ -25,6 +25,9 @@ jobs:
             /*
             !/resources/
             !/dist/
+            /dist/
+            !/dist/*
+            /dist/KeyMap_Vim.ini
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -60,6 +63,9 @@ jobs:
             /*
             !/resources/
             !/dist/
+            /dist/
+            !/dist/*
+            /dist/KeyMap_Vim.ini
       - name: Trust workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Toolchain version

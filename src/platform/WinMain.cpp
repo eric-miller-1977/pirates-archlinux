@@ -244,7 +244,7 @@ static const char* const CONFIG_CHEATS_ENABLED = "Enabled";
 static void LoadCheatOptions(IniFile* ini, const String& path);
 static void WriteCheatOptions(IniFile* ini);
 
-// The key map, in [Modern]: input/Input.h's eControlScheme (0 the number pad, the original's; 1 WASD).
+// The key map, in [Modern]: input/Input.h's eControlScheme (0 the original number pad; 1 WASD; 2 Vim).
 static const char* const CONFIG_CONTROL_SCHEME = "ControlScheme";
 // The monitor, in [Modern]: platform/Application.h's g_monitor (0 the primary, N the N-th of GetMonitorList).
 static const char* const CONFIG_MONITOR = "Monitor";

@@ -1968,10 +1968,10 @@ void ShowMap(int xPosLo, int yPosLo, int zoom, int mode, MapOverlayFn overlay, b
             DrawPauseMenuBackdrop(g_pPauseMenu, true);
             input = GetPauseMenuInput(g_pPauseMenu, false);
 #ifdef PIRATES_MODERN
-            // WASD scheme: the page's input comes through the "Menu" bindings, which that map leaves empty so names
-            // can be typed, so the map's own keys (KeyMap_WASD.ini's [Map], which the maps below read directly) are
-            // applied here, after the pause menu has had the key (it takes only F keys, End and PgDn).
-            if (g_controlScheme == CTRL_SCHEME_Wasd && g_boundKeyToGameKey != NULL && !WasRawInputFromGamepad()) {
+            // A custom keyboard scheme: the page's input comes through the "Menu" bindings, which each custom map
+            // leaves empty so names can be typed, so the map's own keys (the active map's [Map] group, which the
+            // maps below read directly) are applied here, after the pause menu has had the key (F keys, End/PgDn).
+            if (g_controlScheme != CTRL_SCHEME_Numpad && g_boundKeyToGameKey != NULL && !WasRawInputFromGamepad()) {
                 char name[32];
                 sprintf(name, "Map_%03X", input);
                 g_boundKeyToGameKey->GetAt(name, input);

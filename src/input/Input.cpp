@@ -185,8 +185,9 @@ const unsigned int KEY_MAP_HASH_SIZE = 61;
 
 #ifdef PIRATES_MODERN
 int g_controlScheme = CTRL_SCHEME_Numpad;
-// The WASD scheme's key map: the user's copy in the user's game directory, else the release's beside the exe.
+// Custom keyboard maps: the user's copy in the user's game directory, else the release's beside the exe.
 static const char* const s_wasdKeyMapFile = "KeyMap_WASD.ini";
+static const char* const s_vimKeyMapFile = "KeyMap_Vim.ini";
 // The last WM_KEYDOWN, for DismissKeys: its message time and whether it was an auto-repeat (the WM_CHAR that follows
 // it belongs to it); and whether GetRawInput's last input came from a gamepad.
 static unsigned int s_keyDownTimeMs;
@@ -1563,13 +1564,13 @@ static int GetBoundKey(int key, const char* inputType) {
 }
 
 #ifdef PIRATES_MODERN
-// The WASD key map binds the arrows' held reads to letters, which takes them off the arrow keys and the number pad
-// (Num Lock is kept off, so its 8 4 6 2 are the arrows); in that scheme they are read as well.
+// Custom keyboard maps bind the arrows' held reads to letters, which takes them off the arrow keys and the number
+// pad (Num Lock is kept off, so its 8 4 6 2 are the arrows); in those schemes they are read as well.
 static bool IsArrowHeldBesides(int arrow) {
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
-    return g_controlScheme == CTRL_SCHEME_Wasd && SdlKeyState(arrow) < 0;
+    return g_controlScheme != CTRL_SCHEME_Numpad && SdlKeyState(arrow) < 0;
 #else
-    return g_controlScheme == CTRL_SCHEME_Wasd && GetAsyncKeyState(arrow) < 0;
+    return g_controlScheme != CTRL_SCHEME_Numpad && GetAsyncKeyState(arrow) < 0;
 #endif
 }
 #endif
@@ -2014,10 +2015,11 @@ static void LoadKeyMapFile(const char* path) {
 void LoadKeyMaps() {
     String path;
 #ifdef PIRATES_MODERN
-    // The WASD map is one file for every language: the user's copy in the user's game directory when there is one,
-    // else the release's beside the exe, read where it is (never copied).
-    if (g_controlScheme == CTRL_SCHEME_Wasd) {
-        path = GetUserGameDirectory() + s_wasdKeyMapFile;
+    // Each custom scheme has one map for every language: the user's copy in the user's game directory when there is
+    // one, else the release's beside the exe, read where it is (never copied).
+    if (g_controlScheme != CTRL_SCHEME_Numpad) {
+        const char* keyMapFile = g_controlScheme == CTRL_SCHEME_Vim ? s_vimKeyMapFile : s_wasdKeyMapFile;
+        path = GetUserGameDirectory() + keyMapFile;
         if (!DoesPathExist(path.m_chars)) {
             char exePath[MAX_PATH];
             DWORD length = GetModuleFileNameA(NULL, exePath, MAX_PATH);
@@ -2025,9 +2027,9 @@ void LoadKeyMaps() {
             if (separator != NULL) {
                 separator[1] = '\0';
                 path = exePath;
-                path += s_wasdKeyMapFile;
+                path += keyMapFile;
             } else {
-                path = s_wasdKeyMapFile;
+                path = keyMapFile;
             }
         }
         LoadKeyMapFile(path.m_chars);

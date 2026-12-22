@@ -528,7 +528,8 @@ void SetOptionLabel(int row)
         break;
 #ifdef PIRATES_MODERN
     case OPT_ControlScheme:
-        g_textFormatter.SetText(g_controlScheme == CTRL_SCHEME_Wasd ? "Controls: WASD" : "Controls: Numpad");
+        g_textFormatter.SetText(g_controlScheme == CTRL_SCHEME_Wasd ? "Controls: WASD" :
+                                g_controlScheme == CTRL_SCHEME_Vim ? "Controls: Vim" : "Controls: Numpad");
         break;
     case OPT_ControllerLayout:
         g_textFormatter.SetText("Controller Layout");
@@ -1789,7 +1790,7 @@ void RunOptionsPage(bool filesEnabled)
 #ifdef PIRATES_MODERN
         case INPUT_KEY_REGION + OPT_ControlScheme:
             // Takes effect at once; written to Config.ini when the page closes.
-            g_controlScheme = g_controlScheme == CTRL_SCHEME_Wasd ? CTRL_SCHEME_Numpad : CTRL_SCHEME_Wasd;
+            g_controlScheme = (g_controlScheme + 1) % CTRL_SCHEME_COUNT;
             ReloadKeyMaps();
             QueuePlaySound2D(S2D_Generic_IFCheckBoxClick, -1, -1, -1, NULL, -1.0f, -1);
             break;

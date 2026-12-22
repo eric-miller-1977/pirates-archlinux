@@ -169,3 +169,23 @@ Map page (WASD; sailing, F6 or the Map tab)
       nothing (the close-up does not scroll, as with the arrows).
 - [ ] Leave for the Log or Player page, or rename a ship on the Fleet page: letters type / act as before.
 - [ ] Numpad scheme: W A S D do nothing on the map page (vanilla).
+
+
+## Vim-like keyboard scheme (2026-12-22)
+
+Added as `ControlScheme = 2`, alongside the original NumPad (0) and WASD (1) schemes.
+
+- `dist/KeyMap_Vim.ini` is the language-independent key map. The home row is H/J/K/L (left/down/up/right);
+  Y/U/B/N are the diagonals. The `[Menu]` and `[Shell]` groups remain empty.
+- The same custom-map loader now selects `KeyMap_WASD.ini` or `KeyMap_Vim.ini`; the user's copy takes precedence,
+  otherwise the file beside the executable is read in place. The original `KeyMap.ini` path remains untouched.
+- The arrow-key supplement for held reads and the pause-menu Map-page remapper apply to both custom schemes.
+- Keypad hints use the existing digit-free faces and resolve labels from the active map. No new face art is needed.
+- Conflicts are reassigned: `?` toggles the keypad where `h` did; `m` selects the next land unit; quick load/save
+  are Shift+I / Shift+O so Shift+K and Shift+J remain movement-layer keys.
+
+Validation:
+- `tests/test_vim_keymap.py` checks the nine contexts, all directional bindings, the moved keypad / next-unit keys,
+  quick-save/load keys, empty menu groups and per-context key uniqueness.
+- GitHub Actions on the PR checks the Python suite, localization and native Arch build. A live gameplay check is still
+  required for the first run; the project does not have a hosted runtime test for these controls.

@@ -1467,9 +1467,9 @@ unsigned int DrawKeypad(unsigned int highlight, unsigned int expanded, unsigned 
         int x = i % 3 * key + left;
         int y = i / 3 * key + top;
 #ifdef PIRATES_MODERN
-        // The WASD scheme draws the bound keys where the digits were, so its faces have none (the original face when
-        // the release's file is missing: the labels then lie over the digits); the pad's keypad its buttons.
-        if (i == 0 && (g_controlScheme == CTRL_SCHEME_Wasd || ShowPadPrompts()) && mode <= KPM_LandBattleTurn &&
+        // A custom keyboard scheme draws the bound keys where the digits were, so its faces have none (the original
+        // face when the release's file is missing: the labels then lie over the digits); the pad's keypad its buttons.
+        if (i == 0 && (g_controlScheme != CTRL_SCHEME_Numpad || ShowPadPrompts()) && mode <= KPM_LandBattleTurn &&
             g_keypadFacesWasd[mode].GetRoot() != NULL) {
             DrawHudModel(&g_keypadFacesWasd[mode], faceSize / 2 + left + 1, faceSize / 2 + top - 2, 62.5f, 0.0f);
         } else
@@ -1538,7 +1538,7 @@ unsigned int DrawKeypad(unsigned int highlight, unsigned int expanded, unsigned 
 #ifdef PIRATES_MODERN
         if (ShowPadPrompts()) {
             DrawKeypadPadGlyphs(mode, i, x, y, key);
-        } else if (g_controlScheme == CTRL_SCHEME_Wasd) {
+        } else if (g_controlScheme != CTRL_SCHEME_Numpad) {
             DrawKeypadKeyLabel(mode, i, x, y, key);
         }
 #endif
