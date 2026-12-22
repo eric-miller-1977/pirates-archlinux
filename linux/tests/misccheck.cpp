@@ -144,27 +144,31 @@ int main() {
     DWORD handle = 99;
     DWORD size = GetFileVersionInfoSizeA("pirates64.exe", &handle);
     Check(size >= sizeof(VS_FIXEDFILEINFO) && handle == 0, "GetFileVersionInfoSizeA sizes the version block");
-    std::string version(size, '\0');
-    Check(GetFileVersionInfoA("pirates64.exe", 0, size, &version[0]),
-          "GetFileVersionInfoA fills the version block");
-    Check(!GetFileVersionInfoA("pirates64.exe", 0, 1, &version[0]),
-          "GetFileVersionInfoA refuses a short buffer");
+    if (size >= sizeof(VS_FIXEDFILEINFO)) {
+        std::string version(size, '\0');
+        const bool loaded = GetFileVersionInfoA("pirates64.exe", 0, size, &version[0]) != FALSE;
+        Check(loaded, "GetFileVersionInfoA fills the version block");
+        Check(!GetFileVersionInfoA("pirates64.exe", 0, 1, &version[0]),
+              "GetFileVersionInfoA refuses a short buffer");
 
-    LPVOID value = NULL;
-    UINT length = 0;
-    Check(VerQueryValueA(version.data(), "\\", &value, &length) &&
-              length == sizeof(VS_FIXEDFILEINFO) &&
-              ((VS_FIXEDFILEINFO*)value)->dwSignature == 0xfeef04bd,
-          "the fixed version block carries the Windows signature");
-    Check(VerQueryValueA(version.data(), "\\VarFileInfo\\Translation", &value, &length) &&
-              length == 2 * sizeof(WORD) &&
-              ((WORD*)value)[0] == 0x0409 && ((WORD*)value)[1] == 1252,
-          "the version translation is US English, CP1252");
-    Check(VerQueryValueA(version.data(), "\\StringFileInfo\\040904E4\\FileVersion", &value, &length) &&
-              length > 1,
-          "the FileVersion string is present for the advertised translation");
-    Check(!VerQueryValueA(version.data(), "\\StringFileInfo\\040904E4\\ProductName", &value, &length),
-          "an unsupported version string is not found");
+        if (loaded) {
+            LPVOID value = NULL;
+            UINT length = 0;
+            Check(VerQueryValueA(version.data(), "\\", &value, &length) &&
+                      length == sizeof(VS_FIXEDFILEINFO) &&
+                      ((VS_FIXEDFILEINFO*)value)->dwSignature == 0xfeef04bd,
+                  "the fixed version block carries the Windows signature");
+            Check(VerQueryValueA(version.data(), "\\VarFileInfo\\Translation", &value, &length) &&
+                      length == 2 * sizeof(WORD) &&
+                      ((WORD*)value)[0] == 0x0409 && ((WORD*)value)[1] == 1252,
+                  "the version translation is US English, CP1252");
+            Check(VerQueryValueA(version.data(), "\\StringFileInfo\\040904E4\\FileVersion", &value, &length) &&
+                      length > 1,
+                  "the FileVersion string is present for the advertised translation");
+            Check(!VerQueryValueA(version.data(), "\\StringFileInfo\\040904E4\\ProductName", &value, &length),
+                  "an unsupported version string is not found");
+        }
+    }
 
     // ---- The RIFF reader: a WAVE with an odd-sized chunk before the data chunk.
     std::string riff;
