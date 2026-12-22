@@ -1,9 +1,9 @@
-"""Behavioural tests for TextFileStream::DetectEncoding (src/core/TextFile.cpp).
+"""Regression tests for the production text BOM detector and UTF-8 decoder.
 
-The BOM detector decides whether a text asset is read as 8-bit or UTF-16. The Vim map ships as UTF-8 with a BOM
-and the WASD map as UTF-16 LE. The test compiles the verbatim production function against an in-memory stream
-fixture in two variants: PIRATES_BUGFIX (the modern build) and the original behaviour. UTF-32 LE shares the
-UTF-16 LE prefix and is therefore intentionally characterized as UTF-16 with a two-byte offset.
+The Vim map ships as UTF-8 with a BOM, the WASD map as UTF-16 LE, and English language
+resources use UTF-8 while the original bitmap fonts consume Windows-1252 bytes. The
+harnesses compile verbatim production functions against in-memory fixtures. UTF-32 LE
+shares the UTF-16 LE prefix and is intentionally characterized as UTF-16 today.
 Skipped without a C++ compiler.
 """
 
@@ -280,9 +280,9 @@ class TextEncodingTests(unittest.TestCase):
         )
         expected = (
             b"Pirates!",
-            b"The family\\x92s prosperity",
+            b"The family\x92s prosperity",
             bytes.fromhex("8020a9209620ae"),
-            b"Cafe\\xe9",
+            b"Cafe\xe9",
         )
         decoded = self.decode_utf8(samples)
         self.assertEqual([ok for ok, _ in decoded], [True] * len(samples))
