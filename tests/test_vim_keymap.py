@@ -90,13 +90,13 @@ class VimKeymapTests(unittest.TestCase):
             with self.subTest(layer="shift", bound=bound):
                 self.assertEqual(self.groups["Fight"].get(bound.upper()), game_key)
         expected_ctrl = {
-            "y": "Key25", "k": "Key11", "u": "Key21",
-            "h": "Key8", "l": "Key12",
-            "b": "Key2", "j": "Key10", "n": "Key14",
+            "KEY25": "Num7", "KEY11": "Num8", "KEY21": "Num9",
+            "KEY8": "Num4", "KEY12": "Num6",
+            "KEY2": "Num1", "KEY10": "Num2", "KEY14": "Num3",
         }
         for bound, game_key in expected_ctrl.items():
             with self.subTest(layer="ctrl", bound=bound):
-                self.assertEqual(self.groups["Fight"].get("KEY"+bound.upper()), game_key)
+                self.assertEqual(self.groups["Fight"].get(bound), game_key)
 
     def test_duel_dance_and_map_bindings(self):
         self.assertEqual(
