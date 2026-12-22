@@ -74,6 +74,12 @@ class VimKeymapTests(unittest.TestCase):
         self.assertEqual(self.groups["Fight"].get("m"), "n")
         self.assertEqual(self.groups["Fight"].get("n"), "Num3")
 
+    def test_question_mark_keypad_hotkey_survives_land_battle_shift_layer(self):
+        source = (Path(__file__).resolve().parents[1] / "src" / "land" / "LandBattleLoop.cpp").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(source.count("key != 'h'"), 2)
+
     def test_quick_save_and_load_do_not_collide_with_hjkl(self):
         self.assertEqual(self.groups["Sail"].get("I"), "L")
         self.assertEqual(self.groups["Sail"].get("O"), "S")

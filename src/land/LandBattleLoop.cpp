@@ -211,9 +211,9 @@ DuelOutcome RunLandBattle(int city)
         // Shift, or the pad's LT held (land/LandBattleSetup.h). Of the pad's keys only the directions (A with the
         // stick) are shifted: its other buttons are their own keys with or without LT.
         if (IsLandShiftHeld() && !(WasRawInputFromGamepad() && key < INPUT_KEY_VIRTUAL) && key != 'P' && key != 'W'
-            && key != 'Q' && key != '!' && key != 'T') {
+            && key != 'Q' && key != '!' && key != 'T' && key != 'h') {
 #else
-        if (GetAsyncKeyState(VK_SHIFT) != 0 && key != 'P' && key != 'W' && key != 'Q' && key != '!' && key != 'T') {
+        if (GetAsyncKeyState(VK_SHIFT) != 0 && key != 'P' && key != 'W' && key != 'Q' && key != '!' && key != 'T' && key != 'h') {
 #endif
             key += s_landKeyShift;
         }
