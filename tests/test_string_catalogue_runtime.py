@@ -176,7 +176,7 @@ class StringCatalogueRuntimeTests(unittest.TestCase):
             "eda080": "ERR", "edbfbf": "ERR", "f4908080": "ERR",
             "f888808080": "ERR", "80": "ERR", "c241": "ERR",
             "e228a1": "ERR", "efbbbf": "ERR", "c280": "ERR",
-            "c3bf": "ERR", "f48fbfbf": "ERR", "efbfbd": "ERR",
+            "c298": "ERR", "c3bf": "ERR", "f48fbfbf": "ERR", "efbfbd": "ERR",
         }
         self.assertEqual(self.run_lines("convert", list(cases)), list(cases.values()))
 
