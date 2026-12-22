@@ -77,9 +77,9 @@ Validate the catalogue with:
 python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 ```
 
-The game keeps its existing CP1251 text representation internally because the supplied bitmap fonts use the
-original one-byte character map. The UTF-8 catalogue is converted when it is loaded; no generated string-table
-binary is needed.
+The renderer still uses the original one-byte bitmap-font maps. English source text resources are stored
+as UTF-8 and decoded to Windows-1252 when loaded; Russian overlay text is emitted as CP1251 for the supplied
+Cyrillic fonts. The editable translation catalogues are UTF-8; no generated string-table binary is needed.
 
 Build the four translated name lists against the locally extracted GOG files and the companion 1C assets:
 

@@ -7,11 +7,11 @@
 #include "core/String.h"
 #include "game/GameTypes.h"
 
-// An asset stream that holds a whole text file in memory, as narrow or as wide characters: 8-bit or UTF-16 text,
-// from disk or from a pack. In memory (read mode) positions and lengths are in characters of the text held.
+// An asset stream that holds a whole text file in memory: legacy 8-bit, UTF-8 narrowed to Windows-1252, or UTF-16.
+// In memory (read mode) positions and lengths are in characters of the text held.
 class TextFileStream : public AssetStream {
 public:
-    TextFileStream() : m_bWide(0), m_readPos(0), m_textStart(0) {}
+    TextFileStream() : m_bWide(0), m_bUtf8(0), m_readPos(0), m_textStart(0) {}
     virtual ~TextFileStream();
 
     virtual int Close();
@@ -47,6 +47,7 @@ public:
     void UnreadChar(char c);
 
     int m_bWide;
+    int m_bUtf8;     // UTF-8 input after a BOM; decoded to the legacy English Windows-1252 byte map.
     String m_text;
     WideString m_wideText;
     int m_readPos;    // in memory: the next character to read

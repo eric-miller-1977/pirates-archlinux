@@ -24,6 +24,9 @@ jobs:
           sparse-checkout: |
             /*
             !/resources/
+            /resources/Assets/Pak1/text.ini
+            /resources/Assets/lang0/*.txt
+            /resources/Assets/lang0/*.ini
             !/dist/pirates64_assets/
             /dist/KeyMap_WASD.ini
             /dist/KeyMap_Vim.ini

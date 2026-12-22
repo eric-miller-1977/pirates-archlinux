@@ -50,6 +50,7 @@ TextFileStream::~TextFileStream() {
 int TextFileStream::Close() {
     m_text.Free();
     m_wideText.Free();
+    m_bUtf8 = 0;
     return AssetStream::Close();
 }
 
@@ -89,13 +90,15 @@ static DWORD ReadRawText(TextFileStream* file, void* dest, DWORD count) {
 }
 
 void TextFileStream::DetectEncoding() {
+    m_bUtf8 = 0;
     unsigned char bom[4] = { 0xCC, 0xCC, 0xCC, 0xCC };
     ReadRawText(this, bom, sizeof(bom));
     if (bom[0] == 0xEF) {
         if (bom[1] == 0xBB && bom[2] == 0xBF) {
 #ifdef PIRATES_BUGFIX
-            // A UTF-8 mark: the text is 8-bit, not UTF-16.
+            // A UTF-8 mark: decode to the game's single-byte English character map.
             m_bWide = 0;
+            m_bUtf8 = 1;
 #else
             m_bWide = 1;
 #endif
@@ -115,6 +118,115 @@ void TextFileStream::DetectEncoding() {
     SeekRawText(this, 0);
 }
 
+// Converts a BOM-marked UTF-8 text buffer to the Windows-1252 bytes used by the
+// original English bitmap fonts. The first pass validates the entire input so a bad
+// sequence never leaves a half-converted buffer.
+static bool DecodeUtf8ToWindows1252(char* text, size_t byteCount, size_t* outputLength) {
+    if (outputLength == NULL || (text == NULL && byteCount != 0)) {
+        return false;
+    }
+
+    const auto nextCodePoint = [text, byteCount](size_t* position, unsigned int* codePoint) -> bool {
+        if (position == NULL || codePoint == NULL || *position >= byteCount) {
+            return false;
+        }
+        const unsigned char first = (unsigned char)text[(*position)++];
+        if (first <= 0x7f) {
+            *codePoint = first;
+            return true;
+        }
+        if (first >= 0xc2 && first <= 0xdf) {
+            if (*position >= byteCount) {
+                return false;
+            }
+            const unsigned char second = (unsigned char)text[(*position)++];
+            if ((second & 0xc0) != 0x80) {
+                return false;
+            }
+            *codePoint = ((first & 0x1f) << 6) | (second & 0x3f);
+            return true;
+        }
+        if (first >= 0xe0 && first <= 0xef) {
+            if (byteCount - *position < 2) {
+                return false;
+            }
+            const unsigned char second = (unsigned char)text[(*position)++];
+            const unsigned char third = (unsigned char)text[(*position)++];
+            if ((second & 0xc0) != 0x80 || (third & 0xc0) != 0x80
+                || (first == 0xe0 && second < 0xa0) || (first == 0xed && second >= 0xa0)) {
+                return false;
+            }
+            *codePoint = ((first & 0x0f) << 12) | ((second & 0x3f) << 6) | (third & 0x3f);
+            return true;
+        }
+        // Four-byte UTF-8 code points and malformed lead bytes have no Windows-1252 glyph.
+        return false;
+    };
+
+    const auto toWindows1252 = [](unsigned int codePoint, unsigned char* value) -> bool {
+        if (value == NULL) {
+            return false;
+        }
+        if (codePoint <= 0x7f || (codePoint >= 0xa0 && codePoint <= 0xff)) {
+            *value = (unsigned char)codePoint;
+            return true;
+        }
+        switch (codePoint) {
+        case 0x20ac: *value = 0x80; return true;
+        case 0x201a: *value = 0x82; return true;
+        case 0x0192: *value = 0x83; return true;
+        case 0x201e: *value = 0x84; return true;
+        case 0x2026: *value = 0x85; return true;
+        case 0x2020: *value = 0x86; return true;
+        case 0x2021: *value = 0x87; return true;
+        case 0x02c6: *value = 0x88; return true;
+        case 0x2030: *value = 0x89; return true;
+        case 0x0160: *value = 0x8a; return true;
+        case 0x2039: *value = 0x8b; return true;
+        case 0x0152: *value = 0x8c; return true;
+        case 0x017d: *value = 0x8e; return true;
+        case 0x2018: *value = 0x91; return true;
+        case 0x2019: *value = 0x92; return true;
+        case 0x201c: *value = 0x93; return true;
+        case 0x201d: *value = 0x94; return true;
+        case 0x2022: *value = 0x95; return true;
+        case 0x2013: *value = 0x96; return true;
+        case 0x2014: *value = 0x97; return true;
+        case 0x02dc: *value = 0x98; return true;
+        case 0x2122: *value = 0x99; return true;
+        case 0x0161: *value = 0x9a; return true;
+        case 0x203a: *value = 0x9b; return true;
+        case 0x0153: *value = 0x9c; return true;
+        case 0x017e: *value = 0x9e; return true;
+        case 0x0178: *value = 0x9f; return true;
+        default: return false;
+        }
+    };
+
+    size_t readPosition = 0;
+    size_t decodedSize = 0;
+    while (readPosition < byteCount) {
+        unsigned int codePoint = 0;
+        unsigned char value = 0;
+        if (!nextCodePoint(&readPosition, &codePoint) || !toWindows1252(codePoint, &value)) {
+            return false;
+        }
+        ++decodedSize;
+    }
+
+    readPosition = 0;
+    size_t writePosition = 0;
+    while (readPosition < byteCount) {
+        unsigned int codePoint = 0;
+        unsigned char value = 0;
+        nextCodePoint(&readPosition, &codePoint);
+        toWindows1252(codePoint, &value);
+        text[writePosition++] = (char)value;
+    }
+    *outputLength = decodedSize;
+    return true;
+}
+
 void TextFileStream::LoadText() {
     if (AssetStream::GetLength() == 0) {
         m_readPos = 0;
@@ -123,8 +235,15 @@ void TextFileStream::LoadText() {
     DWORD byteCount = AssetStream::GetLength() - m_textStart;
     SeekRawText(this, m_textStart);
     if (m_bWide == 0) {
-        ReadRawText(this, m_text.GetBuffer(byteCount), byteCount);
-        m_text.ReleaseBuffer(byteCount);
+        char* text = m_text.GetBuffer(byteCount);
+        ReadRawText(this, text, byteCount);
+        size_t decodedLength = 0;
+        if (m_bUtf8 && DecodeUtf8ToWindows1252(text, byteCount, &decodedLength)) {
+            m_text.ReleaseBuffer(static_cast<int>(decodedLength));
+        } else {
+            // Keep the original bytes if the UTF-8 sequence or its character set is unsupported.
+            m_text.ReleaseBuffer(byteCount);
+        }
     } else {
         int count = byteCount >> 1;
         ReadRawText(this, m_wideText.GetBuffer(count), byteCount);
