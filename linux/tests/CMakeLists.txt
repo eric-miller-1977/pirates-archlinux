@@ -21,3 +21,7 @@ add_test(NAME winshim.file_io COMMAND iocheck)
 add_executable(synccheck synccheck.cpp)
 target_link_libraries(synccheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
 add_test(NAME winshim.sync_and_time COMMAND synccheck)
+
+add_executable(misccheck misccheck.cpp)
+target_link_libraries(misccheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
+add_test(NAME winshim.misc_shell_com_version_mmio COMMAND misccheck)
