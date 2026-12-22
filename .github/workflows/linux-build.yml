@@ -1,0 +1,38 @@
+name: Native Arch Linux build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build game and C++ test harnesses
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    timeout-minutes: 90
+    steps:
+      - name: Update Arch Linux and install Git
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Su --noconfirm
+          pacman -S --needed --noconfirm ca-certificates git
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install native build dependencies
+        run: |
+          pacman -S --needed --noconfirm \
+            base-devel clang cmake ffmpeg flex bison glslang ninja pkgconf \
+            python sdl3 spirv-headers vulkan-headers vulkan-icd-loader \
+            wine perl-json meson
+
+      - name: Build native game and test harnesses
+        run: ./build.sh
+
+      - name: Run resource-independent C++ tests
+        run: ctest --test-dir build/linux --output-on-failure --timeout 30

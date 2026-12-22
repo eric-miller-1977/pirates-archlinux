@@ -67,4 +67,6 @@ target_compile_options(d3dx PRIVATE "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/
 target_link_libraries(d3dx PRIVATE win_compat)
 target_link_libraries(d3dx INTERFACE pthread m)
 
-add_subdirectory(test)
+if(BUILD_TESTING)
+  add_subdirectory(test)
+endif()

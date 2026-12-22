@@ -2,6 +2,8 @@
 cmake_minimum_required(VERSION 3.25)
 project(pirates64 C CXX)
 
+include(CTest)
+
 get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 
 find_package(SDL3 CONFIG REQUIRED)
@@ -54,8 +56,12 @@ set(PIRATES_PLATFORM_LABEL Linux)
 include(${CMAKE_CURRENT_SOURCE_DIR}/common.cmake)
 pirates_add_libraries()
 
-add_executable(randcheck EXCLUDE_FROM_ALL tests/randcheck.cpp)
-target_link_libraries(randcheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
+if(BUILD_TESTING)
+  add_executable(randcheck tests/randcheck.cpp)
+  target_link_libraries(randcheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
+  add_test(NAME linux.randcheck COMMAND randcheck)
+  set_tests_properties(linux.randcheck PROPERTIES LABELS "linux;unit" TIMEOUT 30)
+endif()
 
 target_link_libraries(pirates64 PRIVATE win_compat
   -Wl,--start-group ${ENGINE_LIBS} winshim d3dx miles bink -Wl,--end-group
