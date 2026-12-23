@@ -89,6 +89,7 @@ LONG SdlMessageTime();
 void SdlBeginTextEntry(const RECT* area);
 void SdlEndTextEntry();
 // SDL clipboard text is UTF-8. Invalid clipboard data is rejected without changing output.
+bool SdlGetTextComposition(std::string& text);
 bool SdlGetClipboardText(std::string& text);
 bool SdlSetClipboardText(std::string_view text);
 // SDL's text input is on (SDL_TextInputActive).
