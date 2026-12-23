@@ -149,7 +149,7 @@ MemoryStream WriteRegular(const Utf8NamesCodec::Names& names) {
     Require(P64XSaveExtension::Write(
         stream, population.data(), population.size(), false,
         noIronManName.data(), noIronManName.size(),
-        noFight.data(), noFight.size(), names), "regular write failed");
+        noFight.data(), noFight.size(), &names), "regular write failed");
     stream.position = 0;
     return stream;
 }
@@ -161,6 +161,29 @@ void TestRegularContainsTag4() {
             "regular chunk order must be 1,4,0");
 }
 
+void TestOptionalNamesDoNotSuppressLegacyChunks() {
+    MemoryStream stream;
+    const std::array<std::uint8_t, 4> population = {1, 2, 3, 4};
+    const std::array<std::uint8_t, 8> saveName = {'I','R','O','N','M','A','N',0};
+    const std::array<std::uint8_t, 7> fight = {9, 8, 7, 6, 5, 4, 3};
+    Require(P64XSaveExtension::Write(
+        stream, population.data(), population.size(), true,
+        saveName.data(), saveName.size(), fight.data(), fight.size(), nullptr),
+        "legacy-only Ironman write failed");
+    Require(Tags(stream.bytes) == std::vector<std::uint32_t>({1, 2, 3, 0}),
+        "omitting tag 4 must preserve population, Ironman and fight chunks");
+
+    Utf8NamesCodec::Names invalid = MakeNames();
+    invalid.playerName.assign("\\xFF", 1);
+    MemoryStream invalidStream;
+    Require(P64XSaveExtension::Write(
+        invalidStream, population.data(), population.size(), false,
+        saveName.data(), saveName.size(), fight.data(), fight.size(), &invalid),
+        "invalid optional names must not abort the legacy extension");
+    Require(Tags(invalidStream.bytes) == std::vector<std::uint32_t>({1, 0}),
+        "invalid optional names should be omitted");
+}
+
 void TestIronManOrderingAndPatchOffset() {
     MemoryStream stream;
     const auto names = MakeNames();
@@ -170,7 +193,7 @@ void TestIronManOrderingAndPatchOffset() {
     Require(P64XSaveExtension::Write(
         stream, population.data(), population.size(), true,
         ironManName.data(), ironManName.size(),
-        fight.data(), fight.size(), names), "Ironman write failed");
+        fight.data(), fight.size(), &names), "Ironman write failed");
 
     const auto tags = Tags(stream.bytes);
     Require(tags == std::vector<std::uint32_t>({1, 2, 4, 3, 0}),
@@ -267,6 +290,30 @@ void TestBadTag4IsAtomicAndDoesNotAbortExtension() {
             "bad tag 4 partially changed the output");
     Require(legacy.population == std::vector<std::uint8_t>({1, 2, 3, 4}),
             "other valid chunks were not processed after bad tag 4");
+
+    MemoryStream ironMan;
+    const auto ironNames = MakeNames();
+    const std::array<std::uint8_t, 4> population = {1, 2, 3, 4};
+    const std::array<std::uint8_t, 8> saveName = {'I','R','O','N','M','A','N',0};
+    const std::array<std::uint8_t, 7> fight = {9, 8, 7, 6, 5, 4, 3};
+    Require(P64XSaveExtension::Write(
+        ironMan, population.data(), population.size(), true,
+        saveName.data(), saveName.size(), fight.data(), fight.size(), &ironNames),
+        "Ironman write failed");
+    std::size_t ironTag = 4;
+    while (ReadU32(ironMan.bytes, ironTag) != P64XSaveExtension::TAG_UTF8_NAMES) {
+        ironTag += 8 + ReadU32(ironMan.bytes, ironTag + 4);
+    }
+    ironMan.bytes[ironTag + 8 + ReadU32(ironMan.bytes, ironTag + 4) - 1] ^= 0x80;
+    LegacyChunks ironLegacy;
+    Utf8NamesCodec::Names ironOutput;
+    bool ironHasNames = false;
+    Require(P64XSaveExtension::Read(
+        ironMan, HandleLegacyChunk, &ironLegacy, ironOutput, ironHasNames) ==
+            P64XSaveExtension::ReadResult::Utf8NamesRejected,
+        "corrupt Ironman tag 4 was not rejected");
+    Require(ironLegacy.fight == std::vector<std::uint8_t>(fight.begin(), fight.end()),
+        "tag 3 after corrupt tag 4 was not processed");
 }
 
 void TestUnknownChunksAreSkipped() {
@@ -357,7 +404,7 @@ void TestLoadSaveLoadPreservesEveryByte() {
     Require(P64XSaveExtension::Write(
         secondFile, population.data(), population.size(), false,
         noName.data(), noName.size(), noFight.data(), noFight.size(),
-        store.Get()), "resave failed");
+        &store.Get()), "resave failed");
     secondFile.position = 0;
 
     LegacyChunks secondLegacy;
@@ -407,6 +454,136 @@ void TestFailedLegacyResetDoesNotRetainPreviousCareer() {
             "failed reset leaked names from the previous career");
 }
 
+void TestReconcilePreservesUtf8AndTracksLegacyChanges() {
+    Utf8NamesStore store;
+    Utf8NamesStore::CityLegacyNames cities{};
+    Utf8NamesStore::ShipLegacyNames ships{};
+    std::array<std::string, Utf8NamesCodec::CITY_NAME_COUNT> cityBytes;
+    std::array<std::string, Utf8NamesCodec::PLAYER_SHIP_NAME_COUNT> shipBytes;
+    for (std::size_t i = 0; i < cities.size(); ++i) {
+        cityBytes[i] = "City-" + std::to_string(i);
+        cities[i] = cityBytes[i];
+    }
+    for (std::size_t i = 0; i < ships.size(); ++i) {
+        shipBytes[i] = "Ship-" + std::to_string(i);
+        ships[i] = shipBytes[i];
+    }
+    Require(store.ResetFromLegacy("Player", cities, ships), "initial legacy reset failed");
+
+    auto names = MakeNames();
+    names.playerShipNames[0] = "Flagship 🚢";
+    names.playerShipNames[1] = "Escort ⛵";
+    names.playerShipNames[2] = "Promoted 🏴‍☠️";
+    Require(store.Replace(names), "could not install authoritative UTF-8 names");
+
+    std::string playerSnapshot = "Player";
+    Utf8NamesStore::CitySnapshots citySnapshots = cityBytes;
+    Utf8NamesStore::ShipSnapshots shipSnapshots = shipBytes;
+
+    cityBytes[4] = "\\xCA\\xE8\\xE5\\xE2";
+    shipBytes[0] = "Ship-1";
+    shipBytes[1] = "Ship-0";
+    shipBytes[2] = "\\xD0\\xE0\\xE7\\xE2\\xE5\\xE4\\xEA\\xE0";
+    for (std::size_t i = 0; i < cities.size(); ++i) cities[i] = cityBytes[i];
+    for (std::size_t i = 0; i < ships.size(); ++i) ships[i] = shipBytes[i];
+
+    Require(store.ReconcileFromLegacy("\\xC0\\xEB\\xE5\\xEA\\xF1\\xE5\\xE9",
+        cities, ships, playerSnapshot, citySnapshots, shipSnapshots),
+        "legacy reconciliation failed");
+    Require(store.Get().playerName == "Алексей", "changed player name was not decoded");
+    Require(store.Get().cityNames[4] == "Киев", "changed city name was not decoded");
+    Require(store.Get().cityNames[5] == names.cityNames[5], "unchanged UTF-8 city name was lost");
+    Require(store.Get().playerShipNames[0] == "Escort ⛵", "first moved ship lost its UTF-8 name");
+    Require(store.Get().playerShipNames[1] == "Flagship 🚢", "second moved ship lost its UTF-8 name");
+    Require(store.Get().playerShipNames[2] == "Разведка",
+        "changed fleet slot should be decoded from CP1251");
+    Require(playerSnapshot == "\\xC0\\xEB\\xE5\\xEA\\xF1\\xE5\\xE9",
+        "player snapshot was not advanced");
+    Require(citySnapshots[4] == cityBytes[4] && shipSnapshots[0] == shipBytes[0],
+        "legacy snapshots were not advanced");
+}
+
+void TestReconcileFailureIsAtomic() {
+    Utf8NamesStore store(Utf8NamesStore::LegacyEncoding::Windows1252);
+    Utf8NamesStore::CityLegacyNames cities{};
+    Utf8NamesStore::ShipLegacyNames ships{};
+    for (auto& name : cities) name = "City";
+    for (auto& name : ships) name = "Ship";
+    Require(store.ResetFromLegacy("Player", cities, ships), "CP1252 reset failed");
+    std::string playerSnapshot = "Player";
+    Utf8NamesStore::CitySnapshots citySnapshots;
+    Utf8NamesStore::ShipSnapshots shipSnapshots;
+    for (auto& name : citySnapshots) name = "City";
+    for (auto& name : shipSnapshots) name = "Ship";
+    const auto before = store.Get();
+
+    cities[0] = std::string_view("\\x81", 1);
+    Require(!store.ReconcileFromLegacy("Player", cities, ships,
+        playerSnapshot, citySnapshots, shipSnapshots),
+        "undefined CP1252 byte should reject reconciliation");
+    Require(EqualNames(store.Get(), before), "failed reconciliation changed the UTF-8 store");
+    Require(playerSnapshot == "Player" && citySnapshots[0] == "City",
+        "failed reconciliation changed legacy snapshots");
+}
+
+void TestMakeFlagshipNamePromotionSequence() {
+    Utf8NamesStore store;
+    Utf8NamesStore::CityLegacyNames cities{};
+    Utf8NamesStore::ShipLegacyNames ships{};
+    std::array<std::string, Utf8NamesCodec::CITY_NAME_COUNT> cityBytes;
+    std::array<std::string, Utf8NamesCodec::PLAYER_SHIP_NAME_COUNT> shipBytes;
+    for (std::size_t i = 0; i < cities.size(); ++i) {
+        cityBytes[i] = "City";
+        cities[i] = cityBytes[i];
+    }
+    for (std::size_t i = 0; i < ships.size(); ++i) {
+        shipBytes[i] = "Ship-" + std::to_string(i);
+        ships[i] = shipBytes[i];
+    }
+    Require(store.ResetFromLegacy("Player", cities, ships), "initial reset failed");
+    auto names = store.Get();
+    names.playerShipNames[0] = "Old flagship 🚢";
+    names.playerShipNames[1] = "Escort ⛵";
+    names.playerShipNames[2] = "Promoted ship 🏴‍☠️";
+    Require(store.Replace(names), "initial UTF-8 names rejected");
+    std::string playerSnapshot = "Player";
+    Utf8NamesStore::CitySnapshots citySnapshots = cityBytes;
+    Utf8NamesStore::ShipSnapshots shipSnapshots = shipBytes;
+
+    shipBytes[3] = "Generated";
+    Require(store.SyncPlayerShipName(3, shipBytes[3]), "captured ship sync failed");
+    shipSnapshots[3] = shipBytes[3];
+    Require(store.MovePlayerShipName(3, 2), "RemoveShipFromFleet move failed");
+    shipBytes[2] = shipBytes[3];
+    shipSnapshots[2] = shipBytes[2];
+
+    names = store.Get();
+    names.playerShipNames[0] = "Promoted ship 🏴‍☠️";
+    names.playerShipNames[2] = "Old flagship 🚢";
+    Require(store.Replace(names), "MakeFlagship promotion update failed");
+    shipBytes[2] = shipBytes[0];
+    shipSnapshots[2] = shipBytes[2];
+    for (std::size_t i = 0; i < ships.size(); ++i) ships[i] = shipBytes[i];
+
+    Require(store.ReconcileFromLegacy("Player", cities, ships,
+        playerSnapshot, citySnapshots, shipSnapshots),
+        "reconciliation after flagship promotion failed");
+    Require(store.Get().playerShipNames[0] == "Promoted ship 🏴‍☠️",
+        "MakeFlagship lost the promoted ship's UTF-8 name");
+    Require(store.Get().playerShipNames[2] == "Old flagship 🚢",
+        "MakeFlagship lost the previous flagship's UTF-8 name");
+}
+
+void TestCp1252LegacyNames() {
+    Utf8NamesStore store(Utf8NamesStore::LegacyEncoding::Windows1252);
+    Utf8NamesStore::CityLegacyNames cities{};
+    Utf8NamesStore::ShipLegacyNames ships{};
+    for (auto& name : cities) name = "City";
+    for (auto& name : ships) name = "Ship";
+    Require(store.ResetFromLegacy("caf\\xE9", cities, ships), "CP1252 reset failed");
+    Require(store.Get().playerName == "café", "CP1252 é was decoded as another code page");
+}
+
 void TestEditorSyncUsesExplicitCp1251() {
     Utf8NamesStore store;
     Utf8NamesStore::CityLegacyNames cities{};
@@ -432,6 +609,11 @@ int main(int argc, char** argv) {
     try {
         const std::string test = argv[1];
         if (test == "regular") TestRegularContainsTag4();
+        else if (test == "optional") TestOptionalNamesDoNotSuppressLegacyChunks();
+        else if (test == "reconcile") TestReconcilePreservesUtf8AndTracksLegacyChanges();
+        else if (test == "reconcile-atomic") TestReconcileFailureIsAtomic();
+        else if (test == "cp1252") TestCp1252LegacyNames();
+        else if (test == "flagship") TestMakeFlagshipNamePromotionSequence();
         else if (test == "ironman") TestIronManOrderingAndPatchOffset();
         else if (test == "no-extension") TestLegacyWithoutExtension();
         else if (test == "old-extension") TestOldP64XWithoutTag4();
@@ -506,6 +688,21 @@ class P64XSaveGameIntegrationTests(unittest.TestCase):
 
     def test_regular_save_writes_tag4(self) -> None:
         self.run_case("regular")
+
+    def test_optional_utf8_tag_does_not_suppress_legacy_chunks(self) -> None:
+        self.run_case("optional")
+
+    def test_legacy_reconciliation_preserves_unchanged_utf8_and_moves_ship_names(self) -> None:
+        self.run_case("reconcile")
+
+    def test_failed_legacy_reconciliation_is_atomic(self) -> None:
+        self.run_case("reconcile-atomic")
+
+    def test_cp1252_legacy_names_decode_without_cp1251_corruption(self) -> None:
+        self.run_case("cp1252")
+
+    def test_make_flagship_preserves_promoted_and_old_flagship_utf8_names(self) -> None:
+        self.run_case("flagship")
 
     def test_ironman_tag4_precedes_fight_and_preserves_patch_offset(self) -> None:
         self.run_case("ironman")

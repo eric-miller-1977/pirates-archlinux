@@ -58,6 +58,7 @@
 
   <PropertyGroup>
     <!-- Matching and modern objects never share a folder. -->
+    <PiratesLegacyCodePage Condition="'$(PiratesLegacyCodePage)'==''">1251</PiratesLegacyCodePage>
     <PiratesFlavor Condition="'$(PiratesMatching)'=='true'">Matching</PiratesFlavor>
     <OutDir>$(ProjectDir)build\msbuild\$(Platform)\$(Configuration)$(PiratesFlavor)\</OutDir>
     <IntDir>$(ProjectDir)build\msbuild\$(Platform)\$(Configuration)$(PiratesFlavor)\obj\</IntDir>
@@ -307,10 +308,6 @@
     <ClCompile Include="src\audio\Sound3D.cpp" />
     <ClCompile Include="src\audio\GameAudio.cpp" />
     <ClCompile Include="src\core\Utf8.cpp" />
-    <ClCompile Include="src\core\Utf8NamesCodec.cpp" />
-    <ClCompile Include="src\game\Utf8NamesStore.cpp" />
-    <ClCompile Include="src\game\Utf8Names.cpp" />
-    <ClCompile Include="src\game\P64XSaveExtension.cpp" />
     <ClCompile Include="src\core\TextWrap.cpp" />
     <ClCompile Include="src\render\HudPanel.cpp" />
     <ClCompile Include="src\platform\MovieAndGamepad.cpp" />
@@ -438,6 +435,12 @@
   </ItemGroup>
   <!-- Modern only: the entry point that checks the CPU. No /arch:AVX2, not in a unity file (src/cpu_gate.cpp). -->
   <ItemGroup Condition="'$(PiratesMatching)'!='true'">
+    <ClCompile Include="src\core\Utf8NamesCodec.cpp" />
+    <ClCompile Include="src\game\Utf8NamesStore.cpp" />
+    <ClCompile Include="src\game\Utf8Names.cpp">
+      <PreprocessorDefinitions>PIRATES_LEGACY_CODEPAGE=$(PiratesLegacyCodePage);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="src\game\P64XSaveExtension.cpp" />
     <ClCompile Include="src\cpu_gate.cpp">
       <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
       <IncludeInUnityFile>false</IncludeInUnityFile>

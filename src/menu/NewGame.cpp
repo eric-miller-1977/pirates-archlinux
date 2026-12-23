@@ -9,7 +9,9 @@
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
 #include "game/GameGlobals.h"
+#ifdef PIRATES_MODERN
 #include "game/Utf8Names.h"
+#endif
 #include "game/GameState.h"
 #include "input/Input.h"
 #include "menu/IntroScene.h"
@@ -623,7 +625,9 @@ void EnterPlayerName()
     if (name.Length() != 0) {
         g_playerName.text = name.m_chars;
     }
+#ifdef PIRATES_MODERN
     SyncUtf8PlayerNameFromLegacy();
+#endif
 }
 
 void EnterShipName(int shipIndex)
@@ -737,13 +741,17 @@ void EnterShipName(int shipIndex)
     g_playerShipNames[shipIndex].text = name.m_chars;
     g_playerShipNames[shipIndex].gender = 0;
     g_playerShipNames[shipIndex].plural = 0;
+#ifdef PIRATES_MODERN
     SyncUtf8PlayerShipNameFromLegacy(shipIndex);
+#endif
     background = NULL;
 }
 
 void BeginSignupSheet()
 {
+#ifdef PIRATES_MODERN
     ResetUtf8NamesFromLegacy();
+#endif
     int width = 0;
     int height = 0;
     g_spSignUpBackground = LoadInterfaceTexture("signUp_BG.dds", 0, 0, &width, &height);

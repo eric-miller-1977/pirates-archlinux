@@ -12,6 +12,11 @@ find_package(PkgConfig REQUIRED)
 set(DEPS /usr CACHE PATH "System dependency prefix")
 set(WINE_INCLUDE /usr/include/wine/windows CACHE PATH "Wine Windows SDK headers")
 set(DXVK_PREFIX "${CMAKE_BINARY_DIR}" CACHE PATH "Prefix where the DXVK Native SDL3 library was installed")
+set(PIRATES_LEGACY_CODEPAGE "1251" CACHE STRING "Legacy name encoding (1251 for Russian assets, 1252 for Western assets)")
+set_property(CACHE PIRATES_LEGACY_CODEPAGE PROPERTY STRINGS 1251 1252)
+if(NOT PIRATES_LEGACY_CODEPAGE STREQUAL "1251" AND NOT PIRATES_LEGACY_CODEPAGE STREQUAL "1252")
+  message(FATAL_ERROR "PIRATES_LEGACY_CODEPAGE must be 1251 or 1252")
+endif()
 
 find_library(DXVK_D3D9_LIBRARY NAMES dxvk_d3d9 PATHS "${DXVK_PREFIX}/lib" NO_DEFAULT_PATH)
 if(NOT DXVK_D3D9_LIBRARY)
@@ -44,6 +49,7 @@ target_include_directories(win_compat SYSTEM INTERFACE
   ${DEPS}/include)
 target_compile_definitions(win_compat INTERFACE
   WIN32 _WINDOWS _DX9 NDEBUG PIRATES_LINUX
+  PIRATES_LEGACY_CODEPAGE=${PIRATES_LEGACY_CODEPAGE}
   WINE_UNICODE_NATIVE "__vectorcall=")
 target_compile_options(win_compat INTERFACE
   -include ${CMAKE_CURRENT_SOURCE_DIR}/compat/pirates_linux.h

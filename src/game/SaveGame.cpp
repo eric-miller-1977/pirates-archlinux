@@ -12,8 +12,10 @@
 #include "game/CityQueries.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
+#ifdef PIRATES_MODERN
 #include "game/P64XSaveExtension.h"
 #include "game/Utf8Names.h"
+#endif
 #include "game/ShipSpawn.h"
 #include "platform/MovieAndGamepad.h"
 #include "quest/Missions.h"
@@ -163,7 +165,8 @@ static void LoadLegacySaveChunk(
 
 static bool LoadOrSaveExtension() {
     if (!g_bLoadingSave) {
-        if (!EnsureUtf8NamesInitialized() || !ReconcileUtf8NamesWithLegacy()) return false;
+        const bool includeUtf8Names =
+            EnsureUtf8NamesInitialized() && ReconcileUtf8NamesWithLegacy();
 
         unsigned short population[CITY_COUNT];
         for (int i = 0; i < CITY_COUNT; ++i) {
@@ -180,7 +183,7 @@ static bool LoadOrSaveExtension() {
             sizeof(g_ironManSaveName),
             &g_ironManFight,
             sizeof(g_ironManFight),
-            GetUtf8Names());
+            includeUtf8Names ? &GetUtf8Names() : nullptr);
     }
 
     // The core and player-name description have now been restored. Start with an explicit CP1251
