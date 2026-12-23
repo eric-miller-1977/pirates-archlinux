@@ -235,6 +235,11 @@ public:
 #endif
 };
 
+float MeasureText(FFont* font, const char* text, bool firstLineOnly);
+float MeasureTextHeight(const char* text, FFont* font);
+float WrapText(FFont* font, float width, const char* text, char* out);
+
+
 __HELPERS__
 __PRODUCTION_METHODS__
 
