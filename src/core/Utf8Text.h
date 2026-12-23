@@ -52,6 +52,10 @@ public:
     };
 
     Utf8Text() = default;
+    Utf8Text(const Utf8Text&) = default;
+    Utf8Text& operator=(const Utf8Text&) = default;
+    Utf8Text(Utf8Text&& other) noexcept;
+    Utf8Text& operator=(Utf8Text&& other) noexcept;
 
     // Strictly validate input and replace output only on success.
     // Rejects malformed UTF-8, embedded U+0000 and an initial U+FEFF BOM.
