@@ -38,3 +38,9 @@ add_executable(crtcheck crtcheck.cpp)
 target_link_libraries(crtcheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
 add_test(NAME winshim.microsoft_crt COMMAND crtcheck)
 set_tests_properties(winshim.microsoft_crt PROPERTIES LABELS "linux;unit" TIMEOUT 30)
+
+# Production-linked UTF-8 user-text core API.
+add_executable(utf8_text_check utf8_text.cpp ${ROOT}/src/core/Utf8.cpp ${ROOT}/src/core/Utf8Text.cpp)
+target_include_directories(utf8_text_check PRIVATE ${ROOT}/src)
+add_test(NAME core.utf8_text COMMAND utf8_text_check)
+set_tests_properties(core.utf8_text PROPERTIES LABELS "linux;unit" TIMEOUT 30)
