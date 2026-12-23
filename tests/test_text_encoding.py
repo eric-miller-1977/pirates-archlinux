@@ -439,7 +439,7 @@ int main(int argc, char** argv) {
             if (operation == "wide-char-narrow") {
                 char value = 0;
                 bool ok = file.ReadCharNarrow(&value);
-                std::printf("%d %02x %d\\n", ok ? 1 : 0, static_cast<unsigned char>(value), file.m_readPos);
+                std::printf("%d %02x %d\n", ok ? 1 : 0, static_cast<unsigned char>(value), file.m_readPos);
             } else {
                 wchar_t value = 0;
                 bool ok = file.ReadWideChar(&value);
@@ -639,11 +639,13 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
     def test_write_and_write_line_report_content_count_and_append_crlf(self):
         for raw in (b"hello", "café".encode("utf-8"), b""):
             with self.subTest(raw=raw):
-                count, length, payload = self.run_stream("write-line", raw)[0].split("\t")
+                header, payload = self.run_stream("write-line", raw)[0].split("\t")
+                count, length = (int(value) for value in header.split())
                 expected = raw + b"\r\n"
-                self.assertEqual((int(count), int(length), bytes.fromhex(payload)), (len(raw), len(expected), expected))
-        count, length, payload = self.run_stream("write", b"\x00\x80\xff")[0].split("\t")
-        self.assertEqual((int(count), int(length), bytes.fromhex(payload)), (3, 3, b"\x00\x80\xff"))
+                self.assertEqual((count, length, bytes.fromhex(payload)), (len(raw), len(expected), expected))
+        header, payload = self.run_stream("write", b"\x00\x80\xff")[0].split("\t")
+        count, length = (int(value) for value in header.split())
+        self.assertEqual((count, length, bytes.fromhex(payload)), (3, 3, b"\x00\x80\xff"))
 
     def test_wide_line_reader_uses_wide_positions_and_strips_line_endings(self):
         rows = self.run_stream("wide-lines", b"", 4)
@@ -670,8 +672,9 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
 
     def test_write_narrow_line_directly_matches_write_line_wrapper(self):
         raw = "Текст".encode("utf-8")
-        count, length, payload = self.run_stream("write-narrow-line", raw)[0].split("\t")
-        self.assertEqual((int(count), int(length), bytes.fromhex(payload)),
+        header, payload = self.run_stream("write-narrow-line", raw)[0].split("\t")
+        count, length = (int(value) for value in header.split())
+        self.assertEqual((count, length, bytes.fromhex(payload)),
                          (len(raw), len(raw) + 2, raw + b"\r\n"))
 
 
