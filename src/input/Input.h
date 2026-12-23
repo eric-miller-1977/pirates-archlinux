@@ -23,6 +23,14 @@ class NiStream;
 const int INPUT_KEY_GAMEPAD = 0x80;
 const int INPUT_KEY_VIRTUAL = 0x100;
 const int INPUT_KEY_REGION = 0x200;
+// Unicode text events above U+00FF are tagged so they cannot collide with virtual-key codes.
+const int INPUT_KEY_TEXT = 0x200000;
+inline bool IsTextInputKey(int key) {
+    return key > 0 && (key < INPUT_KEY_VIRTUAL || key >= INPUT_KEY_TEXT);
+}
+inline char32_t TextInputCodePoint(int key) {
+    return static_cast<char32_t>(key >= INPUT_KEY_TEXT ? key - INPUT_KEY_TEXT : key);
+}
 // GetInputAxis also reads two axes: the left stick's, or the arrow keys, or the on-screen keypad.
 const int INPUT_AXIS_X = INPUT_KEY_VIRTUAL + 0x86;  // right is 1
 const int INPUT_AXIS_Y = INPUT_KEY_VIRTUAL + 0x87;  // up is 1
