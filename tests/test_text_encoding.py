@@ -7,6 +7,7 @@ UTF-16 LE prefix and is therefore intentionally characterized as UTF-16 with a t
 Skipped without a C++ compiler.
 """
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -422,7 +423,10 @@ int main(int argc, char** argv) {
             PrintNarrow(line);
             std::printf("\n");
         } else {
-            if (operation == "wide-char-backed") file.m_text = "xx";
+            if (operation == "wide-char-backed") {
+                file.m_text = "xx";
+                file.m_wideText = WideString(L"AB");
+            }
             wchar_t value = 0;
             bool ok = file.ReadWideChar(&value);
             std::printf("%d %04x %d\n", ok ? 1 : 0, static_cast<unsigned int>(value), file.m_readPos);
