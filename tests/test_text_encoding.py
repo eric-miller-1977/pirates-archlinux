@@ -230,6 +230,14 @@ typedef int LONG;
 struct AssetEntry {
     unsigned int size = 0;
     int position = 0;
+    DWORD Seek(LONG distance, DWORD origin) {
+        long long base = origin == FILE_CURRENT ? position : (origin == FILE_END ? size : 0);
+        long long next = base + distance;
+        if (next < 0) next = 0;
+        if (next > size) next = size;
+        position = static_cast<int>(next);
+        return static_cast<DWORD>(position);
+    }
 };
 
 struct AssetArchive {
