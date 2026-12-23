@@ -306,6 +306,8 @@
     <ClCompile Include="src\audio\Sound.cpp" />
     <ClCompile Include="src\audio\Sound3D.cpp" />
     <ClCompile Include="src\audio\GameAudio.cpp" />
+    <ClCompile Include="src\core\Utf8.cpp" />
+    <ClCompile Include="src\core\Utf8NamesCodec.cpp" />
     <ClCompile Include="src\core\TextWrap.cpp" />
     <ClCompile Include="src\render\HudPanel.cpp" />
     <ClCompile Include="src\platform\MovieAndGamepad.cpp" />
@@ -485,6 +487,8 @@
     <ClInclude Include="src\core\StringTable.h" />
     <ClInclude Include="src\core\TextFile.h" />
     <ClInclude Include="src\core\TextFormat.h" />
+    <ClInclude Include="src\core\Utf8.h" />
+    <ClInclude Include="src\core\Utf8NamesCodec.h" />
     <ClInclude Include="src\core\TextWrap.h" />
     <ClInclude Include="src\core\Thread.h" />
     <ClInclude Include="src\dance\Dance.h" />
