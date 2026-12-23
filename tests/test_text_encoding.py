@@ -443,7 +443,7 @@ int main(int argc, char** argv) {
             } else {
                 wchar_t value = 0;
                 bool ok = file.ReadWideChar(&value);
-                std::printf("%d %04x %d\\n", ok ? 1 : 0, static_cast<unsigned int>(value), file.m_readPos);
+                std::printf("%d %04x %d\n", ok ? 1 : 0, static_cast<unsigned int>(value), file.m_readPos);
             }
         }
         return 0;
