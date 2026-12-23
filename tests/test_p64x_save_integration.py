@@ -358,6 +358,7 @@ void TestLoadSaveLoadPreservesEveryByte() {
         secondFile, population.data(), population.size(), false,
         noName.data(), noName.size(), noFight.data(), noFight.size(),
         store.Get()), "resave failed");
+    secondFile.position = 0;
 
     LegacyChunks secondLegacy;
     Utf8NamesCodec::Names secondLoad;
