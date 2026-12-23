@@ -150,6 +150,7 @@ MemoryStream WriteRegular(const Utf8NamesCodec::Names& names) {
         stream, population.data(), population.size(), false,
         noIronManName.data(), noIronManName.size(),
         noFight.data(), noFight.size(), names), "regular write failed");
+    stream.position = 0;
     return stream;
 }
 
@@ -472,7 +473,12 @@ class P64XSaveGameIntegrationTests(unittest.TestCase):
             [str(self.executable), name],
             capture_output=True,
             text=True,
-            check=True,
+            check=False,
+        )
+        self.assertEqual(
+            completed.returncode,
+            0,
+            completed.stdout + completed.stderr,
         )
         self.assertEqual(completed.stdout.strip(), "ok")
 
