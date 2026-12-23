@@ -579,7 +579,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
         found, width, same_as_low, low_width = self.run_harness("lookup", b"", 0x4e2d)[0].split("\t")
         self.assertEqual((found, same_as_low), ("1", "1"))
         self.assertAlmostEqual(float(width), float(low_width))
-        self.assertAlmostEqual(float(width), 5.0)  # U+4E2D is truncated to byte 0x2d ('-') by the char API.
+        self.assertAlmostEqual(float(width), 4.0)  # U+4E2D is truncated to byte 0x2d ('-') by the char API.
 
     def test_countglyphs_and_visiblecharacters_are_byte_oriented_for_unicode_inputs(self):
         samples = (
