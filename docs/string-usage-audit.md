@@ -92,9 +92,9 @@ Unlock поддерживает специальное состояние буф
 Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексные операции работают в координатах массива T. Для String эти координаты — байтовые offsets. В частности:
 
 - Mid(first, count) ограничивает диапазон по Length и копирует count элементов (String.cpp:81–103).
-- Delete(index, count) сдвигает остаток через memmove и возвращает новую Length (String.cpp:248–265).
-- Insert возвращает новую Length; его index и количество вставляемых char — байтовые offsets (String.cpp:282–307).
-- Find/FindOneOf/ReverseFind возвращают позицию элемента, либо -1; narrow-версии используют strchr, strstr, strpbrk, strrchr (String.h:204–244).
+- String::Delete(index, count) сдвигает остаток через memmove и возвращает новую Length; эта out-of-line реализация явно инстанцирована для String (String.cpp:248–265, 1180–1190).
+- String::Insert возвращает новую Length; его index и количество вставляемых char — байтовые offsets. Методы Insert имеют char/C-string signature и относятся к String (String.cpp:282–307).
+- Find/FindOneOf/ReverseFind объявлены с char/C-string параметрами и работают с String; возвращают byte index либо -1, используя strchr, strstr, strpbrk, strrchr (String.h:204–244). WideString overloads для этих операций здесь не определены.
 - Find(const char*) возвращает адресную разницу в байтах; поскольку T здесь char, это совпадает с индексом String, но не с индексом Unicode code point.
 - Replace и EraseAll используют strlen, strstr и байтовые длины совпадений (String.cpp:265–307, 338–390).
 - WordWrap и FindWord проверяют char-элементы, пробелы, пунктуацию и границы слов по байтовым индексам (String.cpp:393–500).
@@ -118,14 +118,14 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | AppendChar(c) | Добавляет один элемент, если он не равен нулю | Элементы T |
 | Mid(first, count) | Создаёт подстроку по индексу и длине | Элементы T |
 | Left(count), Right(count) | Возвращают подстроку заданной длины | Элементы T |
-| Delete(index, count) | Удаляет диапазон; возвращает новую Length | Элементы T |
-| Insert(index, value) | Вставляет один char или C-строку; возвращает новую Length | Элементы T / байты для String |
-| Find / FindOneOf / ReverseFind | Возвращают индекс найденного элемента или -1 | Элементы T; narrow overloads — байты |
-| Count(c, start) | Возвращает число совпадений одного байта | Количество совпадений |
-| Replace(...) | Возвращает количество замен | Количество совпадений |
-| EraseAll(text) | Удаляет совпадения; возвращает итоговую Length | Элементы T |
-| WordWrap(width) | Переносит по байтовым пробелам; возвращает количество строк | width — байтовые элементы String; результат — строки |
-| FindWord(word, start) | Возвращает байтовый индекс слова с проверкой соседних байтов | Байты |
+| String::Delete(index, count) | Удаляет диапазон; возвращает новую Length | Байтовые элементы String; out-of-line instance только для String |
+| String::Insert(index, value) | Вставляет один char или C-строку; возвращает новую Length | Байтовые элементы String |
+| Find / FindOneOf / ReverseFind | Char/C-string поиск; возвращают byte index или -1 | Только String; wide overloads отсутствуют |
+| String::Count(c, start) | Возвращает число совпадений одного байта | Только String; количество совпадений |
+| String::Replace(...) | Возвращает количество замен char/byte fragments | Только String; количество совпадений |
+| String::EraseAll(text) | Удаляет совпадения; возвращает итоговую Length | Только String; байты |
+| String::WordWrap(width) | Переносит по байтовым пробелам; возвращает количество строк | Только String; width — байты |
+| String::FindWord(word, start) | Возвращает байтовый индекс слова с проверкой соседних байтов | Только String; байты |
 | TextLength(char*) | strlen | Байты / элементы char |
 | TextLength(wchar_t*) | wcslen | Элементы wchar_t |
 | CapacityFor(length) | Округляет физический размер буфера до 32-байтовых блоков и возвращает capacity в элементах T | Внутри — байты; результат — элементы T |
@@ -135,7 +135,7 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | AssignNarrow | Переводит char-последовательность в WideString через форматирование %S | На входе — narrow bytes; результат — wide elements |
 | Tokenize / Between / Extension | Парсят разделители и расширения | Байтовые позиции String |
 | TrimStart / TrimEnd / Trim | Обрезают набор char-байтов либо wchar_t-элементов в специализированных wide-методах | Элементы T |
-| Encrypt / Decrypt | Сдвигают каждый байт на единицу с циклической обработкой 0xFF/0x01 | Байты String |
+| String::Encrypt / Decrypt | Сдвигают каждый байт на единицу с циклической обработкой 0xFF/0x01 | Только String; байты |
 | ParseInt | Считывает цифры по одному char-байту | Байтовые элементы |
 
 ReverseFind реализован через временную запись нулевого байта в заданной позиции, затем вызов strrchr и восстановление прежнего байта (String.h:231–244). Это поиск в байтовом префиксе, а не Unicode reverse search.
@@ -218,7 +218,7 @@ AssignWide и AssignNarrow — не нейтральные «переводы в
 - src/core/String.h:66–67 определяет Length/Capacity как заголовочные числа элементов; для String элемент — char byte.
 - src/core/String.cpp:248–307: Delete/Insert перемещают байтовые диапазоны; Replace измеряет совпадение через strlen.
 - src/core/TextFormat.cpp:561–566: хеш перевода вычисляется проходом по каждому char byte.
-- src/core/AssetIndex.cpp:89–98, 908–914: архивные имена и asset identifiers хешируются по каждому unsigned byte.
+- src/core/AssetIndex.cpp:89–98: нормализованное имя ресурса хешируется проходом по каждому unsigned byte.
 - src/ui/FxText.cpp:83–85: GetTextWidth(count) создаёт prefix длиной count байтов.
 - src/ui/FxInputWidgets.h:146–158: длина edit-box текста вычисляется strlen; cursor хранится как число элементов перед курсором.
 - src/menu/NewGame.cpp:513–535, 589–607: TrimNameToFit удаляет последний byte через Delete; backspace делает Left(Length()-1).
@@ -317,7 +317,7 @@ String — C-string с NUL terminator. Поэтому:
 
 - Windows wchar_t имеет 16 бит.
 - Linux target проекта задаёт -fshort-wchar в linux/CMakeLists.txt:50.
-- linux/compat/pirates_crt.h:53–84 прямо говорит, что wide characters здесь — Windows 16-bit values; обычные glibc wide functions не подходят, поэтому объявлены PiratesWcslen/PiratesWcsort и Microsoft-style formatters.
+- linux/compat/pirates_crt.h:53–84 прямо говорит, что wide characters здесь — Windows 16-bit values; обычные glibc wide functions не подходят, поэтому объявлены PiratesWcslen, PiratesWcscpy, PiratesWcscmp и другие wide CRT wrappers, а также Microsoft-style formatters.
 - linux/winshim/crt.cpp:527–565 содержит CP1251 high-byte mapping; :568+ реализует функции для 16-bit wide arrays.
 - tests/test_string_wide_16.py компилирует production String.cpp с -fshort-wchar и проверяет sizeof(wchar_t) == 2.
 
