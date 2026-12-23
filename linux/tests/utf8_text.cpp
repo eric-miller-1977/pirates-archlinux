@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -98,6 +99,35 @@ void TestAppendPopAndTruncate() {
     Require(empty.Empty(), "rejected BOM append changed empty text");
 }
 
+void TestMoveOperationsKeepSourceConsistent() {
+    Utf8Text source;
+    Require(Utf8Text::TryCreate("abc", source), "move-construction source rejected");
+
+    Utf8Text moved(std::move(source));
+    Require(moved.Bytes() == "abc" && moved.CodePointCount() == 3,
+            "move construction lost destination contents");
+    Require(source.Empty() && source.CodePointCount() == 0,
+            "move construction did not reset source state");
+    Require(!source.AppendCodePoint(0xFEFF),
+            "moved-from empty source accepted a leading BOM");
+    Require(source.AppendCodePoint(U'x') && source.CodePointCount() == 1,
+            "moved-from source could not be reused consistently");
+
+    Utf8Text assigned;
+    Require(assigned.AppendCodePoint(U'z'), "could not seed move-assignment target");
+    assigned = std::move(moved);
+    Require(assigned.Bytes() == "abc" && assigned.CodePointCount() == 3,
+            "move assignment lost destination contents");
+    Require(moved.Empty() && moved.CodePointCount() == 0,
+            "move assignment did not reset source state");
+    Require(!moved.AppendCodePoint(0xFEFF),
+            "move-assigned-from source accepted a leading BOM");
+
+    assigned = std::move(assigned);
+    Require(assigned.Bytes() == "abc" && assigned.CodePointCount() == 3,
+            "self move assignment corrupted the value");
+}
+
 void TestInteriorBomAndNoNormalization() {
     const std::string bytes = "a\xEF\xBB\xBF" "b" "e\xCC\x81" "\xC3\xA9";
     Utf8Text text;
@@ -114,6 +144,7 @@ int main() {
     TestInvalidInputIsRejectedAtomically();
     TestOffsets();
     TestAppendPopAndTruncate();
+    TestMoveOperationsKeepSourceConsistent();
     TestInteriorBomAndNoNormalization();
     std::cout << "Utf8Text tests passed\n";
     return 0;
