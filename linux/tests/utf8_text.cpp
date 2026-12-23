@@ -136,6 +136,82 @@ void TestInteriorBomAndNoNormalization() {
     Require(text.CodePointCount() == 6, "combining sequence count was normalized");
 }
 
+
+void TestIndexedCodePointEditing() {
+    Utf8Text text;
+    Require(Utf8Text::TryCreate("AЁ😀", text), "indexed edit input rejected");
+    Require(text.InsertCodePoint(1, U'Б'), "insert at code-point offset failed");
+    Require(text.Bytes() == "AБЁ😀" && text.CodePointCount() == 4,
+            "insert split a multibyte code point or used a byte offset");
+    Require(text.EraseCodePoints(1, 2), "indexed erase failed");
+    Require(text.Bytes() == "A😀" && text.CodePointCount() == 2,
+            "indexed erase removed the wrong code points");
+    Require(!text.InsertCodePoint(4, U'x'), "insert beyond end was accepted");
+    Require(!text.InsertCodePoint(0, 0xFEFF), "BOM insertion at start was accepted");
+    Require(text.EraseCodePoints(2, 20), "erase past end should be clipped");
+    Require(text.Bytes() == "A😀", "erase past end changed remaining text");
+}
+
+void TestUtf8TextEditorCursorAndDeletion() {
+    Utf8TextEditor editor("AЁ😀", 5);
+    Require(editor.CodePointCount() == 3 && editor.Cursor() == 3,
+            "editor initialization or cursor position is wrong");
+    editor.MoveLeft();
+    Require(editor.Cursor() == 2, "left did not move one code point");
+    Require(editor.TextWithCursor("_") == "AЁ_😀",
+            "cursor marker was not inserted at the code-point boundary");
+    Require(editor.Backspace(), "backspace failed");
+    Require(editor.Text().Bytes() == "A😀" && editor.Cursor() == 1,
+            "backspace did not remove one complete code point");
+    Require(editor.DeleteForward(), "delete failed");
+    Require(editor.Text().Bytes() == "A" && editor.Cursor() == 1,
+            "delete did not remove the next complete code point");
+    Require(!editor.DeleteForward(), "delete at end should be a no-op");
+    editor.MoveHome();
+    Require(!editor.Backspace(), "backspace at start should be a no-op");
+}
+
+void TestUtf8TextEditorSelectionAndPaste() {
+    Utf8TextEditor editor("AЁ😀Z", 5);
+    editor.MoveHome();
+    editor.MoveRight(true);
+    editor.MoveRight(true);
+    Require(editor.HasSelection() && editor.SelectedText() == "AЁ",
+            "shift-right did not select code points");
+    Require(editor.InsertText("Б猫"), "valid UTF-8 paste was rejected");
+    Require(editor.Text().Bytes() == "Б猫😀Z" && editor.Cursor() == 2,
+            "paste did not replace selection at UTF-8 boundaries");
+
+    editor.SelectAll();
+    Require(editor.SelectedText() == "Б猫😀Z", "select-all range is wrong");
+    Require(editor.InsertText("xy\nzzzz"), "clipboard text with a newline was rejected");
+    Require(editor.Text().Bytes() == "xyzzz" && editor.CodePointCount() == 5,
+            "paste did not ignore controls or respect the length limit");
+
+    const std::string before(editor.Text().Bytes());
+    Require(!editor.InsertText(std::string("\xF0\x80\x80\x80", 4)),
+            "malformed UTF-8 paste was accepted");
+    Require(editor.Text().Bytes() == before,
+            "invalid paste modified the editor");
+
+    editor.SelectAll();
+    Require(editor.DeleteForward() && editor.Text().Empty(),
+            "delete did not clear a selection");
+}
+
+void TestUtf8TextEditorLengthAndTrimming() {
+    Utf8TextEditor editor(3);
+    Require(editor.SetText(" AЁ😀Z "), "valid initial text rejected");
+    Require(editor.Text().Bytes() == " AЁ" && editor.CodePointCount() == 3,
+            "initial text did not obey the code-point limit");
+    editor.TrimAsciiSpaces();
+    Require(editor.Text().Bytes() == "AЁ" && editor.Cursor() == 2,
+            "ASCII-space trimming broke cursor offsets");
+    Require(editor.InsertCodePoint(0x1F680), "non-BMP character did not fit");
+    Require(!editor.InsertCodePoint(U'Z'), "text beyond maximum length was accepted");
+}
+
+
 } // namespace
 
 int main() {
@@ -146,6 +222,10 @@ int main() {
     TestAppendPopAndTruncate();
     TestMoveOperationsKeepSourceConsistent();
     TestInteriorBomAndNoNormalization();
+    TestIndexedCodePointEditing();
+    TestUtf8TextEditorCursorAndDeletion();
+    TestUtf8TextEditorSelectionAndPaste();
+    TestUtf8TextEditorLengthAndTrimming();
     std::cout << "Utf8Text tests passed\n";
     return 0;
 }
