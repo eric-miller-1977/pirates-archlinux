@@ -50,6 +50,7 @@ float g_renderScale = 1.0f;
 #endif
 // SdlBeginTextEntry calls not yet ended.
 static int s_textEntryDepth;
+static std::string s_textComposition;
 
 static void Post(UINT message, WPARAM wParam, LPARAM lParam) {
     MSG msg = {};
@@ -398,6 +399,7 @@ static void Translate(const SDL_Event* event) {
     case SDL_EVENT_TEXT_INPUT: {
         // SDL delivers committed text as UTF-8 (including the result of an IME composition).
         // Keep the Unicode scalar in WM_CHAR's value; Input.cpp tags values above 0xFF.
+        s_textComposition.clear();
         const std::string_view text = event->text.text != NULL ? event->text.text : "";
         std::size_t offset = 0;
         while (offset < text.size()) {
@@ -411,6 +413,15 @@ static void Translate(const SDL_Event* event) {
             }
             offset = nextOffset;
         }
+        break;
+    }
+    case SDL_EVENT_TEXT_EDITING: {
+        // IME pre-edit text is kept separate until SDL emits SDL_EVENT_TEXT_INPUT.
+        const char* text = event->edit.text;
+        std::string replacement = text != NULL ? text : "";
+        Utf8Text validated;
+        s_textComposition = Utf8Text::TryCreate(replacement, validated)
+            ? std::move(replacement) : std::string();
         break;
     }
     case SDL_EVENT_MOUSE_MOTION:
@@ -777,6 +788,7 @@ void SdlEndTextEntry() {
         return;
     }
     SDL_StopTextInput(s_window);
+    s_textComposition.clear();
     char text[128];
     snprintf(text, sizeof(text), "text entry: off (text input %d)\n", SDL_TextInputActive(s_window));
     OutputDebugStringA(text);
@@ -784,6 +796,11 @@ void SdlEndTextEntry() {
 
 bool SdlTextEntryActive() {
     return s_window != NULL && SDL_TextInputActive(s_window);
+}
+
+bool SdlGetTextComposition(std::string& text) {
+    text = s_textComposition;
+    return !text.empty();
 }
 
 bool SdlGetClipboardText(std::string& text) {
@@ -818,6 +835,7 @@ void SdlDestroyWindow() {
         s_textEntryDepth = 0;
         SDL_StopTextInput(s_window);
     }
+    s_textComposition.clear();
     // The game gives up its window before it releases Direct3D, whose swap chain still needs the window's
     // connection to the display then.
     SDL_HideWindow(s_window);
