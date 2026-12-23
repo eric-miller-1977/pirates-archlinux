@@ -1922,7 +1922,7 @@ int GetRawInput(const char* inputType) {
             return gamepadKey;
         }
         if (typed != 0) {
-            return typed;
+            return typed > 0xFF ? INPUT_KEY_TEXT + typed : typed;
         }
         if (region != 0) {
             return INPUT_KEY_REGION + region - 1;
