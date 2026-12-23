@@ -354,20 +354,20 @@ int main(int argc, char** argv) {
     }
     if (operation == "lines" || operation == "chars" || operation == "seek") {
         Load(&file);
-        if (operation == "lines") {
+        if (operation == "lines" || operation == "lines-narrow") {
             int count = argc > 2 ? std::atoi(argv[2]) : 0;
             for (int i = 0; i < count; ++i) {
                 String line;
-                int length = file.ReadLine(&line);
+                int length = operation == "lines-narrow" ? file.ReadLineNarrow(&line) : file.ReadLine(&line);
                 std::printf("%d %d\t", length, file.m_readPos);
                 PrintNarrow(line);
                 std::printf("\n");
             }
-        } else if (operation == "chars") {
+        } else if (operation == "chars" || operation == "chars-narrow") {
             int count = argc > 2 ? std::atoi(argv[2]) : 0;
             for (int i = 0; i < count; ++i) {
                 char c = 0;
-                bool ok = file.ReadChar(&c);
+                bool ok = operation == "chars-narrow" ? file.ReadCharNarrow(&c) : file.ReadChar(&c);
                 std::printf("%d %02x\n", ok ? 1 : 0, static_cast<unsigned char>(c));
             }
         } else {
@@ -399,11 +399,12 @@ int main(int argc, char** argv) {
                     d ? 1 : 0, static_cast<unsigned char>(third));
         return 0;
     }
-    if (operation == "write-line" || operation == "write") {
+    if (operation == "write-line" || operation == "write-narrow-line" || operation == "write") {
         file.mode = FM_Write;
         String line(input.c_str(), static_cast<int>(input.size()));
         int written = operation == "write-line" ? file.WriteLine(&line)
-                                                : static_cast<int>(file.Write(input.data(), static_cast<DWORD>(input.size())));
+                      : operation == "write-narrow-line" ? file.WriteNarrowLine(&line)
+                      : static_cast<int>(file.Write(input.data(), static_cast<DWORD>(input.size())));
         std::printf("%d %u\t", written, file.GetLength());
         PrintHex(file.raw.data(), file.raw.size());
         std::printf("\n");
@@ -647,6 +648,26 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
             text = "".join(chr(int(payload[i:i + 4], 16)) for i in range(0, len(payload), 4))
             actual.append((length, position, text))
         self.assertEqual(actual, [(5, 7, "alpha"), (0, 9, ""), (4, 13, "beta"), (0, 13, "")])
+
+
+    def test_narrow_line_and_character_wrappers_delegate_to_narrow_readers(self):
+        rows = self.run_stream("lines-narrow", b"first\nsecond", 2)
+        self.assertEqual([bytes.fromhex(row.split("\t")[1]) for row in rows], [b"first", b"second"])
+        self.assertEqual(self.run_stream("chars-narrow", b"XY", 3), ["1 58", "1 59", "0 00"])
+
+    def test_wide_line_and_character_narrowing_wrappers(self):
+        row = self.run_stream("wide-narrow", b"")[0]
+        header, payload = row.split("\t")
+        length, position = (int(value) for value in header.split())
+        self.assertEqual((length, position, bytes.fromhex(payload)), (5, 7, b"alpha"))
+        self.assertEqual(self.run_stream("wide-char-narrow", b"")[0], "1 41 1")
+
+    def test_write_narrow_line_directly_matches_write_line_wrapper(self):
+        raw = "Текст".encode("utf-8")
+        count, length, payload = self.run_stream("write-narrow-line", raw)[0].split("\t")
+        self.assertEqual((int(count), int(length), bytes.fromhex(payload)),
+                         (len(raw), len(raw) + 2, raw + b"\r\n"))
+
 
     def test_readwidechar_current_bound_uses_narrow_buffer_length(self):
         self.assertEqual(self.run_stream("wide-char-empty", b"")[0], "0 0000 0")
