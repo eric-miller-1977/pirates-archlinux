@@ -518,7 +518,7 @@ bool StringTable::ReadEntry(unsigned int index, String* out) {
         // Entry offsets are derived from file-controlled header fields. Bound the calculation before multiplying.
         if (dataOffset <= fileLength) {
             const unsigned long long remainingData = fileLength - dataOffset;
-            if ((unsigned long long)index <= remainingData / entryStride) {
+            if ((unsigned long long)index < remainingData / entryStride) {
                 const unsigned long long entryOffset = dataOffset + (unsigned long long)index * entryStride;
                 if (entryOffset <= fileLength && entryOffset <= (unsigned long long)INT_MAX) {
                     const DWORD position = file->Seek((LONG)entryOffset, FILE_BEGIN);
