@@ -21,7 +21,7 @@ public:
 
     explicit Utf8NamesStore(LegacyEncoding encoding = LegacyEncoding::Windows1251) noexcept;
 
-    // Converts legacy byte strings as Windows-1251. The encoding is never guessed.
+    // Converts legacy byte strings with the explicitly selected Windows code page.
     // A failed reset clears the prior session's names rather than leaking them into a new save.
     [[nodiscard]] bool ResetFromLegacy(
         std::string_view playerName,

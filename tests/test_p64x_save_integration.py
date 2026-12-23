@@ -174,7 +174,7 @@ void TestOptionalNamesDoNotSuppressLegacyChunks() {
         "omitting tag 4 must preserve population, Ironman and fight chunks");
 
     Utf8NamesCodec::Names invalid = MakeNames();
-    invalid.playerName.assign("\\xFF", 1);
+    invalid.playerName.assign("\xFF", 1);
     MemoryStream invalidStream;
     Require(P64XSaveExtension::Write(
         invalidStream, population.data(), population.size(), false,
@@ -480,14 +480,14 @@ void TestReconcilePreservesUtf8AndTracksLegacyChanges() {
     Utf8NamesStore::CitySnapshots citySnapshots = cityBytes;
     Utf8NamesStore::ShipSnapshots shipSnapshots = shipBytes;
 
-    cityBytes[4] = "\\xCA\\xE8\\xE5\\xE2";
+    cityBytes[4] = "\xCA\xE8\xE5\xE2";
     shipBytes[0] = "Ship-1";
     shipBytes[1] = "Ship-0";
-    shipBytes[2] = "\\xD0\\xE0\\xE7\\xE2\\xE5\\xE4\\xEA\\xE0";
+    shipBytes[2] = "\xD0\xE0\xE7\xE2\xE5\xE4\xEA\xE0";
     for (std::size_t i = 0; i < cities.size(); ++i) cities[i] = cityBytes[i];
     for (std::size_t i = 0; i < ships.size(); ++i) ships[i] = shipBytes[i];
 
-    Require(store.ReconcileFromLegacy("\\xC0\\xEB\\xE5\\xEA\\xF1\\xE5\\xE9",
+    Require(store.ReconcileFromLegacy("\xC0\xEB\xE5\xEA\xF1\xE5\xE9",
         cities, ships, playerSnapshot, citySnapshots, shipSnapshots),
         "legacy reconciliation failed");
     Require(store.Get().playerName == "Алексей", "changed player name was not decoded");
@@ -497,7 +497,7 @@ void TestReconcilePreservesUtf8AndTracksLegacyChanges() {
     Require(store.Get().playerShipNames[1] == "Flagship 🚢", "second moved ship lost its UTF-8 name");
     Require(store.Get().playerShipNames[2] == "Разведка",
         "changed fleet slot should be decoded from CP1251");
-    Require(playerSnapshot == "\\xC0\\xEB\\xE5\\xEA\\xF1\\xE5\\xE9",
+    Require(playerSnapshot == "\xC0\xEB\xE5\xEA\xF1\xE5\xE9",
         "player snapshot was not advanced");
     Require(citySnapshots[4] == cityBytes[4] && shipSnapshots[0] == shipBytes[0],
         "legacy snapshots were not advanced");
@@ -517,7 +517,7 @@ void TestReconcileFailureIsAtomic() {
     for (auto& name : shipSnapshots) name = "Ship";
     const auto before = store.Get();
 
-    cities[0] = std::string_view("\\x81", 1);
+    cities[0] = std::string_view("\x81", 1);
     Require(!store.ReconcileFromLegacy("Player", cities, ships,
         playerSnapshot, citySnapshots, shipSnapshots),
         "undefined CP1252 byte should reject reconciliation");
@@ -580,7 +580,7 @@ void TestCp1252LegacyNames() {
     Utf8NamesStore::ShipLegacyNames ships{};
     for (auto& name : cities) name = "City";
     for (auto& name : ships) name = "Ship";
-    Require(store.ResetFromLegacy("caf\\xE9", cities, ships), "CP1252 reset failed");
+    Require(store.ResetFromLegacy("caf\xE9", cities, ships), "CP1252 reset failed");
     Require(store.Get().playerName == "café", "CP1252 é was decoded as another code page");
 }
 
