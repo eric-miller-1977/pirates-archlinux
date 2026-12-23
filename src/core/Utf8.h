@@ -6,6 +6,11 @@
 
 namespace Utf8 {
 
+// C0 and C1 control code points are not accepted as visible user text.
+constexpr bool IsTextControl(char32_t codePoint) noexcept {
+    return codePoint < 0x20 || (codePoint >= 0x7F && codePoint <= 0x9F);
+}
+
 // DecodeNext reports whether one Unicode scalar value was decoded, the input
 // ended exactly at byte_offset, or the bytes at byte_offset are malformed.
 enum class DecodeStatus {

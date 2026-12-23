@@ -4,6 +4,8 @@
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
 
 #include <windows.h>
+#include <string>
+#include <string_view>
 
 // The Linux build's window, events, keys, mouse cursor and monitors, on SDL3: what the Windows build asks user32
 // for. The game keeps its own vocabulary for input, which is Windows': an event is a message number with two
@@ -75,6 +77,9 @@ void SdlPostQuit(int exitCode);
 LONG SdlMessageTime();
 
 // ---- Typed text
+// Committed SDL Unicode scalars arrive as WM_CHAR (scalar in wParam) with this lParam marker.
+// Input.cpp queues them individually so a multi-scalar IME commit is not truncated.
+constexpr LPARAM SDL_TEXT_INPUT_LPARAM = static_cast<LPARAM>(0x55544638);
 // Printable characters come as WM_CHAR two ways. Outside a text entry, the original NumPad map uses the active
 // keyboard layout; custom WASD / Vim maps use the physical US key position (with Shift and Caps Lock), so the controls
 // are stable when the desktop layout changes. The game's maps bind characters ('a', not VK_A), and SDL text input
@@ -86,6 +91,10 @@ LONG SdlMessageTime();
 // area: the field typed into, in client pixels (NULL: unknown), so an on-screen keyboard can keep clear of it.
 void SdlBeginTextEntry(const RECT* area);
 void SdlEndTextEntry();
+// SDL clipboard text is UTF-8. Invalid clipboard data is rejected without changing output.
+bool SdlGetTextComposition(std::string& text);
+bool SdlGetClipboardText(std::string& text);
+bool SdlSetClipboardText(std::string_view text);
 // SDL's text input is on (SDL_TextInputActive).
 bool SdlTextEntryActive();
 // Config.ini's [Modern] SteamKeyboard: false keeps SDL from asking for an on-screen keyboard at a text entry

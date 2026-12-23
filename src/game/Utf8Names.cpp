@@ -92,6 +92,16 @@ bool SetUtf8Names(const Utf8NamesCodec::Names& names) {
     return true;
 }
 
+bool SetUtf8PlayerName(const std::string& name, const std::string& legacyName) {
+    if (!EnsureUtf8NamesInitialized()) return false;
+    Utf8NamesCodec::Names updated = s_utf8Names.Get();
+    updated.playerName = name;
+    if (!s_utf8Names.Replace(updated)) return false;
+    g_playerName.text = legacyName.c_str();
+    s_playerLegacySnapshot = LegacyBytes(g_playerName.text);
+    return true;
+}
+
 bool SyncUtf8PlayerNameFromLegacy() {
     if (!EnsureUtf8NamesInitialized() ||
         !s_utf8Names.SyncPlayerName(LegacyBytes(g_playerName.text))) {
@@ -123,6 +133,19 @@ bool SetUtf8PlayerShipName(int index, const std::string& name) {
     Utf8NamesCodec::Names updated = s_utf8Names.Get();
     updated.playerShipNames[static_cast<std::size_t>(index)] = name;
     if (!s_utf8Names.Replace(updated)) return false;
+    s_shipLegacySnapshots[static_cast<std::size_t>(index)] =
+        LegacyBytes(g_playerShipNames[index].text);
+    return true;
+}
+
+bool SetUtf8PlayerShipName(int index, const std::string& name, const std::string& legacyName) {
+    if (index < 0 || index >= FLEET_SIZE || !EnsureUtf8NamesInitialized()) return false;
+    Utf8NamesCodec::Names updated = s_utf8Names.Get();
+    updated.playerShipNames[static_cast<std::size_t>(index)] = name;
+    if (!s_utf8Names.Replace(updated)) return false;
+    g_playerShipNames[index].text = legacyName.c_str();
+    g_playerShipNames[index].gender = 0;
+    g_playerShipNames[index].plural = 0;
     s_shipLegacySnapshots[static_cast<std::size_t>(index)] =
         LegacyBytes(g_playerShipNames[index].text);
     return true;

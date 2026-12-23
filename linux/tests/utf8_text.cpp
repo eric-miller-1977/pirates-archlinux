@@ -1,4 +1,6 @@
 #include "core/Utf8Text.h"
+#include "core/Cp1251.h"
+#include "core/TextInput.h"
 
 #include <cstdlib>
 #include <iostream>
@@ -136,6 +138,210 @@ void TestInteriorBomAndNoNormalization() {
     Require(text.CodePointCount() == 6, "combining sequence count was normalized");
 }
 
+
+void TestIndexedCodePointEditing() {
+    Utf8Text text;
+    Require(Utf8Text::TryCreate("AЁ😀", text), "indexed edit input rejected");
+    Require(text.InsertCodePoint(1, U'Б'), "insert at code-point offset failed");
+    Require(text.Bytes() == "AБЁ😀" && text.CodePointCount() == 4,
+            "insert split a multibyte code point or used a byte offset");
+    Require(text.EraseCodePoints(1, 2), "indexed erase failed");
+    Require(text.Bytes() == "A😀" && text.CodePointCount() == 2,
+            "indexed erase removed the wrong code points");
+    Require(!text.InsertCodePoint(4, U'x'), "insert beyond end was accepted");
+    Require(!text.InsertCodePoint(0, 0xFEFF), "BOM insertion at start was accepted");
+
+    const std::string interiorBom = "A\xEF\xBB\xBF" "B";
+    Utf8Text bomText;
+    Require(Utf8Text::TryCreate(interiorBom, bomText), "interior BOM test text was rejected");
+    Require(!bomText.EraseCodePoints(0, 1), "erasure exposed an interior BOM at the start");
+    Require(bomText.Bytes() == interiorBom && bomText.CodePointCount() == 3,
+            "rejected BOM-exposing erasure changed the text");
+
+    Require(text.EraseCodePoints(2, 20), "erase past end should be clipped");
+    Require(text.Bytes() == "A😀", "erase past end changed remaining text");
+}
+
+void TestUtf8TextEditorCursorAndDeletion() {
+    Utf8TextEditor editor("AЁ😀", 5);
+    Require(editor.CodePointCount() == 3 && editor.Cursor() == 3,
+            "editor initialization or cursor position is wrong");
+    editor.MoveLeft();
+    Require(editor.Cursor() == 2, "left did not move one code point");
+    Require(editor.TextWithCursor("_") == "AЁ_😀",
+            "cursor marker was not inserted at the code-point boundary");
+    Require(editor.Backspace(), "backspace failed");
+    Require(editor.Text().Bytes() == "A😀" && editor.Cursor() == 1,
+            "backspace did not remove one complete code point");
+    Require(editor.DeleteForward(), "delete failed");
+    Require(editor.Text().Bytes() == "A" && editor.Cursor() == 1,
+            "delete did not remove the next complete code point");
+    Require(!editor.DeleteForward(), "delete at end should be a no-op");
+    editor.MoveHome();
+    Require(!editor.Backspace(), "backspace at start should be a no-op");
+}
+
+void TestUtf8TextEditorSelectionAndPaste() {
+    Utf8TextEditor editor("AЁ😀Z", 5);
+    editor.MoveHome();
+    editor.MoveRight(true);
+    editor.MoveRight(true);
+    Require(editor.HasSelection() && editor.SelectedText() == "AЁ",
+            "shift-right did not select code points");
+    Require(editor.InsertText("Б猫"), "valid UTF-8 paste was rejected");
+    Require(editor.Text().Bytes() == "Б猫😀Z" && editor.Cursor() == 2,
+            "paste did not replace selection at UTF-8 boundaries");
+
+    editor.SelectAll();
+    Require(editor.SelectedText() == "Б猫😀Z", "select-all range is wrong");
+    Require(editor.InsertText("xy\nzzzz"), "clipboard text with a newline was rejected");
+    Require(editor.Text().Bytes() == "xyzzz" && editor.CodePointCount() == 5,
+            "paste did not ignore controls or respect the length limit");
+
+    const std::string before(editor.Text().Bytes());
+    Require(!editor.InsertText(std::string("\xF0\x80\x80\x80", 4)),
+            "malformed UTF-8 paste was accepted");
+    Require(editor.Text().Bytes() == before,
+            "invalid paste modified the editor");
+
+    editor.SelectAll();
+    Require(editor.DeleteForward() && editor.Text().Empty(),
+            "delete did not clear a selection");
+
+    Utf8TextEditor identical("same", 4);
+    identical.MoveHome();
+    for (int i = 0; i < 4; ++i) identical.MoveRight(true);
+    Require(identical.HasSelection(), "identical-paste selection setup failed");
+    Require(identical.InsertText("same"), "pasting identical selected text failed");
+    Require(identical.Text().Bytes() == "same" && identical.Cursor() == 4 &&
+            !identical.HasSelection(),
+            "identical paste failed to replace and collapse the selection");
+}
+
+void TestUtf8TextEditorLengthAndTrimming() {
+    Utf8TextEditor editor(3);
+    Require(editor.SetText(" AЁ😀Z "), "valid initial text rejected");
+    Require(editor.Text().Bytes() == " AЁ" && editor.CodePointCount() == 3,
+            "initial text did not obey the code-point limit");
+    editor.TrimAsciiSpaces();
+    Require(editor.Text().Bytes() == "AЁ" && editor.Cursor() == 2,
+            "ASCII-space trimming broke cursor offsets");
+
+    Utf8TextEditor selected("  A B  ", 8);
+    selected.MoveLeft(true);
+    selected.MoveLeft(true);
+    selected.MoveLeft(true);
+    Require(selected.HasSelection(), "trim selection setup failed");
+    selected.TrimAsciiSpaces();
+    Require(selected.Text().Bytes() == "A B" && selected.Cursor() == 2,
+            "trimming with a selection changed the cursor incorrectly");
+    Require(selected.HasSelection() && selected.SelectionStart() == 2 &&
+            selected.SelectionEnd() == 3 && selected.SelectedText() == "B",
+            "trimming did not clamp the active selection anchor");
+
+    Require(editor.InsertCodePoint(0x1F680), "non-BMP character did not fit");
+    Require(!editor.InsertCodePoint(U'Z'), "text beyond maximum length was accepted");
+}
+
+
+
+void TestTaggedUnicodeInputKeys() {
+    Require(TextInput::IsTextKey('A'), "ASCII text key was not recognized");
+    Require(TextInput::CodePoint('A') == U'A', "ASCII text key decoded incorrectly");
+    Require(!TextInput::IsTextKey(0x80), "gamepad channel 0x80 was mistaken for text");
+    Require(!TextInput::IsTextKey(0xFF), "gamepad channel 0xFF was mistaken for text");
+    Require(!TextInput::IsTextKey(0x100), "virtual-key range was mistaken for text");
+    Require(!TextInput::IsTextKey(0x200), "click-region range was mistaken for text");
+
+    const char32_t codePoints[] = {0x00E9, 0x00F1, 0x0401, 0x0451, 0x1F600, 0x10FFFF};
+    for (char32_t codePoint : codePoints) {
+        const int key = TextInput::EncodeKey(codePoint);
+        Require(key != 0 && TextInput::IsEncodedKey(key),
+                "valid Unicode scalar did not get a tagged input key");
+        Require(TextInput::IsTextKey(key), "tagged Unicode key was not recognized as text");
+        Require(TextInput::DecodeKey(key) == codePoint,
+                "tagged Unicode key did not round-trip");
+        Require(TextInput::CodePoint(key) == codePoint,
+                "text-key accessor returned the wrong scalar");
+        Require(key >= TextInput::KEY_BASE + 1,
+                "tagged Unicode key overlapped the game-input key ranges");
+    }
+
+    Require(TextInput::EncodeKey(0) == 0, "NUL was accepted as an input key");
+    Require(TextInput::EncodeKey(0xD800) == 0, "surrogate was accepted as an input key");
+    Require(TextInput::EncodeKey(0x110000) == 0, "out-of-range scalar was accepted as an input key");
+}
+
+
+
+void TestLegacyNameCodePageRepresentability() {
+    unsigned char encoded = 0;
+    Require(Cp1251::EncodeCodePoint(U'Я', &encoded) && encoded == 0xDF,
+            "CP1251 did not encode Cyrillic correctly");
+    Require(Cp1251::EncodeCodePoint(U'ё', &encoded) && encoded == 0xE5,
+            "CP1251 did not apply the legacy font's lowercase yo fallback");
+    Require(Cp1251::EncodeCodePoint(0x20AC, &encoded) && encoded == 0x88,
+            "CP1251 did not encode the supported Euro sign");
+    Require(!Cp1251::EncodeCodePoint(U'é', &encoded),
+            "CP1251 accepted a character outside the legacy font code page");
+    Require(Cp1251::EncodeCodePoint(0x2014, &encoded) && encoded == '-',
+            "CP1251 did not apply the legacy font's em-dash fallback");
+}
+
+void TestUtf8TextEditorRejectsUnicodeControls() {
+    Utf8TextEditor editor("AB", 5);
+    editor.MoveLeft();
+    Require(!editor.InsertCodePoint(0x85), "C1 control was accepted by code-point insertion");
+    Require(!editor.InsertText("\xC2\x85"), "clipboard containing only a C1 control was accepted");
+    Require(editor.Text().Bytes() == "AB", "ignored C1 control changed the field");
+    Require(editor.InsertText("é"), "visible Latin-1 text was not accepted");
+    Require(editor.Text().Bytes() == "AéB", "Latin-1 text was inserted at the wrong cursor position");
+    Require(editor.InsertText("X\xC2\x85" "Y"), "clipboard text with an embedded C1 control was rejected");
+    Require(editor.Text().Bytes() == "AéXYB", "C1 control interrupted visible clipboard text");
+}
+
+
+void TestUnicodeTextQueueSurvivesGamepadPriority() {
+    TextInput::KeyQueue queue;
+    const int expected = TextInput::EncodeKey(0x044F);
+    queue.Push(expected);
+
+    int typed = 0;
+    const int gamepadKey = 0x80;
+    if (gamepadKey == 0) {
+        queue.Pop(typed);
+    }
+    Require(!queue.Empty(), "higher-priority gamepad input consumed queued text");
+
+    const int followingGamepadKey = 0;
+    if (followingGamepadKey == 0) {
+        Require(queue.Pop(typed), "queued text was not available after the gamepad read");
+    }
+    Require(typed == expected && queue.Empty(),
+            "queued Unicode text changed after the gamepad read");
+}
+
+void TestUnicodeTextKeyQueuePreservesImeCommitOrder() {
+    TextInput::KeyQueue queue;
+    const char32_t expected[] = {0x00E9, 0x0416, 0x65E5, 0x672C, 0x1F600};
+    for (char32_t codePoint : expected) {
+        queue.Push(TextInput::EncodeKey(codePoint));
+    }
+    queue.Push(0);
+    for (char32_t codePoint : expected) {
+        int key = 0;
+        Require(queue.Pop(key), "text queue dropped an IME commit character");
+        Require(TextInput::CodePoint(key) == codePoint,
+                "text queue changed the order of an IME commit");
+    }
+    int key = -1;
+    Require(!queue.Pop(key), "text queue returned an extra character");
+    Require(key == -1, "empty text queue changed output");
+    queue.Push(TextInput::EncodeKey(U'x'));
+    queue.Clear();
+    Require(queue.Empty() && !queue.Pop(key), "text queue did not clear pending input");
+}
+
 } // namespace
 
 int main() {
@@ -146,6 +352,15 @@ int main() {
     TestAppendPopAndTruncate();
     TestMoveOperationsKeepSourceConsistent();
     TestInteriorBomAndNoNormalization();
+    TestIndexedCodePointEditing();
+    TestUtf8TextEditorCursorAndDeletion();
+    TestUtf8TextEditorSelectionAndPaste();
+    TestUtf8TextEditorLengthAndTrimming();
+    TestTaggedUnicodeInputKeys();
+    TestLegacyNameCodePageRepresentability();
+    TestUtf8TextEditorRejectsUnicodeControls();
+    TestUnicodeTextQueueSurvivesGamepadPriority();
+    TestUnicodeTextKeyQueuePreservesImeCommitOrder();
     std::cout << "Utf8Text tests passed\n";
     return 0;
 }

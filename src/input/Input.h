@@ -5,6 +5,7 @@
 #include <NiPoint3.h>
 #include <NiTStringMap.h>
 
+#include "core/TextInput.h"
 #include "game/GameGlobals.h"
 #include "game/GameTypes.h"
 #include "render/Widescreen.h"
@@ -23,6 +24,12 @@ class NiStream;
 const int INPUT_KEY_GAMEPAD = 0x80;
 const int INPUT_KEY_VIRTUAL = 0x100;
 const int INPUT_KEY_REGION = 0x200;
+inline bool IsTextInputKey(int key) {
+    return TextInput::IsTextKey(key);
+}
+inline char32_t TextInputCodePoint(int key) {
+    return TextInput::CodePoint(key);
+}
 // GetInputAxis also reads two axes: the left stick's, or the arrow keys, or the on-screen keypad.
 const int INPUT_AXIS_X = INPUT_KEY_VIRTUAL + 0x86;  // right is 1
 const int INPUT_AXIS_Y = INPUT_KEY_VIRTUAL + 0x87;  // up is 1

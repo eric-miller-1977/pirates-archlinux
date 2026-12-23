@@ -87,6 +87,12 @@ static int s_mouseCtrl;
 // Never set: when it is, every input message reads as Esc.
 static bool s_bForceEscape;
 
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+// SDL text events can contain several Unicode scalars (IME commits and on-screen keyboards).
+// Preserve every WM_CHAR in queue order instead of letting the last message overwrite the others.
+static TextInput::KeyQueue s_typedInputQueue;
+#endif
+
 // Per gamepad, the input log timer tick of its last read.
 static int s_gamepadReadTick[GAMEPAD_LAST_PORT + 1];
 
@@ -258,7 +264,15 @@ bool FilterInputMessage(UINT msg, WPARAM wParam, LPARAM lParam) {
         }
         break;
     case WM_CHAR:
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+        g_lastCharTyped = lParam == SDL_TEXT_INPUT_LPARAM
+            ? TextInput::EncodeKey(static_cast<char32_t>(wParam)) : (int)wParam;
+        if (g_lastCharTyped != 0) {
+            s_typedInputQueue.Push(g_lastCharTyped);
+        }
+#else
         g_lastCharTyped = wParam;
+#endif
         break;
     case WM_SYSKEYDOWN:
         if (wParam != VK_F10) {
@@ -1869,6 +1883,9 @@ int GetRawInput(const char* inputType) {
         if (RunConsoleIfRequested(inputType)) {
             s_mouseClick = 0;
             g_lastCharTyped = 0;
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+            s_typedInputQueue.Clear();
+#endif
             g_lastVKeyPressed = 0;
             return 0;
         }
@@ -1886,7 +1903,16 @@ int GetRawInput(const char* inputType) {
         // The scene read last is the one the options' Controller Layout page opens on (ui/ControlsPage.h).
         NoteControlsScene(inputType);
 #endif
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+        int typed = gamepadKey == 0 ? g_lastCharTyped : 0;
+        // Gamepad input has priority for this read. Leave queued committed text
+        // intact so the next GetRawInput call can deliver it.
+        if (gamepadKey == 0) {
+            s_typedInputQueue.Pop(typed);
+        }
+#else
         int typed = g_lastCharTyped;
+#endif
         int pressed = g_lastVKeyPressed;
         g_lastCharTyped = 0;
         g_lastVKeyPressed = 0;

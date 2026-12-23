@@ -3,6 +3,8 @@
 
 #include "platform/SdlHost.h"
 #include "platform/SdlKeys.h"
+#include "core/Utf8.h"
+#include "core/Utf8Text.h"
 
 #include <SDL3/SDL.h>
 #if defined(PIRATES_LINUX)
@@ -11,6 +13,9 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <string>
+#include <string_view>
+#include <utility>
 
 #if defined(PIRATES_MACOS)
 extern "C" void PiratesMacFreeCmdW(void);
@@ -45,6 +50,7 @@ float g_renderScale = 1.0f;
 #endif
 // SdlBeginTextEntry calls not yet ended.
 static int s_textEntryDepth;
+static std::string s_textComposition;
 
 static void Post(UINT message, WPARAM wParam, LPARAM lParam) {
     MSG msg = {};
@@ -322,6 +328,8 @@ static void Translate(const SDL_Event* event) {
         Post(WM_ACTIVATE, WA_ACTIVE, 0);
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+        // An IME composition cannot outlive the focused text field/window.
+        s_textComposition.clear();
         Post(WM_ACTIVATE, WA_INACTIVE, 0);
         Post(WM_ACTIVATEAPP, FALSE, 0);
         break;
@@ -390,23 +398,34 @@ static void Translate(const SDL_Event* event) {
         }
         break;
     }
-    case SDL_EVENT_TEXT_INPUT:
-        // UTF-8 -> the game's 8-bit characters (Windows-1252: Latin-1 is the part that matters).
-        for (const unsigned char* c = (const unsigned char*)event->text.text; *c != 0;) {
-            unsigned code = *c++;
-            if (code >= 0xc0 && code < 0xe0 && (*c & 0xc0) == 0x80) {
-                code = ((code & 0x1f) << 6) | (*c++ & 0x3f);
-            } else if (code >= 0xe0) {
-                while ((*c & 0xc0) == 0x80) {
-                    ++c;
-                }
-                code = '?';
+    case SDL_EVENT_TEXT_INPUT: {
+        // SDL delivers committed text as UTF-8 (including the result of an IME composition).
+        // Keep the Unicode scalar in WM_CHAR's value; Input.cpp tags values above 0xFF.
+        s_textComposition.clear();
+        const std::string_view text = event->text.text != NULL ? event->text.text : "";
+        std::size_t offset = 0;
+        while (offset < text.size()) {
+            char32_t codePoint = 0;
+            std::size_t nextOffset = offset;
+            if (Utf8::DecodeNext(text, offset, codePoint, nextOffset) != Utf8::DecodeStatus::Success) {
+                break;
             }
-            if (code >= 32 && code < 256) {
-                Post(WM_CHAR, code, 1);
+            if (!Utf8::IsTextControl(codePoint)) {
+                Post(WM_CHAR, static_cast<WPARAM>(codePoint), SDL_TEXT_INPUT_LPARAM);
             }
+            offset = nextOffset;
         }
         break;
+    }
+    case SDL_EVENT_TEXT_EDITING: {
+        // IME pre-edit text is kept separate until SDL emits SDL_EVENT_TEXT_INPUT.
+        const char* text = event->edit.text;
+        std::string replacement = text != NULL ? text : "";
+        Utf8Text validated;
+        s_textComposition = Utf8Text::TryCreate(replacement, validated)
+            ? std::move(replacement) : std::string();
+        break;
+    }
     case SDL_EVENT_MOUSE_MOTION:
         Post(WM_MOUSEMOVE, MouseKeyFlags(), MousePoint(event->motion.x, event->motion.y));
         break;
@@ -753,6 +772,7 @@ void SdlBeginTextEntry(const RECT* area) {
     if (s_textEntryDepth++ != 0) {
         return;
     }
+    s_textComposition.clear();
     // Read by SDL at each SDL_StartTextInput (and SDL_StopTextInput), ahead of Steam's own hint.
     if (g_bSteamKeyboard) {
         SDL_ResetHint(SDL_HINT_ENABLE_SCREEN_KEYBOARD);
@@ -771,6 +791,7 @@ void SdlEndTextEntry() {
         return;
     }
     SDL_StopTextInput(s_window);
+    s_textComposition.clear();
     char text[128];
     snprintf(text, sizeof(text), "text entry: off (text input %d)\n", SDL_TextInputActive(s_window));
     OutputDebugStringA(text);
@@ -778,6 +799,35 @@ void SdlEndTextEntry() {
 
 bool SdlTextEntryActive() {
     return s_window != NULL && SDL_TextInputActive(s_window);
+}
+
+bool SdlGetTextComposition(std::string& text) {
+    text = s_textComposition;
+    return !text.empty();
+}
+
+bool SdlGetClipboardText(std::string& text) {
+    char* clipboard = SDL_GetClipboardText();
+    if (clipboard == NULL) {
+        return false;
+    }
+    std::string replacement(clipboard);
+    SDL_free(clipboard);
+    Utf8Text validated;
+    if (!Utf8Text::TryCreate(replacement, validated)) {
+        return false;
+    }
+    text = std::move(replacement);
+    return true;
+}
+
+bool SdlSetClipboardText(std::string_view text) {
+    Utf8Text validated;
+    if (!Utf8Text::TryCreate(text, validated)) {
+        return false;
+    }
+    const std::string value(text);
+    return SDL_SetClipboardText(value.c_str());
 }
 
 void SdlDestroyWindow() {
@@ -788,6 +838,7 @@ void SdlDestroyWindow() {
         s_textEntryDepth = 0;
         SDL_StopTextInput(s_window);
     }
+    s_textComposition.clear();
     // The game gives up its window before it releases Direct3D, whose swap chain still needs the window's
     // connection to the display then.
     SDL_HideWindow(s_window);
