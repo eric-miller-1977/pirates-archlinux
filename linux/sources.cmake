@@ -578,6 +578,9 @@ set(GAME_SOURCES
   src/audio/GameAudio.cpp
   src/core/Utf8.cpp
   src/core/Utf8NamesCodec.cpp
+  src/game/Utf8NamesStore.cpp
+  src/game/Utf8Names.cpp
+  src/game/P64XSaveExtension.cpp
   src/core/TextWrap.cpp
   src/render/HudPanel.cpp
   src/platform/MovieAndGamepad.cpp

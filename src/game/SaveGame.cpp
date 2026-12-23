@@ -11,6 +11,8 @@
 #include "game/CityQueries.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
+#include "game/P64XSaveExtension.h"
+#include "game/Utf8Names.h"
 #include "game/ShipSpawn.h"
 #include "platform/MovieAndGamepad.h"
 #include "quest/Missions.h"
@@ -100,102 +102,112 @@ static bool LoadOrSaveCityStats() {
     return ok;
 }
 
-// The extension: SAVE_EXTENSION_MAGIC, then chunks of (tag, byte count, bytes) up to SAVE_CHUNK_END. A load skips
-// the chunks it does not know, so a later build's saves load in this one.
-enum {
-    SAVE_EXTENSION_MAGIC = 0x58343650,  // "P64X"
-    SAVE_CHUNK_END = 0,
-    SAVE_CHUNK_CITY_POPULATION = 1,     // unsigned short per city: the population level past the byte
-    // An Iron-man career's (game/Challenge.h): its save's name, IRON_MAN_SAVE_NAME_SIZE characters with the zero. A
-    // save without it is not Iron-man.
-    SAVE_CHUNK_IRON_MAN = 2,
-    // IronManFight: the fight in progress (kind IMF_None: none). In every Iron-man save, as the last chunk before the
-    // end, where PatchIronManFightInSave finds it.
-    SAVE_CHUNK_IRON_MAN_FIGHT = 3,
+// P64X uses the original legacy chunks plus an optional, bounded tag-4 UTF-8 name payload.
+// FileStream remains the owner of the file cursor; this adapter exposes only the operations the parser needs.
+class SaveGameP64XStream final : public P64XSaveExtension::Stream {
+public:
+    std::size_t Read(void* destination, std::size_t size) override {
+        if (size > 0xFFFFFFFFu) return 0;
+        return g_stream.Read(destination, static_cast<DWORD>(size));
+    }
+    std::size_t Write(const void* source, std::size_t size) override {
+        if (size > 0xFFFFFFFFu) return 0;
+        return g_stream.Write(source, static_cast<DWORD>(size));
+    }
+    std::uint64_t Position() override {
+        return g_stream.Seek(0, FILE_CURRENT);
+    }
+    std::uint64_t Length() override {
+        return g_stream.GetLength();
+    }
 };
 
-static bool WriteSaveChunk(unsigned int tag, const void* data, unsigned int size) {
-    bool ok = g_stream.Write(&tag, 4) == 4;
-    ok &= g_stream.Write(&size, 4) == 4;
-    if (size != 0) {
-        ok &= g_stream.Write(data, size) == size;
+static void LoadLegacySaveChunk(
+    std::uint32_t tag,
+    P64XSaveExtension::ChunkInput& chunk,
+    void*) {
+    if (tag == P64XSaveExtension::TAG_CITY_POPULATION &&
+        chunk.Size() == sizeof(unsigned short) * CITY_COUNT) {
+        unsigned short population[CITY_COUNT];
+        if (!chunk.Read(population, sizeof(population))) return;
+
+        // A level is taken only where the byte agrees with it, in case something edited the byte since.
+        for (int i = 0; i < CITY_COUNT; ++i) {
+            int byte = population[i] > CITY_BYTE_POPULATION_MAX ? CITY_BYTE_POPULATION_MAX : population[i];
+            if (g_cityStats[i].populationLevel == byte) {
+                g_cityStats[i].populationLevel = population[i];
+            }
+        }
+        return;
     }
-    return ok;
+
+    if (tag == P64XSaveExtension::TAG_IRON_MAN &&
+        chunk.Size() == sizeof(g_ironManSaveName)) {
+        char saveName[sizeof(g_ironManSaveName)] = {};
+        if (!chunk.Read(saveName, sizeof(saveName))) return;
+        memcpy(g_ironManSaveName, saveName, sizeof(saveName));
+        g_ironManSaveName[sizeof(g_ironManSaveName) - 1] = '\0';
+        g_bIronManCareer = g_ironManSaveName[0] != '\0';
+        return;
+    }
+
+    if (tag == P64XSaveExtension::TAG_IRON_MAN_FIGHT &&
+        chunk.Size() == sizeof(g_ironManFight)) {
+        IronManFight fight;
+        if (!chunk.Read(&fight, sizeof(fight))) return;
+        if (fight.kind > IMF_None && fight.kind <= IMF_Prison && fight.scenes >= 0
+            && fight.scenes <= IRON_MAN_MAX_SCENES) {
+            g_ironManFight = fight;
+        }
+    }
 }
 
 static bool LoadOrSaveExtension() {
-    unsigned short population[CITY_COUNT];
     if (!g_bLoadingSave) {
-        unsigned int magic = SAVE_EXTENSION_MAGIC;
-        bool ok = g_stream.Write(&magic, 4) == 4;
+        if (!EnsureUtf8NamesInitialized()) return false;
+
+        unsigned short population[CITY_COUNT];
         for (int i = 0; i < CITY_COUNT; ++i) {
             population[i] = g_cityStats[i].populationLevel;
         }
-        ok &= WriteSaveChunk(SAVE_CHUNK_CITY_POPULATION, population, sizeof(population));
-        if (g_bIronManCareer) {
-            ok &= WriteSaveChunk(SAVE_CHUNK_IRON_MAN, g_ironManSaveName, sizeof(g_ironManSaveName));
-            ok &= WriteSaveChunk(SAVE_CHUNK_IRON_MAN_FIGHT, &g_ironManFight, sizeof(g_ironManFight));
-        }
-        ok &= WriteSaveChunk(SAVE_CHUNK_END, NULL, 0);
-        return ok;
+
+        SaveGameP64XStream stream;
+        return P64XSaveExtension::Write(
+            stream,
+            population,
+            sizeof(population),
+            g_bIronManCareer,
+            g_ironManSaveName,
+            sizeof(g_ironManSaveName),
+            &g_ironManFight,
+            sizeof(g_ironManFight),
+            GetUtf8Names());
     }
-    // No extension (the original's save, or one it saved again): its fields stand. A damaged one is ignored from
-    // the damage on; the chunks before it stay. The loaded career is Iron-man only if its save says so.
+
+    // The core and player-name description have now been restored. Start with an explicit CP1251
+    // interpretation of their legacy bytes; a valid tag 4 replaces the complete set at END.
+    ResetUtf8NamesFromLegacy();
+
     g_bIronManCareer = false;
     g_ironManSaveName[0] = '\0';
     memset(&g_ironManFight, 0, sizeof(g_ironManFight));
     g_bIronManResolving = false;
-    unsigned int magic = 0;
-    if (g_stream.Read(&magic, 4) != 4 || magic != SAVE_EXTENSION_MAGIC) {
-        return true;
+
+    SaveGameP64XStream stream;
+    Utf8NamesCodec::Names names;
+    bool hasUtf8Names = false;
+    P64XSaveExtension::Read(
+        stream,
+        LoadLegacySaveChunk,
+        NULL,
+        names,
+        hasUtf8Names);
+    if (hasUtf8Names) {
+        SetUtf8Names(names);
     }
-    for (;;) {
-        unsigned int tag;
-        unsigned int size;
-        if (g_stream.Read(&tag, 4) != 4 || g_stream.Read(&size, 4) != 4 || tag == SAVE_CHUNK_END) {
-            return true;
-        }
-        if (tag == SAVE_CHUNK_CITY_POPULATION && size == sizeof(population)) {
-            if (g_stream.Read(population, size) != size) {
-                return true;
-            }
-            // A level is taken only where the byte agrees with it, in case something edited the byte since.
-            for (int i = 0; i < CITY_COUNT; ++i) {
-                int byte = population[i] > CITY_BYTE_POPULATION_MAX ? CITY_BYTE_POPULATION_MAX : population[i];
-                if (g_cityStats[i].populationLevel == byte) {
-                    g_cityStats[i].populationLevel = population[i];
-                }
-            }
-            continue;
-        }
-        if (tag == SAVE_CHUNK_IRON_MAN && size == sizeof(g_ironManSaveName)) {
-            if (g_stream.Read(g_ironManSaveName, size) != size) {
-                g_ironManSaveName[0] = '\0';
-                return true;
-            }
-            g_ironManSaveName[sizeof(g_ironManSaveName) - 1] = '\0';
-            g_bIronManCareer = g_ironManSaveName[0] != '\0';
-            continue;
-        }
-        if (tag == SAVE_CHUNK_IRON_MAN_FIGHT && size == sizeof(g_ironManFight)) {
-            IronManFight fight;
-            if (g_stream.Read(&fight, size) != size) {
-                return true;
-            }
-            if (fight.kind > IMF_None && fight.kind <= IMF_Prison && fight.scenes >= 0
-                && fight.scenes <= IRON_MAN_MAX_SCENES) {
-                g_ironManFight = fight;
-            }
-            continue;
-        }
-        for (unsigned char skipped[256]; size != 0;) {
-            unsigned int step = size < sizeof(skipped) ? size : (unsigned int)sizeof(skipped);
-            if (g_stream.Read(skipped, step) != step) {
-                return true;
-            }
-            size -= step;
-        }
-    }
+
+    // P64X is optional: a missing, malformed, or unsupported extension never invalidates the legacy core.
+    return true;
 }
 
 bool PatchIronManFightInSave() {
