@@ -569,24 +569,27 @@ static bool SetNameClipboard(std::string_view text)
 #endif
 }
 
-static bool NameFits(const Utf8TextEditor& name)
+static bool NameFits(const Utf8TextEditor& name, int maximumWidth)
 {
+    if (maximumWidth <= 0) {
+        return true;
+    }
     const std::string text(name.Text().Bytes());
     g_hudTextSize = 100;
-    return (int)MeasureTextScaled(NULL, text.c_str()) <= g_hudWidth / 4;
+    return (int)MeasureTextScaled(NULL, text.c_str()) <= maximumWidth;
 }
 
-static bool InsertNameCodePoint(Utf8TextEditor& name, char32_t codePoint)
+static bool InsertNameCodePoint(Utf8TextEditor& name, char32_t codePoint, int maximumWidth)
 {
     Utf8TextEditor replacement = name;
-    if (!replacement.InsertCodePoint(codePoint) || !NameFits(replacement)) {
+    if (!replacement.InsertCodePoint(codePoint) || !NameFits(replacement, maximumWidth)) {
         return false;
     }
     name = std::move(replacement);
     return true;
 }
 
-static bool InsertNameText(Utf8TextEditor& name, std::string_view text)
+static bool InsertNameText(Utf8TextEditor& name, std::string_view text, int maximumWidth)
 {
     Utf8Text pasted;
     if (!Utf8Text::TryCreate(text, pasted)) {
@@ -597,7 +600,7 @@ static bool InsertNameText(Utf8TextEditor& name, std::string_view text)
         if (codePoint < 0x20 || codePoint == 0x7F) {
             continue;
         }
-        if (!InsertNameCodePoint(name, codePoint)) {
+        if (!InsertNameCodePoint(name, codePoint, maximumWidth)) {
             break;
         }
         inserted = true;
@@ -605,7 +608,7 @@ static bool InsertNameText(Utf8TextEditor& name, std::string_view text)
     return inserted;
 }
 
-static bool HandleNameEditorKey(Utf8TextEditor& name, int key)
+static bool HandleNameEditorKey(Utf8TextEditor& name, int key, int maximumWidth)
 {
     const bool shift = NameKeyDown(VK_SHIFT);
     if (key == 1) { // Ctrl+A
@@ -618,7 +621,7 @@ static bool HandleNameEditorKey(Utf8TextEditor& name, int key)
     }
     if (key == 22) { // Ctrl+V
         std::string clipboard;
-        return GetNameClipboard(clipboard) && InsertNameText(name, clipboard);
+        return GetNameClipboard(clipboard) && InsertNameText(name, clipboard, maximumWidth);
     }
     if (key == 24) { // Ctrl+X
         const std::string selected = name.SelectedText();
@@ -646,11 +649,11 @@ static bool HandleNameEditorKey(Utf8TextEditor& name, int key)
         name.MoveEnd(shift);
         return true;
     }
-    return IsTextInputKey(key) && InsertNameCodePoint(name, TextInputCodePoint(key));
+    return IsTextInputKey(key) && InsertNameCodePoint(name, TextInputCodePoint(key), maximumWidth);
 }
 
 static void DrawNameEditor(FFont* font, const Utf8TextEditor& name, int x, int y, int textSize,
-                           unsigned int colour, bool cursorShown)
+                           unsigned int colour, bool cursorShown, std::string_view composition = {})
 {
     const std::string_view bytes = name.Text().Bytes();
     g_hudTextSize = textSize;
@@ -671,6 +674,23 @@ static void DrawNameEditor(FFont* font, const Utf8TextEditor& name, int x, int y
         }
     }
 
+    std::size_t cursorOffset = 0;
+    if (!composition.empty() &&
+        name.Text().ByteOffsetForCodePoint(name.Cursor(), cursorOffset)) {
+        const std::string before(bytes.substr(0, cursorOffset));
+        const std::string after(bytes.substr(cursorOffset));
+        DrawHudText(font, before.c_str(), x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
+        x += (int)MeasureTextScaled(font, before.c_str());
+        if (cursorShown) {
+            DrawHudText(font, s_nameCursor, x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
+            x += (int)MeasureTextScaled(font, s_nameCursor);
+        }
+        const std::string composing(composition);
+        DrawHudText(font, composing.c_str(), x, y, textSize, s_signupHighlightColour, HUD_ALIGN_LEFT, -1, 0);
+        x += (int)MeasureTextScaled(font, composing.c_str());
+        DrawHudText(font, after.c_str(), x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
+        return;
+    }
     const std::string display = cursorShown ? name.TextWithCursor(s_nameCursor) : std::string(bytes);
     DrawHudText(font, display.c_str(), x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
 }
@@ -763,7 +783,9 @@ EnsureUtf8NamesInitialized();
             g_hudTextSize = g_hudTextSize * 9 / 10;
             y = (y | 1) + 2;
         }
-        DrawNameEditor(g_fonts[s_signupNameFont], name, x, y, g_hudTextSize, s_signupNameColour, cursorShown);
+        std::string composition;
+        SdlGetTextComposition(composition);
+        DrawNameEditor(g_fonts[s_signupNameFont], name, x, y, g_hudTextSize, s_signupNameColour, cursorShown, composition);
         cursorShown = ((int)(GetElapsedTimeMs() - startMs) / s_nameCursorBlinkMs & 1) != 0;
         RenderFrame(false, 0.0f, NULL);
 
@@ -786,7 +808,7 @@ EnsureUtf8NamesInitialized();
             PlayMenuSound(MNS_Back);
             name.SetText(saved);
             key = 0;
-        } else if (HandleNameEditorKey(name, key)) {
+        } else if (HandleNameEditorKey(name, key, 0)) {
             QueuePlaySound2D(S2D_Opening_Pencil, -1, -1, -1, NULL, -1.0f, -1);
             cursorShown = true;
             continue;
@@ -939,7 +961,9 @@ EnsureUtf8NamesInitialized();
         DrawHudText(NULL, g_strBuffer, g_hudWidth / 2 - halfWidth, s_shipNameTextY, 100, s_shipNamePromptColour,
                     HUD_ALIGN_LEFT, -1, 0);
         const int nameX = g_hudWidth / 2 + (int)MeasureTextScaled(NULL, g_strBuffer) - halfWidth;
-        DrawNameEditor(NULL, name, nameX, s_shipNameTextY, 100, s_signupWhite, cursorShown);
+        std::string composition;
+        SdlGetTextComposition(composition);
+        DrawNameEditor(NULL, name, nameX, s_shipNameTextY, 100, s_signupWhite, cursorShown, composition);
         cursorShown = !cursorShown;
         picker.Draw(name.Text().c_str(), g_hudWidth / 2, s_shipNamePickerTop);
         legend.Set(picker.GetLegend());
@@ -958,7 +982,7 @@ EnsureUtf8NamesInitialized();
             cursorShown = true;
             PlayMenuSound(MNS_ButtonClick);
         } else if (key == MI_Backspace || key == INPUT_KEY_VIRTUAL + VK_DELETE) {
-            if (HandleNameEditorKey(name, key)) {
+            if (HandleNameEditorKey(name, key, g_hudWidth / 4)) {
                 cursorShown = true;
                 PlayMenuSound(MNS_ButtonClick);
             }
@@ -970,7 +994,7 @@ EnsureUtf8NamesInitialized();
             PlayMenuSound(MNS_Back);
             name.SetText(saved);
             key = 0;
-        } else if (HandleNameEditorKey(name, key)) {
+        } else if (HandleNameEditorKey(name, key, g_hudWidth / 4)) {
             cursorShown = true;
             PlayMenuSound(MNS_ButtonClick);
         } else if (key != 0) {
