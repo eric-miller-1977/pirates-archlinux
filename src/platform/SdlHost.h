@@ -4,6 +4,8 @@
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
 
 #include <windows.h>
+#include <string>
+#include <string_view>
 
 // The Linux build's window, events, keys, mouse cursor and monitors, on SDL3: what the Windows build asks user32
 // for. The game keeps its own vocabulary for input, which is Windows': an event is a message number with two
@@ -86,6 +88,9 @@ LONG SdlMessageTime();
 // area: the field typed into, in client pixels (NULL: unknown), so an on-screen keyboard can keep clear of it.
 void SdlBeginTextEntry(const RECT* area);
 void SdlEndTextEntry();
+// SDL clipboard text is UTF-8. Invalid clipboard data is rejected without changing output.
+bool SdlGetClipboardText(std::string& text);
+bool SdlSetClipboardText(std::string_view text);
 // SDL's text input is on (SDL_TextInputActive).
 bool SdlTextEntryActive();
 // Config.ini's [Modern] SteamKeyboard: false keeps SDL from asking for an on-screen keyboard at a text entry
