@@ -2,12 +2,19 @@
 
 #include <ctype.h>
 #include <new>
+#include <string>
+#include <string_view>
+#include <utility>
 
 #include "audio/AudioControl.h"
 #include "audio/AudioScripts.h"
 #include "audio/GameAudio.h"
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
+#ifdef PIRATES_MODERN
+#include "core/Cp1251.h"
+#include "core/Utf8Text.h"
+#endif
 #include "game/GameGlobals.h"
 #ifdef PIRATES_MODERN
 #include "game/Utf8Names.h"
@@ -29,6 +36,9 @@
 #include "ui/NamePicker.h"
 #include "ui/PadGlyphs.h"
 #include "ui/PadLegend.h"
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+#include "platform/SdlHost.h"
+#endif
 #endif
 
 int g_signupCursor = -1;
@@ -528,6 +538,269 @@ bool TrimNameToFit(String* name)
     return fitted;
 }
 
+
+#ifdef PIRATES_MODERN
+static bool NameKeyDown(int virtualKey)
+{
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+    return SdlKeyState(virtualKey) != 0;
+#else
+    return GetAsyncKeyState(virtualKey) != 0;
+#endif
+}
+
+static bool GetNameClipboard(std::string& text)
+{
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+    return SdlGetClipboardText(text);
+#else
+    (void)text;
+    return false;
+#endif
+}
+
+static bool SetNameClipboard(std::string_view text)
+{
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+    return SdlSetClipboardText(text);
+#else
+    (void)text;
+    return false;
+#endif
+}
+
+static bool NameFits(const Utf8TextEditor& name)
+{
+    const std::string text(name.Text().Bytes());
+    g_hudTextSize = 100;
+    return (int)MeasureTextScaled(NULL, text.c_str()) <= g_hudWidth / 4;
+}
+
+static bool InsertNameCodePoint(Utf8TextEditor& name, char32_t codePoint)
+{
+    Utf8TextEditor replacement = name;
+    if (!replacement.InsertCodePoint(codePoint) || !NameFits(replacement)) {
+        return false;
+    }
+    name = std::move(replacement);
+    return true;
+}
+
+static bool InsertNameText(Utf8TextEditor& name, std::string_view text)
+{
+    Utf8Text pasted;
+    if (!Utf8Text::TryCreate(text, pasted)) {
+        return false;
+    }
+    bool inserted = false;
+    for (char32_t codePoint : pasted) {
+        if (codePoint < 0x20 || codePoint == 0x7F) {
+            continue;
+        }
+        if (!InsertNameCodePoint(name, codePoint)) {
+            break;
+        }
+        inserted = true;
+    }
+    return inserted;
+}
+
+static bool HandleNameEditorKey(Utf8TextEditor& name, int key)
+{
+    const bool shift = NameKeyDown(VK_SHIFT);
+    if (key == 1) { // Ctrl+A
+        name.SelectAll();
+        return true;
+    }
+    if (key == 3) { // Ctrl+C
+        const std::string selected = name.SelectedText();
+        return !selected.empty() && SetNameClipboard(selected);
+    }
+    if (key == 22) { // Ctrl+V
+        std::string clipboard;
+        return GetNameClipboard(clipboard) && InsertNameText(name, clipboard);
+    }
+    if (key == 24) { // Ctrl+X
+        const std::string selected = name.SelectedText();
+        return !selected.empty() && SetNameClipboard(selected) && name.Backspace();
+    }
+    if (key == MI_Backspace) {
+        return name.Backspace();
+    }
+    if (key == INPUT_KEY_VIRTUAL + VK_DELETE) {
+        return name.DeleteForward();
+    }
+    if (key == INPUT_KEY_VIRTUAL + VK_LEFT) {
+        name.MoveLeft(shift);
+        return true;
+    }
+    if (key == INPUT_KEY_VIRTUAL + VK_RIGHT) {
+        name.MoveRight(shift);
+        return true;
+    }
+    if (key == INPUT_KEY_VIRTUAL + VK_HOME) {
+        name.MoveHome(shift);
+        return true;
+    }
+    if (key == INPUT_KEY_VIRTUAL + VK_END) {
+        name.MoveEnd(shift);
+        return true;
+    }
+    return IsTextInputKey(key) && InsertNameCodePoint(name, TextInputCodePoint(key));
+}
+
+static void DrawNameEditor(FFont* font, const Utf8TextEditor& name, int x, int y, int textSize,
+                           unsigned int colour, bool cursorShown)
+{
+    const std::string_view bytes = name.Text().Bytes();
+    g_hudTextSize = textSize;
+    if (name.HasSelection()) {
+        std::size_t startOffset = 0;
+        std::size_t endOffset = 0;
+        if (name.Text().ByteOffsetForCodePoint(name.SelectionStart(), startOffset) &&
+            name.Text().ByteOffsetForCodePoint(name.SelectionEnd(), endOffset)) {
+            const std::string before(bytes.substr(0, startOffset));
+            const std::string selected(bytes.substr(startOffset, endOffset - startOffset));
+            const std::string after(bytes.substr(endOffset));
+            DrawHudText(font, before.c_str(), x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
+            x += (int)MeasureTextScaled(font, before.c_str());
+            DrawHudText(font, selected.c_str(), x, y, textSize, s_signupHighlightColour, HUD_ALIGN_LEFT, -1, 0);
+            x += (int)MeasureTextScaled(font, selected.c_str());
+            DrawHudText(font, after.c_str(), x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
+            return;
+        }
+    }
+
+    const std::string display = cursorShown ? name.TextWithCursor(s_nameCursor) : std::string(bytes);
+    DrawHudText(font, display.c_str(), x, y, textSize, colour, HUD_ALIGN_LEFT, -1, 0);
+}
+
+static std::string Utf8NameToLegacyBytes(std::string_view utf8)
+{
+    Utf8Text validated;
+    if (!Utf8Text::TryCreate(utf8, validated)) {
+        return {};
+    }
+    std::string bytes;
+    bytes.reserve(validated.CodePointCount());
+    for (char32_t codePoint : validated) {
+        unsigned char encoded = '?';
+#if PIRATES_LEGACY_CODEPAGE == 1251
+        if (!Cp1251::EncodeCodePoint(codePoint, &encoded)) {
+            encoded = '?';
+        }
+#else
+        if (codePoint < 0x80 || (codePoint >= 0xA0 && codePoint <= 0xFF)) {
+            encoded = static_cast<unsigned char>(codePoint);
+        } else {
+            static const char32_t cp1252Extra[] = {
+                0x20AC, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6,
+                0x2030, 0x0160, 0x2039, 0x0152, 0x017D, 0x2018, 0x2019, 0x201C,
+                0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A,
+                0x0153, 0x017E, 0x0178
+            };
+            for (std::size_t i = 0; i < sizeof(cp1252Extra) / sizeof(cp1252Extra[0]); ++i) {
+                if (cp1252Extra[i] == codePoint) {
+                    encoded = static_cast<unsigned char>(i < 13 ? 0x80 + i : 0x8E + i);
+                    break;
+                }
+            }
+        }
+#endif
+        bytes.push_back(static_cast<char>(encoded));
+    }
+    return bytes;
+}
+
+static void StoreUtf8PlayerName(const Utf8TextEditor& name)
+{
+    const std::string utf8(name.Text().Bytes());
+    const std::string legacy = Utf8NameToLegacyBytes(utf8);
+    g_playerName.text = legacy.c_str();
+    Utf8NamesCodec::Names names = GetUtf8Names();
+    names.playerName = utf8;
+    SetUtf8Names(names);
+}
+
+static void StoreUtf8ShipName(int shipIndex, const Utf8TextEditor& name)
+{
+    const std::string utf8(name.Text().Bytes());
+    const std::string legacy = Utf8NameToLegacyBytes(utf8);
+    g_playerShipNames[shipIndex].text = legacy.c_str();
+    g_playerShipNames[shipIndex].gender = 0;
+    g_playerShipNames[shipIndex].plural = 0;
+    SetUtf8PlayerShipName(shipIndex, utf8);
+}
+#endif
+
+
+void EnterPlayerName()
+{
+#ifdef PIRATES_MODERN
+    EnsureUtf8NamesInitialized();
+    const std::string saved = GetUtf8Names().playerName;
+    Utf8TextEditor name(saved, s_nameMaxLength);
+    FlushInput();
+    NamePicker picker;
+    PadLegendScope legend(picker.GetLegend());
+    TextEntryScope textEntry(s_signupNameX, s_signupNameY - 8, s_signupNameFieldWidth, s_signupNameFieldHeight);
+    bool cursorShown = true;
+    const int startMs = (int)GetElapsedTimeMs();
+    int key = 0;
+    do {
+        s_bSignupPickerShown = picker.IsShown();
+        DrawSignupSheet(true);
+        s_bSignupPickerShown = false;
+        picker.Draw(name.Text().c_str(), s_signupPickerCentreX, s_signupPickerTop);
+        legend.Set(picker.GetLegend());
+
+        g_hudTextSize = s_signupHeadingSize;
+        g_textFormatter.SetText("Name: ");
+        const int x = s_signupNameX + (int)MeasureTextScaled(g_pSignupFont, g_strBuffer);
+        int y = s_signupNameY;
+        g_hudTextSize = s_signupNameSize;
+        while ((int)MeasureTextScaled(g_fonts[s_signupNameFont], name.Text().c_str()) > s_signupTypedNameMaxWidth) {
+            g_hudTextSize = g_hudTextSize * 9 / 10;
+            y = (y | 1) + 2;
+        }
+        DrawNameEditor(g_fonts[s_signupNameFont], name, x, y, g_hudTextSize, s_signupNameColour, cursorShown);
+        cursorShown = ((int)(GetElapsedTimeMs() - startMs) / s_nameCursorBlinkMs & 1) != 0;
+        RenderFrame(false, 0.0f, NULL);
+
+        key = GetInput("Menu");
+        key = picker.HandleKey(key, name.Text().c_str());
+        if (key == INPUT_KEY_REGION + SI_Continue) {
+            g_pSignupContinueButton->m_animation->Play(3, 1.0f, 1, 0, 1.0f);
+            g_pSignupContinueButton->m_animation->Queue(0, 1.0f, 1, 0.0f, 1.0f);
+            break;
+        }
+        if (key == MI_Escape) {
+            name.Clear();
+            cursorShown = true;
+            PlayMenuSound(MNS_ButtonClick);
+        } else if (key == MI_Enter) {
+            name.TrimAsciiSpaces();
+            if (!name.Text().Empty()) {
+                break;
+            }
+            PlayMenuSound(MNS_Back);
+            name.SetText(saved);
+            key = 0;
+        } else if (HandleNameEditorKey(name, key)) {
+            QueuePlaySound2D(S2D_Opening_Pencil, -1, -1, -1, NULL, -1.0f, -1);
+            cursorShown = true;
+            continue;
+        } else if (key != 0) {
+            PlayMenuSound(MNS_Back);
+        }
+    } while (!g_bQuitting);
+
+    QueuePlaySound2D(S2D_Generic_IFSelect, -1, -1, -1, NULL, -1.0f, -1);
+    name.TrimAsciiSpaces();
+    if (!name.Text().Empty()) {
+        StoreUtf8PlayerName(name);
+    }
+#else
 void EnterPlayerName()
 {
     String saved(g_playerName.text.m_chars);
@@ -630,6 +903,89 @@ void EnterPlayerName()
 #endif
 }
 
+
+#endif
+}
+
+
+void EnterShipName(int shipIndex)
+{
+#ifdef PIRATES_MODERN
+    EnsureUtf8NamesInitialized();
+    const std::string saved = GetUtf8PlayerShipName(shipIndex);
+    Utf8TextEditor name(saved, s_nameMaxLength);
+    int key = 0;
+    FlushInput();
+    int width = 0;
+    int height = 0;
+    NiTexturePtr background = LoadInterfaceTexture("pauseMenuBG.dds", 0, 0, &width, &height);
+    bool cursorShown = true;
+    Ship* pShip = &g_ships[shipIndex];
+    NamePicker picker;
+    PadLegendScope legend(picker.GetLegend());
+    TextEntryScope textEntry(g_hudWidth / 4, s_shipNameTop, g_hudWidth / 2, s_shipNameFieldHeight);
+    do {
+        if (width == DESIGN_WIDTH) {
+            height = DESIGN_HEIGHT;
+        } else if (width == 512) {
+            height = 384;
+        }
+        DrawHudQuad(background, 0, 0, width, height, 0, 0, g_hudWidth, g_hudHeight, s_signupWhite, 0);
+        PillarboxFrame();
+        g_textFormatter.SetText("Name your @SHIPTYPE:  ", (int)pShip->type);
+        float promptWidth = (float)MeasureTextScaled(NULL, g_strBuffer);
+        int frameWidth = g_hudWidth / 4 + (int)MeasureTextScaled(NULL, s_nameCursor) + (int)promptWidth;
+        int halfWidth = frameWidth / 2;
+        DrawDialogFrame(frameWidth + 2 * s_shipNameMargin,
+                        s_shipNameFrameHeight + (int)GetHudTextHeight(NULL, NULL),
+                        g_hudWidth / 2 - halfWidth - s_shipNameMargin, s_shipNameTop);
+        DrawHudText(NULL, g_strBuffer, g_hudWidth / 2 - halfWidth, s_shipNameTextY, 100, s_shipNamePromptColour,
+                    HUD_ALIGN_LEFT, -1, 0);
+        const int nameX = g_hudWidth / 2 + (int)MeasureTextScaled(NULL, g_strBuffer) - halfWidth;
+        DrawNameEditor(NULL, name, nameX, s_shipNameTextY, 100, s_signupWhite, cursorShown);
+        cursorShown = !cursorShown;
+        picker.Draw(name.Text().c_str(), g_hudWidth / 2, s_shipNamePickerTop);
+        legend.Set(picker.GetLegend());
+        RenderFrame(false, 0.0f, NULL);
+
+        const int waitStartMs = (int)GetElapsedTimeMs();
+        while (!g_bQuitting) {
+            key = GetInput("Menu");
+            if (key != 0) break;
+            if ((int)(GetElapsedTimeMs() - waitStartMs) >= s_shipNameKeyWaitMs) break;
+            Sleep(s_shipNameKeyPollMs);
+        }
+        key = picker.HandleKey(key, name.Text().c_str());
+        if (key == MI_Escape) {
+            name.Clear();
+            cursorShown = true;
+            PlayMenuSound(MNS_ButtonClick);
+        } else if (key == MI_Backspace || key == INPUT_KEY_VIRTUAL + VK_DELETE) {
+            if (HandleNameEditorKey(name, key)) {
+                cursorShown = true;
+                PlayMenuSound(MNS_ButtonClick);
+            }
+        } else if (key == MI_Enter) {
+            name.TrimAsciiSpaces();
+            if (!name.Text().Empty()) {
+                break;
+            }
+            PlayMenuSound(MNS_Back);
+            name.SetText(saved);
+            key = 0;
+        } else if (HandleNameEditorKey(name, key)) {
+            cursorShown = true;
+            PlayMenuSound(MNS_ButtonClick);
+        } else if (key != 0) {
+            PlayMenuSound(MNS_Back);
+        }
+    } while (!g_bQuitting);
+
+    QueuePlaySound2D(S2D_Generic_IFSelect, -1, -1, -1, NULL, -1.0f, -1);
+    name.TrimAsciiSpaces();
+    StoreUtf8ShipName(shipIndex, name);
+    background = NULL;
+#else
 void EnterShipName(int shipIndex)
 {
     int key = 0;
@@ -745,6 +1101,10 @@ void EnterShipName(int shipIndex)
     SyncUtf8PlayerShipNameFromLegacy(shipIndex);
 #endif
     background = NULL;
+}
+
+
+#endif
 }
 
 void BeginSignupSheet()
