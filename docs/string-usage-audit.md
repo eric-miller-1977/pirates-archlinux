@@ -67,7 +67,7 @@ Reallocate вычисляет байтовый размер через (capacity
 
 ### 2.3. Копирование и изменение
 
-Копирующий конструктор и оператор присваивания вызывают Assign с Length() исходной строки (String.h:34–36, 49–52). Это копирование содержимого в свой буфер, а не разделяемое владение данными. Конкатенация через operator+= вызывает Append; свободные operator+ создают новый String и копируют в него части (String.cpp:1120–1190).
+Копирующий конструктор и оператор присваивания вызывают Assign с Length() исходной строки (String.h:34–36, 49–52). Это копирование содержимого в свой буфер, а не разделяемое владение данными. Конкатенация через operator+= вызывает Append; свободные operator+ для String принимают const char*, String и char и возвращают новый String, копируя byte ranges (String.cpp:1120–1230). У WideString отдельного набора свободных operator+ в этом файле нет.
 
 Assign и Append используют memmove с размером count * sizeof(T), а после Assign ставят завершающий ноль (String.h:95–118). Это корректно для элементов T как единиц памяти, но никакой проверки границ UTF-8-последовательностей здесь нет.
 
@@ -92,7 +92,7 @@ Unlock поддерживает специальное состояние буф
 Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексные операции работают в координатах массива T. Для String эти координаты — байтовые offsets. В частности:
 
 - Mid(first, count) ограничивает диапазон по Length и копирует count элементов (String.cpp:81–103).
-- String::Delete(index, count) сдвигает остаток через memmove и возвращает новую Length; эта out-of-line реализация явно инстанцирована для String (String.cpp:248–265, 1180–1190).
+- String::Delete(index, count) сдвигает остаток через memmove и возвращает новую Length; эта out-of-line реализация явно инстанцирована только для String (String.cpp:248–265, 1230–1267).
 - String::Insert возвращает новую Length; его index и количество вставляемых char — байтовые offsets. Методы Insert имеют char/C-string signature и относятся к String (String.cpp:282–307).
 - Find/FindOneOf/ReverseFind объявлены с char/C-string параметрами и работают с String; возвращают byte index либо -1, используя strchr, strstr, strpbrk, strrchr (String.h:204–244). WideString overloads для этих операций здесь не определены.
 - Find(const char*) возвращает адресную разницу в байтах; поскольку T здесь char, это совпадает с индексом String, но не с индексом Unicode code point.
@@ -114,7 +114,7 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | SetLengthInline(n) | Внутренняя inline-реализация установки length | n — элементы T; return void |
 | Clear() / ClearOutOfLine() | Делает строку пустой; сохраняет/переиспользует block | return void |
 | Free() | Освобождает owned block и возвращает строку на общий empty buffer | return void |
-| Unlock() | Снимает locked-buffer state и восстанавливает сохранённую длину | return void |
+| Unlock() | При отрицательной capacity записывает NUL в первый элемент, временно сбрасывает length в 0 и восстанавливает прежнее значение length; capacity не меняется | return void |
 | SetLength(n) | Устанавливает логическую длину; при положительном n расширяет ёмкость | return void; n — элементы T |
 | GetBuffer(n) | Выдаёт writable buffer как минимум на n элементов | Возвращает T*; n — элементы T |
 | ReleaseBuffer() | Вычисляет длину через strlen/wcslen | return void; length — элементы T |
@@ -604,7 +604,7 @@ src/platform/CrashHandler.cpp:83–89 — отдельный удачный пр
 
 ### Неустановленные / требующие дальнейшего исследования детали
 
-- Полный набор вызовов std::string за пределами проверенных first-party consumers не следует считать эквивалентом UTF-8; сам тип не задаёт кодировку.
+- В src/ std::string обнаружен, в частности, как контейнер значений каталога в StringTable и как элемент audio log в SharedSoundData.cpp; std::wstring в проверенном first-party src/ не обнаружен. Полный набор вызовов std::string за пределами этих consumers не следует считать эквивалентом UTF-8; сам тип не задаёт кодировку.
 - Не все ресурсы и сохранения анализировались по бинарным дампам; выводы о форматах основаны на конкретных readers/writers в исходниках.
 - Поведение Windows CRT conversion зависит от toolchain/runtime code page и требует отдельного теста на поддерживаемой Windows конфигурации.
 - Для всех конкретных runtime files без BOM charset нельзя надёжно вывести только из TextFileStream; encoding convention следует фиксировать в manifest/архитектурных правилах.
