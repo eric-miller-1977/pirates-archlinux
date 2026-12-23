@@ -3,6 +3,8 @@
 
 #include "platform/SdlHost.h"
 #include "platform/SdlKeys.h"
+#include "core/Utf8.h"
+#include "core/Utf8Text.h"
 
 #include <SDL3/SDL.h>
 #if defined(PIRATES_LINUX)
@@ -11,6 +13,9 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <string>
+#include <string_view>
+#include <utility>
 
 #if defined(PIRATES_MACOS)
 extern "C" void PiratesMacFreeCmdW(void);
@@ -390,23 +395,24 @@ static void Translate(const SDL_Event* event) {
         }
         break;
     }
-    case SDL_EVENT_TEXT_INPUT:
-        // UTF-8 -> the game's 8-bit characters (Windows-1252: Latin-1 is the part that matters).
-        for (const unsigned char* c = (const unsigned char*)event->text.text; *c != 0;) {
-            unsigned code = *c++;
-            if (code >= 0xc0 && code < 0xe0 && (*c & 0xc0) == 0x80) {
-                code = ((code & 0x1f) << 6) | (*c++ & 0x3f);
-            } else if (code >= 0xe0) {
-                while ((*c & 0xc0) == 0x80) {
-                    ++c;
-                }
-                code = '?';
+    case SDL_EVENT_TEXT_INPUT: {
+        // SDL delivers committed text as UTF-8 (including the result of an IME composition).
+        // Keep the Unicode scalar in WM_CHAR's value; Input.cpp tags values above 0xFF.
+        const std::string_view text = event->text.text != NULL ? event->text.text : "";
+        std::size_t offset = 0;
+        while (offset < text.size()) {
+            char32_t codePoint = 0;
+            std::size_t nextOffset = offset;
+            if (Utf8::DecodeNext(text, offset, codePoint, nextOffset) != Utf8::DecodeStatus::Success) {
+                break;
             }
-            if (code >= 32 && code < 256) {
-                Post(WM_CHAR, code, 1);
+            if (codePoint >= 0x20 && codePoint != 0x7F) {
+                Post(WM_CHAR, static_cast<WPARAM>(codePoint), 1);
             }
+            offset = nextOffset;
         }
         break;
+    }
     case SDL_EVENT_MOUSE_MOTION:
         Post(WM_MOUSEMOVE, MouseKeyFlags(), MousePoint(event->motion.x, event->motion.y));
         break;
@@ -778,6 +784,30 @@ void SdlEndTextEntry() {
 
 bool SdlTextEntryActive() {
     return s_window != NULL && SDL_TextInputActive(s_window);
+}
+
+bool SdlGetClipboardText(std::string& text) {
+    char* clipboard = SDL_GetClipboardText();
+    if (clipboard == NULL) {
+        return false;
+    }
+    std::string replacement(clipboard);
+    SDL_free(clipboard);
+    Utf8Text validated;
+    if (!Utf8Text::TryCreate(replacement, validated)) {
+        return false;
+    }
+    text = std::move(replacement);
+    return true;
+}
+
+bool SdlSetClipboardText(std::string_view text) {
+    Utf8Text validated;
+    if (!Utf8Text::TryCreate(text, validated)) {
+        return false;
+    }
+    const std::string value(text);
+    return SDL_SetClipboardText(value.c_str());
 }
 
 void SdlDestroyWindow() {
