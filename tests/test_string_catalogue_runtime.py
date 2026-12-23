@@ -139,6 +139,7 @@ class StringCatalogueRuntimeTests(unittest.TestCase):
         prefix = (
             "#include <cstddef>\n#include <cstdio>\n#include <string>\n"
             "#include <unordered_map>\n#include <utility>\n#include <vector>\n"
+            "#include \"core/Cp1251.h\"\n"
         )
         harness = prefix + enum.group(0) + "\n" + source[begin:end] + "\n" + DRIVER
         cls.temp = tempfile.TemporaryDirectory()
@@ -147,7 +148,7 @@ class StringCatalogueRuntimeTests(unittest.TestCase):
         cls.exe = Path(cls.temp.name) / "catalogue_harness"
         cpp.write_text(harness, encoding="utf-8")
         result = subprocess.run(
-            [compiler, "-std=c++17", "-O1", "-w", str(cpp), "-o", str(cls.exe)],
+            [compiler, "-std=c++17", "-O1", "-w", "-I", str(ROOT / "src"), str(cpp), "-o", str(cls.exe)],
             capture_output=True, text=True, timeout=180
         )
         if result.returncode:
@@ -556,6 +557,7 @@ class StringTableDynamicCatalogueTests(unittest.TestCase):
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#include "core/Cp1251.h"
 using DWORD = unsigned int;
 """ + enum.group(0) + r"""
 static const int FM_Read = 0;
@@ -658,7 +660,7 @@ int main(int argc, char** argv) {
         cls.exe = Path(cls.temp.name) / "dynamic_catalogue_harness"
         cpp.write_text(harness, encoding="utf-8")
         result = subprocess.run(
-            [compiler, "-std=c++17", "-O1", "-w", str(cpp), "-o", str(cls.exe)],
+            [compiler, "-std=c++17", "-O1", "-w", "-I", str(ROOT / "src"), str(cpp), "-o", str(cls.exe)],
             capture_output=True, text=True, timeout=180
         )
         if result.returncode:
