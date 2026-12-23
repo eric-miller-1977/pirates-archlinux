@@ -940,7 +940,7 @@ int main(int argc, char** argv) {
         table.m_count = 1;
         table.m_entrySize = 9;
         table.m_dataOffset = 0;
-        table.m_file.data = {3, 0, 0, 0, 'o', 'l', 'd'};
+        table.m_file.data = {3, 0, 0, 0, 'o', 'l', 'd', 0, 0, 0, 0, 0, 0};
         bool found = table.Lookup(static_cast<unsigned int>(std::strtoul(argv[2], nullptr, 10)), &out);
         std::printf("%d ", found ? 1 : 0);
         for (int i = 0; i < out.Length(); ++i)
