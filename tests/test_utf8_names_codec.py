@@ -18,6 +18,10 @@ RECORD_COUNT = 137
 MAX_NAME_BYTES = 1024
 MAX_PAYLOAD_BYTES = 256 * 1024
 
+# First record starts at byte 8; byteLength is at 16 and its data at 20.
+FIRST_RECORD_LENGTH_OFFSET = 16
+FIRST_RECORD_DATA_OFFSET = 20
+
 
 DRIVER = r"""
 #include "core/Utf8NamesCodec.h"
@@ -369,8 +373,8 @@ class Utf8NamesCodecTests(unittest.TestCase):
                 status, payload = self.encode(names)
                 self.assertEqual(status, "Success")
                 payload = bytearray(payload)
-                payload[20:23] = value
-                struct.pack_into("<I", payload, 16, len(value))
+                payload[FIRST_RECORD_DATA_OFFSET:FIRST_RECORD_DATA_OFFSET + 3] = value
+                struct.pack_into("<I", payload, FIRST_RECORD_LENGTH_OFFSET, len(value))
                 self.fix_crc(payload)
                 decoded_status, decoded = self.decode(bytes(payload))
                 self.assertEqual(decoded_status, "InvalidData")
