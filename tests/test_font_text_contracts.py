@@ -606,7 +606,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
         self.assertEqual(header[1:3], ["1", "1"])
         # The '?' fixture has u=0.063 and width=4; BuildFontText uses it for the missing 0x7f byte.
         self.assertAlmostEqual(float(quad[13]), 0.063)
-        self.assertAlmostEqual(float(quad[15]) - float(quad[13]), 0.04)
+        self.assertAlmostEqual(float(quad[17]) - float(quad[13]), 0.04)
 
     def test_wraptext_wraps_at_spaces_but_leaves_an_unbroken_word_intact(self):
         height, wrapped = self.run_harness("wrap", b"AB CD", 13)[0].split("\t")
