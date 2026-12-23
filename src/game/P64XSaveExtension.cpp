@@ -161,7 +161,8 @@ ReadResult Read(
 
         if (tag == TAG_END) {
             if (size != 0) return ReadResult::Invalid;
-            if (tagSeen && !tagRejected && havePendingNames) {
+            if (tagRejected) return ReadResult::Utf8NamesRejected;
+            if (tagSeen && havePendingNames) {
                 names = std::move(pendingNames);
                 hasUtf8Names = true;
             }

@@ -26,6 +26,7 @@ public:
 enum class ReadResult {
     Missing,
     Complete,
+    Utf8NamesRejected, // The outer extension is sound, but tag 4 was absent, duplicated, or invalid.
     Invalid,
 };
 

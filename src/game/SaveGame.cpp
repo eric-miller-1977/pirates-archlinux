@@ -4,6 +4,7 @@
 
 #include "core/AssetIndex.h"
 #include "core/FileStream.h"
+#include "core/Remarks.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
@@ -107,11 +108,9 @@ static bool LoadOrSaveCityStats() {
 class SaveGameP64XStream final : public P64XSaveExtension::Stream {
 public:
     std::size_t Read(void* destination, std::size_t size) override {
-        if (size > 0xFFFFFFFFu) return 0;
         return g_stream.Read(destination, static_cast<DWORD>(size));
     }
     std::size_t Write(const void* source, std::size_t size) override {
-        if (size > 0xFFFFFFFFu) return 0;
         return g_stream.Write(source, static_cast<DWORD>(size));
     }
     std::uint64_t Position() override {
@@ -196,7 +195,7 @@ static bool LoadOrSaveExtension() {
     SaveGameP64XStream stream;
     Utf8NamesCodec::Names names;
     bool hasUtf8Names = false;
-    P64XSaveExtension::Read(
+    const P64XSaveExtension::ReadResult extensionResult = P64XSaveExtension::Read(
         stream,
         LoadLegacySaveChunk,
         NULL,
@@ -204,6 +203,12 @@ static bool LoadOrSaveExtension() {
         hasUtf8Names);
     if (hasUtf8Names) {
         SetUtf8Names(names);
+    } else if (extensionResult == P64XSaveExtension::ReadResult::Utf8NamesRejected) {
+        OutputRemarkToDebugger(
+            "Ignoring invalid P64X UTF-8 names chunk; using the legacy name fields.", 1);
+    } else if (extensionResult == P64XSaveExtension::ReadResult::Invalid) {
+        OutputRemarkToDebugger(
+            "Ignoring damaged P64X extension; the legacy save core remains loaded.", 1);
     }
 
     // P64X is optional: a missing, malformed, or unsupported extension never invalidates the legacy core.

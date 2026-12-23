@@ -259,8 +259,8 @@ void TestBadTag4IsAtomicAndDoesNotAbortExtension() {
     bool hasNames = true;
     const auto result = P64XSaveExtension::Read(
         stream, HandleLegacyChunk, &legacy, output, hasNames);
-    Require(result == P64XSaveExtension::ReadResult::Complete,
-            "a bad optional tag 4 should not reject the legacy extension");
+    Require(result == P64XSaveExtension::ReadResult::Utf8NamesRejected,
+            "a bad optional tag 4 should be reported while preserving the extension");
     Require(!hasNames, "bad tag 4 was reported as restored");
     Require(output.playerName == "must-stay" && output.cityNames[0] == "city-stays",
             "bad tag 4 partially changed the output");
@@ -312,8 +312,8 @@ void TestDuplicateTag4RejectsWholeNameSet() {
     bool hasNames = false;
     const auto result = P64XSaveExtension::Read(
         stream, HandleLegacyChunk, &legacy, output, hasNames);
-    Require(result == P64XSaveExtension::ReadResult::Complete,
-            "duplicate optional chunk should not abort legacy load");
+    Require(result == P64XSaveExtension::ReadResult::Utf8NamesRejected,
+            "duplicate optional chunk should be rejected without aborting legacy load");
     Require(!hasNames && output.playerName == "sentinel",
             "duplicate tag 4 must reject the entire name set");
 }
@@ -368,6 +368,23 @@ void TestLoadSaveLoadPreservesEveryByte() {
     Require(EqualNames(secondLoad, expected), "load-save-load changed UTF-8 bytes");
 }
 
+
+void TestFailedLegacyResetDoesNotRetainPreviousCareer() {
+    Utf8NamesStore store;
+    const auto previous = MakeNames();
+    Require(store.Replace(previous), "could not seed store");
+    Utf8NamesStore::CityLegacyNames cities{};
+    Utf8NamesStore::ShipLegacyNames ships{};
+    for (auto& name : cities) name = "City";
+    for (auto& name : ships) name = "Ship";
+    cities[0] = std::string_view("\0", 1);
+    Require(!store.ResetFromLegacy("Player", cities, ships),
+            "legacy reset with embedded NUL should fail");
+    Require(!store.IsInitialized(), "failed reset kept the old store initialized");
+    Require(store.Get().playerName.empty() && store.Get().cityNames[0].empty(),
+            "failed reset leaked names from the previous career");
+}
+
 void TestEditorSyncUsesExplicitCp1251() {
     Utf8NamesStore store;
     Utf8NamesStore::CityLegacyNames cities{};
@@ -403,6 +420,7 @@ int main(int argc, char** argv) {
         else if (test == "truncated") TestTruncatedOuterExtensionDoesNotPublishNames();
         else if (test == "roundtrip") TestLoadSaveLoadPreservesEveryByte();
         else if (test == "editor") TestEditorSyncUsesExplicitCp1251();
+        else if (test == "reset") TestFailedLegacyResetDoesNotRetainPreviousCareer();
         else return 3;
         std::cout << "ok\n";
         return 0;
@@ -490,6 +508,9 @@ class P64XSaveGameIntegrationTests(unittest.TestCase):
 
     def test_player_and_ship_editor_sync_with_explicit_cp1251(self) -> None:
         self.run_case("editor")
+
+    def test_failed_legacy_reset_does_not_keep_previous_session_names(self) -> None:
+        self.run_case("reset")
 
 
 if __name__ == "__main__":
