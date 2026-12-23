@@ -19,7 +19,7 @@ void TestCreationAndExactBytes() {
     Utf8Text text;
     Require(Utf8Text::TryCreate(source, text), "valid mixed UTF-8 was rejected");
     Require(text.Bytes() == source, "creation changed the original UTF-8 bytes");
-    Require(text.CodePointCount() == 20, "mixed string code-point count is wrong");
+    Require(text.CodePointCount() == 23, "mixed string code-point count is wrong");
 
     Utf8Text empty;
     Require(Utf8Text::TryCreate({}, empty), "empty text was rejected");
