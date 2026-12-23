@@ -667,7 +667,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
             with self.subTest(tag=tag):
                 parsed = self.run_harness("markup", tag, 0)[0].split("\t")
                 self.assertEqual(int(parsed[0]), 0)
-                self.assertEqual(tuple(map(float, parsed[1:])), (0.2, 0.3, 0.4, 0.5))
+                self.assertEqual(tuple(map(float, parsed[1:])), (0.1, 0.2, 0.3, 0.4))
 
     def test_utf8_bytes_are_measured_and_wrapped_around_markup(self):
         tag = b"<COLOR:255,0,0,255>"

@@ -541,13 +541,15 @@ bool StringTable::ReadEntry(unsigned int index, String* out) {
                                 ((unsigned long long)(unsigned int)length + 1ULL) * allocationUnitSize;
                             const unsigned long long sizeMax = (unsigned long long)static_cast<size_t>(-1);
 
-                            if (payloadBytes <= m_entrySize && payloadBytes <= remainingFileBytes &&
-                                rawCapacityBytes <= (unsigned long long)UINT_MAX - 31ULL) {
+                            // Validate BasicString's 32-bit CapacityFor calculation before testing the file
+                            // bounds, so extreme lengths are rejected without reaching GetBuffer.
+                            if (rawCapacityBytes <= (unsigned long long)UINT_MAX - 31ULL) {
                                 const unsigned long long roundedCapacityBytes = (rawCapacityBytes + 31ULL) & ~31ULL;
                                 const unsigned long long capacity = roundedCapacityBytes / allocationUnitSize - 1ULL;
                                 const unsigned long long allocationBytes =
                                     (capacity + 1ULL) * allocationUnitSize + sizeof(string);
-                                if (capacity < INT_MAX && allocationBytes <= sizeMax) {
+                                if (capacity < INT_MAX && allocationBytes <= sizeMax &&
+                                    payloadBytes <= m_entrySize && payloadBytes <= remainingFileBytes) {
                                     if (length == 0) {
                                         out->Clear();
                                         ok = true;

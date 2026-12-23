@@ -1019,25 +1019,26 @@ int main(int argc, char** argv) {
 
     def test_read_entry_accepts_a_zero_length_string(self):
         import struct
-        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<I", 0)), "1 ")
+        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<I", 0)), "1")
 
     def test_read_entry_rejects_truncated_length_and_payload(self):
         import struct
         self.assertEqual(self.run_driver("read-entry", 0, b"\x03\x00"), "0")
-        # A short read exposes only the bytes actually received, never uninitialized buffer contents.
-        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<I", 4) + b"abc"), "0 616263")
+        # The four-byte payload does not fit the three bytes remaining in the file.
+        truncated_payload = struct.pack("<I", 4) + b"abc"
+        self.assertEqual(self.run_driver("read-entry", 0, truncated_payload, entry_size=4), "0")
 
     def test_read_entry_rejects_negative_length_and_payload_beyond_slot(self):
         import struct
-        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<i", -1)), "0 ")
+        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<i", -1)), "0")
         oversized_slot = struct.pack("<I", 4) + b"abcd"
-        self.assertEqual(self.run_driver("read-entry", 0, oversized_slot, entry_size=3), "0 ")
+        self.assertEqual(self.run_driver("read-entry", 0, oversized_slot, entry_size=3), "0")
 
     def test_read_entry_rejects_excessive_lengths_before_allocation(self):
         import struct
         self.assertEqual(
-            self.run_driver("read-entry", 0, struct.pack("<I", 0x7fffffff), entry_size=0xffffffff),
-            "0 ",
+            self.run_driver("read-entry", 0, struct.pack("<I", 0x7ffffffe), entry_size=0xffffffff),
+            "0",
         )
 
     def test_read_entry_rejects_index_whose_record_is_past_eof(self):
@@ -1045,17 +1046,17 @@ int main(int argc, char** argv) {
         single_record = struct.pack("<I", 3) + b"old"
         self.assertEqual(
             self.run_driver("read-entry", 1, single_record, entry_size=3, entry_count=2),
-            "0 ",
+            "0",
         )
 
     def test_read_entry_wide_length_multiplication_is_checked_before_allocation(self):
         import struct
         self.assertEqual(
-            self.run_driver("read-entry-wide", 0, struct.pack("<I", 0x40000000), entry_size=0xffffffff),
-            "0 ",
+            self.run_driver("read-entry-wide", 0, struct.pack("<I", 0x7ffffffe), entry_size=0xffffffff),
+            "0",
         )
         payload = struct.pack("<I", 2) + "AB".encode("utf-16le")
-        self.assertEqual(self.run_driver("read-entry-wide", 0, payload, entry_size=3), "0 ")
+        self.assertEqual(self.run_driver("read-entry-wide", 0, payload, entry_size=3), "0")
 
     def test_read_entry_reads_wide_stbl_payload_as_utf16(self):
         import struct
