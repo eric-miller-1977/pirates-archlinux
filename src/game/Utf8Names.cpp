@@ -17,7 +17,16 @@ static_assert(FLEET_SIZE == static_cast<int>(Utf8NamesCodec::PLAYER_SHIP_NAME_CO
 
 namespace {
 
-Utf8NamesStore s_utf8Names;
+#ifndef PIRATES_LEGACY_CODEPAGE
+#define PIRATES_LEGACY_CODEPAGE 1251
+#endif
+#if PIRATES_LEGACY_CODEPAGE == 1251
+Utf8NamesStore s_utf8Names(Utf8NamesStore::LegacyEncoding::Windows1251);
+#elif PIRATES_LEGACY_CODEPAGE == 1252
+Utf8NamesStore s_utf8Names(Utf8NamesStore::LegacyEncoding::Windows1252);
+#else
+#error "PIRATES_LEGACY_CODEPAGE must be 1251 or 1252"
+#endif
 std::string s_playerLegacySnapshot;
 std::array<std::string, CITY_COUNT> s_cityLegacySnapshots;
 std::array<std::string, FLEET_SIZE> s_shipLegacySnapshots;
@@ -138,66 +147,15 @@ bool MoveUtf8PlayerShipName(int fromIndex, int toIndex) {
 
 bool ReconcileUtf8NamesWithLegacy() {
     if (!EnsureUtf8NamesInitialized()) return false;
-
-    const std::string playerBytes = LegacyBytes(g_playerName.text);
-    if (playerBytes != s_playerLegacySnapshot) {
-        if (!s_utf8Names.SyncPlayerName(playerBytes)) return false;
-        s_playerLegacySnapshot = playerBytes;
+    Utf8NamesStore::CityLegacyNames cities;
+    Utf8NamesStore::ShipLegacyNames ships;
+    for (std::size_t i = 0; i < cities.size(); ++i) {
+        cities[i] = LegacyBytes(g_cityNames[i].text);
     }
-
-    // City-name tables may be populated after the signup sheet. Refresh changed CP1251
-    // slots at the save boundary without discarding untouched, authoritative UTF-8 bytes.
-    for (std::size_t i = 0; i < s_cityLegacySnapshots.size(); ++i) {
-        const std::string bytes = LegacyBytes(g_cityNames[i].text);
-        if (bytes != s_cityLegacySnapshots[i]) {
-            if (!s_utf8Names.SyncCityName(i, bytes)) return false;
-            s_cityLegacySnapshots[i] = bytes;
-        }
+    for (std::size_t i = 0; i < ships.size(); ++i) {
+        ships[i] = LegacyBytes(g_playerShipNames[i].text);
     }
-
-    // Fleet mutations have explicit move hooks; this catches other direct legacy-name changes.
-    const auto oldNames = s_utf8Names.Get().playerShipNames;
-    const auto oldSnapshots = s_shipLegacySnapshots;
-    std::array<bool, FLEET_SIZE> used = {};
-    std::array<std::string, FLEET_SIZE> reconciledNames;
-    std::array<std::string, FLEET_SIZE> currentSnapshots;
-
-    for (std::size_t i = 0; i < currentSnapshots.size(); ++i) {
-        currentSnapshots[i] = LegacyBytes(g_playerShipNames[i].text);
-        if (currentSnapshots[i] == oldSnapshots[i]) {
-            reconciledNames[i] = oldNames[i];
-            used[i] = true;
-        }
-    }
-
-    for (std::size_t i = 0; i < currentSnapshots.size(); ++i) {
-        if (currentSnapshots[i] == oldSnapshots[i]) continue;
-
-        std::size_t match = oldSnapshots.size();
-        if (!currentSnapshots[i].empty()) {
-            for (std::size_t j = 0; j < oldSnapshots.size(); ++j) {
-                if (!used[j] && oldSnapshots[j] == currentSnapshots[i]) {
-                    match = j;
-                    break;
-                }
-            }
-        }
-
-        if (match != oldSnapshots.size()) {
-            reconciledNames[i] = oldNames[match];
-            used[match] = true;
-        } else {
-            // Conversion is explicitly CP1251; if it fails, do not write a stale/mixed name set.
-            Utf8NamesCodec::Names temporary = s_utf8Names.Get();
-            if (!s_utf8Names.SyncPlayerShipName(i, currentSnapshots[i])) return false;
-            reconciledNames[i] = s_utf8Names.Get().playerShipNames[i];
-            if (!s_utf8Names.Replace(temporary)) return false;
-        }
-    }
-
-    Utf8NamesCodec::Names reconciled = s_utf8Names.Get();
-    reconciled.playerShipNames = std::move(reconciledNames);
-    if (!s_utf8Names.Replace(reconciled)) return false;
-    s_shipLegacySnapshots = std::move(currentSnapshots);
-    return true;
+    const std::string player = LegacyBytes(g_playerName.text);
+    return s_utf8Names.ReconcileFromLegacy(
+        player, cities, ships, s_playerLegacySnapshot, s_cityLegacySnapshots, s_shipLegacySnapshots);
 }

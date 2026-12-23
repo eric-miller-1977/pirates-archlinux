@@ -84,7 +84,7 @@ bool Write(
     std::uint32_t ironManSaveNameSize,
     const void* ironManFight,
     std::uint32_t ironManFightSize,
-    const Utf8NamesCodec::Names& names) {
+    const Utf8NamesCodec::Names* names) {
     if ((cityPopulation == nullptr && cityPopulationSize != 0) ||
         (ironMan && ((ironManSaveName == nullptr && ironManSaveNameSize != 0) ||
                      (ironManFight == nullptr && ironManFightSize != 0)))) {
@@ -92,9 +92,11 @@ bool Write(
     }
 
     std::vector<std::uint8_t> utf8Payload;
-    if (Utf8NamesCodec::Encode(names, utf8Payload) != Utf8NamesCodec::Result::Success ||
-        utf8Payload.size() > std::numeric_limits<std::uint32_t>::max()) {
-        return false;
+    bool writeUtf8Names = names != nullptr;
+    if (writeUtf8Names &&
+        (Utf8NamesCodec::Encode(*names, utf8Payload) != Utf8NamesCodec::Result::Success ||
+         utf8Payload.size() > std::numeric_limits<std::uint32_t>::max())) {
+        writeUtf8Names = false;
     }
 
     if (!WriteExact(stream, &MAGIC, sizeof(MAGIC)) ||
@@ -105,7 +107,8 @@ bool Write(
         !WriteChunk(stream, TAG_IRON_MAN, ironManSaveName, ironManSaveNameSize)) {
         return false;
     }
-    if (!WriteChunk(
+    if (writeUtf8Names &&
+        !WriteChunk(
             stream, TAG_UTF8_NAMES, utf8Payload.data(),
             static_cast<std::uint32_t>(utf8Payload.size()))) {
         return false;

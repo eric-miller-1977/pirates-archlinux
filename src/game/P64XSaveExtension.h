@@ -26,7 +26,7 @@ public:
 enum class ReadResult {
     Missing,
     Complete,
-    Utf8NamesRejected, // The outer extension is sound, but tag 4 was absent, duplicated, or invalid.
+    Utf8NamesRejected, // The outer extension is sound, but tag 4 was duplicated or invalid.
     Invalid,
 };
 
@@ -59,7 +59,7 @@ using ChunkHandler = void (*)(std::uint32_t tag, ChunkInput& chunk, void* contex
     std::uint32_t ironManSaveNameSize,
     const void* ironManFight,
     std::uint32_t ironManFightSize,
-    const Utf8NamesCodec::Names& names);
+    const Utf8NamesCodec::Names* names);
 
 // Bounds-checks outer chunks against the remaining file. Tag 4 is decoded into
 // a temporary Names and published only after a valid zero-sized END chunk.
