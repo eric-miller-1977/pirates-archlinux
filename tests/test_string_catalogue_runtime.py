@@ -857,6 +857,7 @@ class StringTableLookupAndEntryTests(unittest.TestCase):
 #include <unordered_map>
 #include <vector>
 using DWORD = unsigned int;
+using LONG = int;
 static const int FILE_BEGIN = 0;
 """ + enum.group(0) + r"""
 static int ReleaseMutex(void*) { return 1; }
@@ -870,8 +871,13 @@ public:
     size_t position = 0;
     bool IsOpen() const { return open; }
     DWORD GetLength() const { return static_cast<DWORD>(data.size()); }
-    DWORD Seek(DWORD offset, int) {
-        position = offset <= data.size() ? offset : data.size();
+    DWORD Seek(LONG offset, int) {
+        if (offset < 0) {
+            position = 0;
+        } else {
+            position = static_cast<DWORD>(offset) <= data.size()
+                ? static_cast<size_t>(offset) : data.size();
+        }
         return static_cast<DWORD>(position);
     }
     DWORD Read(void* destination, DWORD size) {

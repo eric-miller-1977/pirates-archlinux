@@ -520,8 +520,8 @@ bool StringTable::ReadEntry(unsigned int index, String* out) {
             const unsigned long long remainingData = fileLength - dataOffset;
             if ((unsigned long long)index <= remainingData / entryStride) {
                 const unsigned long long entryOffset = dataOffset + (unsigned long long)index * entryStride;
-                if (entryOffset <= fileLength && entryOffset <= 0xffffffffULL) {
-                    const DWORD position = file->Seek((DWORD)entryOffset, FILE_BEGIN);
+                if (entryOffset <= fileLength && entryOffset <= (unsigned long long)INT_MAX) {
+                    const DWORD position = file->Seek((LONG)entryOffset, FILE_BEGIN);
                     if (position == (DWORD)entryOffset && fileLength - position >= sizeof(int)) {
                         int length = 0;
                         if (file->Read(&length, sizeof(length)) == sizeof(length) && length >= 0 &&
