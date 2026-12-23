@@ -1,5 +1,6 @@
 #include "core/StringTable.h"
 
+#include <limits.h>
 #include <new>
 #include <string.h>
 
@@ -510,17 +511,73 @@ bool StringTable::ReadEntry(unsigned int index, String* out) {
     g_fileMutex.Lock();
     FileStream* file = &m_file;
     if (file->IsOpen() && index < m_count) {
-        file->Seek((m_entrySize + 4) * index + m_dataOffset, FILE_BEGIN);
-        int length;
-        if (file->Read(&length, 4) == 4) {
-            if (!m_wideChars) {
-                ok = file->Read(out->GetBuffer(length), length) == (DWORD)length;
-                out->ReleaseBuffer(length);
-            } else {
-                WideString wide;
-                ok = file->Read(wide.GetBuffer(length), length * 2) == (DWORD)(length * 2);
-                wide.ReleaseBuffer(length);
-                out->AssignWide(wide.m_chars);
+        const DWORD fileLength = file->GetLength();
+        const unsigned long long dataOffset = m_dataOffset;
+        const unsigned long long entryStride = (unsigned long long)m_entrySize + sizeof(int);
+
+        // Entry offsets are derived from file-controlled header fields. Bound the calculation before multiplying.
+        if (dataOffset <= fileLength) {
+            const unsigned long long remainingData = fileLength - dataOffset;
+            if ((unsigned long long)index <= remainingData / entryStride) {
+                const unsigned long long entryOffset = dataOffset + (unsigned long long)index * entryStride;
+                if (entryOffset <= fileLength && entryOffset <= 0xffffffffULL) {
+                    const DWORD position = file->Seek((DWORD)entryOffset, FILE_BEGIN);
+                    if (position == (DWORD)entryOffset && fileLength - position >= sizeof(int)) {
+                        int length = 0;
+                        if (file->Read(&length, sizeof(length)) == sizeof(length) && length >= 0 &&
+                            length < INT_MAX) {
+                            // The fixed STBL slot size is in bytes, while a wide length counts UTF-16 code units.
+                            const unsigned int bytesPerFileCharacter = m_wideChars ? 2u : 1u;
+                            const unsigned long long payloadBytes =
+                                (unsigned long long)(unsigned int)length * bytesPerFileCharacter;
+                            const DWORD payloadPosition = position + sizeof(length);
+                            const DWORD remainingFileBytes = fileLength - payloadPosition;
+
+                            // BasicString::CapacityFor rounds to 32-byte blocks and Reallocate adds a terminator
+                            // and the string header. Check those calculations in a wide type before GetBuffer.
+                            const unsigned long long allocationUnitSize =
+                                m_wideChars ? sizeof(wchar_t) : sizeof(char);
+                            const unsigned long long rawCapacityBytes =
+                                ((unsigned long long)(unsigned int)length + 1ULL) * allocationUnitSize;
+                            const unsigned long long sizeMax = (unsigned long long)static_cast<size_t>(-1);
+
+                            if (payloadBytes <= m_entrySize && payloadBytes <= remainingFileBytes &&
+                                rawCapacityBytes <= (unsigned long long)UINT_MAX - 31ULL) {
+                                const unsigned long long roundedCapacityBytes = (rawCapacityBytes + 31ULL) & ~31ULL;
+                                const unsigned long long capacity = roundedCapacityBytes / allocationUnitSize - 1ULL;
+                                const unsigned long long allocationBytes =
+                                    (capacity + 1ULL) * allocationUnitSize + sizeof(string);
+                                if (capacity < INT_MAX && allocationBytes <= sizeMax) {
+                                    if (length == 0) {
+                                        out->Clear();
+                                        ok = true;
+                                    } else if (!m_wideChars) {
+                                        char* buffer = out->GetBuffer(length);
+                                        const DWORD bytesRead = file->Read(buffer, (DWORD)payloadBytes);
+                                        if (bytesRead == 0) {
+                                            out->Clear();
+                                        } else {
+                                            out->ReleaseBuffer((int)bytesRead);
+                                        }
+                                        ok = bytesRead == (DWORD)payloadBytes;
+                                    } else {
+                                        WideString wide;
+                                        wchar_t* buffer = wide.GetBuffer(length);
+                                        const DWORD bytesRead = file->Read(buffer, (DWORD)payloadBytes);
+                                        const int charactersRead = (int)(bytesRead / sizeof(wchar_t));
+                                        if (charactersRead == 0) {
+                                            wide.Clear();
+                                        } else {
+                                            wide.ReleaseBuffer(charactersRead);
+                                        }
+                                        out->AssignWide(wide.m_chars);
+                                        ok = bytesRead == (DWORD)payloadBytes;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

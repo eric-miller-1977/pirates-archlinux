@@ -388,8 +388,8 @@ bool TextFileStream::ReadWideChar(wchar_t* c) {
         return false;
     }
     if (GetMode() == FM_Read) {
-        // Bounded by the 8-bit text's length, which is 0 for a UTF-16 file: in memory this never reads.
-        if ((DWORD)m_readPos < (DWORD)m_text.Length()) {
+        // The in-memory cursor indexes UTF-16 code units in the wide buffer.
+        if (m_readPos >= 0 && m_readPos < m_wideText.Length()) {
             *c = m_wideText.m_chars[m_readPos++];
             return true;
         }

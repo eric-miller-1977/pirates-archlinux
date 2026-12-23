@@ -5,6 +5,7 @@
 #include <NiPixelData.h>
 #include <NiSourceTexture.h>
 #include <ctype.h>
+#include <limits.h>
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
@@ -761,34 +762,47 @@ String FFont::VisibleCharacters(const char* text) {
 }
 
 unsigned int FFont::ParseMarkup(const char* text, unsigned int pos, bool measureOnly) {
-    const char* tag = text + pos + 1;
-    if (strncmp(tag, "COLOR:", 6) == 0) {
-        const char* p = tag + 6;
-        unsigned int length = 11;  // "<COLOR:", three commas and ">"
+    if (text == NULL) {
+        return 0;
+    }
+    const size_t textLength = strlen(text);
+    if ((size_t)pos >= textLength || text[pos] != '<') {
+        return 0;
+    }
+
+    const size_t remaining = textLength - pos;
+    if (remaining >= 7 && memcmp(text + pos, "<COLOR:", 7) == 0) {
+        const char* p = text + pos + 7;
+        unsigned int length = 7;  // "<COLOR:"
         int values[4];
         for (unsigned int n = 0; n < 4; n++) {
-            char digits[16];
-            int count = 0;
-            while (IsCharacterIn(*p) && isdigit((unsigned char)*p)) {
-#ifdef PIRATES_BUGFIX
-                // a longer number overran the buffer: its further digits are skipped
-                if (count < (int)sizeof(digits) - 1) {
-                    digits[count] = *p;
-                }
-#else
-                digits[count] = *p;
-#endif
-                count++;
-                p++;
+            if (*p == '\0' || !isdigit((unsigned char)*p)) {
+                return 0;
             }
-#ifdef PIRATES_BUGFIX
-            digits[count < (int)sizeof(digits) - 1 ? count : (int)sizeof(digits) - 1] = 0;
-#else
-            digits[count] = 0;
-#endif
-            values[n] = atoi(digits);
-            length += count;
-            p++;
+            int value = 0;
+            while (*p != '\0' && isdigit((unsigned char)*p)) {
+                const int digit = *p - '0';
+                if (value > (INT_MAX - digit) / 10) {
+                    value = INT_MAX;
+                } else {
+                    value = value * 10 + digit;
+                }
+                ++p;
+                ++length;
+            }
+            values[n] = value;
+            if (n != 3) {
+                if (*p != ',') {
+                    return 0;
+                }
+                ++p;
+                ++length;
+            } else {
+                if (*p != '>') {
+                    return 0;
+                }
+                ++length;
+            }
         }
         if (!measureOnly) {
             m_markupColor.r = values[0] * (1.0f / 255.0f);
@@ -798,11 +812,14 @@ unsigned int FFont::ParseMarkup(const char* text, unsigned int pos, bool measure
         }
         return length;
     }
-    if (strncmp(tag, "REVERTCOLOR", 11) == 0) {
+
+    static const char revertColorTag[] = "<REVERTCOLOR>";
+    if (remaining >= sizeof(revertColorTag) - 1 &&
+        memcmp(text + pos, revertColorTag, sizeof(revertColorTag) - 1) == 0) {
         if (!measureOnly) {
             m_markupColor = m_textColor;
         }
-        return 13;  // "<REVERTCOLOR>"
+        return sizeof(revertColorTag) - 1;
     }
     return 0;
 }

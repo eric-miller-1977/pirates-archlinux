@@ -656,6 +656,18 @@ class FFontRuntimeContractTests(unittest.TestCase):
         malformed = self.run_harness("markup", b"<BOGUS>", 0)[0].split("\t")
         self.assertEqual(int(malformed[0]), 0)
 
+    def test_incomplete_color_tags_are_not_consumed_or_allowed_to_change_color(self):
+        malformed_tags = (
+            b"<", b"<C", b"<COLOR", b"<COLOR:", b"<COLOR:1", b"<COLOR:1,2",
+            b"<COLOR:1,2,3", b"<COLOR:1,2,3,4", b"<COLOR:1,2,3,4x>",
+            b"<COLOR:,0,0,0>",
+        )
+        for tag in malformed_tags:
+            with self.subTest(tag=tag):
+                parsed = self.run_harness("markup", tag, 0)[0].split("\t")
+                self.assertEqual(int(parsed[0]), 0)
+                self.assertEqual(tuple(map(float, parsed[1:])), (0.2, 0.3, 0.4, 0.5))
+
     def test_utf8_bytes_are_measured_and_wrapped_around_markup(self):
         tag = b"<COLOR:255,0,0,255>"
         russian_pair = "Я Я".encode("utf-8")
@@ -810,13 +822,20 @@ public:
 __HELPER__
 __PARSER__
 int main() {
-    char* text = static_cast<char*>(std::malloc(8));
-    if (text == NULL) return 2;
-    std::memcpy(text, "<COLOR:", 7);
-    text[7] = 0;
-    FFont font;
-    (void)font.ParseMarkup(text, 0, true);
-    std::free(text);
+    const char* inputs[] = {
+        "<", "<C", "<COLOR", "<COLOR:", "<COLOR:1", "<COLOR:1,2",
+        "<COLOR:1,2,3", "<COLOR:1,2,3,4", "<COLOR:1,2,3,4x>",
+        "<COLOR:255,0,128,255>", "<REVERTCOLOR>", "<BOGUS>", "plain"
+    };
+    for (size_t i = 0; i < sizeof(inputs) / sizeof(inputs[0]); ++i) {
+        const size_t length = std::strlen(inputs[i]);
+        char* text = static_cast<char*>(std::malloc(length + 1));
+        if (text == NULL) return 2;
+        std::memcpy(text, inputs[i], length + 1);
+        FFont font;
+        (void)font.ParseMarkup(text, 0, true);
+        std::free(text);
+    }
     return 0;
 }
 """
@@ -834,18 +853,15 @@ int main() {
         if build.returncode:
             raise AssertionError("failed to compile the production ParseMarkup ASan harness:\n" + build.stderr)
 
-    def test_unterminated_color_tag_currently_overreads_heap(self):
+    def test_short_and_malformed_tags_are_safe_under_address_sanitizer(self):
         import os
         environment = os.environ.copy()
         environment["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=1"
         result = subprocess.run(
             [str(self.executable)], capture_output=True, text=True, timeout=30, env=environment,
         )
-        # This is intentionally a pre-fix characterization. Once ParseMarkup is repaired,
-        # replace this expected-overflow assertion with a successful parse/no-ASan-error assertion.
-        self.assertNotEqual(result.returncode, 0, "the current truncated COLOR tag unexpectedly passed ASan")
-        self.assertIn("AddressSanitizer", result.stderr)
-        self.assertIn("heap-buffer-overflow", result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("ERROR: AddressSanitizer", result.stderr)
 
 
 if __name__ == "__main__":

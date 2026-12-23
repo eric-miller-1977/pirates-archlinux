@@ -513,6 +513,17 @@ int main(int argc, char** argv) {
         std::printf("\n");
         return 0;
     }
+    if (operation == "wide-file-chars") {
+        Load(&file);
+        if (file.m_bWide != 1) return 4;
+        int count = argc > 2 ? std::atoi(argv[2]) : 0;
+        for (int i = 0; i < count; ++i) {
+            wchar_t value = 0;
+            bool ok = file.ReadWideChar(&value);
+            std::printf("%d %04x %d\n", ok ? 1 : 0, static_cast<unsigned int>(value), file.m_readPos);
+        }
+        return 0;
+    }
     if (operation == "wide-file-lines") {
         Load(&file);
         if (file.m_bWide != 1) return 4;
@@ -527,11 +538,18 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (operation == "wide-lines" || operation == "wide-narrow" || operation == "wide-char-empty" ||
-        operation == "wide-char-backed" || operation == "wide-char-narrow") {
+        operation == "wide-char-backed" || operation == "wide-char-at" || operation == "wide-char-narrow") {
         file.mode = FM_Read;
         file.m_bWide = 1;
-        file.m_wideText = WideString(L"alpha\r\n\r\nbeta");
-        file.m_readPos = 0;
+        if (operation == "wide-char-empty") {
+            file.m_wideText = WideString();
+        } else if (operation == "wide-char-backed" || operation == "wide-char-at" ||
+                   operation == "wide-char-narrow") {
+            file.m_wideText = WideString(L"AB");
+        } else {
+            file.m_wideText = WideString(L"alpha\r\n\r\nbeta");
+        }
+        file.m_readPos = operation == "wide-char-at" && argc > 2 ? std::atoi(argv[2]) : 0;
         if (operation == "wide-lines") {
             int count = argc > 2 ? std::atoi(argv[2]) : 0;
             for (int i = 0; i < count; ++i) {
@@ -548,11 +566,22 @@ int main(int argc, char** argv) {
             PrintNarrow(line);
             std::printf("\n");
         } else {
-            if (operation == "wide-char-backed" || operation == "wide-char-narrow") {
-                file.m_text = "xx";
-                file.m_wideText = WideString(L"AB");
+            if (operation == "wide-char-backed" || operation == "wide-char-at" ||
+                operation == "wide-char-narrow") {
+                file.m_text = "x";
             }
-            if (operation == "wide-char-narrow") {
+            if (operation == "wide-char-backed") {
+                wchar_t first = 0, second = 0, third = 0;
+                bool a = file.ReadWideChar(&first);
+                int firstPos = file.m_readPos;
+                bool b = file.ReadWideChar(&second);
+                int secondPos = file.m_readPos;
+                bool c = file.ReadWideChar(&third);
+                std::printf("%d %04x %d %d %04x %d %d %04x %d\n",
+                            a ? 1 : 0, static_cast<unsigned int>(first), firstPos,
+                            b ? 1 : 0, static_cast<unsigned int>(second), secondPos,
+                            c ? 1 : 0, static_cast<unsigned int>(third), file.m_readPos);
+            } else if (operation == "wide-char-narrow") {
                 char value = 0;
                 bool ok = file.ReadCharNarrow(&value);
                 std::printf("%d %02x %d\n", ok ? 1 : 0, static_cast<unsigned char>(value), file.m_readPos);
@@ -811,10 +840,26 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
                          (len(raw), len(raw) + 2, raw + b"\r\n"))
 
 
-    def test_readwidechar_current_bound_uses_narrow_buffer_length(self):
+    def test_readwidechar_reads_all_utf16le_units_loaded_from_file_then_eof(self):
+        raw = b"\xff\xfe" + "AЖ€".encode("utf-16le")
+        self.assertEqual(
+            self.run_stream("wide-file-chars", raw, 4),
+            ["1 0041 1", "1 0416 2", "1 20ac 3", "0 0000 3"],
+        )
+
+    def test_readwidechar_uses_wide_buffer_length_not_narrow_length(self):
+        self.assertEqual(
+            self.run_stream("wide-char-backed", b"")[0],
+            "1 0041 1 1 0042 2 0 0000 2",
+        )
+
+    def test_readwidechar_handles_empty_buffer_and_boundary_positions(self):
         self.assertEqual(self.run_stream("wide-char-empty", b"")[0], "0 0000 0")
-        # A non-empty narrow buffer permits wide reads, even though the wide buffer is the data source.
-        self.assertEqual(self.run_stream("wide-char-backed", b"")[0], "1 0041 1")
+        self.assertEqual(self.run_stream("wide-char-at", b"", 0)[0], "1 0041 1")
+        self.assertEqual(self.run_stream("wide-char-at", b"", 1)[0], "1 0042 2")
+        self.assertEqual(self.run_stream("wide-char-at", b"", 2)[0], "0 0000 2")
+        self.assertEqual(self.run_stream("wide-char-at", b"", 3)[0], "0 0000 3")
+        self.assertEqual(self.run_stream("wide-char-at", b"", -1)[0], "0 0000 -1")
 
     def test_utf8_is_not_decoded_by_load_or_readchar(self):
         raw = b"\xef\xbb\xbf" + "Я€🦜".encode("utf-8")
