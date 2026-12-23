@@ -120,6 +120,18 @@ typedef long long __int64;
 #include <cwctype>
 #include <cwchar>
 #include <cmath>
+static inline int HarnessVswprintf(wchar_t* b, const wchar_t* f, va_list a) {
+    return vswprintf(b, 4096, f, a);
+}
+static inline int HarnessSwprintf(wchar_t* b, const wchar_t* f, ...) {
+    va_list a;
+    va_start(a, f);
+    int n = HarnessVswprintf(b, f, a);
+    va_end(a);
+    return n;
+}
+#define vswprintf HarnessVswprintf
+#define swprintf HarnessSwprintf
 extern "C" char* _strnset(char* text, int c, size_t count);
 extern "C" int _wtoi(const wchar_t* text);
 '''
