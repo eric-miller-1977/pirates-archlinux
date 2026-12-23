@@ -569,6 +569,17 @@ static bool SetNameClipboard(std::string_view text)
 #endif
 }
 
+static std::string GetNameComposition()
+{
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+    std::string composition;
+    SdlGetTextComposition(composition);
+    return composition;
+#else
+    return {};
+#endif
+}
+
 static bool NameFits(const Utf8TextEditor& name, int maximumWidth)
 {
     if (maximumWidth <= 0) {
@@ -713,15 +724,21 @@ static std::string Utf8NameToLegacyBytes(std::string_view utf8)
         if (codePoint < 0x80 || (codePoint >= 0xA0 && codePoint <= 0xFF)) {
             encoded = static_cast<unsigned char>(codePoint);
         } else {
-            static const char32_t cp1252Extra[] = {
-                0x20AC, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6,
-                0x2030, 0x0160, 0x2039, 0x0152, 0x017D, 0x2018, 0x2019, 0x201C,
-                0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A,
-                0x0153, 0x017E, 0x0178
+            static const struct {
+                char32_t codePoint;
+                unsigned char byte;
+            } cp1252Extra[] = {
+                {0x20AC, 0x80}, {0x201A, 0x82}, {0x0192, 0x83}, {0x201E, 0x84},
+                {0x2026, 0x85}, {0x2020, 0x86}, {0x2021, 0x87}, {0x02C6, 0x88},
+                {0x2030, 0x89}, {0x0160, 0x8A}, {0x2039, 0x8B}, {0x0152, 0x8C},
+                {0x017D, 0x8E}, {0x2018, 0x91}, {0x2019, 0x92}, {0x201C, 0x93},
+                {0x201D, 0x94}, {0x2022, 0x95}, {0x2013, 0x96}, {0x2014, 0x97},
+                {0x02DC, 0x98}, {0x2122, 0x99}, {0x0161, 0x9A}, {0x203A, 0x9B},
+                {0x0153, 0x9C}, {0x017E, 0x9E}, {0x0178, 0x9F}
             };
-            for (std::size_t i = 0; i < sizeof(cp1252Extra) / sizeof(cp1252Extra[0]); ++i) {
-                if (cp1252Extra[i] == codePoint) {
-                    encoded = static_cast<unsigned char>(i < 13 ? 0x80 + i : 0x8E + i);
+            for (const auto& entry : cp1252Extra) {
+                if (entry.codePoint == codePoint) {
+                    encoded = entry.byte;
                     break;
                 }
             }
@@ -783,8 +800,7 @@ EnsureUtf8NamesInitialized();
             g_hudTextSize = g_hudTextSize * 9 / 10;
             y = (y | 1) + 2;
         }
-        std::string composition;
-        SdlGetTextComposition(composition);
+        const std::string composition = GetNameComposition();
         DrawNameEditor(g_fonts[s_signupNameFont], name, x, y, g_hudTextSize, s_signupNameColour, cursorShown, composition);
         cursorShown = ((int)(GetElapsedTimeMs() - startMs) / s_nameCursorBlinkMs & 1) != 0;
         RenderFrame(false, 0.0f, NULL);
@@ -961,8 +977,7 @@ EnsureUtf8NamesInitialized();
         DrawHudText(NULL, g_strBuffer, g_hudWidth / 2 - halfWidth, s_shipNameTextY, 100, s_shipNamePromptColour,
                     HUD_ALIGN_LEFT, -1, 0);
         const int nameX = g_hudWidth / 2 + (int)MeasureTextScaled(NULL, g_strBuffer) - halfWidth;
-        std::string composition;
-        SdlGetTextComposition(composition);
+        const std::string composition = GetNameComposition();
         DrawNameEditor(NULL, name, nameX, s_shipNameTextY, 100, s_signupWhite, cursorShown, composition);
         cursorShown = !cursorShown;
         picker.Draw(name.Text().c_str(), g_hudWidth / 2, s_shipNamePickerTop);
