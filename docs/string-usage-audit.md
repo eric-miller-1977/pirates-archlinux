@@ -99,7 +99,7 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 - Replace и EraseAll используют strlen, strstr и байтовые длины совпадений (String.cpp:265–307, 338–390).
 - WordWrap и FindWord проверяют char-элементы, пробелы, пунктуацию и границы слов по байтовым индексам (String.cpp:393–500).
 
-У WideString общий шаблонный контейнер, но специализированные текстовые методы несимметричны: есть wide Format/FormatV, AssignNarrow, TrimStart/TrimEnd для wchar_t. Значительная часть богатого API в заголовке ориентирована на String и принимает char* (String.h:159–198, 291–322). Нельзя считать, что весь набор narrow-функций автоматически доступен WideString с тем же поведением.
+У WideString общий шаблонный контейнер, но специализированные текстовые методы несимметричны: есть wide Format/FormatV, AssignNarrow и TrimStart/TrimEnd с wchar_t-набором. Значительная часть богатого API в заголовке ориентирована на String и принимает char* (String.h:159–198, 291–322). Список явных инстанцирований в конце String.cpp включает для WideString базовые операции памяти, Mid, форматирование и narrow/wide conversion, но не весь набор операций String. Нельзя считать, что Delete/Insert/Find/Replace/WordWrap и прочие char-oriented методы автоматически доступны WideString с тем же поведением.
 
 ## 3. Семантика публичных методов и единицы измерения
 
@@ -112,12 +112,12 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | SetLength(n) | Устанавливает логическую длину; при положительном n расширяет ёмкость | Элементы T |
 | GetBuffer(n) | Выдаёт writable buffer как минимум на n элементов | Элементы T |
 | ReleaseBuffer() | Вычисляет длину через strlen/wcslen | Элементы T |
-| ReleaseBuffer(n) | Устанавливает явно указанную длину и терминатор | Элементы T |
+| ReleaseBuffer(n) | Устанавливает явно указанную длину; при n > 0 записывает терминатор в m_chars[n] | Элементы T |
 | Assign(src, n) | Копирует n элементов; размер memcpy/memmove — n * sizeof(T) | Элементы T |
 | Append(src, n) | Добавляет n элементов | Элементы T |
 | AppendChar(c) | Добавляет один элемент, если он не равен нулю | Элементы T |
-| Mid(first, count) | Создаёт подстроку по индексу и длине | Элементы T |
-| Left(count), Right(count) | Возвращают подстроку заданной длины | Элементы T |
+| Mid(first, count) | Создаёт подстроку по индексу и длине; явно инстанцирован для String и WideString | Элементы T |
+| Left(count), Right(count) | Convenience wrappers над Mid; Left явно инстанцирован для String | Позиции в элементах T там, где метод инстанцирован |
 | String::Delete(index, count) | Удаляет диапазон; возвращает новую Length | Байтовые элементы String; out-of-line instance только для String |
 | String::Insert(index, value) | Вставляет один char или C-строку; возвращает новую Length | Байтовые элементы String |
 | Find / FindOneOf / ReverseFind | Char/C-string поиск; возвращают byte index или -1 | Только String; wide overloads отсутствуют |
@@ -317,7 +317,7 @@ String — C-string с NUL terminator. Поэтому:
 
 - Windows wchar_t имеет 16 бит.
 - Linux target проекта задаёт -fshort-wchar в linux/CMakeLists.txt:50.
-- linux/compat/pirates_crt.h:53–84 прямо говорит, что wide characters здесь — Windows 16-bit values; обычные glibc wide functions не подходят, поэтому объявлены PiratesWcslen, PiratesWcscpy, PiratesWcscmp и другие wide CRT wrappers, а также Microsoft-style formatters.
+- linux/compat/pirates_crt.h:53–84 прямо говорит, что wide characters здесь — Windows 16-bit values; обычные glibc wide functions не подходят, поэтому объявлены PiratesWcslen, PiratesWcscpy, PiratesWcscat, PiratesWcscmp и другие wide CRT wrappers, а также Microsoft-style formatters.
 - linux/winshim/crt.cpp:527–565 содержит CP1251 high-byte mapping; :568+ реализует функции для 16-bit wide arrays.
 - tests/test_string_wide_16.py компилирует production String.cpp с -fshort-wchar и проверяет sizeof(wchar_t) == 2.
 
