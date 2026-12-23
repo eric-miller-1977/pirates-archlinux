@@ -53,7 +53,7 @@ private:
     int m_row;
     int m_column;         // the column the player is in: a wide cell covers several
     bool m_bTyped;        // the last character came from a keyboard
-    int m_caseFlipLength; // the name's length when Y turned the case over (-1: not turned)
+    int m_caseFlipLength; // the name's code-point count when Y turned the case over (-1: not turned)
 };
 
 #endif
