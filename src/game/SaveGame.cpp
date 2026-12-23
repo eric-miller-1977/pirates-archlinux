@@ -163,7 +163,7 @@ static void LoadLegacySaveChunk(
 
 static bool LoadOrSaveExtension() {
     if (!g_bLoadingSave) {
-        if (!EnsureUtf8NamesInitialized()) return false;
+        if (!EnsureUtf8NamesInitialized() || !ReconcileUtf8NamesWithLegacy()) return false;
 
         unsigned short population[CITY_COUNT];
         for (int i = 0; i < CITY_COUNT; ++i) {

@@ -65,6 +65,14 @@ bool Utf8NamesStore::Replace(const Utf8NamesCodec::Names& names) {
     return true;
 }
 
+bool Utf8NamesStore::SyncCityName(std::size_t index, std::string_view legacyName) {
+    if (!m_initialized || index >= m_names.cityNames.size()) return false;
+    std::string converted;
+    if (!LegacyCp1251ToUtf8(legacyName, &converted)) return false;
+    m_names.cityNames[index] = std::move(converted);
+    return true;
+}
+
 bool Utf8NamesStore::SyncPlayerName(std::string_view legacyName) {
     if (!m_initialized) return false;
     std::string converted;
@@ -78,6 +86,19 @@ bool Utf8NamesStore::SyncPlayerShipName(std::size_t index, std::string_view lega
     std::string converted;
     if (!LegacyCp1251ToUtf8(legacyName, &converted)) return false;
     m_names.playerShipNames[index] = std::move(converted);
+    return true;
+}
+
+bool Utf8NamesStore::MovePlayerShipName(std::size_t fromIndex, std::size_t toIndex) {
+    if (!m_initialized ||
+        fromIndex >= m_names.playerShipNames.size() ||
+        toIndex >= m_names.playerShipNames.size()) {
+        return false;
+    }
+    Utf8NamesCodec::Names updated = m_names;
+    updated.playerShipNames[toIndex] = updated.playerShipNames[fromIndex];
+    if (!ValidateNames(updated)) return false;
+    m_names = std::move(updated);
     return true;
 }
 

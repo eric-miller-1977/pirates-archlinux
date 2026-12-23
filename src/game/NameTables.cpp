@@ -10,6 +10,9 @@
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
 #include "game/ShipSpawn.h"
+#ifdef PIRATES_MODERN
+#include "game/Utf8Names.h"
+#endif
 
 enum {
     SHIP_NAME_CLASSES = 3,  // merchant ships, warships, pirates
@@ -136,6 +139,9 @@ void NamePlayerShipsRevenge()
     g_textFormatter.SetText("Revenge");
     for (int i = 0; i < FLEET_SIZE; i++) {
         g_playerShipNames[i].text = g_strBuffer;
+#ifdef PIRATES_MODERN
+        SyncUtf8PlayerShipNameFromLegacy(i);
+#endif
     }
 }
 

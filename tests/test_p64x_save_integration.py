@@ -371,6 +371,26 @@ void TestLoadSaveLoadPreservesEveryByte() {
 }
 
 
+
+void TestCityAndFleetSlotSyncPreservesUtf8() {
+    Utf8NamesStore store;
+    Utf8NamesCodec::Names names = MakeNames();
+    names.playerShipNames[0] = "Flagship 🚢";
+    names.playerShipNames[1] = "Escorting ⛵";
+    Require(store.Replace(names), "store rejected initial Unicode names");
+
+    Require(store.SyncCityName(7, "\xCA\xE8\xE5\xE2"),
+            "late city CP1251 update failed");
+    Require(store.Get().cityNames[7] == "Киев",
+            "late city update was not decoded from explicit CP1251");
+
+    Require(store.MovePlayerShipName(1, 0), "ship UTF-8 name move failed");
+    Require(store.Get().playerShipNames[0] == "Escorting ⛵",
+            "fleet slot move lost the full UTF-8 name");
+    Require(store.Get().playerShipNames[1] == "Escorting ⛵",
+            "fleet move unexpectedly changed the source slot");
+}
+
 void TestFailedLegacyResetDoesNotRetainPreviousCareer() {
     Utf8NamesStore store;
     const auto previous = MakeNames();
@@ -423,6 +443,7 @@ int main(int argc, char** argv) {
         else if (test == "roundtrip") TestLoadSaveLoadPreservesEveryByte();
         else if (test == "editor") TestEditorSyncUsesExplicitCp1251();
         else if (test == "reset") TestFailedLegacyResetDoesNotRetainPreviousCareer();
+        else if (test == "city-ship-sync") TestCityAndFleetSlotSyncPreservesUtf8();
         else return 3;
         std::cout << "ok\n";
         return 0;
@@ -518,6 +539,9 @@ class P64XSaveGameIntegrationTests(unittest.TestCase):
 
     def test_failed_legacy_reset_does_not_keep_previous_session_names(self) -> None:
         self.run_case("reset")
+
+    def test_late_city_name_and_fleet_slot_sync_preserve_utf8(self) -> None:
+        self.run_case("city-ship-sync")
 
 
 if __name__ == "__main__":

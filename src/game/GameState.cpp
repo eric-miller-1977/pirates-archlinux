@@ -18,6 +18,9 @@
 #include "game/GameGlobals.h"
 #include "game/NameTables.h"
 #include "game/SaveGame.h"
+#ifdef PIRATES_MODERN
+#include "game/Utf8Names.h"
+#endif
 #include "game/ShipSpawn.h"
 #include "land/LandBattleLoop.h"
 #include "render/SceneModel.h"
@@ -314,6 +317,9 @@ bool CaptureShip(int shipIndex) {
             s.maneuverability = 3;
             GetShipName(shipIndex);
             AssignShipName(g_playerShipNames[i], g_sTmpShipName);
+#ifdef PIRATES_MODERN
+            SyncUtf8PlayerShipNameFromLegacy(i);
+#endif
             return true;
         }
     }
@@ -338,6 +344,9 @@ void RemoveShipFromFleet(int shipIndex) {
         g_ships[i] = g_ships[i + 1];
         ResetShipWake(i);
         AssignShipName(names[i], names[i + 1]);
+#ifdef PIRATES_MODERN
+        MoveUtf8PlayerShipName(i + 1, i);
+#endif
     }
 #ifdef PIRATES_BUGFIX
     // The slot emptied is the fleet's last; 3 is left from a fleet of four.
@@ -356,15 +365,26 @@ void MakeFlagship(int shipIndex) {
     int nameGender = names[0].gender;
     int namePlural = names[0].plural;
     String oldName(names[0].text);
+#ifdef PIRATES_MODERN
+    const std::string oldUtf8Name = GetUtf8PlayerShipName(0);
+    const std::string promotedUtf8Name = GetUtf8PlayerShipName(shipIndex);
+#endif
     g_ships[0].type = ST_None;
     CaptureShip(shipIndex);
     RemoveShipFromFleet(shipIndex);
+#ifdef PIRATES_MODERN
+    // Preserve the promoted ship's full UTF-8 name; CaptureShip rebuilt slot 0 from CP1251 resources.
+    SetUtf8PlayerShipName(0, promotedUtf8Name);
+#endif
 
     int last = g_player.nShips - 1;
     g_ships[last] = oldFlagship;
     names[last].text = oldName.m_chars;
     names[last].gender = nameGender;
     names[last].plural = namePlural;
+#ifdef PIRATES_MODERN
+    SetUtf8PlayerShipName(last, oldUtf8Name);
+#endif
     Ship& moved = g_ships[g_player.nShips - 1];
     int x = moved.xPosHi;
     moved.xPosHi = g_ships[0].xPosHi;
