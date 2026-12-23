@@ -82,7 +82,7 @@ GetBuffer(minLength) принимает минимальное количест�
 
 ReleaseBuffer:
 - без аргумента определяет length через TextLength: strlen для char либо wcslen для wchar_t;
-- с явным аргументом принимает число элементов T, устанавливает length и при положительном length ставит терминатор на этом индексе (String.h:136–144; TextLength — String.h:247–248).
+- с явным аргументом принимает число элементов T и устанавливает length; терминатор явно записывается только при положительном length. Для нулевой длины ReleaseBuffer не делает отдельной записи нуля (String.h:136–144; TextLength — String.h:247–248).
 - Это не количество байтов для WideString, хотя байтовый размер будет length * sizeof(wchar_t).
 
 Unlock поддерживает специальное состояние буфера с отрицательной capacity: запоминает длину, очищает содержимое и возвращает длину в заголовок (String.h:149–156). Это внутренний механизм доступа к буферу, а не операция с кодировкой.
@@ -107,15 +107,25 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 
 | Метод / группа | Фактический контракт | Единица |
 |---|---|---|
+| Header() | Возвращает указатель на metadata header блока строки | Указатель string* |
 | Length() | Сохранённое число элементов до терминатора | Элементы T |
 | Capacity() | Число доступных элементов содержимого, без дополнительного терминатора | Элементы T |
+| Reallocate(n) | Перевыделяет блок на заданную ёмкость | n — элементы T; return void |
+| SetLengthInline(n) | Внутренняя inline-реализация установки length | n — элементы T; return void |
+| Clear() / ClearOutOfLine() | Делает строку пустой; сохраняет/переиспользует block | return void |
+| Free() | Освобождает owned block и возвращает строку на общий empty buffer | return void |
+| Unlock() | Снимает locked-buffer state и восстанавливает сохранённую длину | return void |
 | SetLength(n) | Устанавливает логическую длину; при положительном n расширяет ёмкость | Элементы T |
 | GetBuffer(n) | Выдаёт writable buffer как минимум на n элементов | Элементы T |
 | ReleaseBuffer() | Вычисляет длину через strlen/wcslen | Элементы T |
 | ReleaseBuffer(n) | Устанавливает явно указанную длину; при n > 0 записывает терминатор в m_chars[n] | Элементы T |
-| Assign(src, n) | Копирует n элементов; размер memcpy/memmove — n * sizeof(T) | Элементы T |
-| Append(src, n) | Добавляет n элементов | Элементы T |
-| AppendChar(c) | Добавляет один элемент, если он не равен нулю | Элементы T |
+| Assign(src, n) | Копирует n элементов; размер memcpy/memmove — n * sizeof(T) | Элементы T; return void |
+| AssignSub(src, start, count) | Копирует диапазон исходного массива | start/count — элементы T; return void |
+| Append(src, n) | Добавляет n элементов | Элементы T; return void |
+| AppendChar(c) | Добавляет один ненулевой элемент | Один элемент T; возвращает BasicString& |
+| operator=(...) | Присваивает deep copy строки или C-string | Возвращает BasicString& |
+| operator+=(...) | Добавляет строку/C-string | Возвращает BasicString& |
+| operator== / operator!= | Сравнивают содержимое через strcmp/wcscmp overload | bool; лексикографическое сравнение CRT, не collation |
 | Mid(first, count) | Создаёт подстроку по индексу и длине; явно инстанцирован для String и WideString | Элементы T |
 | Left(count), Right(count) | Convenience wrappers над Mid; Left явно инстанцирован для String | Позиции в элементах T там, где метод инстанцирован |
 | String::Delete(index, count) | Удаляет диапазон; возвращает новую Length | Байтовые элементы String; out-of-line instance только для String |
@@ -127,15 +137,23 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | String::WordWrap(width) | Переносит по байтовым пробелам; возвращает количество строк | Только String; width — байты |
 | String::FindWord(word, start) | Возвращает байтовый индекс слова с проверкой соседних байтов | Только String; байты |
 | TextLength(char*) | strlen | Байты / элементы char |
-| TextLength(wchar_t*) | wcslen | Элементы wchar_t |
-| CapacityFor(length) | Округляет физический размер буфера до 32-байтовых блоков и возвращает capacity в элементах T | Внутри — байты; результат — элементы T |
-| Format / FormatV | Форматирует narrow/wide CRT-строку в соответствующий буфер | Результат — элементы T; аргументы зависят от спецификатора CRT |
-| InitFormat | Форматирует в заново принятую область; не освобождает прежний блок перед заменой m_chars | Как Format; контракт — инициализация нового объекта/буфера |
-| AssignWide | Переводит wchar_t-последовательность в String через форматирование %S | На входе — wide elements; результат — narrow bytes |
-| AssignNarrow | Переводит char-последовательность в WideString через форматирование %S | На входе — narrow bytes; результат — wide elements |
-| Tokenize / Between / Extension | Парсят разделители и расширения | Байтовые позиции String |
-| TrimStart / TrimEnd / Trim | Обрезают набор char-байтов либо wchar_t-элементов в специализированных wide-методах | Элементы T |
-| String::Encrypt / Decrypt | Сдвигают каждый байт на единицу с циклической обработкой 0xFF/0x01 | Только String; байты |
+| TextLength(wchar_t*) | wcslen | Элементы wchar_t; возвращает int |
+| EmptyChars() | Возвращает адрес общего пустого буфера | Указатель T* |
+| CapacityFor(length) | Округляет физический размер буфера до 32-байтовых блоков и возвращает capacity в элементах T | Внутри — байты; результат — элементы T; возвращает int |
+| Find(c/text/set), ReverseFind(c) | Поиск char/substring/set; -1 если не найдено | String byte index; return int |
+| Format / FormatV | Форматирует narrow/wide CRT-строку в соответствующий буфер | Результат — элементы T; return void; аргументы зависят от спецификатора CRT |
+| InitFormat | Форматирует в заново принятую область; не освобождает прежний блок перед заменой m_chars | Возвращает BasicString&; контракт — инициализация нового объекта/буфера |
+| AssignChar(c) | Присваивает один char (пусто для NUL) | Возвращает String& |
+| AssignWide | Переводит wchar_t-последовательность в String через форматирование %S | На входе — wide elements; результат — narrow bytes; whole-string overload возвращает String& |
+| AssignNarrow | Переводит char-последовательность в WideString через форматирование %S | На входе — narrow bytes; результат — wide elements; whole-string overload возвращает WideString& |
+| Tokenize(pos, separator) | Возвращает сегмент до разделителя; обновляет *pos на следующий сегмент или -1 | Байтовые позиции String; возвращает String |
+| Between(pos, open, close) | Возвращает текст между delimiters; обновляет *pos | Байтовые позиции String; возвращает String |
+| Extension() | Возвращает расширение с точкой или пустую String | String; byte substring |
+| TrimStart / TrimEnd / Trim | Обрезают набор char-байтов либо wchar_t-элементов в специализированных wide-методах | Элементы T; return void |
+| CollapseRuns(c) | Сжимает последовательности одинаковых байтов до одного | Возвращает число удалённых байтов |
+| Unescape() | На месте преобразует C-style escape sequences | return void; байтовая String |
+| ParseInt(radix) | Разбирает целое число по байтовым цифрам/буквам | Возвращает int numeric value |
+| String::Encrypt / Decrypt | Сдвигают каждый байт на единицу с циклической обработкой 0xFF/0x01 | Только String; return void; байты |
 | ParseInt | Считывает цифры по одному char-байту | Байтовые элементы |
 
 ReverseFind реализован через временную запись нулевого байта в заданной позиции, затем вызов strrchr и восстановление прежнего байта (String.h:231–244). Это поиск в байтовом префиксе, а не Unicode reverse search.
@@ -249,8 +267,8 @@ strcmp, копирование целого String, добавление цел�
 
 ### 6.4. Терминаторы и произвольные байты
 
-String — C-string с NUL terminator. Поэтому:
-- байт 0x00 не может быть частью обычной текстовой String и обрезает CRT-операции по терминатору;
+String в основном используется как C-string с NUL terminator. Поэтому:
+- Assign(src, count) физически может скопировать NUL внутрь count-based buffer, но strlen/strcmp/форматирование и прочие CRT string APIs воспринимают первый такой байт как конец строки; это не надёжный binary blob container;
 - бинарные данные с возможным NUL не должны передаваться как обычный String без отдельной длины/контракта;
 - Encrypt/Decrypt обрабатывают bytes, а не Unicode characters;
 - Assign может копировать заданное число байтов, но другие API могут продолжить считать строку до первого NUL.
