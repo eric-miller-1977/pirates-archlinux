@@ -868,11 +868,6 @@ public:
     std::vector<unsigned char> data;
     size_t position = 0;
     bool IsOpen() const { return open; }
-    bool Seek(DWORD offset, int) {
-        if (offset > data.size()) return false;
-        position = offset;
-        return true;
-    }
     DWORD GetLength() const { return static_cast<DWORD>(data.size()); }
     DWORD Seek(DWORD offset, int) {
         position = offset <= data.size() ? offset : data.size();
