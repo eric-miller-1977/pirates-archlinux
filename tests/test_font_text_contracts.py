@@ -139,6 +139,7 @@ extern "C" int _wtoi(const wchar_t* text);
 DRIVER_TEMPLATE = r"""
 #include <algorithm>
 #include <cctype>
+#include <climits>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -810,6 +811,7 @@ class ParseMarkupAddressSanitizerTests(unittest.TestCase):
         )
         driver = r"""
 #include <cctype>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

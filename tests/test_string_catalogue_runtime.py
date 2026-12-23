@@ -848,6 +848,7 @@ class StringTableLookupAndEntryTests(unittest.TestCase):
         read_entry = extract_cpp_function(source, "bool StringTable::ReadEntry(")
         prefix = r"""
 #include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
