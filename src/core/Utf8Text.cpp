@@ -34,7 +34,9 @@ bool Utf8Text::TryCreate(std::string_view bytes, Utf8Text& output) {
     }
 
     Utf8Text replacement;
-    replacement.m_bytes.assign(bytes.data(), bytes.size());
+    if (!bytes.empty()) {
+        replacement.m_bytes.assign(bytes.data(), bytes.size());
+    }
     replacement.m_codePointCount = count;
     output = std::move(replacement);
     return true;
