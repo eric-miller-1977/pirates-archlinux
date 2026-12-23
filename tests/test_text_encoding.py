@@ -352,7 +352,7 @@ int main(int argc, char** argv) {
         std::printf("\n");
         return 0;
     }
-    if (operation == "lines" || operation == "chars" || operation == "seek") {
+    if (operation == "lines" || operation == "lines-narrow" || operation == "chars" || operation == "chars-narrow" || operation == "seek") {
         Load(&file);
         if (operation == "lines" || operation == "lines-narrow") {
             int count = argc > 2 ? std::atoi(argv[2]) : 0;
@@ -411,7 +411,7 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (operation == "wide-lines" || operation == "wide-narrow" || operation == "wide-char-empty" ||
-        operation == "wide-char-backed") {
+        operation == "wide-char-backed" || operation == "wide-char-narrow") {
         file.mode = FM_Read;
         file.m_bWide = 1;
         file.m_wideText = WideString(L"alpha\r\n\r\nbeta");
@@ -432,13 +432,19 @@ int main(int argc, char** argv) {
             PrintNarrow(line);
             std::printf("\n");
         } else {
-            if (operation == "wide-char-backed") {
+            if (operation == "wide-char-backed" || operation == "wide-char-narrow") {
                 file.m_text = "xx";
                 file.m_wideText = WideString(L"AB");
             }
-            wchar_t value = 0;
-            bool ok = file.ReadWideChar(&value);
-            std::printf("%d %04x %d\n", ok ? 1 : 0, static_cast<unsigned int>(value), file.m_readPos);
+            if (operation == "wide-char-narrow") {
+                char value = 0;
+                bool ok = file.ReadCharNarrow(&value);
+                std::printf("%d %02x %d\\n", ok ? 1 : 0, static_cast<unsigned char>(value), file.m_readPos);
+            } else {
+                wchar_t value = 0;
+                bool ok = file.ReadWideChar(&value);
+                std::printf("%d %04x %d\\n", ok ? 1 : 0, static_cast<unsigned int>(value), file.m_readPos);
+            }
         }
         return 0;
     }
