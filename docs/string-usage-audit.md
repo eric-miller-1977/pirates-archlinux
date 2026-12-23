@@ -107,18 +107,18 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 
 | Метод / группа | Фактический контракт | Единица |
 |---|---|---|
-| Header() | Возвращает указатель на metadata header блока строки | Указатель string* |
-| Length() | Сохранённое число элементов до терминатора | Элементы T |
-| Capacity() | Число доступных элементов содержимого, без дополнительного терминатора | Элементы T |
+| Header() | Возвращает указатель на metadata header блока строки | string* |
+| Length() | Сохранённое число элементов до терминатора | int, элементы T |
+| Capacity() | Число доступных элементов содержимого, без дополнительного терминатора | int, элементы T |
 | Reallocate(n) | Перевыделяет блок на заданную ёмкость | n — элементы T; return void |
 | SetLengthInline(n) | Внутренняя inline-реализация установки length | n — элементы T; return void |
 | Clear() / ClearOutOfLine() | Делает строку пустой; сохраняет/переиспользует block | return void |
 | Free() | Освобождает owned block и возвращает строку на общий empty buffer | return void |
 | Unlock() | Снимает locked-buffer state и восстанавливает сохранённую длину | return void |
-| SetLength(n) | Устанавливает логическую длину; при положительном n расширяет ёмкость | Элементы T |
-| GetBuffer(n) | Выдаёт writable buffer как минимум на n элементов | Элементы T |
-| ReleaseBuffer() | Вычисляет длину через strlen/wcslen | Элементы T |
-| ReleaseBuffer(n) | Устанавливает явно указанную длину; при n > 0 записывает терминатор в m_chars[n] | Элементы T |
+| SetLength(n) | Устанавливает логическую длину; при положительном n расширяет ёмкость | return void; n — элементы T |
+| GetBuffer(n) | Выдаёт writable buffer как минимум на n элементов | Возвращает T*; n — элементы T |
+| ReleaseBuffer() | Вычисляет длину через strlen/wcslen | return void; length — элементы T |
+| ReleaseBuffer(n) | Устанавливает явно указанную длину; при n > 0 записывает терминатор в m_chars[n] | return void; n — элементы T |
 | Assign(src, n) | Копирует n элементов; размер memcpy/memmove — n * sizeof(T) | Элементы T; return void |
 | AssignSub(src, start, count) | Копирует диапазон исходного массива | start/count — элементы T; return void |
 | Append(src, n) | Добавляет n элементов | Элементы T; return void |
@@ -126,35 +126,33 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | operator=(...) | Присваивает deep copy строки или C-string | Возвращает BasicString& |
 | operator+=(...) | Добавляет строку/C-string | Возвращает BasicString& |
 | operator== / operator!= | Сравнивают содержимое через strcmp/wcscmp overload | bool; лексикографическое сравнение CRT, не collation |
-| Mid(first, count) | Создаёт подстроку по индексу и длине; явно инстанцирован для String и WideString | Элементы T |
-| Left(count), Right(count) | Convenience wrappers над Mid; Left явно инстанцирован для String | Позиции в элементах T там, где метод инстанцирован |
-| String::Delete(index, count) | Удаляет диапазон; возвращает новую Length | Байтовые элементы String; out-of-line instance только для String |
-| String::Insert(index, value) | Вставляет один char или C-строку; возвращает новую Length | Байтовые элементы String |
-| Find / FindOneOf / ReverseFind | Char/C-string поиск; возвращают byte index или -1 | Только String; wide overloads отсутствуют |
-| String::Count(c, start) | Возвращает число совпадений одного байта | Только String; количество совпадений |
-| String::Replace(...) | Возвращает количество замен char/byte fragments | Только String; количество совпадений |
-| String::EraseAll(text) | Удаляет совпадения; возвращает итоговую Length | Только String; байты |
-| String::WordWrap(width) | Переносит по байтовым пробелам; возвращает количество строк | Только String; width — байты |
-| String::FindWord(word, start) | Возвращает байтовый индекс слова с проверкой соседних байтов | Только String; байты |
-| TextLength(char*) | strlen | Байты / элементы char |
-| TextLength(wchar_t*) | wcslen | Элементы wchar_t; возвращает int |
+| Mid(first, count) | Создаёт подстроку по индексу и длине; явно инстанцирован для String и WideString | Возвращает BasicString<T>; позиции — элементы T |
+| Left(count), Right(count) | Convenience wrappers над Mid; Left явно инстанцирован для String | Возвращает BasicString<T>; позиции в элементах T там, где метод инстанцирован |
+| String::Delete(index, count) | Удаляет диапазон; возвращает новую Length | int; byte elements String; out-of-line instance только для String |
+| String::Insert(index, value) | Вставляет один char или C-строку; возвращает новую Length | int; byte elements String |
+| Find / FindOneOf / ReverseFind | Char/C-string поиск; возвращают byte index или -1 | int; только String, wide overloads отсутствуют |
+| String::Count(c, start) | Возвращает число совпадений одного байта | int; только String; count, не позиция |
+| String::Replace(...) | Возвращает количество замен char/byte fragments | int; только String; count совпадений |
+| String::EraseAll(text) | Удаляет совпадения; возвращает итоговую Length | int; только String; byte length |
+| String::WordWrap(width) | Переносит по байтовым пробелам; возвращает количество строк | int; только String; count строк; width — bytes |
+| String::FindWord(word, start) | Возвращает байтовый индекс слова с проверкой соседних байтов | int; только String; byte index или -1 |
+| TextLength(char*) | strlen | int; bytes / элементы char |
+| TextLength(wchar_t*) | wcslen | int; элементы wchar_t |
 | EmptyChars() | Возвращает адрес общего пустого буфера | Указатель T* |
 | CapacityFor(length) | Округляет физический размер буфера до 32-байтовых блоков и возвращает capacity в элементах T | Внутри — байты; результат — элементы T; возвращает int |
-| Find(c/text/set), ReverseFind(c) | Поиск char/substring/set; -1 если не найдено | String byte index; return int |
-| Format / FormatV | Форматирует narrow/wide CRT-строку в соответствующий буфер | Результат — элементы T; return void; аргументы зависят от спецификатора CRT |
+| Format / FormatV | Форматирует narrow/wide CRT-строку в соответствующий буфер | return void; итоговая Length — элементы T; аргументы зависят от CRT specifier |
 | InitFormat | Форматирует в заново принятую область; не освобождает прежний блок перед заменой m_chars | Возвращает BasicString&; контракт — инициализация нового объекта/буфера |
 | AssignChar(c) | Присваивает один char (пусто для NUL) | Возвращает String& |
-| AssignWide | Переводит wchar_t-последовательность в String через форматирование %S | На входе — wide elements; результат — narrow bytes; whole-string overload возвращает String& |
-| AssignNarrow | Переводит char-последовательность в WideString через форматирование %S | На входе — narrow bytes; результат — wide elements; whole-string overload возвращает WideString& |
+| AssignWide | Переводит wchar_t-последовательность в String через форматирование %S | Range overload — return void; whole-string overload — String&; вход/выход в elements/bytes |
+| AssignNarrow | Переводит char-последовательность в WideString через форматирование %S | Range overload — return void; whole-string overload — WideString&; вход/выход в bytes/elements |
 | Tokenize(pos, separator) | Возвращает сегмент до разделителя; обновляет *pos на следующий сегмент или -1 | Байтовые позиции String; возвращает String |
 | Between(pos, open, close) | Возвращает текст между delimiters; обновляет *pos | Байтовые позиции String; возвращает String |
 | Extension() | Возвращает расширение с точкой или пустую String | String; byte substring |
 | TrimStart / TrimEnd / Trim | Обрезают набор char-байтов либо wchar_t-элементов в специализированных wide-методах | Элементы T; return void |
-| CollapseRuns(c) | Сжимает последовательности одинаковых байтов до одного | Возвращает число удалённых байтов |
+| CollapseRuns(c) | Сжимает последовательности одинаковых байтов до одного | int; число удалённых байтов |
 | Unescape() | На месте преобразует C-style escape sequences | return void; байтовая String |
-| ParseInt(radix) | Разбирает целое число по байтовым цифрам/буквам | Возвращает int numeric value |
-| String::Encrypt / Decrypt | Сдвигают каждый байт на единицу с циклической обработкой 0xFF/0x01 | Только String; return void; байты |
-| ParseInt | Считывает цифры по одному char-байту | Байтовые элементы |
+| ParseInt(radix) | Разбирает целое число по байтовым цифрам/буквам | int; numeric value |
+| String::Encrypt / Decrypt | Сдвигают каждый байт на единицу с циклической обработкой 0xFF/0x01 | return void; только String; bytes |
 
 ReverseFind реализован через временную запись нулевого байта в заданной позиции, затем вызов strrchr и восстановление прежнего байта (String.h:231–244). Это поиск в байтовом префиксе, а не Unicode reverse search.
 
