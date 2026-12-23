@@ -300,6 +300,7 @@ void TestBadTag4IsAtomicAndDoesNotAbortExtension() {
         ironMan, population.data(), population.size(), true,
         saveName.data(), saveName.size(), fight.data(), fight.size(), &ironNames),
         "Ironman write failed");
+    ironMan.position = 0;
     std::size_t ironTag = 4;
     while (ReadU32(ironMan.bytes, ironTag) != P64XSaveExtension::TAG_UTF8_NAMES) {
         ironTag += 8 + ReadU32(ironMan.bytes, ironTag + 4);
