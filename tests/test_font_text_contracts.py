@@ -505,14 +505,21 @@ class FFontRuntimeContractTests(unittest.TestCase):
                               pad_source, re.S)
         if pad_table is None:
             raise AssertionError("s_padButtonTags table not found in PadGlyphs.cpp")
+        pad_metrics = []
+        for name in ("s_padGlyphLines", "s_padGlyphAdvanceLines"):
+            match = re.search(r"static const float " + name + r"\s*=\s*[^;]+;", pad_source)
+            if match is None:
+                raise AssertionError(name + " not found in PadGlyphs.cpp")
+            pad_metrics.append(match.group(0))
         pad_helpers = "\n\n".join((
+            *pad_metrics,
             pad_table.group(0),
             _extract_cpp_definition(pad_source, "int ParsePadButtonTag(const char* text, unsigned int* length)"),
             _extract_cpp_definition(pad_source, "float GetPadGlyphAdvance(const FFont* font)"),
             _extract_cpp_definition(pad_source, "float GetPadGlyphSize(const FFont* font)"),
         ))
         math_helpers = "\n\n".join((
-            _extract_cpp_definition(math_header, "inline int IntPower(int base, int exponent) {"),
+            _extract_cpp_definition(math_header, "__forceinline int IntPower(int base, int exponent) {"),
             _extract_cpp_definition(math_header, "__forceinline float TruncateToPlaces(double value, int places) {"),
         ))
 
