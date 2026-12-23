@@ -19,6 +19,23 @@ bool HasForbiddenUserTextBytes(std::string_view bytes) noexcept {
 
 } // namespace
 
+Utf8Text::Utf8Text(Utf8Text&& other) noexcept
+    : m_bytes(std::move(other.m_bytes)),
+      m_codePointCount(other.m_codePointCount) {
+    other.m_bytes.clear();
+    other.m_codePointCount = 0;
+}
+
+Utf8Text& Utf8Text::operator=(Utf8Text&& other) noexcept {
+    if (this != &other) {
+        m_bytes = std::move(other.m_bytes);
+        m_codePointCount = other.m_codePointCount;
+        other.m_bytes.clear();
+        other.m_codePointCount = 0;
+    }
+    return *this;
+}
+
 bool Utf8Text::IsValid(std::string_view bytes) noexcept {
     return !HasForbiddenUserTextBytes(bytes) && Utf8::IsValid(bytes);
 }
@@ -97,9 +114,13 @@ bool Utf8Text::PopBackCodePoint() {
         return false;
     }
 
-    std::size_t lastByteOffset = 0;
-    if (!Utf8::ByteOffsetForCodePoint(m_bytes, m_codePointCount - 1, lastByteOffset)) {
-        return false;
+    // The value is already validated, so the final code point starts at the
+    // last non-continuation byte. Walk backward rather than rescanning the
+    // entire string from its beginning.
+    std::size_t lastByteOffset = m_bytes.size() - 1;
+    while (lastByteOffset > 0 &&
+           (static_cast<unsigned char>(m_bytes[lastByteOffset]) & 0xC0) == 0x80) {
+        --lastByteOffset;
     }
 
     m_bytes.resize(lastByteOffset);
