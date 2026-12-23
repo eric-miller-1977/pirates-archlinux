@@ -858,7 +858,7 @@ class StringTableLookupAndEntryTests(unittest.TestCase):
 #include <vector>
 using DWORD = unsigned int;
 using LONG = int;
-static const int FILE_BEGIN = 0;
+static const DWORD FILE_BEGIN = 0;
 """ + enum.group(0) + r"""
 static int ReleaseMutex(void*) { return 1; }
 struct Mutex { void* m_handle = nullptr; void Lock() {} };
@@ -870,11 +870,11 @@ public:
     std::vector<unsigned char> data;
     size_t position = 0;
     DWORD reportedLength = 0;
-    bool IsOpen() const { return open; }
-    DWORD GetLength() const {
+    bool IsOpen() { return open; }
+    DWORD GetLength() {
         return reportedLength != 0 ? reportedLength : static_cast<DWORD>(data.size());
     }
-    DWORD Seek(LONG offset, int) {
+    DWORD Seek(LONG offset, DWORD) {
         position = offset < 0 ? 0 : static_cast<size_t>(offset);
         return static_cast<DWORD>(position);
     }
