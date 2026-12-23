@@ -3,6 +3,9 @@
 #ifdef PIRATES_MODERN
 
 #include <string.h>
+#include <string_view>
+
+#include "core/Utf8.h"
 
 #include "game/GameGlobals.h"
 #include "input/Input.h"
@@ -53,6 +56,17 @@ bool IsTextEntryActive()
 }
 
 // ---- The grid
+
+static int NameCodePointCount(const char* name)
+{
+    std::size_t count = 0;
+    const std::string_view text = name != NULL ? std::string_view(name) : std::string_view();
+    if (!Utf8::CountCodePoints(text, count)) {
+        return (int)strlen(name != NULL ? name : "");
+    }
+    return (int)count;
+}
+
 
 enum eNamePickerCell {
     NPC_Character = 0,
@@ -132,14 +146,23 @@ const char* NamePicker::GetLegend() const
 // A word starts with a capital and goes on in small letters, unless Y turned that over for the next letter.
 bool NamePicker::IsUpperCase(const char* name) const
 {
-    int length = (int)strlen(name);
-    bool upper = length == 0 || name[length - 1] == ' ';
+    const std::string_view text = name != NULL ? std::string_view(name) : std::string_view();
+    const int length = NameCodePointCount(name);
+    bool upper = length == 0;
+    if (!upper) {
+        std::size_t lastOffset = 0;
+        char32_t lastCodePoint = 0;
+        std::size_t nextOffset = 0;
+        upper = Utf8::ByteOffsetForCodePoint(text, (std::size_t)length - 1, lastOffset) &&
+            Utf8::DecodeNext(text, lastOffset, lastCodePoint, nextOffset) == Utf8::DecodeStatus::Success &&
+            lastCodePoint == U' ';
+    }
     return m_caseFlipLength == length ? !upper : upper;
 }
 
 int NamePicker::HandleKey(int key, const char* name)
 {
-    if (m_caseFlipLength != (int)strlen(name)) {
+    if (m_caseFlipLength != NameCodePointCount(name)) {
         // The letter it was turned over for has been typed (or deleted).
         m_caseFlipLength = -1;
     }
@@ -147,7 +170,7 @@ int NamePicker::HandleKey(int key, const char* name)
         return 0;
     }
     if (!WasRawInputFromGamepad()) {
-        if (key < INPUT_KEY_VIRTUAL) {
+        if (IsTextInputKey(key)) {
             m_bTyped = true;
         }
         return key;
@@ -195,7 +218,7 @@ int NamePicker::HandleKey(int key, const char* name)
         return MI_Enter;
     }
     if (key == INPUT_KEY_GAMEPAD + GPAD_Y || (key == MI_Enter && cell == NPC_Case)) {
-        int length = (int)strlen(name);
+        int length = NameCodePointCount(name);
         m_caseFlipLength = m_caseFlipLength == length ? -1 : length;
         PlayMenuSound(MNS_ButtonClick);
         return 0;
