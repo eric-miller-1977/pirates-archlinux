@@ -577,6 +577,7 @@ set(GAME_SOURCES
   src/audio/Sound3D.cpp
   src/audio/GameAudio.cpp
   src/core/Utf8.cpp
+  src/core/Utf8Text.cpp
   src/core/Utf8NamesCodec.cpp
   src/game/Utf8NamesStore.cpp
   src/game/Utf8Names.cpp
