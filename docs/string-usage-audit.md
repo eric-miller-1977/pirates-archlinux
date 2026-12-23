@@ -85,7 +85,7 @@ ReleaseBuffer:
 - с явным аргументом принимает число элементов T и устанавливает length; терминатор явно записывается только при положительном length. Для нулевой длины ReleaseBuffer не делает отдельной записи нуля (String.h:136–144; TextLength — String.h:247–248).
 - Это не количество байтов для WideString, хотя байтовый размер будет length * sizeof(wchar_t).
 
-Unlock поддерживает специальное состояние буфера с отрицательной capacity: запоминает длину, очищает содержимое и возвращает длину в заголовок (String.h:149–156). Это внутренний механизм доступа к буферу, а не операция с кодировкой.
+Unlock поддерживает специальное состояние буфера с отрицательной capacity: запоминает длину, при ненулевой длине записывает NUL в первый элемент, временно сбрасывает length в 0 и восстанавливает старое значение length (String.h:149–156). Сам знак capacity этот метод не меняет. Это внутренний механизм состояния буфера, а не операция с кодировкой.
 
 ### 2.4. Общие операции над элементами
 
@@ -99,7 +99,7 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 - Replace и EraseAll используют strlen, strstr и байтовые длины совпадений (String.cpp:265–307, 338–390).
 - WordWrap и FindWord проверяют char-элементы, пробелы, пунктуацию и границы слов по байтовым индексам (String.cpp:393–500).
 
-У WideString общий шаблонный контейнер, но специализированные текстовые методы несимметричны: есть wide Format/FormatV, AssignNarrow и TrimStart/TrimEnd с wchar_t-набором. Значительная часть богатого API в заголовке ориентирована на String и принимает char* (String.h:159–198, 291–322). Список явных инстанцирований в конце String.cpp включает для WideString базовые операции памяти, Mid, форматирование и narrow/wide conversion, но не весь набор операций String. Нельзя считать, что Delete/Insert/Find/Replace/WordWrap и прочие char-oriented методы автоматически доступны WideString с тем же поведением.
+У WideString общий шаблонный контейнер, но специализированные текстовые методы несимметричны: есть wide Format/FormatV, AssignNarrow и TrimStart/TrimEnd с wchar_t-набором. Значительная часть богатого API в заголовке ориентирована на String и принимает char* (String.h:159–198, 291–322). Список явных инстанцирований в конце String.cpp включает для WideString базовые операции памяти, Mid, форматирование и narrow/wide conversion, но не весь набор операций String. В частности, explicit instantiation для operator==/operator!= в этом списке есть только для String. Нельзя считать, что Delete/Insert/Find/Replace/WordWrap и прочие char-oriented методы автоматически доступны WideString с тем же поведением.
 
 ## 3. Семантика публичных методов и единицы измерения
 
@@ -125,7 +125,7 @@ Mid, Left, Right, Delete, Insert, Replace, Find и прочие индексны
 | AppendChar(c) | Добавляет один ненулевой элемент | Один элемент T; возвращает BasicString& |
 | operator=(...) | Присваивает deep copy строки или C-string | Возвращает BasicString& |
 | operator+=(...) | Добавляет строку/C-string | Возвращает BasicString& |
-| operator== / operator!= | Сравнивают содержимое через strcmp/wcscmp overload | bool; лексикографическое сравнение CRT, не collation |
+| operator== / operator!= | Сравнивают содержимое через type-specific StringTextCompare | bool; для String — strcmp; сравнение байтовое, не Unicode collation. Wide body использует wcscmp, но явная инстанциация внизу файла показана только для String |
 | Mid(first, count) | Создаёт подстроку по индексу и длине; явно инстанцирован для String и WideString | Возвращает BasicString<T>; позиции — элементы T |
 | Left(count), Right(count) | Convenience wrappers над Mid; Left явно инстанцирован для String | Возвращает BasicString<T>; позиции в элементах T там, где метод инстанцирован |
 | String::Delete(index, count) | Удаляет диапазон; возвращает новую Length | int; byte elements String; out-of-line instance только для String |
