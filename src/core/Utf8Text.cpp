@@ -273,7 +273,10 @@ bool Utf8TextEditor::DeleteForward() {
         ClearSelection();
         return true;
     }
-    return m_text.EraseCodePoints(m_cursor, 1) && m_cursor < m_text.CodePointCount() + 1;
+    if (m_cursor >= m_text.CodePointCount()) {
+        return false;
+    }
+    return m_text.EraseCodePoints(m_cursor, 1);
 }
 
 void Utf8TextEditor::BeginSelection(bool extendSelection) noexcept {
