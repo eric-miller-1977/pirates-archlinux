@@ -737,7 +737,7 @@ static void StoreUtf8ShipName(int shipIndex, const Utf8TextEditor& name)
 void EnterPlayerName()
 {
 #ifdef PIRATES_MODERN
-    EnsureUtf8NamesInitialized();
+EnsureUtf8NamesInitialized();
     const std::string saved = GetUtf8Names().playerName;
     Utf8TextEditor name(saved, s_nameMaxLength);
     FlushInput();
@@ -801,9 +801,7 @@ void EnterPlayerName()
         StoreUtf8PlayerName(name);
     }
 #else
-void EnterPlayerName()
-{
-    String saved(g_playerName.text.m_chars);
+String saved(g_playerName.text.m_chars);
     FlushInput();
 #ifdef PIRATES_MODERN
     // The name is typed on the keyboard, or picked from a grid with the pad (ui/NamePicker.h).
@@ -901,17 +899,16 @@ void EnterPlayerName()
 #ifdef PIRATES_MODERN
     SyncUtf8PlayerNameFromLegacy();
 #endif
-}
-
-
 #endif
 }
+
+
 
 
 void EnterShipName(int shipIndex)
 {
 #ifdef PIRATES_MODERN
-    EnsureUtf8NamesInitialized();
+EnsureUtf8NamesInitialized();
     const std::string saved = GetUtf8PlayerShipName(shipIndex);
     Utf8TextEditor name(saved, s_nameMaxLength);
     int key = 0;
@@ -986,9 +983,7 @@ void EnterShipName(int shipIndex)
     StoreUtf8ShipName(shipIndex, name);
     background = NULL;
 #else
-void EnterShipName(int shipIndex)
-{
-    int key = 0;
+int key = 0;
     FlushInput();
     int width = 0;
     int height = 0;
@@ -1101,11 +1096,10 @@ void EnterShipName(int shipIndex)
     SyncUtf8PlayerShipNameFromLegacy(shipIndex);
 #endif
     background = NULL;
-}
-
-
 #endif
 }
+
+
 
 void BeginSignupSheet()
 {
