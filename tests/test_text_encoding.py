@@ -1,9 +1,9 @@
 """Behavioural tests for TextFileStream::DetectEncoding (src/core/TextFile.cpp).
 
 The BOM detector decides whether a text asset is read as 8-bit or UTF-16. The Vim map ships as UTF-8 with a BOM
-and the WASD map as UTF-16 LE. The test compiles the verbatim production function against an in-memory stream
-fixture in two variants: PIRATES_BUGFIX (the modern build) and the original behaviour. UTF-32 LE shares the
-UTF-16 LE prefix and is therefore intentionally characterized as UTF-16 with a two-byte offset.
+and the WASD map as UTF-16 LE. The test compiles the production detector and its raw-read helpers against an in-memory stream
+fixture in two variants: PIRATES_BUGFIX (the modern build) and the original behaviour. UTF-32 BOMs and UTF-16 BE
+are explicitly rejected; UTF-16 LE remains supported.
 Skipped without a C++ compiler.
 """
 
@@ -28,6 +28,7 @@ typedef long LONG;
 struct AssetStream {
     std::string buf;
     size_t pos = 0;
+    DWORD GetLength() const { return (DWORD)buf.size(); }
     DWORD Seek(LONG distance, DWORD origin) {
         if (origin == FILE_BEGIN) {
             pos = (size_t)distance;
@@ -38,10 +39,17 @@ struct AssetStream {
     }
 };
 
+struct TestTextBuffer {
+    void Free() {}
+};
+
 struct TextFileStream : AssetStream {
     int m_bWide;
     int m_textStart;
-    TextFileStream() : m_bWide(0), m_textStart(0) {}
+    int m_readPos;
+    TestTextBuffer m_text;
+    TestTextBuffer m_wideText;
+    TextFileStream() : m_bWide(0), m_textStart(0), m_readPos(0) {}
     void DetectEncoding();
 };
 
@@ -60,6 +68,8 @@ static DWORD ReadRawText(TextFileStream* file, void* destination, DWORD count) {
 static void SeekRawText(TextFileStream* file, DWORD position) {
     file->pos = position;
 }
+
+__HELPERS__
 
 __DETECT__
 
@@ -120,11 +130,16 @@ class TextEncodingTests(unittest.TestCase):
         if end < 0:
             raise AssertionError("DetectEncoding closing brace not found")
         function = source[start:end + 2]
+        helper_markers = (
+            "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
+            "static void InvalidateTextLoad(TextFileStream* file) {",
+        )
+        helpers = "\\n\\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
 
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         directory = Path(cls.temp.name)
-        driver = DRIVER_TEMPLATE.replace("__DETECT__", function)
+        driver = DRIVER_TEMPLATE.replace("__HELPERS__", helpers).replace("__DETECT__", function)
         (directory / "driver.cpp").write_text(driver, encoding="utf-8")
 
         cls.executables = {}
@@ -159,21 +174,20 @@ class TextEncodingTests(unittest.TestCase):
             self.assertEqual(self.detect("bugfix", [sample]), [(0, 3)])
             self.assertEqual(self.detect("original", [sample]), [(1, 3)])
 
-    def test_utf16_little_and_big_endian_boms_are_wide(self):
-        for sample in ("fffe", "fffe61006200", "feff", "feff00610062"):
+    def test_utf16_little_endian_bom_is_wide(self):
+        for sample in ("fffe", "fffe61006200"):
             self.assertEqual(self.detect("bugfix", [sample]), [(1, 2)])
             self.assertEqual(self.detect("original", [sample]), [(1, 2)])
 
-    def test_utf32_big_endian_bom_is_wide_and_skips_four_bytes(self):
-        sample = "0000feff00000061"
-        self.assertEqual(self.detect("bugfix", [sample]), [(1, 4)])
-        self.assertEqual(self.detect("original", [sample]), [(1, 4)])
+    def test_utf16_big_endian_bom_is_rejected(self):
+        self.assertEqual(self.detect("bugfix", ["feff"]), [(-1, 2)])
+        self.assertEqual(self.detect("original", ["feff00610062"]), [(-1, 4)])
 
-    def test_utf32_little_endian_prefix_is_characterized_as_utf16(self):
-        # FF FE 00 00 matches the UTF-16 LE branch first in the current production function.
-        sample = "fffe000061000000"
-        self.assertEqual(self.detect("bugfix", [sample]), [(1, 2)])
-        self.assertEqual(self.detect("original", [sample]), [(1, 2)])
+    def test_utf32_big_and_little_endian_boms_are_rejected(self):
+        for sample in ("0000feff00000061", "fffe000061000000"):
+            with self.subTest(sample=sample):
+                self.assertEqual(self.detect("bugfix", [sample]), [(-1, 4)])
+                self.assertEqual(self.detect("original", [sample]), [(-1, 4)])
 
     def test_no_bom_is_narrow(self):
         for sample in ("616263", "00", "0061"):
@@ -683,6 +697,8 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
         helper_markers = (
             "static void SeekRawText(TextFileStream* file, int offset) {",
             "static DWORD ReadRawText(TextFileStream* file, void* dest, DWORD count) {",
+            "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
+            "static void InvalidateTextLoad(TextFileStream* file) {",
             "static void StepBackText(TextFileStream* file) {",
         )
         method_markers = (
