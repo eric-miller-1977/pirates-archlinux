@@ -11,7 +11,9 @@ void TestQuickStartInitializationOrder() {
 
     // QuickStart reaches lazy Ensure through this real final step of InitializeGameData.
     NamePlayerShipsRevenge();
-    Require(EnsureUtf8NamesInitialized(), "QuickStart did not initialize UTF-8 names");
+    // Read the store directly: an explicit Ensure here would mask a missing
+    // synchronization call inside NamePlayerShipsRevenge.
+
     for (std::size_t i = 0; i < CITY_COUNT; ++i) {
         const std::string expected = i < 47 ? "City_quick_" + std::to_string(i) : "";
         Require(GetUtf8Names().cityNames[i] == expected,
@@ -22,27 +24,29 @@ void TestQuickStartInitializationOrder() {
 }
 
 void TestSignupResetAndReconciliation() {
+    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     SetRecord(g_playerName, "Signup captain", NG_FEMALE, 0);
     Require(ResetUtf8NamesFromLegacy(), "production signup reset failed");
-    const std::string before = GetUtf8Names().cityNames[0];
 
     cityVersion = "signup";
     Require(LoadCityNames(), "production signup city-table load failed");
     Require(std::strcmp(g_cityNames[0].text.m_chars, "City_signup_0") == 0,
             "production city publisher did not publish the new career");
-    Require(GetUtf8Names().cityNames[0] == before,
-            "signup timing characterization changed: reset did not precede the city load");
 
-    // This is the real repair path invoked before persistence; do not change R3 behavior here.
-    Require(ReconcileUtf8NamesWithLegacy(), "production signup reconciliation failed");
+    // Exercise the real pre-persistence route rather than calling reconciliation
+    // directly: SaveGame must reconcile the city table before opening the file.
+    PrepareSaveWorld();
+    char saveName[] = "utf8-name-lifecycle-signup.pirates_savegame";
+    Require(SaveGame(saveName, nullptr, false),
+            "production SaveGame failed while reconciling signup city names");
+
     for (std::size_t i = 0; i < CITY_COUNT; ++i) {
         const std::string expected = i < 47 ? "City_signup_" + std::to_string(i) : "";
         const std::string actual = GetUtf8Names().cityNames[i];
         if (actual != expected) {
             throw std::runtime_error(
-                "signup reconcile mismatch at city " + std::to_string(i) +
-                ": before='" + before +
-                "' legacy='" + std::string(g_cityNames[i].text.m_chars) +
+                "signup SaveGame reconciliation mismatch at city " + std::to_string(i) +
+                ": legacy='" + std::string(g_cityNames[i].text.m_chars) +
                 "' utf8='" + actual + "'");
         }
     }
@@ -86,7 +90,7 @@ void TestCaptureRemoveAndSnapshots() {
             "RemoveShipFromFleet lost legacy metadata");
     Require(GetUtf8Names().playerShipNames[1] == captured,
             "RemoveShipFromFleet did not move the UTF-8 name with the legacy record");
-    Require(ReconcileUtf8NamesWithLegacy(), "snapshot reconciliation failed after fleet compaction");
+    ReconcileWithDiagnostics("snapshot reconciliation failed after fleet compaction");
 
     const std::string expectedLegacy[FLEET_SIZE] = {
         "FleetLegacy0", captured, "FleetLegacy3", "FleetLegacy4",
@@ -145,7 +149,7 @@ void TestMakeFlagshipPreservesUtf8AndLegacyMetadata() {
     Require(std::strcmp(g_playerShipNames[2].text.m_chars, "Old flagship legacy") == 0 &&
             g_playerShipNames[2].gender == NG_FEMALE && g_playerShipNames[2].plural == 1,
             "MakeFlagship did not preserve old-flagship legacy metadata");
-    Require(ReconcileUtf8NamesWithLegacy(), "flagship snapshot reconciliation failed");
+    ReconcileWithDiagnostics("flagship snapshot reconciliation failed");
     Require(GetUtf8PlayerShipName(0) == "Promoted UTF-8 🚢" &&
             GetUtf8PlayerShipName(2) == "Old flagship UTF-8 🏴‍☠️",
             "reconciliation changed flagship UTF-8 names");
@@ -155,12 +159,7 @@ void TestSaveLoadSaveLoadAll137Names() {
     const Names expected = MakeNames("roundtrip");
     InstallNames(expected);
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
-    g_playerXPosLo = 1;
-    g_playerYPosLo = 2;
-    g_cityStats[0].xPosLo = 10;
-    g_cityStats[0].yPosLo = 20;
-    g_eraStartYear = 1660;
-    g_distFromLandMap[200 * MAP_HEIGHT + 200] = 1;
+    PrepareSaveWorld();
 
     char saveName[] = "utf8-name-lifecycle.pirates_savegame";
     Require(SaveGame(saveName, nullptr, false), "first production SaveGame failed");
@@ -169,18 +168,18 @@ void TestSaveLoadSaveLoadAll137Names() {
     Names decoded;
     Require(Utf8NamesCodec::Decode(firstPayload, decoded) == Utf8NamesCodec::Result::Success,
             "tag-4 payload in first production save is invalid");
-    Require(EqualNames(decoded, expected), "first production save changed one or more of 137 names");
+    RequireNamesEqual(decoded, expected, "first production save");
 
     Require(SetUtf8Names(MakeNames("different session")), "could not seed different names before load");
     int x = 0, y = 0;
     Require(LoadSavedGame(&x, saveName, 0, false, &y), "first production LoadSavedGame failed");
-    Require(EqualNames(GetUtf8Names(), expected), "first load did not restore all 137 names");
+    RequireNamesEqual(GetUtf8Names(), expected, "first production load");
 
     Require(SaveGame(saveName, nullptr, false), "second production SaveGame failed");
     const auto secondPayload = Tag4Payload(disk);
     Require(secondPayload == firstPayload, "Save → Load → Save changed tag-4 payload bytes");
     Require(LoadSavedGame(&x, saveName, 0, false, &y), "second production LoadSavedGame failed");
-    Require(EqualNames(GetUtf8Names(), expected), "second load did not restore all 137 names");
+    RequireNamesEqual(GetUtf8Names(), expected, "second production load");
 }
 
 void TestFailedPreparationDoesNotTruncateFile() {
@@ -194,8 +193,7 @@ void TestFailedPreparationDoesNotTruncateFile() {
     Require(!SaveGame(saveName, nullptr, false),
             "SaveGame accepted a legacy name longer than the 1024-byte name limit");
     Require(disk == before, "failed preparation truncated or modified the existing save");
-    SetRecord(g_cityNames[0], "LegacyCity0", NG_MALE, 0);
-    Require(ReconcileUtf8NamesWithLegacy(), "could not restore legacy city test data");
+
 }
 
 void TestFailedResetDoesNotLeakPreviousCareerNames() {

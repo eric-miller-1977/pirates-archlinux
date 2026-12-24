@@ -33,8 +33,8 @@ No production gameplay, name-store, name-table parsing/publication, fleet mutati
 
 | Scenario | Production functions actually called | Assertions |
 |---|---|---|
-| QuickStart name initialization | `LoadShipNames`, `LoadCityNames`, `LoadLocationNames`, `LoadPirateNames`, `NamePlayerShipsRevenge`, `EnsureUtf8NamesInitialized` | All 128 UTF-8 city slots match the published legacy table (47 loaded records plus empty remaining slots); all 8 player ship names become `Revenge`. |
-| Signup initialization timing (R3) | `ResetUtf8NamesFromLegacy`, `LoadCityNames`, `ReconcileUtf8NamesWithLegacy` | Observes the current pre-load reset ordering, then proves production reconciliation repairs the city names after publication. This characterizes the existing behavior; it does not change it. |
+| QuickStart name initialization | `LoadShipNames`, `LoadCityNames`, `LoadLocationNames`, `LoadPirateNames`, `NamePlayerShipsRevenge` | Reads the UTF-8 store directly after the production call, without invoking `EnsureUtf8NamesInitialized` from the test. All 128 city slots match the published legacy table; all 8 player ship names become `Revenge`. |
+| Signup initialization and pre-save reconciliation (R3) | `ResetUtf8NamesFromLegacy`, `LoadCityNames`, `SaveGame`, `PrepareUtf8NamesForSave`, `ReconcileUtf8NamesWithLegacy` | Loads the new city table after signup reset, then uses production `SaveGame` as the reconciliation entry point and verifies all 128 city slots. It does not assert that the transient R3 mismatch must remain. |
 | Fleet capture and removal | `CaptureShip`, `GetShipName`, `SyncUtf8PlayerShipNameFromLegacy`, `RemoveShipFromFleet`, `MoveUtf8PlayerShipName`, `ReconcileUtf8NamesWithLegacy` | Checks every fleet slot after compaction: UTF-8 bytes, legacy text, gender, plural and reconciled snapshot identity, including the original duplicated trailing slot. |
 | Flagship promotion | `MakeFlagship(2)`, `CaptureShip`, `RemoveShipFromFleet`, `GetUtf8PlayerShipName`, `SetUtf8PlayerShipName` | Promoted UTF-8 name is at slot 0; former flagship UTF-8 name and legacy metadata are at the last active slot; untouched middle ship remains unchanged. |
 | Save/load round trip | `SaveGame`, `LoadSavedGame`, internal `PrepareUtf8NamesForSave`, `LoadOrSaveGameCore`, `LoadOrSaveExtension`, `P64XSaveExtension::Write/Read`, `Utf8NamesCodec::Encode/Decode` | Runs Save → Load → Save → Load. Compares all 137 UTF-8 strings and requires byte-identical tag-4 payload after the second save. |
@@ -49,7 +49,7 @@ Instead it executes the real lifecycle calls those entry points rely on: the sig
 
 ## Audit findings and deliberately unmodified questions
 
-- **R3 — signup city timing:** the test observes that signup reset precedes city-table publication; the UTF-8 city slots are temporarily stale until production reconciliation. The test proves the repair path. No behavior change is made.
+- **R3 — signup city timing:** the test exercises the real SaveGame pre-save reconciliation path after the new city table is published. It verifies the final 128 UTF-8 city slots without requiring the transient stale state to remain.
 - **R4 — equal legacy projections:** not guessed or patched. Collision reachability remains a separate question for crafted or cross-codepage names.
 - **R6 / T10 — second-career metadata policy:** fleet move and flagship tests verify that the exercised operations preserve matching legacy metadata. The separate second-career reset/inheritance invariant in T10 is not inferred or changed.
 - **R7 / T11 — Champions:** UTF-8 champion persistence is outside this task; no Hall of Fame or champion-save behavior is changed.
@@ -74,3 +74,5 @@ Each scenario runs in a separate process, so the static UTF-8 store and producti
 - Google Test is not introduced as a new dependency. CTest invokes the native executable once per scenario; this gives each scenario a clean process and allows an individual case to be selected by name.
 - The in-memory FileStream implementation remains an intentional file-I/O boundary. FileStream.cpp is not linked into this target; the save/load lifecycle, P64X extension, codec, and name-store production code remain linked.
 - The -fno-rtti and -Wno-everything options match the native production target settings in linux/common.cmake. AddressSanitizer is available through the existing PIRATES_ASAN CMake option.
+
+- The QuickStart assertion reads `GetUtf8Names()` directly after `NamePlayerShipsRevenge()`; it does not call `EnsureUtf8NamesInitialized()` and therefore cannot mask a missing production synchronization.

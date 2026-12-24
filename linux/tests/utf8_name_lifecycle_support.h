@@ -54,4 +54,7 @@ void SetRecord(NameRecord& record, const std::string& text, int gender, int plur
 void SetLegacyMirrors();
 void InstallNames(const Names& names);
 void PrepareFleet();
+void PrepareSaveWorld();
+void RequireNamesEqual(const Names& actual, const Names& expected, const char* context);
+void ReconcileWithDiagnostics(const char* context);
 } // namespace LifecycleTest

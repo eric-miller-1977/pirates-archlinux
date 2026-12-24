@@ -94,6 +94,58 @@ bool EqualNames(const Names& a, const Names& b) {
            a.playerShipNames == b.playerShipNames;
 }
 
+void RequireNamesEqual(const Names& actual, const Names& expected, const char* context) {
+    if (actual.playerName != expected.playerName) {
+        throw std::runtime_error(std::string(context) + ": player name differs; actual='" +
+                                 actual.playerName + "' expected='" + expected.playerName + "'");
+    }
+    for (std::size_t i = 0; i < expected.cityNames.size(); ++i) {
+        if (actual.cityNames[i] != expected.cityNames[i]) {
+            throw std::runtime_error(std::string(context) + ": city[" + std::to_string(i) +
+                                     "] differs; actual='" + actual.cityNames[i] +
+                                     "' expected='" + expected.cityNames[i] + "'");
+        }
+    }
+    for (std::size_t i = 0; i < expected.playerShipNames.size(); ++i) {
+        if (actual.playerShipNames[i] != expected.playerShipNames[i]) {
+            throw std::runtime_error(std::string(context) + ": ship[" + std::to_string(i) +
+                                     "] differs; actual='" + actual.playerShipNames[i] +
+                                     "' expected='" + expected.playerShipNames[i] + "'");
+        }
+    }
+}
+
+void PrepareSaveWorld() {
+    g_playerXPosLo = 1;
+    g_playerYPosLo = 2;
+    g_cityStats[0].xPosLo = 10;
+    g_cityStats[0].yPosLo = 20;
+    g_eraStartYear = 1660;
+    g_distFromLandMap[200 * MAP_HEIGHT + 200] = 1;
+}
+
+void ReconcileWithDiagnostics(const char* context) {
+    if (ReconcileUtf8NamesWithLegacy()) return;
+
+    std::vector<std::uint8_t> encoded;
+    const auto validation = Utf8NamesCodec::Encode(GetUtf8Names(), encoded);
+    std::string details = std::string(context) +
+        "; codec validation=" + std::to_string(static_cast<int>(validation)) +
+        "; player legacy='" + std::string(g_playerName.text.m_chars) + "'";
+    for (std::size_t i = 0; i < CITY_COUNT; ++i) {
+        const std::string legacy = g_cityNames[i].text.m_chars;
+        if (!legacy.empty())
+            details += "; city[" + std::to_string(i) + "] legacy='" + legacy +
+                       "' utf8='" + GetUtf8Names().cityNames[i] + "'";
+    }
+    for (std::size_t i = 0; i < FLEET_SIZE; ++i) {
+        details += "; ship[" + std::to_string(i) + "] legacy='" +
+                   std::string(g_playerShipNames[i].text.m_chars) +
+                   "' utf8='" + GetUtf8Names().playerShipNames[i] + "'";
+    }
+    throw std::runtime_error(details);
+}
+
 std::uint32_t ReadU32(const std::vector<std::uint8_t>& bytes, std::size_t at) {
     Require(at <= bytes.size() && bytes.size() - at >= 4, "truncated saved-file integer");
     return static_cast<std::uint32_t>(bytes[at]) |
