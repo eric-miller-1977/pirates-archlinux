@@ -278,8 +278,10 @@ void TestLegacyNameCodePageRepresentability() {
     unsigned char encoded = 0;
     Require(Cp1251::EncodeCodePoint(U'Я', &encoded) && encoded == 0xDF,
             "CP1251 did not encode Cyrillic correctly");
-    Require(Cp1251::EncodeCodePoint(U'ё', &encoded) && encoded == 0xE5,
-            "CP1251 did not apply the legacy font's lowercase yo fallback");
+    Require(Cp1251::EncodeCodePoint(U'Ё', &encoded) && encoded == 0xA8,
+            "CP1251 did not encode uppercase Ё to its dedicated byte");
+    Require(Cp1251::EncodeCodePoint(U'ё', &encoded) && encoded == 0xB8,
+            "CP1251 did not encode lowercase ё to its dedicated byte");
     Require(Cp1251::EncodeCodePoint(0x20AC, &encoded) && encoded == 0x88,
             "CP1251 did not encode the supported Euro sign");
     Require(!Cp1251::EncodeCodePoint(U'é', &encoded),

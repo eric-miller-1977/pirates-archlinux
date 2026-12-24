@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BEGIN = "static bool ParseTsv("
 END = "static int LoadDynamicCatalogue("
-NORMALISATION = str.maketrans({"Ё": "Е", "ё": "е", "–": "-", "—": "-"})
+NORMALISATION = str.maketrans({"–": "-", "—": "-"})
 
 DRIVER = r"""
 static int HexDigit(int c) {
@@ -297,7 +297,15 @@ class StringCatalogueRuntimeTests(unittest.TestCase):
 
         code, entries = self.catalogue("hash\ttranslation\n\n0000000A\tЁё–—\n\n")
         self.assertEqual(code, self.errors["STE_OK"])
-        self.assertEqual(entries, {10: "Ее--".encode("cp1251")})
+        self.assertEqual(entries, {10: "Ёё--".encode("cp1251")})
+
+    def test_load_catalogue_preserves_lowercase_yo_as_cp1251_byte(self):
+        code, entries = self.catalogue(
+            "hash\\ttranslation\\n0000000A\\tЁ\\n0000000B\\tё\\n"
+        )
+        self.assertEqual(code, self.errors["STE_OK"])
+        self.assertEqual(entries[0x0A], b"\\xA8")
+        self.assertEqual(entries[0x0B], b"\\xB8")
 
     def test_load_catalogue_error_codes(self):
         cases = [

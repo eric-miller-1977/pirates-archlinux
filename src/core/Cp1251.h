@@ -42,12 +42,9 @@ inline bool EncodeCodePoint(char32_t codePoint, unsigned char* output) {
         return false;
     }
 
-    // The supplied 1C bitmap fonts have no separate glyphs for Ё/ё or typographic dashes.
-    if (codePoint == 0x0401) {
-        codePoint = 0x0415;
-    } else if (codePoint == 0x0451) {
-        codePoint = 0x0435;
-    } else if (codePoint == 0x2013 || codePoint == 0x2014) {
+    // The legacy Russian font atlases provide dedicated CP1251 slots for Ё/ё.
+    // Keep the historical fallback for typographic dashes, which those atlases do not contain.
+    if (codePoint == 0x2013 || codePoint == 0x2014) {
         codePoint = '-';
     }
 
