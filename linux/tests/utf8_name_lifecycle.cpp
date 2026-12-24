@@ -337,8 +337,8 @@ void TestSaveLoadSaveLoadAll137Names() {
 
 void TestFailedPreparationDoesNotTruncateFile() {
     const auto before = disk;
-    const char invalid[] = {static_cast<char>(0x98), '\0'};
-    g_cityNames[0].text = invalid;
+    const std::string oversized(1025, 'A');
+    g_cityNames[0].text = oversized.c_str();
     char saveName[] = "utf8-name-lifecycle.pirates_savegame";
     Require(!SaveGame(saveName, nullptr, false),
             "SaveGame accepted a legacy name not representable in CP1251");
@@ -352,10 +352,25 @@ void TestFailedResetDoesNotLeakPreviousCareerNames() {
     char saveName[] = "utf8-name-lifecycle.pirates_savegame";
     Require(SaveGame(saveName, nullptr, false), "could not create previous-career save");
 
+    // Make the legacy captain field exceed the production 1024-byte name limit,
+    // preserving the rest of the save header and all legacy core bytes.
+    const std::uint32_t oldDescriptionLength = ReadU32(disk, 0);
+    Require(4u + oldDescriptionLength <= disk.size(), "invalid saved description length");
+    const std::string oldDescription(
+        disk.begin() + 4, disk.begin() + 4 + oldDescriptionLength);
+    const std::size_t separator = oldDescription.find('|');
+    Require(separator != std::string::npos, "saved description has no captain separator");
+    const std::string oversizedCaptain(1025, 'X');
+    const std::string newDescription = oversizedCaptain + oldDescription.substr(separator);
+    std::vector<std::uint8_t> rebuilt;
+    const std::uint32_t newDescriptionLength = static_cast<std::uint32_t>(newDescription.size());
+    for (int i = 0; i < 4; ++i)
+        rebuilt.push_back(static_cast<std::uint8_t>((newDescriptionLength >> (i * 8)) & 0xFFu));
+    rebuilt.insert(rebuilt.end(), newDescription.begin(), newDescription.end());
+    rebuilt.insert(rebuilt.end(), disk.begin() + 4 + oldDescriptionLength, disk.end());
+    disk.swap(rebuilt);
     const Tag4 extension = FindTag4(disk);
     disk.resize(extension.extension); // legacy core only: no tag 4
-    Require(disk.size() > 5, "legacy core unexpectedly empty");
-    disk[4] = 0x98; // invalid CP1251 byte at the start of the captain description
     const auto failedLoadFile = disk;
 
     Require(SetUtf8Names(MakeNames("stale-in-memory-career")),
