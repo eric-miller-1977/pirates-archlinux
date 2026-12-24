@@ -91,7 +91,7 @@ target_include_directories(utf8_name_lifecycle_check PRIVATE
   ${GAMEBRYO_INCLUDE_DIRS}
   ${CMAKE_CURRENT_LIST_DIR}/../miles/include
   ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
-target_compile_definitions(utf8_name_lifecycle_check PRIVATE PIRATES_MODERN)
+target_compile_definitions(utf8_name_lifecycle_check PRIVATE PIRATES_MODERN PIRATES_BUGFIX)
 target_compile_options(utf8_name_lifecycle_check PRIVATE
   -ffunction-sections -fdata-sections -fno-rtti -fexceptions
   -Wno-everything -Werror=non-pod-varargs)

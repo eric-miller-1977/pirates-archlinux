@@ -519,7 +519,7 @@ int TextFileStream::ReadLine(String*) { return 0; }
 int TextFileStream::ReadLineWide(WideString*) { return 0; }
 int TextFileStream::WriteLine(String*) { return 0; }
 int TextFileStream::WriteNarrowLine(String*) { return 0; }
-int TextFileStream::WriteWideLine(String*) { return 0; }
+int TextFileStream::WriteWideLine(WideString*) { return 0; }
 bool TextFileStream::ReadCharNarrow(char*) { return false; }
 bool TextFileStream::ReadChar(char*) { return false; }
 bool TextFileStream::ReadWideChar(wchar_t*) { return false; }
@@ -569,7 +569,11 @@ char* TextFormatter::SetTextArgs(const char* format, ...) {
             g_strBuffer[n] = '|';
             g_strBuffer[n + 1] = '\0';
         }
-    } else if (format) std::snprintf(g_strBuffer, sizeof(g_strBuffer), "%s", format);
+        } else if (format) {
+        const std::size_t n = std::min<std::size_t>(std::strlen(format), sizeof(g_strBuffer) - 1);
+        std::memcpy(g_strBuffer, format, n);
+        g_strBuffer[n] = '\\0';
+    }
     va_end(args);
     return g_strBuffer;
 }
@@ -577,7 +581,9 @@ char* TextFormatter::AppendTextArgs(const char* format, ...) {
     if (format) {
         const std::size_t used = std::strlen(g_strBuffer);
         if (used < sizeof(g_strBuffer) - 1)
-            std::snprintf(g_strBuffer + used, sizeof(g_strBuffer) - used, "%s", format);
+            const std::size_t n = std::min<std::size_t>(std::strlen(format), sizeof(g_strBuffer) - used - 1);
+            std::memcpy(g_strBuffer + used, format, n);
+            g_strBuffer[used + n] = '\\0';
     }
     return g_strBuffer;
 }
@@ -602,6 +608,7 @@ HCURSOR SdlSetCursor(HCURSOR cursor) { return cursor; }
 HCURSOR SdlGetCursor() { return nullptr; }
 void NoteBusyForHangWatchdog(int) {}
 void OutputRemarkToDebugger(const char*, int) {}
+void OutputDebugStringF(const char*, ...) {}
 
 int main() {
     try {
