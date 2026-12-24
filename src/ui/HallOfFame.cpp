@@ -496,7 +496,7 @@ void ShowCredits()
     picture = new SceneModel("meow.tga", 0, g_spInterfaceRoot, 0, 0, 0, 0, 0xffffffff, 0, 0, 0, 0);
     String languageCode = g_textFormatter.GetLanguageCode();
     path = "Credits" + languageCode + ".txt";
-    const char* russianCreditsPath = GetRussianCreditsResourcePath(languageCode.m_chars);
+    const char* russianCreditsPath = GetRussianCreditsResourcePath(g_textFormatter.m_language == LANGUAGE_RUSSIAN, languageCode.m_chars);
     if (russianCreditsPath != NULL) {
         path = russianCreditsPath;
     }

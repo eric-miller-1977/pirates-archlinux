@@ -13,15 +13,18 @@ DRIVER = r"""
 #include "ui/CreditsResource.h"
 
 int main() {
-    const char* selected = GetRussianCreditsResourcePath("_ENU");
+    const char* selected = GetRussianCreditsResourcePath(true, "_ENU");
     if (selected == NULL || std::strcmp(selected, "__EXPECTED_PATH__") != 0) {
         return 1;
     }
-    if (GetRussianCreditsResourcePath("_FRA") != NULL) {
+    if (GetRussianCreditsResourcePath(true, "_FRA") != NULL) {
         return 2;
     }
-    if (GetRussianCreditsResourcePath(NULL) != NULL) {
+    if (GetRussianCreditsResourcePath(true, NULL) != NULL) {
         return 3;
+    }
+    if (GetRussianCreditsResourcePath(false, "_ENU") != NULL) {
+        return 4;
     }
     return 0;
 }

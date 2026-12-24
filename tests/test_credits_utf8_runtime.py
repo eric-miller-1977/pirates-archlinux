@@ -81,7 +81,7 @@ class CreditsUtf8RuntimeTests(unittest.TestCase):
         self.assertIn(
             "String languageCode = g_textFormatter.GetLanguageCode();\n"
             '    path = "Credits" + languageCode + ".txt";\n'
-            "    const char* russianCreditsPath = GetRussianCreditsResourcePath(languageCode.m_chars);\n"
+            "    const char* russianCreditsPath = GetRussianCreditsResourcePath(g_textFormatter.m_language == LANGUAGE_RUSSIAN, languageCode.m_chars);\n"
             "    if (russianCreditsPath != NULL) {\n"
             "        path = russianCreditsPath;\n"
             "    }",
