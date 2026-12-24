@@ -569,10 +569,10 @@ char* TextFormatter::SetTextArgs(const char* format, ...) {
             g_strBuffer[n] = '|';
             g_strBuffer[n + 1] = '\0';
         }
-        } else if (format) {
+    } else if (format) {
         const std::size_t n = std::min<std::size_t>(std::strlen(format), sizeof(g_strBuffer) - 1);
         std::memcpy(g_strBuffer, format, n);
-        g_strBuffer[n] = '\\0';
+        g_strBuffer[n] = '\0';
     }
     va_end(args);
     return g_strBuffer;
@@ -580,10 +580,12 @@ char* TextFormatter::SetTextArgs(const char* format, ...) {
 char* TextFormatter::AppendTextArgs(const char* format, ...) {
     if (format) {
         const std::size_t used = std::strlen(g_strBuffer);
-        if (used < sizeof(g_strBuffer) - 1)
-            const std::size_t n = std::min<std::size_t>(std::strlen(format), sizeof(g_strBuffer) - used - 1);
+        if (used < sizeof(g_strBuffer) - 1) {
+            const std::size_t n = std::min<std::size_t>(
+                std::strlen(format), sizeof(g_strBuffer) - used - 1);
             std::memcpy(g_strBuffer + used, format, n);
-            g_strBuffer[used + n] = '\\0';
+            g_strBuffer[used + n] = '\0';
+        }
     }
     return g_strBuffer;
 }
