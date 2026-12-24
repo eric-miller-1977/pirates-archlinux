@@ -55,7 +55,6 @@ class NameListBuilderTests(unittest.TestCase):
             data = (output / "CityNames_ENU.txt").read_bytes()
             self.assertFalse(data.startswith(b"\xef\xbb\xbf"))
             self.assertIn("Антигуа".encode("cp1251"), data)
-            self.assertNotIn("Ё".encode("cp1251"), data)
 
             expected_names = {
                 "Location_Names_ENU.txt": "Альбукерке-Нуэво",
@@ -70,6 +69,22 @@ class NameListBuilderTests(unittest.TestCase):
                     runtime_data,
                 )
                 self.assertFalse(runtime_data.startswith(b"\xef\xbb\xbf"))
+
+    def test_generated_name_lists_preserve_yo_letters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            gog, one_c = self.write_sources(
+                root,
+                {"citynames_enu.txt": "#CITY_NAMES\nЁж, M\nёлка, F\n"},
+            )
+            output = root / "output"
+
+            build_name_lists(gog, one_c, output)
+
+            data = (output / "CityNames_ENU.txt").read_bytes()
+            self.assertIn("Ёж".encode("cp1251"), data)
+            self.assertIn("ёлка".encode("cp1251"), data)
+            self.assertEqual(data.decode("cp1251").encode("cp1251"), data)
 
     def test_allows_russian_grammatical_gender_to_differ_from_english(self):
         with tempfile.TemporaryDirectory() as directory:

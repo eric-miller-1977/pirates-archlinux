@@ -39,8 +39,7 @@ def read_utf8(path: Path) -> str:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    """Encode game text as CP1251 and normalize glyphs absent from the 1C fonts."""
-    text = text.replace("Ё", "Е").replace("ё", "е")
+    """Encode legacy game text as CP1251 while preserving supported Russian glyphs."""
     result: list[str] = []
     for character in text:
         try:

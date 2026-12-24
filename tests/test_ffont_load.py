@@ -185,15 +185,21 @@ int main(int argc, char** argv) {
     FontGlyph* ascii = NULL;
     FontGlyph* space = NULL;
     FontGlyph* cyrillic = NULL;
+    FontGlyph* yoUpper = NULL;
+    FontGlyph* yoLower = NULL;
     const bool hasAscii = font.m_glyphMap->GetAt('A', ascii);
     const bool hasSpace = font.m_glyphMap->GetAt(' ', space);
     const bool hasCyrillic = font.m_glyphMap->GetAt(0x0416, cyrillic);
-    std::printf("%d\t%zu\t%.3f\t%d\t%d\t%.3f\t%d\t%d\t%.3f\t%s\t%s\n",
+    const bool hasYoUpper = font.m_glyphMap->GetAt(0xA8, yoUpper);
+    const bool hasYoLower = font.m_glyphMap->GetAt(0xB8, yoLower);
+    std::printf("%d\t%zu\t%.3f\t%d\t%d\t%.3f\t%d\t%d\t%.3f\t%d\t%.3f\t%d\t%.3f\t%s\t%s\n",
                 font.m_loaded ? 1 : 0, font.m_glyphMap->Size(),
                 font.m_lineHeight, hasAscii ? 1 : 0, hasSpace ? 1 : 0,
                 hasSpace && space != NULL ? space->width : -1.0f,
                 font.m_unicodeFont ? 1 : 0, hasCyrillic ? 1 : 0,
                 hasCyrillic && cyrillic != NULL ? cyrillic->width : -1.0f,
+                hasYoUpper ? 1 : 0, hasYoUpper && yoUpper != NULL ? yoUpper->width : -1.0f,
+                hasYoLower ? 1 : 0, hasYoLower && yoLower != NULL ? yoLower->width : -1.0f,
                 font.m_path != NULL ? font.m_path : "",
                 g_texturePath.c_str());
     return 0;
@@ -314,7 +320,8 @@ class FFontLoadTests(unittest.TestCase):
             make_unicode_font(path)
             fields = self.run_loader(path)
             (loaded, map_size, line_height, has_ascii, has_space, space_width,
-             unicode_mode, has_cyrillic, cyrillic_width, font_path, texture_path) = fields
+             unicode_mode, has_cyrillic, cyrillic_width, has_yo_upper, yo_upper_width,
+             has_yo_lower, yo_lower_width, font_path, texture_path) = fields
             self.assertEqual((loaded, map_size), ("1", "3"))
             self.assertAlmostEqual(float(line_height), 16.0)
             self.assertEqual((has_ascii, has_space), ("0", "1"))
@@ -382,7 +389,9 @@ class FFontLoadTests(unittest.TestCase):
                 count = struct.unpack_from("<I", raw, 0)[0]
                 line_height = struct.unpack_from("<f", raw, 4 + count * 2 + 8)[0]
                 fields = self.run_loader(path)
-                loaded, map_size, actual_line_height, has_ascii, has_space, space_width, unicode_mode, has_cyrillic, cyrillic_width, _font_path, texture_path = fields
+                (loaded, map_size, actual_line_height, has_ascii, has_space, space_width, unicode_mode,
+                 has_cyrillic, cyrillic_width, has_yo_upper, yo_upper_width, has_yo_lower, yo_lower_width,
+                 _font_path, texture_path) = fields
                 self.assertEqual(loaded, "1")
                 self.assertGreaterEqual(int(map_size), count)
                 self.assertAlmostEqual(float(actual_line_height), line_height, places=3)
@@ -390,6 +399,9 @@ class FFontLoadTests(unittest.TestCase):
                 self.assertGreater(float(space_width), 0.0)
                 self.assertEqual((int(unicode_mode), int(has_cyrillic)), (0, 0))
                 self.assertAlmostEqual(float(cyrillic_width), -1.0)
+                self.assertEqual((int(has_yo_upper), int(has_yo_lower)), (1, 1))
+                self.assertGreater(float(yo_upper_width), 0.0)
+                self.assertGreater(float(yo_lower_width), 0.0)
                 self.assertEqual(texture_path, relative.split("/")[-1].replace(".fnt", ".tga"))
 
 

@@ -473,7 +473,7 @@ class BitmapFontResourceTests(unittest.TestCase):
         for relative in RUSSIAN_FONTS:
             with self.subTest(font=relative):
                 parsed = read_fnt(ROOT / relative)
-                self.assertEqual(parsed["count"], 186)
+                self.assertEqual(parsed["count"], 188)
                 self.assertEqual(len(parsed["glyphs"]), parsed["count"] + 1)
                 self.assertGreater(parsed["texture_width"], 0)
                 self.assertGreater(parsed["texture_height"], 0)
@@ -500,6 +500,41 @@ class BitmapFontResourceTests(unittest.TestCase):
                 self.assertEqual(space[0], 0.0)
                 self.assertGreater(space[2], 0.0)
                 self.assertEqual(space[5], 0.0)
+
+    def test_russian_yo_glyphs_use_cyrillic_e_metrics_and_distinct_cells(self):
+        for relative in RUSSIAN_FONTS:
+            with self.subTest(font=relative):
+                parsed = read_fnt(ROOT / relative)
+                chars = parsed["chars"]
+                self.assertEqual(chars[-2:], (0xA8, 0xB8))
+                for yo_code, source_code in ((0xA8, 0xC5), (0xB8, 0xE5)):
+                    yo_index = chars.index(yo_code)
+                    source_index = chars.index(source_code)
+                    yo = parsed["glyphs"][yo_index]
+                    source = parsed["glyphs"][source_index]
+                    self.assertEqual(yo[2:], source[2:])
+                    x = round(yo[0] * parsed["texture_width"])
+                    y = round(yo[1] * parsed["texture_height"])
+                    width = round(yo[2])
+                    height = parsed["line_height"]
+                    self.assertGreater(width, 0)
+                    self.assertGreaterEqual(x, 0)
+                    self.assertGreaterEqual(y, 0)
+                    self.assertLessEqual(x + width, parsed["texture_width"])
+                    self.assertLessEqual(y + height, parsed["texture_height"])
+                    for other_index, other in enumerate(parsed["glyphs"][:-1]):
+                        if other_index == yo_index or other[2] <= 0:
+                            continue
+                        other_x = round(other[0] * parsed["texture_width"])
+                        other_y = round(other[1] * parsed["texture_height"])
+                        other_width = round(other[2])
+                        overlaps = (
+                            x < other_x + other_width
+                            and x + width > other_x
+                            and y < other_y + height
+                            and y + height > other_y
+                        )
+                        self.assertFalse(overlaps, f"{relative}: U+{yo_code:04X} overlaps glyph {other_index}")
 
     def test_russian_font_glyph_order_and_duplicate_entry_are_preserved(self):
         parsed = read_fnt(ROOT / RUSSIAN_FONTS[0])

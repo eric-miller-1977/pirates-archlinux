@@ -97,9 +97,9 @@ class StringCatalogueValidatorTests(unittest.TestCase):
                     "resource": "text.ini",
                     "key": "SHIPTYPE:0",
                     "source": "War Canoe",
-                    "translation": "Боевое каноэ",
+                    "translation": "Ёжик и ёлка",
                 })
-            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевое каноэ\n".encode("cp1251"))
+            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Ёжик и ёлка\n".encode("cp1251"))
             self.assertEqual(validate_runtime_text_ini(catalogue, runtime), 1)
             runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевая каноэ\n".encode("cp1251"))
             with self.assertRaisesRegex(ValueError, "differs from catalogue"):
@@ -111,19 +111,37 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             write_font(font, {ord("A"), 0xC0, 0xAB, 0xBB})
             self.assertEqual(read_bitmap_font_glyphs(font), {ord("A"), 0xC0, 0xAB, 0xBB})
 
-    def test_font_coverage_accepts_supported_translation_and_runtime_normalization(self):
+    def test_font_coverage_accepts_supported_yo_letters_without_normalization(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             catalogue = root / "strings.tsv"
             font = root / "test.fnt"
-            translation = "Боевое каноэ «Победа»"
+            translation = "Ёжик и ёлка «Победа»"
             glyphs = {
                 byte
-                for byte in translation.replace("Ё", "Е").replace("ё", "е").encode("cp1251")
+                for byte in translation.encode("cp1251")
             }
             write_catalogue(catalogue, [make_row(translation=translation)])
             write_font(font, glyphs)
             self.assertEqual(validate_font_coverage([catalogue], [font]), 1)
+
+    def test_font_coverage_rejects_missing_yo_glyphs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            catalogue = root / "strings.tsv"
+            font = root / "test.fnt"
+            translation = "Ёж"
+            glyphs = set(translation.encode("cp1251")) - {0xA8}
+            write_catalogue(catalogue, [make_row(translation=translation)])
+            write_font(font, glyphs)
+            with self.assertRaisesRegex(ValueError, "missing from one or more Russian bitmap fonts"):
+                validate_font_coverage([catalogue], [font])
+
+    def test_catalogue_accepts_yo_letters_when_cp1251_representable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            catalogue = Path(temporary) / "strings.tsv"
+            write_catalogue(catalogue, [make_row(translation="Ёж и ёлка")])
+            self.assertEqual(validate_catalogue(catalogue), 1)
 
     def test_font_coverage_rejects_missing_opening_quote_and_number_sign(self):
         for unsupported in ("„", "№"):

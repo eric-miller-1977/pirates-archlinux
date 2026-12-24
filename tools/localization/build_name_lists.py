@@ -48,11 +48,10 @@ def structure(text: str, resource: str) -> list[tuple[str, str]]:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    """Encode CP1251 text, removing 1C-only markup and normalizing Ё for game fonts."""
+    """Encode CP1251 text after removing 1C-only markup; retain supported Russian letters."""
     # The 1C files mark some title-case fragments as ^U[text]. The game parser
     # does not understand that markup in name records, so keep only the visible text.
     text = re.sub(r"\^U\[([^\]]+)\]", r"\1", text)
-    text = text.replace("Ё", "Е").replace("ё", "е")
     try:
         return text.encode("cp1251")
     except UnicodeEncodeError as error:

@@ -11,10 +11,10 @@ from build_long_text import (
 
 
 class LongTextBuilderTests(unittest.TestCase):
-    def test_normalizes_missing_glyphs_without_corrupting_short_i(self):
+    def test_preserves_yo_letters_without_corrupting_short_i(self):
         self.assertEqual(
             encode_runtime_text("Ёж и ёлка; йод; Café", "test"),
-            "Еж и елка; йод; Cafe".encode("cp1251"),
+            "Ёж и ёлка; йод; Cafe".encode("cp1251"),
         )
 
     def test_rejects_unrepresentable_symbols(self):
@@ -55,7 +55,7 @@ class LongTextBuilderTests(unittest.TestCase):
             output = root / "locale"
             source.mkdir()
             (source / "credits_enu.txt").write_text(
-                "\ufeff|100|Café\r\nИмя\r\n", encoding="utf-8"
+                "\ufeff|100|Café Ёж\r\nИмя\r\n", encoding="utf-8"
             )
             (source / "opedia_enu.txt").write_text(
                 "\ufeff%Ёж%\r\n#pedia_hedgehog.dds, 0, 0, 256, 256, 75\r\n"
@@ -74,6 +74,7 @@ class LongTextBuilderTests(unittest.TestCase):
             self.assertFalse(credits.startswith(b"\xef\xbb\xbf"))
             self.assertFalse(pedia.startswith(b"\xef\xbb\xbf"))
             self.assertIn("Cafe".encode("cp1251"), credits)
+            self.assertIn("Ёж".encode("cp1251"), credits)
             decoded_pedia = pedia.decode("utf-8")
             self.assertIn("Ёж", decoded_pedia)
             self.assertIn("йод", decoded_pedia)
