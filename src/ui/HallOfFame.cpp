@@ -10,6 +10,11 @@
 #include "audio/GameAudio.h"
 #include "core/String.h"
 #include "core/TextFile.h"
+#include "ui/CreditsResource.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8TextFile.h"
+#include "ui/CreditsText.h"
+#endif
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
 #include "game/GameGlobals.h"
@@ -489,8 +494,18 @@ void ShowCredits()
     frame = new SceneModel("PediaAlpha2.dds", 0, g_spInterfaceRoot, 0, 0, g_interfaceWidth, g_interfaceHeight, 0xffffffff,
                            0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
     picture = new SceneModel("meow.tga", 0, g_spInterfaceRoot, 0, 0, 0, 0, 0xffffffff, 0, 0, 0, 0);
-    path = "Credits" + g_textFormatter.GetLanguageCode() + ".txt";
+    String languageCode = g_textFormatter.GetLanguageCode();
+    path = "Credits" + languageCode + ".txt";
+    const char* russianCreditsPath = GetRussianCreditsResourcePath(languageCode.m_chars);
+    if (russianCreditsPath != NULL) {
+        path = russianCreditsPath;
+    }
+#ifdef PIRATES_MODERN
+    ReadCreditsTextLines<NiTArray<String>, String>(
+        &lines, path.m_chars, ReadUtf8TextAsset, ReadTextAssetLines);
+#else
     ReadTextAssetLines(&lines, path.m_chars, true);
+#endif
 
     bool menuFontsLoaded = false;
     FFont* signupFont = NULL;

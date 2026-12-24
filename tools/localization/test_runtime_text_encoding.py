@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that checked-in Russian runtime text uses CP1251 and shipped font glyphs."""
+"""Check Russian runtime resource encodings and shipped font glyph coverage."""
 
 from pathlib import Path
 import unittest
@@ -10,12 +10,13 @@ from validate_string_catalog import read_bitmap_font_glyphs
 ROOT = Path(__file__).resolve().parents[2]
 RUNTIME_TEXT_FILES_CP1251 = (
     "localization/ru/CityNames_ENU.txt",
-    "localization/ru/Credits_ENU.txt",
     "localization/ru/Location_Names_ENU.txt",
     "localization/ru/PirateNames_ENU.txt",
     "localization/ru/ShipNames_ENU.txt",
     "localization/ru/text.ini",
 )
+CREDITS_UTF8 = "localization/ru/Credits_ENU.txt"
+CREDITS_CP1251 = "localization/ru/Credits_CP1251_ENU.txt"
 OPENING_SUBTITLE_FILES_UTF8 = (
     "localization/ru/lang0/piratesopening1_enu.txt",
     "localization/ru/lang0/piratesopening2_enu.txt",
@@ -32,7 +33,7 @@ RUSSIAN_FONTS = (
 
 
 class RuntimeTextEncodingTests(unittest.TestCase):
-    def test_non_subtitle_runtime_text_files_remain_cp1251(self):
+    def test_legacy_runtime_text_files_remain_cp1251(self):
         for relative_path in RUNTIME_TEXT_FILES_CP1251:
             with self.subTest(path=relative_path):
                 data = (ROOT / relative_path).read_bytes()
@@ -42,6 +43,26 @@ class RuntimeTextEncodingTests(unittest.TestCase):
                     data.decode("utf-8")
                 decoded = data.decode("cp1251")
                 self.assertRegex(decoded, r"[А-Яа-я]")
+
+    def test_credits_utf8_and_cp1251_resources_have_identical_text(self):
+        utf8_data = (ROOT / CREDITS_UTF8).read_bytes()
+        cp1251_data = (ROOT / CREDITS_CP1251).read_bytes()
+        for data in (utf8_data, cp1251_data):
+            self.assertFalse(data.startswith(bytes.fromhex("efbbbf")))
+            self.assertNotIn(b"\x00", data)
+
+        utf8_text = utf8_data.decode("utf-8", errors="strict")
+        cp1251_text = cp1251_data.decode("cp1251", errors="strict")
+        self.assertEqual(cp1251_text, utf8_text)
+        self.assertRegex(utf8_text, r"[А-Яа-я]")
+        self.assertIn("Ёж", utf8_text)
+        self.assertIn("Firaxis Games", utf8_text)
+        self.assertEqual(utf8_text.count("\r\n"), cp1251_text.count("\r\n"))
+        self.assertEqual(utf8_text.count("|"), cp1251_text.count("|"))
+        self.assertEqual(
+            sum(not line for line in utf8_text.splitlines()),
+            sum(not line for line in cp1251_text.splitlines()),
+        )
 
     def test_pirateopedia_is_utf8_without_bom(self):
         data = (ROOT / PEDIA_UTF8).read_bytes()
@@ -67,14 +88,18 @@ class RuntimeTextEncodingTests(unittest.TestCase):
         ]
         supported = set.intersection(*glyph_tables)
         ignored = set(b" \t\r\n")
-        all_runtime_files = RUNTIME_TEXT_FILES_CP1251 + OPENING_SUBTITLE_FILES_UTF8
+        all_runtime_files = (
+            RUNTIME_TEXT_FILES_CP1251
+            + (CREDITS_UTF8, CREDITS_CP1251)
+            + OPENING_SUBTITLE_FILES_UTF8
+        )
         for relative_path in all_runtime_files:
             data = (ROOT / relative_path).read_bytes()
-            if relative_path in OPENING_SUBTITLE_FILES_UTF8:
-                # The renderer maps UTF-8 Unicode scalars to the same legacy font glyph slots.
+            if relative_path == CREDITS_UTF8 or relative_path in OPENING_SUBTITLE_FILES_UTF8:
+                # Modern rendering maps UTF-8 scalars to legacy font slots; subtitle behaviour is unchanged.
                 data = data.decode("utf-8").encode("cp1251")
-            # Vertical bars in Credits_ENU.txt delimit formatting directives; they are not drawn glyphs.
-            if relative_path.endswith("Credits_ENU.txt"):
+            # Vertical bars in either credits file delimit formatting directives; they are not drawn glyphs.
+            if relative_path in (CREDITS_UTF8, CREDITS_CP1251):
                 ignored.add(ord("|"))
             missing = sorted(set(data) - supported - ignored)
             with self.subTest(path=relative_path):

@@ -11,15 +11,15 @@ from build_long_text import (
 
 
 class LongTextBuilderTests(unittest.TestCase):
-    def test_preserves_yo_letters_without_corrupting_short_i(self):
-        self.assertEqual(
-            encode_runtime_text("Ёж и ёлка; йод; Café", "test"),
-            "Ёж и ёлка; йод; Cafe".encode("cp1251"),
-        )
+    def test_preserves_yo_and_cp1251_punctuation_exactly(self):
+        text = "Ёж и ёлка; йод; O’Toole — “quote”… №"
+        self.assertEqual(encode_runtime_text(text, "test"), text.encode("cp1251"))
 
-    def test_rejects_unrepresentable_symbols(self):
-        with self.assertRaisesRegex(ValueError, r"U\+1F9ED"):
-            encode_runtime_text("карта 🧭", "test")
+    def test_rejects_unrepresentable_symbols_without_transliteration(self):
+        for text, codepoint in (("карта 🧭", r"U\+1F9ED"), ("Café", r"U\+00E9")):
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(ValueError, codepoint):
+                    encode_runtime_text(text, "test")
 
     def test_validates_pedia_article_and_link_markers(self):
         validate_pedia(
@@ -48,14 +48,14 @@ class LongTextBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "malformed"):
             validate_credits("|100;capt kidd 48pt Производство\n")
 
-    def test_builds_utf8_pedia_and_cp1251_credits_without_bom(self):
+    def test_builds_utf8_and_cp1251_credits_and_utf8_pedia_without_bom(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "one-c"
             output = root / "locale"
             source.mkdir()
             (source / "credits_enu.txt").write_text(
-                "\ufeff|100|Café Ёж\r\nИмя\r\n", encoding="utf-8"
+                "\ufeff|100|Ёж и O’Toole — “Apprentice”\r\nИмя\r\n", encoding="utf-8"
             )
             (source / "opedia_enu.txt").write_text(
                 "\ufeff%Ёж%\r\n#pedia_hedgehog.dds, 0, 0, 256, 256, 75\r\n"
@@ -67,14 +67,24 @@ class LongTextBuilderTests(unittest.TestCase):
 
             self.assertEqual(
                 [path.name for path in written],
-                ["Credits_ENU.txt", "opedia_ENU.txt"],
+                ["Credits_ENU.txt", "Credits_CP1251_ENU.txt", "opedia_ENU.txt"],
             )
-            credits = (output / "Credits_ENU.txt").read_bytes()
+            credits_utf8 = (output / "Credits_ENU.txt").read_bytes()
+            credits_cp1251 = (output / "Credits_CP1251_ENU.txt").read_bytes()
             pedia = (output / "opedia_ENU.txt").read_bytes()
-            self.assertFalse(credits.startswith(b"\xef\xbb\xbf"))
-            self.assertFalse(pedia.startswith(b"\xef\xbb\xbf"))
-            self.assertIn("Cafe".encode("cp1251"), credits)
-            self.assertIn("Ёж".encode("cp1251"), credits)
+            for data in (credits_utf8, credits_cp1251, pedia):
+                self.assertFalse(data.startswith(b"\xef\xbb\xbf"))
+                self.assertNotIn(b"\x00", data)
+
+            decoded_credits = credits_utf8.decode("utf-8", errors="strict")
+            self.assertEqual(
+                decoded_credits,
+                "|100|Ёж и O’Toole — “Apprentice”\r\nИмя\r\n",
+            )
+            self.assertEqual(credits_cp1251.decode("cp1251"), decoded_credits)
+            self.assertEqual(decoded_credits.count("\r\n"), 2)
+            self.assertEqual(decoded_credits.count("|"), 2)
+            self.assertEqual(decoded_credits.encode("utf-8"), credits_utf8)
             decoded_pedia = pedia.decode("utf-8")
             self.assertIn("Ёж", decoded_pedia)
             self.assertIn("йод", decoded_pedia)
@@ -102,7 +112,10 @@ class LongTextBuilderTests(unittest.TestCase):
             )
 
             build_long_text(source, output)
-            credits = (output / "Credits_ENU.txt").read_bytes().decode("cp1251")
+            credits_utf8 = (output / "Credits_ENU.txt").read_bytes().decode("utf-8")
+            credits_cp1251 = (output / "Credits_CP1251_ENU.txt").read_bytes().decode("cp1251")
+            self.assertEqual(credits_cp1251, credits_utf8)
+            credits = credits_utf8
 
             self.assertIn("|100|Генеральный директор компании Firaxis Games", credits)
             self.assertIn("|100|Маркетинг и связи с общественностью", credits)

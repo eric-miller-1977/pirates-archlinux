@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Build a UTF-8 Pirateopedia and CP1251 credits overlay from the Russian 1C assets."""
+"""Build UTF-8 and CP1251 Russian credits resources plus a UTF-8 Pirateopedia."""
 
 from __future__ import annotations
 
 import argparse
 import sys
-import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,29 +38,16 @@ def read_utf8(path: Path) -> str:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    """Encode legacy game text as CP1251 while preserving supported Russian glyphs."""
-    result: list[str] = []
-    for character in text:
-        try:
-            character.encode("cp1251")
-        except UnicodeEncodeError as error:
-            name = unicodedata.name(character, "")
-            if name.startswith("LATIN "):
-                decomposed = unicodedata.normalize("NFKD", character)
-                base = next(
-                    (item for item in decomposed if item.isascii() and item.isalpha()),
-                    None,
-                )
-                if base is not None:
-                    result.append(base)
-                    continue
-            codepoint = f"U+{ord(character):04X}"
-            raise ValueError(
-                f"{resource}: character {character!r} ({codepoint}) "
-                "cannot be represented by the game's CP1251 text renderer"
-            ) from error
-        result.append(character)
-    return "".join(result).encode("cp1251")
+    """Encode credits strictly as CP1251; reject every unrepresentable character."""
+    try:
+        return text.encode("cp1251")
+    except UnicodeEncodeError as error:
+        character = text[error.start]
+        codepoint = f"U+{ord(character):04X}"
+        raise ValueError(
+            f"{resource}: character {character!r} ({codepoint}) "
+            "cannot be represented by CP1251; no transliteration or substitution is applied"
+        ) from error
 
 
 def validate_pedia(text: str) -> None:
@@ -112,25 +98,27 @@ def validate_credits(text: str) -> None:
 
 
 def build_long_text(source_dir: Path, output_dir: Path) -> list[Path]:
-    """Build root-level credits and Pirateopedia files for the Russian locale."""
+    """Build modern UTF-8 and matching-build CP1251 credits, plus UTF-8 Pirateopedia."""
     sources = {name: read_utf8(source_dir / name) for name in RESOURCE_FILES}
-    sources["credits_enu.txt"] = localize_credits(sources["credits_enu.txt"])
-    validate_credits(sources["credits_enu.txt"])
+    credits_text = localize_credits(sources["credits_enu.txt"])
+    validate_credits(credits_text)
     validate_pedia(sources["opedia_enu.txt"])
 
+    # CP1251 is a strict, lossless code-page projection for this resource. Fail before
+    # writing any outputs if one character cannot be represented; never transliterate.
+    credits_cp1251 = encode_runtime_text(credits_text, "credits_enu.txt")
+    credits_utf8 = credits_text.encode("utf-8")
+    pedia_utf8 = sources["opedia_enu.txt"].encode("utf-8")
+
     output_dir.mkdir(parents=True, exist_ok=True)
-    written = []
-    for source_name, output_name in RESOURCE_FILES.items():
-        if source_name == "opedia_enu.txt":
-            # Pedia now reads an explicitly validated UTF-8 document; retain Ё/ё and all source text.
-            data = sources[source_name].encode("utf-8")
-        else:
-            # Credits still use the legacy byte-oriented CP1251 renderer.
-            data = encode_runtime_text(sources[source_name], source_name)
-        path = output_dir / output_name
-        path.write_bytes(data)
-        written.append(path)
-    return written
+    utf8_credits_path = output_dir / "Credits_ENU.txt"
+    cp1251_credits_path = output_dir / "Credits_CP1251_ENU.txt"
+    pedia_path = output_dir / "opedia_ENU.txt"
+
+    utf8_credits_path.write_bytes(credits_utf8)
+    cp1251_credits_path.write_bytes(credits_cp1251)
+    pedia_path.write_bytes(pedia_utf8)
+    return [utf8_credits_path, cp1251_credits_path, pedia_path]
 
 
 def main() -> int:

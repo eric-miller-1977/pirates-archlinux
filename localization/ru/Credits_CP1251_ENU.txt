@@ -1,0 +1,556 @@
+|100;capt kidd 48pt|~ Firaxis Games ~
+
+
+
+
+
+|100|Дизайнер/Программист
+Sid Meier
+
+
+
+|75;capt kidd 48pt|Производство
+
+
+|100|Продюсер
+Barry Caudill
+
+|100|Помощник продюсера
+Dan Magaha
+
+|100|Исполнительный продюсер
+Steve Martin
+
+|100|Генеральный директор компании Firaxis Games
+Jeff Briggs
+
+
+
+|75;capt kidd 48pt|Программирование
+
+
+|100|Ведущий программист
+Don Wuenschell
+
+|100|Программисты
+Mike Breitkreutz 
+Theresa Bogar
+David McKibbin
+Rob McLaughlin
+Bart Muzzin
+Casey O’Toole
+Jacob Solomon
+
+|100|Менеджер группы инструментов
+Mike Breitkreutz
+
+|100|Директор по технологии
+David Evans
+
+
+
+|75;capt kidd 48pt|Графика
+
+
+|100|Ведущие художники
+Jerome Atherholt
+Marc Hudgins
+
+|100|Ведущий аниматор
+Dennis Moellers
+
+|100|Аниматоры
+Steve Chao
+Gregory Cunningham
+Ed Lynch
+
+|100|Дополнительная анимация
+Rob Cloutier
+Alex Kim
+Dorian Newcomb
+
+|100|Главный 3D-художник
+Ryan Murray
+
+|100|3D-художники
+Alex Kim
+Mark Shahan
+Jon Marro
+Brian Busatti
+Greg Foertsch
+
+|100|Ведущий дизайнер локаций
+Brian Busatti
+
+|100|Дизайнеры локаций
+Greg Foertsch
+Megan Quinn
+Nick Rusko-Berger
+Justin Thomas
+
+|100|Художник по рельефу
+Michael Bates
+
+|100|Дополнительное моделирование персонажей
+Jack Snyder
+
+|100|Моделирование кораблей
+Michael Bazzell
+
+|100|Анимация кораблей
+Rob Cloutier
+
+|100|Эффекты
+Michael Bazzell
+
+|100|Дополнительная графика
+Steve Ogden
+
+|100|Художники-интерны
+Brandon Blackwell
+Jason Cohen
+Darren Gorthey
+Ben Harris
+Tom Symonds
+
+|100|Звук и музыка
+Mark Cromer
+Michael Curran
+
+|100|Дополнительные музыкальные композиции
+Roger Briggs 
+
+|100|Директор по творческим ресурсам
+Mike Gibson
+
+
+
+
+|100|Дополнительный дизайн
+Jeff Briggs 
+Paul Murphy
+
+|100|Дополнительное программирование
+Barry Caudill
+Dan Magaha
+
+|100|Автор текстов руководства пользователя и Пиратопедии
+Paul Murphy
+
+|100|Менеджер КК
+Timothy McCracken
+
+|100|Директор по маркетингу
+Lindsay Riehl
+
+|100|Маркетинг и связи с общественностью
+Kelley Gilmore
+Michael Fetterman
+
+|100|Сетевой администратор
+Josh Scanlan
+
+|100|Вступительный ролик
+Digital Steamworks
+
+|100|Великая Зеленая Обезьяна
+Фрэнк
+
+|100|Голоса Firaxis
+Jerome Atherholt
+Anne Kristin Barnes
+Michael Bazzell
+Tiffany Beadenkopff
+Brandon Blackwell
+Greg Coale
+Mark Cromer
+Nathan Cromer
+James Curran
+Michael Curran
+Michael Fetterman
+Mike Gibson
+William Kerfoot
+Tim King
+Dan McGarry
+Rob McLaughlin
+Donna Morlock-Cromer
+Steve Ogden
+David B. Reynolds
+Kathleen Schronce
+Ronald Schronce
+Tom Symonds
+David Smith
+Eloise A. Ullman
+Sharon Zelefsky
+
+|100|Тестеры компании Absolute Quality Inc.
+Jason Butterhoff
+Patrick Cullen
+Timothy Lamb
+Jeremiah Sanders
+Dan Gleason
+
+|100|Большое спасибо
+Susan Meier
+Donna Milesky
+Jeff Morris
+Команда Civ IV
+Stacey Clement
+Jon Hockaday
+Eduardo Baraf
+Adam Caldwell
+Vince McDonnell
+Patricia-Jean Cody
+Ken Moodie
+...и всем нашим родным и близким
+
+
+
+
+
+|100;capt kidd 48pt|~ Atari ~
+
+
+
+
+
+|100|Исполнительный продюсер
+Bob Welch
+
+|100|Старшие продюсеры
+Tom Zahorik
+David Nathanielsz
+
+|100|Старший бренд-менеджер
+Jeff Foley
+
+|100|Директор по технологиям
+Paul Hellier
+
+|100|Директор по маркетингу
+Peter Matiss
+
+|100|Директор по творческим услугам
+Steve Martin
+
+|100|Директор по редактуре и документации
+Liz Mackney
+
+|100|Художественный директор
+Charles Rizzo
+
+|100|Дизайнер графики
+Franz Buzawa
+
+|100|Специалист по документообороту
+Ross Edmond
+
+|100|Копирайтер
+Paul Collin
+
+|100|Директор по связям со СМИ
+Michael Gilmartin
+
+|100|Менеджеры КК
+Chuck Nunez
+Bill Carroll
+
+|100|Менеджер по информационным технологиям
+|100|Западный регион
+Ken Ford
+
+|100|Менеджер по технической поддержке
+Michael Vetsch
+
+|100|Координатор группы тестеров КК
+Jason “Apprentice” Cordero
+
+|100|Ведущий тестер
+Jon “Swashbuckler” Hockaday
+
+|100|Помощник ведущего тестера
+Ed “Taskmaster” Baraf
+
+|100|Тестеры
+Adam “Manchado de Sangre” Caldwell
+Vince “The Dread Merchant” McDonnell
+Shawn “Rumrunner” Winck
+Darren “Hawkeye” Krommenhock
+Richard “Popeye” Higbee
+Rick “The Governor” Imperial
+Ryan “Pirate Hunter” Ostlund
+Geoff “Pirate Bait” Sutton
+Nick “Davy Jones” Trubick
+Brian “Bulletmouth Matthews” Dawson
+Quang “Lose-Lose” Nguyen
+Andrew “Love Doctor” Bones
+Hai Chau “Charlie” Bui
+Jason “Ringo” Randall
+Piers “Beta Fish” Sutton
+Jung “Jungy” Park
+Ron “Man Dude” Hanson
+Alavaro “Tack” Melara
+Jason “Flying Dutchman” Yaukey
+Nick “No Good” Torres
+Kimo "Therapy" Pamintuan
+Robert "The Bruce" Garcia
+
+
+|100|Менеджер лаборатории совместимости
+Dave Strang
+
+|100|Инженер лаборатории совместимости
+Ken Edwards
+
+|100|Техники лаборатории совместимости
+Dan Burkhead
+Eugene Lai
+
+|100|Старший аналитик по совместимости
+Chris McQuinn
+
+|100|Старший тестер совместимости
+Patricia-Jean Cody
+
+|100|Аналитики по совместимости
+Randy Buchholz
+Patricia-Jean Cody
+Mark Florentino
+Scotte Kramer
+Cuong Vu
+
+|100|Администратор бета-тестирования
+Ken “Crimp” Moodie
+
+|100|Директор по Интернет-услугам
+Jon Nelson
+
+|100|Интернет-продюсер
+Scott Lynch
+
+|100|Старший Интернет-программист
+Gerald “Monkey” Burns
+
+|100|Старший веб-дизайнер
+Richard Leighton
+
+|100|Менеджер по Интернет-маркетингу
+Sarah Horton
+
+|100|Вице-президент по операциям
+Todd Curtis
+
+|100|Директор производства
+Eddie Pritchard
+
+|100|Ведущий специалист по снабжению
+Lisa Leon
+
+|100|Старший специалист по снабжению
+Gardnor Wong
+
+|100|Специалист по снабжению
+Tara Moretti
+
+|100|Планирование материалов
+Janet Sieler
+
+|100|Планирование процесса
+Nichole Mackey
+
+
+
+|100|Большое спасибо
+Бета-тестерам Pirates!
+Сообществам фэнов Pirates!
+
+
+
+
+
+|100;capt kidd 48pt|~ Atari Europe ~
+
+
+
+
+
+|100|Старший вице-президент по международным операциям
+Jean Marcel Nicolai 
+
+
+
+|75;capt kidd 48pt|Команда републикации
+
+
+|100|Директор по републикации
+Rebecka Pernered 
+
+|100|Руководитель группы републикации
+Sebastien Chaudat 
+
+|100|Продюсер по републикации
+Maxime Loppin 
+
+|100|Руководитель группы локализации
+Ludovic Bony 
+
+|100|Технический консультант по локализации
+Stephane Zaouak 
+
+|100|Руководитель группы печатных материалов
+Caroline Fauchille 
+
+|100|Руководитель проекта печатных материалов
+Celine Vilgicquel 
+
+|100|Копирайтер
+Vincent Hattenberger 
+
+|100|Руководитель проекта MAM
+Jenny Clark 
+
+
+
+|75;capt kidd 48pt|Производство и поставки
+
+
+|100|Директор по поставкам
+Alain Fourcaud 
+
+|100|Координаторы производства
+Delphine Doncieux
+Fanny Giroud
+Mike Shaw
+Jean Grenouiller 
+
+
+
+|75;capt kidd 48pt|Группа контроля качества
+
+
+|100|Директор по качеству
+Lewis Glover 
+
+|100|Менеджеры проектов контроля качества
+Vincent Laloy
+Carine Mawart 
+
+|100|Менеджер проекта сертификации
+Lisa Charman 
+
+|100|Менеджер по планированию проекта
+Pierre Marc Bissay 
+
+|100|Менеджер по инженерным услугам
+Philippe Louvet 
+
+|100|Эксперты по инженерным услугам
+Stephane Enteric 
+Emeric Polin
+
+
+
+|75;capt kidd 48pt|Маркетинговая группа
+
+
+|100|Старший вице-президент по маркетингу в Европе
+Martin Spiess 
+
+|100|Менеджер европейской группы по маркетингу
+Cyril Voiron 
+
+|100|Бренд-менеджер, Европа
+Lisa Humphries 
+
+|100|Менеджер по продукту, Европа
+Mathieu Piau 
+
+|100|Менеджер по коммуникациям, Европа
+Lynn Daniel 
+
+
+
+|100|Менеджеры локальных маркетинговых групп
+Австралия - Raelene Knowles
+Бенилюкс - Simone Goudsmit
+Франция - Alexandre Enklaar
+Германия - Stephan Pietsch
+Греция - Vaggelis Karvounis
+Испания - Laura Aznar/Joana Teixeira
+Израиль - Noam Weisberg
+Италия - Andrea Colombo/Manuel Fontanella
+Скандинавия - Frans Mittermayer
+Швейцария - Simon Stratton
+Великобритания - Ben Walker
+
+|100|Большое спасибо:
+RelQ и Anand
+TAKE OFF
+Petrol: Sabina Chechelnitsky, Ali Dogramaci, Ben Granados, Alan Hunter, Clarence Lansang
+Babel, руководство: Emma Timms, Blandine Prost, Isabel Mitchell, Stephen Foy
+Babel, КК : Ivan Madrigal, George Fort, David Lopez, Rene Lange, Christophe Paquignon
+Babel, редакторы: Ismael Fernandez, Angie Hell, Karine Humbert, Cinzia Barrella
+Sonia O’Keeffe
+Jocelyn Cioffi и Jean-Yves Lapasset
+
+
+|100|Лучшие бета-тестеры Pirates
+Frank Succardi
+John Swiderski 
+Martin Matthiesen 
+Dale Wiese 
+Michael Konopka 
+Vesselin Gueorguiev 
+Tracie Lingard 
+Anthony Wood 
+Steven Boyd 
+Sergio Brinkhuis 
+Keith Medlin 
+Leslie Strange 
+Doug Pelletier 
+Jeremiah Sewell 
+Dave Brown
+Jason Thompson
+Julia Mattos
+Nicholas Czapla
+Ian Van Harper
+Diane F. Fisli
+Max Gebhardt
+
+
+
+
+|100;capt kidd 48pt|~ Фирма "1С" ~
+
+
+|100|Продюсер
+Юрий Мирошников
+|100|Исполнительный продюсер
+Александр Гурин
+|100|Менеджеры по локализации
+Михаил Филимонов
+Анна Киселева
+|100|Маркетинг
+Николай Барышников
+Светлана Горобец
+|100|Связи с общественностью
+Анатолий Субботин
+Алексей Артеменко
+|100|Упаковка и руководство пользователя
+Сергей Коновалов
+|100|Художник
+Татьяна Кузьмина
+
+
+|100|Над проектом работали
+
+|100|Программирование
+Алексей Петрухин
+
+
+
+|100;capt kidd 48pt|Мяааау!
+
+
+
+

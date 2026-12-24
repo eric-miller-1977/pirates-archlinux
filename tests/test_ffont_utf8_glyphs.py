@@ -77,6 +77,8 @@ int main() {
     AddGlyph(legacy, 'A', 20.0f);
     AddGlyph(legacy, 0xc6, 11.0f);
     AddGlyph(legacy, 0xb8, 7.0f);
+    AddGlyph(legacy, 0xa8, 8.0f);
+    AddGlyph(legacy, 0x92, 6.0f);
 
     FontGlyph* direct = GetUnicodeGlyph(&legacy, 0x0416);
     Check(direct != NULL && direct->width == 11.0f,
@@ -85,9 +87,15 @@ int main() {
     Check(GetUnicodeGlyph(&legacy, 0x0416)->width == 11.0f,
           "legacy CP1251 slot takes priority over a numerically colliding Unicode map key");
     legacy.glyphs.erase(0x0416);
+    Check(UnicodeToLegacyFontSlot(0x0401) == 0xa8 &&
+              GetUnicodeGlyph(&legacy, 0x0401)->width == 8.0f,
+          "the CP1251 extension slot resolves capital Ё");
     Check(UnicodeToLegacyFontSlot(0x0451) == 0xb8 &&
               GetUnicodeGlyph(&legacy, 0x0451)->width == 7.0f,
-          "the CP1251 extension slots resolve Ё and ё");
+          "the CP1251 extension slot resolves lowercase ё");
+    Check(UnicodeToLegacyFontSlot(0x2019) == 0x92 &&
+              GetUnicodeGlyph(&legacy, 0x2019)->width == 6.0f,
+          "supported Latin-name punctuation resolves through its CP1251 slot");
     AddGlyph(legacy, 0x00a3, 99.0f);
     Check(GetUnicodeGlyph(&legacy, 0x00a3)->width == 1.0f,
           "a non-CP1251 Unicode character never uses an unrelated byte slot in Russian");
@@ -117,6 +125,18 @@ int main() {
     Check(MeasureUnicodeText(&legacy, russian, false) == 20.0f &&
               MeasureUnicodeText(&legacy, russian, true) == 10.0f,
           "text measurement counts code points, not UTF-8 bytes");
+
+    const char* creditsLine = "ЁёA’";
+    Check(CountUnicodeGlyphs(&legacy, creditsLine) == 4,
+          "credits glyph counting treats Ё, ё, Latin letters and curly apostrophes as code points");
+    Check(MeasureUnicodeText(&legacy, creditsLine, false) == 41.0f,
+          "credits line width uses Unicode glyph advances, not UTF-8 byte length");
+    visible = VisibleUnicodeCharacters(&legacy, creditsLine);
+    Check(std::strcmp(visible.m_chars, creditsLine) == 0,
+          "credits visible-character extraction preserves the complete mixed-script UTF-8 line");
+    Check(MeasureUnicodeText(&legacy, "ЁA\nёA", false) == 28.0f &&
+              MeasureUnicodeText(&legacy, "ЁA\nёA", true) == 28.0f,
+          "credits line layout measures each Unicode line independently");
 
     const char malformed[] = {'A', static_cast<char>(0xd0), 0};
     Check(CountUnicodeGlyphs(&legacy, malformed) == 2,
