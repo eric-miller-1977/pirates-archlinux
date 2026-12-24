@@ -99,7 +99,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
                     "source": "War Canoe",
                     "translation": "Ёжик и ёлка",
                 })
-            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевое каноэ\n".encode("cp1251"))
+            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Ёжик и ёлка\n".encode("cp1251"))
             self.assertEqual(validate_runtime_text_ini(catalogue, runtime), 1)
             runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевая каноэ\n".encode("cp1251"))
             with self.assertRaisesRegex(ValueError, "differs from catalogue"):

@@ -75,7 +75,7 @@ class NameListBuilderTests(unittest.TestCase):
             root = Path(directory)
             gog, one_c = self.write_sources(
                 root,
-                {"citynames_enu.txt": "#CITY_NAMES\\nЁж, M\\nёлка, F\\n"},
+                {"citynames_enu.txt": "#CITY_NAMES\nЁж, M\nёлка, F\n"},
             )
             output = root / "output"
 
