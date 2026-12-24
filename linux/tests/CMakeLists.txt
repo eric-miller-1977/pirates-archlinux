@@ -74,22 +74,23 @@ set_tests_properties(core.textformatter_utf8_tokens PROPERTIES
 # are compiled from their real production translation units.
 add_executable(utf8_name_lifecycle_check
   utf8_name_lifecycle.cpp
-  \${ROOT}/src/core/String.cpp
-  \${ROOT}/src/core/Utf8.cpp
-  \${ROOT}/src/core/Utf8NamesCodec.cpp
-  \${ROOT}/src/game/Utf8NamesStore.cpp
-  \${ROOT}/src/game/Utf8Names.cpp
-  \${ROOT}/src/game/P64XSaveExtension.cpp
-  \${ROOT}/src/game/GameState.cpp
-  \${ROOT}/src/game/NameTables.cpp
-  \${ROOT}/src/game/SaveGame.cpp
-  \${ROOT}/src/game/ShipSpawn.cpp)
+  ${ROOT}/src/core/String.cpp
+  ${ROOT}/src/core/Utf8.cpp
+  ${ROOT}/src/core/Utf8Text.cpp
+  ${ROOT}/src/core/Utf8NamesCodec.cpp
+  ${ROOT}/src/game/Utf8NamesStore.cpp
+  ${ROOT}/src/game/Utf8Names.cpp
+  ${ROOT}/src/game/P64XSaveExtension.cpp
+  ${ROOT}/src/game/GameState.cpp
+  ${ROOT}/src/game/NameTables.cpp
+  ${ROOT}/src/game/SaveGame.cpp
+  ${ROOT}/src/game/ShipSpawn.cpp)
 target_include_directories(utf8_name_lifecycle_check PRIVATE
-  \${ROOT}/src
-  \${CMAKE_CURRENT_BINARY_DIR}/generated
-  \${GAMEBRYO_INCLUDE_DIRS}
-  \${CMAKE_CURRENT_LIST_DIR}/miles/include
-  \${CMAKE_CURRENT_LIST_DIR}/bink/include)
+  ${ROOT}/src
+  ${CMAKE_CURRENT_BINARY_DIR}/generated
+  ${GAMEBRYO_INCLUDE_DIRS}
+  ${CMAKE_CURRENT_LIST_DIR}/miles/include
+  ${CMAKE_CURRENT_LIST_DIR}/bink/include)
 target_compile_definitions(utf8_name_lifecycle_check PRIVATE PIRATES_MODERN)
 target_compile_options(utf8_name_lifecycle_check PRIVATE
   -ffunction-sections -fdata-sections -fno-rtti -fexceptions

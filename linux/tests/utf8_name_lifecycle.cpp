@@ -574,7 +574,6 @@ void ParseNameRecord(const String* line, NameRecord* name) {
 bool DoesPathExist(const char*) { return fileExists; }
 String GetUserGameDirectory() { return String(); }
 int GetClosestCity(int, int, int, int, int) { return 0; }
-int GetDayOfMonth(int ticks) { return (ticks / TICKS_PER_MONTH) % 30 + 1; }
 void ResetInputLogTime(double) {}
 void ShowTransientPopupMessage() {}
 int ShowMessageBox(int, int, const char*, unsigned int, unsigned int, MessageBoxSceneFn,
