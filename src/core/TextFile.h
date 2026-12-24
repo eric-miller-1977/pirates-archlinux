@@ -57,6 +57,10 @@ __forceinline int TextFileStream::OpenText(const char* path, eFileMode mode, eFi
     int result = AssetStream::Open(path, mode, flags, bufferSize);
     if (result == FR_Ok) {
         DetectEncoding();
+        if (m_bWide < 0) {
+            AssetStream::Close();
+            return FR_OpenFailed;
+        }
         if (m_entry != NULL) {
             m_textStart = m_entry->position;
         } else {
@@ -64,6 +68,10 @@ __forceinline int TextFileStream::OpenText(const char* path, eFileMode mode, eFi
         }
         if (GetMode() == FM_Read) {
             LoadText();
+            if (m_bWide < 0) {
+                AssetStream::Close();
+                return FR_OpenFailed;
+            }
         }
     }
     return result;

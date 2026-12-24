@@ -55,6 +55,9 @@ int TextFileStream::Close() {
 
 // In characters: of the text held when reading, of what has been written otherwise.
 DWORD TextFileStream::GetLength() {
+    if (m_bWide < 0) {
+        return 0;
+    }
     if (GetMode() == FM_Read) {
         if (m_bWide == 0) {
             return m_text.Length();
@@ -88,52 +91,131 @@ static DWORD ReadRawText(TextFileStream* file, void* dest, DWORD count) {
     return file->FileStream::Read(dest, count);
 }
 
-void TextFileStream::DetectEncoding() {
-    unsigned char bom[4] = { 0xCC, 0xCC, 0xCC, 0xCC };
-    ReadRawText(this, bom, sizeof(bom));
-    if (bom[0] == 0xEF) {
-        if (bom[1] == 0xBB && bom[2] == 0xBF) {
-#ifdef PIRATES_BUGFIX
-            // A UTF-8 mark: the text is 8-bit, not UTF-16.
-            m_bWide = 0;
-#else
-            m_bWide = 1;
-#endif
-            SeekRawText(this, 3);
-            return;
+// Reads an exact byte range, accepting short positive reads but rejecting EOF or I/O failure.
+static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {
+    unsigned char* cursor = (unsigned char*)dest;
+    DWORD done = 0;
+    while (done < count) {
+        DWORD remaining = count - done;
+        DWORD read = ReadRawText(file, cursor + done, remaining);
+        if (read == 0 || read > remaining) {
+            return false;
         }
-    } else if ((bom[0] == 0xFF && bom[1] == 0xFE) || (bom[0] == 0xFE && bom[1] == 0xFF)) {
+        done += read;
+    }
+    return true;
+}
+
+// A failed or unsupported load leaves neither representation exposing partial text.
+static void InvalidateTextLoad(TextFileStream* file) {
+    file->m_text.Free();
+    file->m_wideText.Free();
+    file->m_readPos = 0;
+    file->m_bWide = -1;
+}
+
+void TextFileStream::DetectEncoding() {
+    unsigned char bom[4] = { 0, 0, 0, 0 };
+    DWORD length = AssetStream::GetLength();
+    DWORD probeBytes = length < sizeof(bom) ? length : sizeof(bom);
+
+    m_text.Free();
+    m_wideText.Free();
+    m_readPos = 0;
+    m_bWide = 0;
+    SeekRawText(this, 0);
+
+    // Probe only bytes that belong to the file, and do not classify a partial/failed probe.
+    if (!ReadRawTextFully(this, bom, probeBytes)) {
+        InvalidateTextLoad(this);
+        return;
+    }
+
+    // Test UTF-32 before UTF-16: both UTF-32 marks begin with a UTF-16 mark.
+    if (probeBytes >= 4
+        && ((bom[0] == 0xFF && bom[1] == 0xFE && bom[2] == 0x00 && bom[3] == 0x00)
+            || (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == 0xFE && bom[3] == 0xFF))) {
+        InvalidateTextLoad(this);
+        return;
+    }
+
+    if (probeBytes >= 3 && bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF) {
+#ifdef PIRATES_BUGFIX
+        // A UTF-8 mark: the text is 8-bit, not UTF-16.
+        m_bWide = 0;
+#else
+        m_bWide = 1;
+#endif
+        SeekRawText(this, 3);
+        return;
+    }
+
+    // This reader has no byte-swap path: reject UTF-16 BE rather than misdecode it as LE.
+    if (probeBytes >= 2 && bom[0] == 0xFE && bom[1] == 0xFF) {
+        InvalidateTextLoad(this);
+        return;
+    }
+    if (probeBytes >= 2 && bom[0] == 0xFF && bom[1] == 0xFE) {
         m_bWide = 1;
         SeekRawText(this, 2);
         return;
-    } else if (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == 0xFE && bom[3] == 0xFF) {
-        m_bWide = 1;
-        AssetStream::Seek(4, FILE_BEGIN);
-        return;
     }
+
     m_bWide = 0;
     SeekRawText(this, 0);
 }
-
 void TextFileStream::LoadText() {
-    if (AssetStream::GetLength() == 0) {
-        m_readPos = 0;
+    if (m_bWide != 0 && m_bWide != 1) {
+        InvalidateTextLoad(this);
         return;
     }
-    DWORD byteCount = AssetStream::GetLength() - m_textStart;
+
+    DWORD fileLength = AssetStream::GetLength();
+    if (m_textStart < 0 || (DWORD)m_textStart > fileLength) {
+        InvalidateTextLoad(this);
+        return;
+    }
+
+    DWORD byteCount = fileLength - (DWORD)m_textStart;
+    // The target's wchar_t is a 16-bit UTF-16 code unit. Reject odd payloads before allocating.
+    if ((m_bWide == 1 && (byteCount & 1) != 0) || byteCount > 0x7FFFFFFFu) {
+        InvalidateTextLoad(this);
+        return;
+    }
+
     SeekRawText(this, m_textStart);
     if (m_bWide == 0) {
-        ReadRawText(this, m_text.GetBuffer(byteCount), byteCount);
-        m_text.ReleaseBuffer(byteCount);
+        String loadedText;
+        if (byteCount != 0) {
+            char* buffer = loadedText.GetBuffer((int)byteCount);
+            if (!ReadRawTextFully(this, buffer, byteCount)) {
+                InvalidateTextLoad(this);
+                return;
+            }
+            loadedText.ReleaseBuffer((int)byteCount);
+        }
+        m_text = loadedText;
+        m_wideText.Free();
     } else {
-        int count = byteCount >> 1;
-        ReadRawText(this, m_wideText.GetBuffer(count), byteCount);
-        m_wideText.ReleaseBuffer(count);
+        DWORD wideCount = byteCount / 2;
+        WideString loadedText;
+        if (wideCount != 0) {
+            wchar_t* buffer = loadedText.GetBuffer((int)wideCount);
+            if (!ReadRawTextFully(this, buffer, byteCount)) {
+                InvalidateTextLoad(this);
+                return;
+            }
+            loadedText.ReleaseBuffer((int)wideCount);
+        }
+        m_wideText = loadedText;
+        m_text.Free();
     }
     m_readPos = 0;
 }
-
 DWORD TextFileStream::Seek(LONG distance, DWORD method) {
+    if (m_bWide < 0) {
+        return 0;
+    }
     if (GetMode() != FM_Read) {
         if (m_bWide) {
             distance *= 2;
@@ -277,7 +359,7 @@ int TextFileStream::ReadLineWide(WideString* line) {
 }
 
 DWORD TextFileStream::Read(void* dest, DWORD count) {
-    if (count == 0) {
+    if (count == 0 || m_bWide < 0) {
         return 0;
     }
     if (GetMode() == FM_Read) {
@@ -339,7 +421,7 @@ int TextFileStream::WriteWideLine(WideString* line) {
 }
 
 DWORD TextFileStream::Write(const void* data, DWORD count) {
-    if (count == 0) {
+    if (count == 0 || m_bWide < 0) {
         return 0;
     }
     if (m_bWide == 0) {
