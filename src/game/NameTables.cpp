@@ -178,6 +178,7 @@ void LoadLocationNames()
     int index = 0;
     MakeNameFilePath(line, "Location_Names");
 #ifdef PIRATES_BUGFIX
+    memset(g_locationNamesUsed, 0, sizeof(g_locationNamesUsed));
     if (!OpenNameTextFile(file, line)) {
         return;
     }
@@ -205,7 +206,9 @@ void LoadLocationNames()
     } while (list <= NAT_Jesuit * LOCATION_NAMES_PER_NATION);
 #endif
     file.Close();
+#ifndef PIRATES_BUGFIX
     memset(g_locationNamesUsed, 0, sizeof(g_locationNamesUsed));
+#endif
 }
 
 void LoadPirateNames()
