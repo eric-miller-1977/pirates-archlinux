@@ -51,9 +51,12 @@ Instead it executes the real lifecycle calls those entry points rely on: the sig
 
 - **R3 — signup city timing:** the test observes that signup reset precedes city-table publication; the UTF-8 city slots are temporarily stale until production reconciliation. The test proves the repair path. No behavior change is made.
 - **R4 — equal legacy projections:** not guessed or patched. Collision reachability remains a separate question for crafted or cross-codepage names.
-- **R6 — gender/plural policy:** fleet move and flagship tests verify that current operations preserve the matching legacy metadata. The broader second-career reset/inheritance policy is not inferred or changed.
-- **Pipe character:** intentionally omitted here; that case belongs to assignment 1.
-- **R7/R9 and unrelated matrix entries:** Hall of Fame encoding, full-load failure policy, changed-resource authority and the unreachable `MakeFlagship(0)` path are not changed by this test task.
+- **R6 / T10 — second-career metadata policy:** fleet move and flagship tests verify that the exercised operations preserve matching legacy metadata. The separate second-career reset/inheritance invariant in T10 is not inferred or changed.
+- **R7 / T11 — Champions:** UTF-8 champion persistence is outside this task; no Hall of Fame or champion-save behavior is changed.
+- **R8 / T7 — `MakeFlagship(0)`:** not exercised. This task tests the requested live `k > 0` path; the audit classifies the zero path as currently unreachable.
+- **R9 / T12 — failed full load:** no caller-side load-failure contract is changed. T14 only verifies the UTF-8 reset-failure and next-save refusal path.
+- **T13 — changed city resources:** the authority relationship between tag-4 city names and a changed name-table resource remains a separate design decision; this harness does not choose one.
+- **Pipe character / R5 / T9:** intentionally omitted here; that case belongs to assignment 1.
 
 ## Run locally
 
