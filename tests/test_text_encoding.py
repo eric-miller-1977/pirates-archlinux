@@ -139,7 +139,8 @@ class TextEncodingTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         directory = Path(cls.temp.name)
-        helper_block = "#ifdef PIRATES_BUGFIX\\n" + helpers + "\\n#endif"\n        driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", function)
+        helper_block = "#ifdef PIRATES_BUGFIX\n" + helpers + "\n#endif"
+        driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", function)
         (directory / "driver.cpp").write_text(driver, encoding="utf-8")
 
         cls.executables = {}

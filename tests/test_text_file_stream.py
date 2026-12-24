@@ -399,7 +399,7 @@ class TextFileStreamTests(unittest.TestCase):
         self.assertEqual((loaded["opened"], loaded["closed"]), (1, 1))
 
     def test_matching_build_keeps_legacy_utf16_be_open_behavior(self):
-        loaded = self.load(b"\\xfe\\xff", executable=self.matching_executable)
+        loaded = self.load(b"\xfe\xff", executable=self.matching_executable)
         self.assertEqual((loaded["result"], loaded["wide"], loaded["length"]), (0, 1, 0))
 
     def test_empty_file_is_a_valid_empty_narrow_text(self):
