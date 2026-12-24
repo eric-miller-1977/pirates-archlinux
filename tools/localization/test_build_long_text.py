@@ -11,10 +11,10 @@ from build_long_text import (
 
 
 class LongTextBuilderTests(unittest.TestCase):
-    def test_normalizes_missing_glyphs_without_corrupting_short_i(self):
+    def test_preserves_yo_letters_without_corrupting_short_i(self):
         self.assertEqual(
             encode_runtime_text("Ёж и ёлка; йод; Café", "test"),
-            "Еж и елка; йод; Cafe".encode("cp1251"),
+            "Ёж и ёлка; йод; Cafe".encode("cp1251"),
         )
 
     def test_rejects_unrepresentable_symbols(self):
@@ -74,7 +74,7 @@ class LongTextBuilderTests(unittest.TestCase):
             self.assertFalse(credits.startswith(b"\xef\xbb\xbf"))
             self.assertFalse(pedia.startswith(b"\xef\xbb\xbf"))
             self.assertIn("Cafe".encode("cp1251"), credits)
-            self.assertIn("Еж".encode("cp1251"), pedia)
+            self.assertIn("Ёж".encode("cp1251"), pedia)
             self.assertIn("йод".encode("cp1251"), pedia)
 
 

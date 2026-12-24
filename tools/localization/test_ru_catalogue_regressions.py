@@ -38,7 +38,7 @@ ALLOWED_GENDER_SUFFIXES = {
 }
 README = RU / "README.md"
 
-UNSUPPORTED_GLYPHS = re.compile(r"[Ёё—–]")
+UNSUPPORTED_GLYPHS = re.compile(r"[—–]")
 STATIC_SINGULAR_ERRORS = (
     re.compile(r"(?<![\w@])1\s+дней\b"),
     re.compile(r"(?<![\w@])1\s+золотых\b"),
@@ -83,7 +83,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
 
     def test_validator_accepts_both_runtime_catalogues(self):
         # Also checks source hashes, duplicate hashes across both files,
-        # unsupported bitmap-font glyphs and CP1251 encodability.
+        # unsupported typographic dashes and CP1251 encodability.
         self.assertGreater(validate_catalogue(STRINGS), 18_397)
 
     def test_tavern_war_status_template_is_translated(self):
@@ -111,7 +111,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
                         self.assertEqual(set(row), set(expected))
                         self.assertTrue(row["hash"])
 
-    def test_translations_do_not_use_unsupported_bitmap_font_glyphs(self):
+    def test_translations_do_not_use_unsupported_typographic_dashes(self):
         for path in (STRINGS, DYNAMIC):
             with self.subTest(catalogue=path.name):
                 for row in read_rows(path):
@@ -120,6 +120,9 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
                         UNSUPPORTED_GLYPHS.search(translation),
                         f"{path.name}: unsupported glyph in hash {row.get('hash')}",
                     )
+
+    def test_russian_yo_letters_are_not_classified_as_unsupported(self):
+        self.assertIsNone(UNSUPPORTED_GLYPHS.search("Ёж и ёлка"))
 
     def test_fixed_singular_quantities_use_singular_russian_forms(self):
         for path in (STRINGS, DYNAMIC):

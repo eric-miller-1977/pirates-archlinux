@@ -13,8 +13,8 @@ class OverlayBuilderTests(unittest.TestCase):
         self.assertIn("Value = Keep me\n", result)
         self.assertEqual(used, {"GROUP:0"})
 
-    def test_yo_letters_fall_back_to_available_font_glyphs(self):
-        self.assertEqual(encode_runtime_text("Ёжик и ёлка", "test"), "Ежик и елка".encode("cp1251"))
+    def test_yo_letters_are_preserved_for_the_russian_bitmap_fonts(self):
+        self.assertEqual(encode_runtime_text("Ёжик и ёлка", "test"), "Ёжик и ёлка".encode("cp1251"))
 
     def test_text_ini_rejects_source_mismatch(self):
         with self.assertRaisesRegex(ValueError, "source mismatch"):
