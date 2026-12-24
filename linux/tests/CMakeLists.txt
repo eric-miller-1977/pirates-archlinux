@@ -87,10 +87,10 @@ add_executable(utf8_name_lifecycle_check
   ${ROOT}/src/game/ShipSpawn.cpp)
 target_include_directories(utf8_name_lifecycle_check PRIVATE
   ${ROOT}/src
-  ${CMAKE_CURRENT_BINARY_DIR}/generated
+  ${CMAKE_BINARY_DIR}/generated
   ${GAMEBRYO_INCLUDE_DIRS}
-  ${CMAKE_CURRENT_LIST_DIR}/miles/include
-  ${CMAKE_CURRENT_LIST_DIR}/bink/include)
+  ${CMAKE_CURRENT_LIST_DIR}/../miles/include
+  ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
 target_compile_definitions(utf8_name_lifecycle_check PRIVATE PIRATES_MODERN)
 target_compile_options(utf8_name_lifecycle_check PRIVATE
   -ffunction-sections -fdata-sections -fno-rtti -fexceptions
