@@ -123,8 +123,8 @@ class TextEncodingTests(unittest.TestCase):
 
         source = (ROOT / "src/core/TextFile.cpp").read_text(encoding="utf-8")
         marker = "void TextFileStream::DetectEncoding() {"
-        bugfix_start = source.find("#ifdef PIRATES_BUGFIX\\n" + marker)
-        original_start = source.find("#else\\n" + marker, bugfix_start)
+        bugfix_start = source.find("#ifdef PIRATES_BUGFIX\n" + marker)
+        original_start = source.find("#else\n" + marker, bugfix_start)
         if bugfix_start < 0 or original_start < 0:
             raise AssertionError("both PIRATES_BUGFIX and matching DetectEncoding branches must exist")
         functions = {
