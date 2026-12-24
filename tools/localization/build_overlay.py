@@ -55,8 +55,6 @@ def decode_source(path: Path) -> str:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    # The supplied 1C bitmap fonts do not include separate Ё/ё glyphs.
-    text = text.replace("Ё", "Е").replace("ё", "е")
     try:
         return text.encode("cp1251")
     except UnicodeEncodeError as error:

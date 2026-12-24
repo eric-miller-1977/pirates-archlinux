@@ -63,8 +63,8 @@ class StringCatalogueTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source hashes to"):
                 validate_catalogue(catalogue)
 
-    def test_validator_rejects_characters_missing_from_the_russian_bitmap_font(self):
-        for character in ("—", "–", "Ё", "ё"):
+    def test_validator_rejects_typographic_dashes(self):
+        for character in ("—", "–"):
             with self.subTest(character=character), tempfile.TemporaryDirectory() as directory:
                 catalogue = Path(directory) / "strings.tsv"
                 catalogue.write_text(

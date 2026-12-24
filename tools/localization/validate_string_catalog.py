@@ -86,7 +86,7 @@ def validate_catalogue(path: Path) -> int:
                             f"{catalogue}:{line}: placeholder mismatch ({'; '.join(details)})"
                         )
 
-                for character, replacement in (("—", "-"), ("–", "-"), ("Ё", "Е"), ("ё", "е")):
+                for character, replacement in (("—", "-"), ("–", "-")):
                     if character in translation:
                         raise ValueError(f"{catalogue}:{line}: {character!r} is missing from the Russian bitmap font; use {replacement!r} instead")
                 try:
@@ -112,7 +112,7 @@ def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
                 key = (row.get("key") or "").strip()
                 if not key or key in expected:
                     raise ValueError(f"{catalogue_path}: empty or duplicate text.ini key {key!r}")
-                expected[key] = (row.get("translation") or "").replace("Ё", "Е").replace("ё", "е")
+                expected[key] = row.get("translation") or ""
 
     raw = runtime_path.read_bytes()
     try:
@@ -184,7 +184,7 @@ def validate_font_coverage(catalogue_paths: list[Path], font_paths: list[Path]) 
             if reader.fieldnames is None or "translation" not in reader.fieldnames:
                 raise ValueError(f"{catalogue}: missing translation column")
             for row in reader:
-                translation = (row.get("translation") or "").replace("Ё", "Е").replace("ё", "е")
+                translation = row.get("translation") or ""
                 for index, character in enumerate(translation):
                     if character in " \r\n\t":
                         continue
