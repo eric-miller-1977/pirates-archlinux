@@ -204,8 +204,11 @@ void TestQuickStartInitializationOrder() {
     // QuickStart reaches lazy Ensure through this real final step of InitializeGameData.
     NamePlayerShipsRevenge();
     Require(EnsureUtf8NamesInitialized(), "QuickStart did not initialize UTF-8 names");
-    Require(GetUtf8Names().cityNames[0] == "City_quick_0",
-            "QuickStart did not initialize UTF-8 city names after table publication");
+    for (std::size_t i = 0; i < CITY_COUNT; ++i) {
+        const std::string expected = i < 47 ? "City_quick_" + std::to_string(i) : "";
+        Require(GetUtf8Names().cityNames[i] == expected,
+                "QuickStart UTF-8 city table differs from the published legacy table");
+    }
     for (const auto& name : GetUtf8Names().playerShipNames)
         Require(name == "Revenge", "QuickStart failed to synchronize the default ship names");
 }
@@ -265,8 +268,28 @@ void TestCaptureRemoveAndSnapshots() {
     Require(GetUtf8Names().playerShipNames[1] == captured,
             "RemoveShipFromFleet did not move the UTF-8 name with the legacy record");
     Require(ReconcileUtf8NamesWithLegacy(), "snapshot reconciliation failed after fleet compaction");
-    Require(GetUtf8Names().playerShipNames[1] == captured,
-            "snapshot reconciliation changed the moved ship name");
+
+    const std::string expectedLegacy[FLEET_SIZE] = {
+        "FleetLegacy0", captured, "FleetLegacy3", "FleetLegacy4",
+        "FleetLegacy5", "FleetLegacy6", "FleetLegacy7", "FleetLegacy7"
+    };
+    const std::string expectedUtf8[FLEET_SIZE] = {
+        "Fleet UTF-8 0 🌊", captured, "Fleet UTF-8 3 🌊", "Fleet UTF-8 4 🌊",
+        "Fleet UTF-8 5 🌊", "Fleet UTF-8 6 🌊", "Fleet UTF-8 7 🌊", "Fleet UTF-8 7 🌊"
+    };
+    const int expectedGender[FLEET_SIZE] = {
+        NG_MALE, NG_FEMALE, NG_MALE, NG_FEMALE, NG_NEUTER, NG_MALE, NG_FEMALE, NG_FEMALE
+    };
+    const int expectedPlural[FLEET_SIZE] = {0, 1, 1, 0, 1, 0, 1, 1};
+    for (int i = 0; i < FLEET_SIZE; ++i) {
+        Require(std::strcmp(g_playerShipNames[i].text.m_chars, expectedLegacy[i].c_str()) == 0,
+                "legacy ship-name slot differs after compaction and reconciliation");
+        Require(GetUtf8Names().playerShipNames[static_cast<std::size_t>(i)] == expectedUtf8[i],
+                "UTF-8 ship-name slot differs after compaction and reconciliation");
+        Require(g_playerShipNames[i].gender == expectedGender[i] &&
+                g_playerShipNames[i].plural == expectedPlural[i],
+                "legacy gender/plural metadata differs after compaction and reconciliation");
+    }
 }
 
 void TestMakeFlagshipPreservesUtf8AndLegacyMetadata() {
@@ -292,6 +315,10 @@ void TestMakeFlagshipPreservesUtf8AndLegacyMetadata() {
     Require(std::strcmp(g_playerShipNames[0].text.m_chars, "Promoted legacy") == 0 &&
             g_playerShipNames[0].gender == NG_NEUTER && g_playerShipNames[0].plural == 1,
             "MakeFlagship did not preserve promoted legacy metadata");
+    Require(GetUtf8PlayerShipName(1) == "Middle ship UTF-8" &&
+            std::strcmp(g_playerShipNames[1].text.m_chars, "Middle ship legacy") == 0 &&
+            g_playerShipNames[1].gender == NG_MALE && g_playerShipNames[1].plural == 0,
+            "MakeFlagship changed the untouched middle-ship name or metadata");
     Require(GetUtf8PlayerShipName(2) == "Old flagship UTF-8 🏴‍☠️",
             "MakeFlagship lost the old flagship's UTF-8 name");
     Require(std::strcmp(g_playerShipNames[2].text.m_chars, "Old flagship legacy") == 0 &&
