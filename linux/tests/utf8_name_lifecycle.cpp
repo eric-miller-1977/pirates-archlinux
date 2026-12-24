@@ -227,8 +227,12 @@ void TestSignupResetAndReconciliation() {
 
     // This is the real repair path invoked before persistence; do not change R3 behavior here.
     Require(ReconcileUtf8NamesWithLegacy(), "production signup reconciliation failed");
-    Require(GetUtf8Names().cityNames[0] == "City_signup_0",
-            "save-time reconciliation did not repair the late city-table publication");
+    if (GetUtf8Names().cityNames[0] != "City_signup_0") {
+        throw std::runtime_error(
+            "signup reconcile mismatch: before='" + before +
+            "' legacy='" + std::string(g_cityNames[0].text.m_chars) +
+            "' utf8='" + GetUtf8Names().cityNames[0] + "'");
+    }
 }
 
 void TestCaptureRemoveAndSnapshots() {
