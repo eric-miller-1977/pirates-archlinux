@@ -294,7 +294,7 @@ int main(int argc, char** argv) {
         file.ReadLine(&line);
         PrintHex(line.m_chars, line.Length());
     }
-    std::printf("|%u|%u\\n", TestOpenCount(), TestCloseCount());
+    std::printf("|%u|%u\n", TestOpenCount(), TestCloseCount());
     file.Close();
     return 0;
 }
