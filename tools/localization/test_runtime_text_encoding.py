@@ -55,7 +55,7 @@ class RuntimeTextEncodingTests(unittest.TestCase):
         cp1251_text = cp1251_data.decode("cp1251", errors="strict")
         self.assertEqual(cp1251_text, utf8_text)
         self.assertRegex(utf8_text, r"[А-Яа-я]")
-        self.assertIn("Ёж", utf8_text)
+        self.assertIn("Дизайнер/Программист", utf8_text)
         self.assertIn("Firaxis Games", utf8_text)
         self.assertEqual(utf8_text.count("\r\n"), cp1251_text.count("\r\n"))
         self.assertEqual(utf8_text.count("|"), cp1251_text.count("|"))
