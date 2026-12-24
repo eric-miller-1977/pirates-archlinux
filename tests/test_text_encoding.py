@@ -135,14 +135,14 @@ class TextEncodingTests(unittest.TestCase):
             "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
             "static void InvalidateTextLoad(TextFileStream* file) {",
         )
-        helpers = "\\n\\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
+        helpers = "\n\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
 
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         directory = Path(cls.temp.name)
         cls.executables = {}
         for variant, flags in (("bugfix", ["-DPIRATES_BUGFIX"]), ("original", [])):
-            helper_block = "#ifdef PIRATES_BUGFIX\\n" + helpers + "\\n#endif" if variant == "bugfix" else ""
+            helper_block = "#ifdef PIRATES_BUGFIX\n" + helpers + "\n#endif" if variant == "bugfix" else ""
             driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", functions[variant])
             (directory / (variant + "-driver.cpp")).write_text(driver, encoding="utf-8")
             executable = directory / ("text-" + variant)
