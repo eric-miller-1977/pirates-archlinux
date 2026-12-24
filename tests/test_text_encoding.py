@@ -182,7 +182,7 @@ class TextEncodingTests(unittest.TestCase):
             self.assertEqual(self.detect("original", [sample]), [(1, 2)])
 
     def test_utf16_big_endian_is_rejected_only_in_bugfix_build(self):
-        self.assertEqual(self.detect("bugfix", ["feff00610062"]), [(-1, 2)])
+        self.assertEqual(self.detect("bugfix", ["feff00610062"]), [(-1, 4)])
         self.assertEqual(self.detect("original", ["feff00610062"]), [(1, 2)])
 
     def test_utf32_boms_are_rejected_only_in_bugfix_build(self):
