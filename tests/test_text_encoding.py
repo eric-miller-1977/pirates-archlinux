@@ -2,8 +2,8 @@
 
 The BOM detector decides whether a text asset is read as 8-bit or UTF-16. The Vim map ships as UTF-8 with a BOM
 and the WASD map as UTF-16 LE. The test compiles the production detector and its raw-read helpers against an in-memory stream
-fixture in two variants: PIRATES_BUGFIX (the modern build) and the original behaviour. UTF-32 BOMs and UTF-16 BE
-are explicitly rejected; UTF-16 LE remains supported.
+fixture in two variants: PIRATES_BUGFIX and the matching/original configuration. The hardened build rejects UTF-32
+BOMs and UTF-16 BE; the matching build retains the original BOM classification.
 Skipped without a C++ compiler.
 """
 
@@ -139,7 +139,7 @@ class TextEncodingTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         directory = Path(cls.temp.name)
-        driver = DRIVER_TEMPLATE.replace("__HELPERS__", helpers).replace("__DETECT__", function)
+        helper_block = "#ifdef PIRATES_BUGFIX\\n" + helpers + "\\n#endif"\n        driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", function)
         (directory / "driver.cpp").write_text(driver, encoding="utf-8")
 
         cls.executables = {}

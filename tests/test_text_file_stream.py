@@ -329,33 +329,47 @@ class TextFileStreamTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        cls.executable = directory / "textfile_harness"
+        common_build = [
+            compiler, "-std=gnu++17", "-fno-rtti", "-fno-exceptions", "-w", "-O0", "-fshort-wchar",
+            "-I", str(directory), "-I", str(ROOT / "src"),
+            "-include", str(directory / "shim.h"),
+            str(directory / "driver.cpp"), str(ROOT / "src/core/TextFile.cpp"),
+            str(ROOT / "src/core/String.cpp"), str(directory / "crt_excerpt.cpp"),
+        ]
+        cls.executable = directory / "textfile_harness_bugfix"
         build = subprocess.run(
-            [compiler, "-std=gnu++17", "-fno-rtti", "-fno-exceptions", "-w", "-O0", "-fshort-wchar",
-             "-DPIRATES_BUGFIX", "-I", str(directory), "-I", str(ROOT / "src"),
-             "-include", str(directory / "shim.h"),
-             str(directory / "driver.cpp"), str(ROOT / "src/core/TextFile.cpp"),
-             str(ROOT / "src/core/String.cpp"), str(directory / "crt_excerpt.cpp"),
-             "-o", str(cls.executable)],
+            [*common_build, "-DPIRATES_BUGFIX", "-o", str(cls.executable)],
             capture_output=True, text=True, timeout=180,
         )
         if build.returncode:
-            raise AssertionError("failed to compile production TextFileStream/String sources:\n" + build.stderr)
+            raise AssertionError("failed to compile bugfix TextFileStream/String sources:\\n" + build.stderr)
 
-        # Keep the loader itself and its public header valid for the C++98 matching toolchain.
-        cxx98 = subprocess.run(
-            [compiler, "-std=gnu++98", "-fno-rtti", "-fno-exceptions", "-w", "-fshort-wchar",
-             "-DPIRATES_BUGFIX", "-I", str(directory), "-I", str(ROOT / "src"),
-             "-include", str(directory / "shim.h"), "-fsyntax-only",
-             str(ROOT / "src/core/TextFile.cpp")],
+        # Also compile and exercise OpenText in the matching configuration: its inline definition is part of
+        # many callers, and must retain the original no-BOM-validation behavior when PIRATES_BUGFIX is absent.
+        cls.matching_executable = directory / "textfile_harness_matching"
+        matching_build = subprocess.run(
+            [*common_build, "-o", str(cls.matching_executable)],
             capture_output=True, text=True, timeout=180,
         )
-        if cxx98.returncode:
-            raise AssertionError("TextFileStream is not C++98-compatible:\n" + cxx98.stderr)
+        if matching_build.returncode:
+            raise AssertionError("failed to compile matching TextFileStream/String sources:\\n" + matching_build.stderr)
 
-    def load(self, raw=b"", max_read=65536, fail_after=-1, read_lines=False):
+        # Compile both preprocessor configurations with the C++98 dialect used by the matching toolchain.
+        for variant, defines in (("bugfix", ["-DPIRATES_BUGFIX"]), ("matching", [])):
+            cxx98 = subprocess.run(
+                [compiler, "-std=gnu++98", "-fno-rtti", "-fno-exceptions", "-w", "-fshort-wchar",
+                 *defines, "-I", str(directory), "-I", str(ROOT / "src"),
+                 "-include", str(directory / "shim.h"), "-fsyntax-only",
+                 str(ROOT / "src/core/TextFile.cpp")],
+                capture_output=True, text=True, timeout=180,
+            )
+            if cxx98.returncode:
+                raise AssertionError("TextFileStream " + variant + " is not C++98-compatible:\\n" + cxx98.stderr)
+
+    def load(self, raw=b"", max_read=65536, fail_after=-1, read_lines=False, executable=None):
+        target = self.executable if executable is None else executable
         result = subprocess.run(
-            [str(self.executable), raw.hex(), str(max_read), str(fail_after), "1" if read_lines else "0"],
+            [str(target), raw.hex(), str(max_read), str(fail_after), "1" if read_lines else "0"],
             capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -383,6 +397,10 @@ class TextFileStreamTests(unittest.TestCase):
         self.assertEqual(loaded["wide_hex"], "")
         self.assertEqual(loaded["empty"], b"\x00\x00\x00\x00")
         self.assertEqual((loaded["opened"], loaded["closed"]), (1, 1))
+
+    def test_matching_build_keeps_legacy_utf16_be_open_behavior(self):
+        loaded = self.load(b"\\xfe\\xff", executable=self.matching_executable)
+        self.assertEqual((loaded["result"], loaded["wide"], loaded["length"]), (0, 1, 0))
 
     def test_empty_file_is_a_valid_empty_narrow_text(self):
         loaded = self.load(b"")

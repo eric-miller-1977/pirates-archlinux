@@ -7,6 +7,9 @@
 #include "core/String.h"
 #include "core/TextFile.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_BUGFIX
+#include "core/Remarks.h"
+#endif
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
 #include "game/ShipSpawn.h"
@@ -31,6 +34,17 @@ static __forceinline void MakeNameFilePath(String& path, const char* baseName)
     String suffix = g_textFormatter.GetLanguageCode();
     path = baseName + suffix + ".txt";
 }
+
+#ifdef PIRATES_BUGFIX
+static __forceinline bool OpenNameTextFile(TextFileStream& file, const String& path)
+{
+    if (file.OpenText(path.m_chars, FM_Read, FF_None, 0) != FR_Ok) {
+        OutputDebugStringF("Failed to open name table '%s'.", path.m_chars);
+        return false;
+    }
+    return true;
+}
+#endif
 
 // One line, without leading and trailing white space; a UTF-16 file's lines are converted to the code page.
 static __forceinline void ReadNameLine(TextFileStream& file, String& line)
@@ -87,7 +101,13 @@ void LoadCityNames()
     String line;
     TextFileStream file;
     MakeNameFilePath(line, "CityNames");
+#ifdef PIRATES_BUGFIX
+    if (!OpenNameTextFile(file, line)) {
+        return;
+    }
+#else
     file.OpenText(line.m_chars, FM_Read, FF_None, 0);
+#endif
     NameRecord* name = g_cityNames;
     while (!file.AtEnd()) {
         ReadNameLine(file, line);
@@ -107,7 +127,13 @@ void LoadShipNames()
     int shipClass = -1;
     int index = 0;
     MakeNameFilePath(line, "ShipNames");
+#ifdef PIRATES_BUGFIX
+    if (!OpenNameTextFile(file, line)) {
+        return;
+    }
+#else
     file.OpenText(line.m_chars, FM_Read, FF_None, 0);
+#endif
     // The lists are in nation order, SHIP_NAME_CLASSES lists per nation, each opened by a '#' header.
     int nationList = 0;
     do {
@@ -151,7 +177,13 @@ void LoadLocationNames()
     String line;
     int index = 0;
     MakeNameFilePath(line, "Location_Names");
+#ifdef PIRATES_BUGFIX
+    if (!OpenNameTextFile(file, line)) {
+        return;
+    }
+#else
     file.OpenText(line.m_chars, FM_Read, FF_None, 0);
+#endif
     // One list per nation, each opened by a '#' header.
     int list = -LOCATION_NAMES_PER_NATION;
     do {
@@ -181,7 +213,13 @@ void LoadPirateNames()
     TextFileStream file;
     String line;
     MakeNameFilePath(line, "PirateNames");
+#ifdef PIRATES_BUGFIX
+    if (!OpenNameTextFile(file, line)) {
+        return;
+    }
+#else
     file.OpenText(line.m_chars, FM_Read, FF_None, 0);
+#endif
     ReadPirateNameList(file, line, g_topPirateNames, NAME_COUNT(g_topPirateNames), 1);
     ReadPirateNameList(file, line, &g_nationalPirateNames[0][NAT_Spanish], PIRATE_NAMES_PER_NATION, PIRATE_NATIONS);
     ReadPirateNameList(file, line, &g_nationalPirateNames[0][NAT_English], PIRATE_NAMES_PER_NATION, PIRATE_NATIONS);

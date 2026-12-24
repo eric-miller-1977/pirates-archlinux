@@ -55,9 +55,11 @@ int TextFileStream::Close() {
 
 // In characters: of the text held when reading, of what has been written otherwise.
 DWORD TextFileStream::GetLength() {
+#ifdef PIRATES_BUGFIX
     if (m_bWide < 0) {
         return 0;
     }
+#endif
     if (GetMode() == FM_Read) {
         if (m_bWide == 0) {
             return m_text.Length();
@@ -92,6 +94,7 @@ static DWORD ReadRawText(TextFileStream* file, void* dest, DWORD count) {
 }
 
 // Reads an exact byte range, accepting short positive reads but rejecting EOF or I/O failure.
+#ifdef PIRATES_BUGFIX
 static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {
     unsigned char* cursor = (unsigned char*)dest;
     DWORD done = 0;
@@ -113,7 +116,9 @@ static void InvalidateTextLoad(TextFileStream* file) {
     file->m_readPos = 0;
     file->m_bWide = -1;
 }
+#endif
 
+#ifdef PIRATES_BUGFIX
 void TextFileStream::DetectEncoding() {
     unsigned char bom[4] = { 0, 0, 0, 0 };
     DWORD length = AssetStream::GetLength();
@@ -140,12 +145,7 @@ void TextFileStream::DetectEncoding() {
     }
 
     if (probeBytes >= 3 && bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF) {
-#ifdef PIRATES_BUGFIX
-        // A UTF-8 mark: the text is 8-bit, not UTF-16.
         m_bWide = 0;
-#else
-        m_bWide = 1;
-#endif
         SeekRawText(this, 3);
         return;
     }
@@ -164,6 +164,7 @@ void TextFileStream::DetectEncoding() {
     m_bWide = 0;
     SeekRawText(this, 0);
 }
+
 void TextFileStream::LoadText() {
     if (m_bWide != 0 && m_bWide != 1) {
         InvalidateTextLoad(this);
@@ -212,10 +213,60 @@ void TextFileStream::LoadText() {
     }
     m_readPos = 0;
 }
+#else
+void TextFileStream::DetectEncoding() {
+    unsigned char bom[4] = { 0xCC, 0xCC, 0xCC, 0xCC };
+    ReadRawText(this, bom, sizeof(bom));
+    if (bom[0] == 0xEF) {
+        if (bom[1] == 0xBB && bom[2] == 0xBF) {
+#ifdef PIRATES_BUGFIX
+            // A UTF-8 mark: the text is 8-bit, not UTF-16.
+            m_bWide = 0;
+#else
+            m_bWide = 1;
+#endif
+            SeekRawText(this, 3);
+            return;
+        }
+    } else if ((bom[0] == 0xFF && bom[1] == 0xFE) || (bom[0] == 0xFE && bom[1] == 0xFF)) {
+        m_bWide = 1;
+        SeekRawText(this, 2);
+        return;
+    } else if (bom[0] == 0x00 && bom[1] == 0x00 && bom[2] == 0xFE && bom[3] == 0xFF) {
+        m_bWide = 1;
+        AssetStream::Seek(4, FILE_BEGIN);
+        return;
+    }
+    m_bWide = 0;
+    SeekRawText(this, 0);
+}
+
+void TextFileStream::LoadText() {
+    if (AssetStream::GetLength() == 0) {
+        m_readPos = 0;
+        return;
+    }
+    DWORD byteCount = AssetStream::GetLength() - m_textStart;
+    SeekRawText(this, m_textStart);
+    if (m_bWide == 0) {
+        ReadRawText(this, m_text.GetBuffer(byteCount), byteCount);
+        m_text.ReleaseBuffer(byteCount);
+    } else {
+        int count = byteCount >> 1;
+        ReadRawText(this, m_wideText.GetBuffer(count), byteCount);
+        m_wideText.ReleaseBuffer(count);
+    }
+    m_readPos = 0;
+}
+#endif
+
+
 DWORD TextFileStream::Seek(LONG distance, DWORD method) {
+#ifdef PIRATES_BUGFIX
     if (m_bWide < 0) {
         return 0;
     }
+#endif
     if (GetMode() != FM_Read) {
         if (m_bWide) {
             distance *= 2;
@@ -359,9 +410,14 @@ int TextFileStream::ReadLineWide(WideString* line) {
 }
 
 DWORD TextFileStream::Read(void* dest, DWORD count) {
-    if (count == 0 || m_bWide < 0) {
+    if (count == 0) {
         return 0;
     }
+#ifdef PIRATES_BUGFIX
+    if (m_bWide < 0) {
+        return 0;
+    }
+#endif
     if (GetMode() == FM_Read) {
         if (m_bWide == 0) {
             DWORD available = m_text.Length() - m_readPos;
@@ -421,9 +477,14 @@ int TextFileStream::WriteWideLine(WideString* line) {
 }
 
 DWORD TextFileStream::Write(const void* data, DWORD count) {
-    if (count == 0 || m_bWide < 0) {
+    if (count == 0) {
         return 0;
     }
+#ifdef PIRATES_BUGFIX
+    if (m_bWide < 0) {
+        return 0;
+    }
+#endif
     if (m_bWide == 0) {
         return FileStream::Write(data, count);
     }
