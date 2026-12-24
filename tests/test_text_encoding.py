@@ -181,15 +181,16 @@ class TextEncodingTests(unittest.TestCase):
             self.assertEqual(self.detect("bugfix", [sample]), [(1, 2)])
             self.assertEqual(self.detect("original", [sample]), [(1, 2)])
 
-    def test_utf16_big_endian_bom_is_rejected(self):
-        self.assertEqual(self.detect("bugfix", ["feff"]), [(-1, 2)])
-        self.assertEqual(self.detect("original", ["feff00610062"]), [(-1, 4)])
+    def test_utf16_big_endian_is_rejected_only_in_bugfix_build(self):
+        self.assertEqual(self.detect("bugfix", ["feff00610062"]), [(-1, 2)])
+        self.assertEqual(self.detect("original", ["feff00610062"]), [(1, 2)])
 
-    def test_utf32_big_and_little_endian_boms_are_rejected(self):
-        for sample in ("0000feff00000061", "fffe000061000000"):
-            with self.subTest(sample=sample):
-                self.assertEqual(self.detect("bugfix", [sample]), [(-1, 4)])
-                self.assertEqual(self.detect("original", [sample]), [(-1, 4)])
+    def test_utf32_boms_are_rejected_only_in_bugfix_build(self):
+        self.assertEqual(self.detect("bugfix", ["0000feff00000061"]), [(-1, 4)])
+        self.assertEqual(self.detect("bugfix", ["fffe000061000000"]), [(-1, 4)])
+        # The original detector tests UTF-32 BE explicitly, but sees UTF-32 LE as UTF-16 LE.
+        self.assertEqual(self.detect("original", ["0000feff00000061"]), [(1, 4)])
+        self.assertEqual(self.detect("original", ["fffe000061000000"]), [(1, 2)])
 
     def test_no_bom_is_narrow(self):
         for sample in ("616263", "00", "0061"):
