@@ -69,11 +69,12 @@ set_tests_properties(core.textformatter_utf8_tokens PROPERTIES
   LABELS "linux;unit" TIMEOUT 240)
 
 
-# Production-linked UTF-8 name lifecycle test. Only renderer/audio/SDL and
-# asset/file boundaries are supplied by the harness; lifecycle implementations
-# are compiled from their real production translation units.
+# Production-linked UTF-8 name lifecycle tests. Each case is a separate process,
+# so production globals and the static UTF-8 store start from a clean state.
 add_executable(utf8_name_lifecycle_check
   utf8_name_lifecycle.cpp
+  utf8_name_lifecycle_support.cpp
+  utf8_name_lifecycle_stubs.cpp
   ${ROOT}/src/core/String.cpp
   ${ROOT}/src/core/Utf8.cpp
   ${ROOT}/src/core/Utf8Text.cpp
@@ -97,7 +98,18 @@ target_compile_options(utf8_name_lifecycle_check PRIVATE
   -Wno-everything -Werror=non-pod-varargs)
 target_link_options(utf8_name_lifecycle_check PRIVATE -Wl,--gc-sections)
 target_link_libraries(utf8_name_lifecycle_check PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
-add_test(NAME game.utf8_name_lifecycle COMMAND utf8_name_lifecycle_check)
-set_tests_properties(game.utf8_name_lifecycle PROPERTIES
-  LABELS "linux;unit;utf8;save"
-  TIMEOUT 60)
+
+foreach(case_name IN ITEMS
+    quick_start
+    signup_reconciliation
+    fleet_capture_remove
+    flagship_promotion
+    save_load_roundtrip
+    failed_save_preparation
+    failed_reset)
+  add_test(NAME game.utf8_name_lifecycle.${case_name}
+    COMMAND utf8_name_lifecycle_check ${case_name})
+  set_tests_properties(game.utf8_name_lifecycle.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;save"
+    TIMEOUT 60)
+endforeach()

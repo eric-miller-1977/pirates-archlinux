@@ -2,8 +2,8 @@
 
 **Repository:** `knightofflamingsword-beep/pirates-archlinux`  
 **Baseline:** `963d2ded1182cd4b2c9c94dad8fd938c42051680`  
-**Harness:** `linux/tests/utf8_name_lifecycle.cpp`  
-**CTest:** `game.utf8_name_lifecycle`
+**Harness:** `linux/tests/utf8_name_lifecycle.cpp`, `utf8_name_lifecycle_support.{h,cpp}`, `utf8_name_lifecycle_stubs.cpp`  
+**CTest:** seven independent `game.utf8_name_lifecycle.*` cases
 
 ## Scope and implementation boundary
 
@@ -38,7 +38,7 @@ No production gameplay, name-store, name-table parsing/publication, fleet mutati
 | Fleet capture and removal | `CaptureShip`, `GetShipName`, `SyncUtf8PlayerShipNameFromLegacy`, `RemoveShipFromFleet`, `MoveUtf8PlayerShipName`, `ReconcileUtf8NamesWithLegacy` | Checks every fleet slot after compaction: UTF-8 bytes, legacy text, gender, plural and reconciled snapshot identity, including the original duplicated trailing slot. |
 | Flagship promotion | `MakeFlagship(2)`, `CaptureShip`, `RemoveShipFromFleet`, `GetUtf8PlayerShipName`, `SetUtf8PlayerShipName` | Promoted UTF-8 name is at slot 0; former flagship UTF-8 name and legacy metadata are at the last active slot; untouched middle ship remains unchanged. |
 | Save/load round trip | `SaveGame`, `LoadSavedGame`, internal `PrepareUtf8NamesForSave`, `LoadOrSaveGameCore`, `LoadOrSaveExtension`, `P64XSaveExtension::Write/Read`, `Utf8NamesCodec::Encode/Decode` | Runs Save → Load → Save → Load. Compares all 137 UTF-8 strings and requires byte-identical tag-4 payload after the second save. |
-| Failed save preparation | `SaveGame`, `PrepareUtf8NamesForSave`, `ReconcileUtf8NamesWithLegacy`, production store validation | A 1025-byte legacy name exceeds the 1024-byte name limit. Save returns false before opening the file for write; the existing file remains byte-identical. |
+| Failed save preparation | `SaveGame`, `PrepareUtf8NamesForSave`, `ReconcileUtf8NamesWithLegacy`, production store validation | A 1025-byte legacy name exceeds `Utf8NamesCodec::MAX_NAME_BYTES` (1024). Save returns false before opening the file for write; the existing file remains byte-identical. |
 | Failed name-store reset / next save | `LoadSavedGame`, `LoadOrSaveGameCore`, `LoadOrSaveExtension`, `ResetUtf8NamesFromLegacy`, `EnsureUtf8NamesInitialized`, `SaveGame` | A legacy-only save has an oversized captain name and no tag 4. Failed reset clears the previous career's 137 names; the following save is refused and does not change the file. |
 
 ### Precise signup / QuickStart scope
@@ -62,7 +62,15 @@ Instead it executes the real lifecycle calls those entry points rely on: the sig
 
 ```sh
 cmake --build build/linux --target utf8_name_lifecycle_check
-ctest --test-dir build/linux --output-on-failure -R '^game\.utf8_name_lifecycle$'
+ctest --test-dir build/linux --output-on-failure -R '^game\.utf8_name_lifecycle\.'
 ```
 
-CI status is recorded in the pull request after the run for its final head completes.
+Each scenario runs in a separate process, so the static UTF-8 store and production globals are fresh for every case. To run one scenario, append its full CTest name to the `-R` expression.
+
+
+## Review notes
+
+- The former monolithic source is divided by responsibility: scenario runner, shared fixtures/helpers, and production-global plus external-boundary stubs.
+- Google Test is not introduced as a new dependency. CTest invokes the native executable once per scenario; this gives each scenario a clean process and allows an individual case to be selected by name.
+- The in-memory FileStream implementation remains an intentional file-I/O boundary. FileStream.cpp is not linked into this target; the save/load lifecycle, P64X extension, codec, and name-store production code remain linked.
+- The -fno-rtti and -Wno-everything options match the native production target settings in linux/common.cmake. AddressSanitizer is available through the existing PIRATES_ASAN CMake option.

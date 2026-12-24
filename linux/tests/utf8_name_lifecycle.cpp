@@ -1,198 +1,6 @@
-// Production-linked UTF-8 name lifecycle harness.
-// Real lifecycle/game/save/name-table implementations are linked from src/.
-// Only file/asset, formatter UI, renderer/audio and SDL boundaries are stubbed.
-#include "core/FileStream.h"
-#include "core/Remarks.h"
-#include "core/TextFile.h"
-#include "core/TextFormat.h"
-#include "core/Utf8NamesCodec.h"
-#include "core/Utf8TextFile.h"
-#include "game/Challenge.h"
-#include "game/GameGlobals.h"
-#include "game/GameState.h"
-#include "game/NameTables.h"
-#include "game/P64XSaveExtension.h"
-#include "game/SaveGame.h"
-#include "game/ShipSpawn.h"
-#include "game/Utf8Names.h"
-#include "platform/CrashHandler.h"
-#include "platform/SdlHost.h"
-#include "render/Wake.h"
-#include "ui/MessageBox.h"
+#include "utf8_name_lifecycle_support.h"
 
-#include <algorithm>
-#include <cstdarg>
-#include <cstdint>
-#include <cstdio>
-#include <cstring>
-#include <stdexcept>
-#include <string>
-#include <vector>
-
-namespace {
-std::vector<std::uint8_t> disk;
-std::size_t filePosition = 0;
-bool fileExists = false;
-std::string cityVersion = "1";
-
-void Require(bool ok, const char* message) {
-    if (!ok) throw std::runtime_error(message);
-}
-
-std::string CityFixture() {
-    std::string out = "#CITY_NAMES\n";
-    for (int i = 0; i < 47; ++i)
-        out += "City_" + cityVersion + "_" + std::to_string(i) + ", MS\n";
-    return out;
-}
-
-std::string ShipFixture() {
-    static const char* headers[] = {
-        "#SPANISH MERCHANT SHIPS", "#SPANISH WARSHIPS", "#SPANISH PIRATES",
-        "#ENGLISH MERCHANT SHIPS", "#ENGLISH WARSHIPS", "#ENGLISH PIRATES",
-        "#FRENCH MERCHANT SHIPS", "#FRENCH WARSHIPS", "#FRENCH PIRATES",
-        "#DUTCH MERCHANT SHIPS", "#DUTCH WARSHIPS", "#DUTCH PIRATES",
-        "#PIRATE MERCHANT SHIPS", "#PIRATE WARSHIPS", "#PIRATE PIRATES",
-        "#END ENGLISH SHIP NAMES"
-    };
-    static const int counts[] = {40,40,40,43,43,43,40,40,40,40,40,40,43,43,43,0};
-    std::string out;
-    for (int section = 0; section < 16; ++section) {
-        out += headers[section];
-        out += '\n';
-        for (int i = 0; i < counts[section]; ++i)
-            out += "ShipName_" + std::to_string(section) + "_" + std::to_string(i) + ", MS\n";
-    }
-    return out;
-}
-
-std::string LocationFixture() {
-    static const char* headers[] = {
-        "#SPANISH VILLAGE NAMES", "#ENGLISH VILLAGE NAMES", "#FRENCH VILLAGE NAMES",
-        "#DUTCH VILLAGE NAMES", "#PIRATE HAVEN NAMES", "#INDIAN VILLAGE NAMES",
-        "#MISSION NAMES", "#END INDIAN VILLAGE NAMES"
-    };
-    std::string out;
-    for (int section = 0; section < 8; ++section) {
-        out += headers[section];
-        out += '\n';
-        for (int i = 0; i < (section == 7 ? 0 : 20); ++i)
-            out += "Location_" + std::to_string(section) + "_" + std::to_string(i) + ", FS\n";
-    }
-    return out;
-}
-
-std::string PirateFixture() {
-    static const char* headers[] = {
-        "#TOP10", "#SPANISH_PIRATES", "#ENGLISH_PIRATES", "#FRENCH_PIRATES",
-        "#DUTCH_PIRATES", "#EVILNAME", "#NPCNAME"
-    };
-    static const int counts[] = {10,16,16,16,16,3,5};
-    std::string out;
-    for (int section = 0; section < 7; ++section) {
-        out += headers[section];
-        out += '\n';
-        for (int i = 0; i < counts[section]; ++i)
-            out += "Pirate_" + std::to_string(section) + "_" + std::to_string(i) + '\n';
-    }
-    return out;
-}
-
-std::string Fixture(const char* path) {
-    if (!path) return {};
-    if (std::strcmp(path, "CityNames_UTF8_ENU.txt") == 0) return CityFixture();
-    if (std::strcmp(path, "ShipNames_UTF8_ENU.txt") == 0) return ShipFixture();
-    if (std::strcmp(path, "Location_Names_UTF8_ENU.txt") == 0) return LocationFixture();
-    if (std::strcmp(path, "PirateNames_UTF8_ENU.txt") == 0) return PirateFixture();
-    return {};
-}
-
-using Names = Utf8NamesCodec::Names;
-
-Names MakeNames(const std::string& prefix) {
-    Names out;
-    out.playerName = prefix + " captain Ё 🌊";
-    for (std::size_t i = 0; i < out.cityNames.size(); ++i)
-        out.cityNames[i] = prefix + " город " + std::to_string(i) + " 🏝️";
-    for (std::size_t i = 0; i < out.playerShipNames.size(); ++i)
-        out.playerShipNames[i] = prefix + " корабль " + std::to_string(i) + " ⛵";
-    return out;
-}
-
-bool EqualNames(const Names& a, const Names& b) {
-    return a.playerName == b.playerName &&
-           a.cityNames == b.cityNames &&
-           a.playerShipNames == b.playerShipNames;
-}
-
-std::uint32_t ReadU32(const std::vector<std::uint8_t>& bytes, std::size_t at) {
-    Require(at <= bytes.size() && bytes.size() - at >= 4, "truncated saved-file integer");
-    return static_cast<std::uint32_t>(bytes[at]) |
-           (static_cast<std::uint32_t>(bytes[at + 1]) << 8) |
-           (static_cast<std::uint32_t>(bytes[at + 2]) << 16) |
-           (static_cast<std::uint32_t>(bytes[at + 3]) << 24);
-}
-
-struct Tag4 {
-    std::size_t extension = 0;
-    std::size_t payload = 0;
-    std::size_t size = 0;
-};
-
-Tag4 FindTag4(const std::vector<std::uint8_t>& bytes) {
-    std::size_t magic = bytes.size();
-    for (std::size_t i = 0; i + 4 <= bytes.size(); ++i) {
-        if (ReadU32(bytes, i) == P64XSaveExtension::MAGIC) { magic = i; break; }
-    }
-    Require(magic != bytes.size(), "P64X extension missing from production save");
-    std::size_t cursor = magic + 4;
-    while (cursor + 8 <= bytes.size()) {
-        const std::uint32_t tag = ReadU32(bytes, cursor);
-        const std::uint32_t size = ReadU32(bytes, cursor + 4);
-        cursor += 8;
-        Require(size <= bytes.size() - cursor, "P64X chunk exceeds saved file");
-        if (tag == P64XSaveExtension::TAG_UTF8_NAMES) return {magic, cursor, size};
-        if (tag == P64XSaveExtension::TAG_END) break;
-        cursor += size;
-    }
-    throw std::runtime_error("tag 4 missing from production save");
-}
-
-std::vector<std::uint8_t> Tag4Payload(const std::vector<std::uint8_t>& bytes) {
-    const Tag4 tag = FindTag4(bytes);
-    return {bytes.begin() + static_cast<std::ptrdiff_t>(tag.payload),
-            bytes.begin() + static_cast<std::ptrdiff_t>(tag.payload + tag.size)};
-}
-
-void SetRecord(NameRecord& record, const std::string& text, int gender, int plural) {
-    record.text = text.c_str();
-    record.gender = gender;
-    record.plural = plural;
-}
-
-void SetLegacyMirrors() {
-    SetRecord(g_playerName, "Captain legacy", NG_MALE, 0);
-    for (std::size_t i = 0; i < CITY_COUNT; ++i)
-        SetRecord(g_cityNames[i], "LegacyCity" + std::to_string(i), static_cast<int>(i % 3), i % 2);
-    for (std::size_t i = 0; i < FLEET_SIZE; ++i)
-        SetRecord(g_playerShipNames[i], "LegacyShip" + std::to_string(i),
-                  static_cast<int>((i + 1) % 3), i % 2);
-}
-
-void InstallNames(const Names& names) {
-    SetLegacyMirrors();
-    Require(SetUtf8Names(names), "production SetUtf8Names rejected valid 137-name data");
-}
-
-void PrepareFleet() {
-    for (int i = 0; i < FLEET_SIZE; ++i) {
-        g_ships[i] = Ship{};
-        g_ships[i].type = ST_None;
-        SetRecord(g_playerShipNames[i], "FleetLegacy" + std::to_string(i), i % 3, i % 2);
-    }
-    g_player.nShips = 0;
-}
-
+namespace LifecycleTest {
 void TestQuickStartInitializationOrder() {
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     cityVersion = "quick";
@@ -372,7 +180,7 @@ void TestFailedPreparationDoesNotTruncateFile() {
     g_cityNames[0].text = oversized.c_str();
     char saveName[] = "utf8-name-lifecycle.pirates_savegame";
     Require(!SaveGame(saveName, nullptr, false),
-            "SaveGame accepted a legacy name not representable in CP1251");
+            "SaveGame accepted a legacy name longer than the 1024-byte name limit");
     Require(disk == before, "failed preparation truncated or modified the existing save");
     SetRecord(g_cityNames[0], "LegacyCity0", NG_MALE, 0);
     Require(ReconcileUtf8NamesWithLegacy(), "could not restore legacy city test data");
@@ -423,240 +231,45 @@ void TestFailedResetDoesNotLeakPreviousCareerNames() {
             "save after failed reset unexpectedly serialized previous-career names");
     Require(disk == failedLoadFile, "refused post-reset save modified the legacy-only save file");
 }
-} // namespace
+} // namespace LifecycleTest
 
-// Minimal globals needed by the retained production function sections.
-FileStream g_stream;
-NameRecord g_playerName, g_sTmpShipName;
-NameRecord g_topPirateNames[TOP_PIRATE_COUNT], g_evilNames[3], g_criminalNames[5];
-NameRecord g_shipNames[960], g_playerShipNames[FLEET_SIZE], g_cityNames[CITY_COUNT];
-NameRecord g_locationNames[7 * 20], g_nationalPirateNames[16][4];
-PiratesTextFormatter g_textFormatter;
-Ship g_ships[SHIP_COUNT];
-ShipType g_shipTypes[SHIP_TYPE_COUNT];
-PlayerData g_player;
-CityStats g_cityStats[CITY_COUNT];
-City g_cities[CITY_COUNT];
-LogEntry g_eventLog[EVENT_LOG_CAPACITY];
-int g_cityLastShipTicks[CITY_COUNT];
-eWarPeace g_warPeace[NATION_SLOTS * NATION_SLOTS];
-Mission g_missions[MISSION_COUNT];
-DeliveryMission g_deliveryMissions[DELIVERY_MISSION_COUNT];
-int g_logEventCount;
-short g_heightMap[MAP_CELL_COUNT];
-char g_featureMap[MAP_CELL_COUNT];
-MapQuest g_mapQuests[MQ_MontalbansHideout + 1];
-unsigned char g_mapFlags[MAP_CELL_COUNT];
-LandmarkRecord g_oldEventLog[OLD_EVENT_LOG_SIZE];
-int g_treasureShipCity, g_treasureShipCityIndex;
-TopPirate g_topPirates[TOP_PIRATE_COUNT];
-VillainQuest g_villainQuests[VILLAIN_QUEST_COUNT];
-int g_hintFlags, g_unusedSavedValue, g_eraStartYear = 1660;
-CityLocation g_cityLocations[CITY_COUNT];
-signed char g_landCountMap[MAP_CELL_COUNT];
-LandingParty g_landingParty;
-double g_currentScaledInputLogTimeSecs;
-int g_inputLogTimerCounter;
-ePlayerSkill g_playerSkill;
-OldPlayerData g_oldPlayer;
-int g_bLoadingSave, g_difficulty, g_lastCityVisited, g_sailingFrameCount, g_elapsedGameTicks;
-unsigned int g_gameFlags;
-int g_playerXPosLo, g_playerYPosLo, g_hudWidth = 1280, g_hudHeight = 800;
-short g_clickRegionCount;
-signed char g_distFromLandMap[MAP_CELL_COUNT];
-char g_bQuitting;
-unsigned short g_shipWakeAges[SHIP_COUNT];
-ShipWake* g_shipWakes[SHIP_WAKE_COUNT];
-HCURSOR g_hWaitCursor;
-char g_strBuffer[4096];
-bool g_bIronManCareer, g_bIronManResolving;
-char g_ironManSaveName[IRON_MAN_SAVE_NAME_SIZE];
-IronManFight g_ironManFight;
-String g_emptyString, g_numberText;
-int g_daysPerMonth[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
-int g_elapsedYears;
-int g_locationNamesUsed[7];
-int g_bOutputRemarks;
-unsigned __int64 g_remarkLevels;
-const char* g_mainRemarkGroup = "MAIN";
+int main(int argc, char** argv) {
+    using TestFunction = void (*)();
+    struct TestCase {
+        const char* name;
+        TestFunction run;
+    };
+    static const TestCase tests[] = {
+        {"quick_start", LifecycleTest::TestQuickStartInitializationOrder},
+        {"signup_reconciliation", LifecycleTest::TestSignupResetAndReconciliation},
+        {"fleet_capture_remove", LifecycleTest::TestCaptureRemoveAndSnapshots},
+        {"flagship_promotion", LifecycleTest::TestMakeFlagshipPreservesUtf8AndLegacyMetadata},
+        {"save_load_roundtrip", LifecycleTest::TestSaveLoadSaveLoadAll137Names},
+        {"failed_save_preparation", LifecycleTest::TestFailedPreparationDoesNotTruncateFile},
+        {"failed_reset", LifecycleTest::TestFailedResetDoesNotLeakPreviousCareerNames},
+    };
 
-// In-memory file boundary; real SaveGame and P64X code drive this stream.
-int FileStream::OpenWide(const wchar_t*, eFileMode, eFileFlags, int) { return FR_OpenFailed; }
-int FileStream::Open(const char* path, eFileMode mode, eFileFlags, int) {
-    if (path == nullptr) return FR_OpenFailed;
-    if (mode == FM_Write) { disk.clear(); fileExists = true; }
-    else if (mode == FM_Read && !fileExists) return FR_OpenFailed;
-    filePosition = 0;
-    m_mode = mode;
-    m_handle = reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(1));
-    m_length = static_cast<DWORD>(disk.size());
-    m_path = path;
-    return FR_Ok;
-}
-int FileStream::Close() {
-    m_handle = nullptr;
-    m_length = static_cast<DWORD>(disk.size());
-    return FR_Ok;
-}
-void FileStream::SetLength(DWORD length) {
-    disk.resize(length);
-    m_length = length;
-    if (filePosition > length) filePosition = length;
-}
-DWORD FileStream::Seek(LONG distance, DWORD method) {
-    long long next = static_cast<long long>(filePosition);
-    if (method == FILE_BEGIN) next = distance;
-    else if (method == FILE_CURRENT) next += distance;
-    else if (method == FILE_END) next = static_cast<long long>(disk.size()) + distance;
-    if (next < 0) next = 0;
-    if (next > static_cast<long long>(disk.size())) next = static_cast<long long>(disk.size());
-    filePosition = static_cast<std::size_t>(next);
-    return static_cast<DWORD>(filePosition);
-}
-DWORD FileStream::Read(void* destination, DWORD count) {
-    if (destination == nullptr || filePosition > disk.size()) return 0;
-    const std::size_t amount = std::min<std::size_t>(count, disk.size() - filePosition);
-    if (amount) std::memcpy(destination, disk.data() + filePosition, amount);
-    filePosition += amount;
-    return static_cast<DWORD>(amount);
-}
-DWORD FileStream::Write(const void* source, DWORD count) {
-    if (source == nullptr || (m_mode & FM_Write) == 0) return 0;
-    if (filePosition + count > disk.size()) disk.resize(filePosition + count);
-    if (count) std::memcpy(disk.data() + filePosition, source, count);
-    filePosition += count;
-    m_length = static_cast<DWORD>(disk.size());
-    return count;
-}
-
-// Asset/text streams are external byte-source boundaries; the Modern Russian reader uses the fixture callback.
-int AssetStream::OpenWide(const wchar_t*, eFileMode, eFileFlags, int) { return FR_OpenFailed; }
-int AssetStream::Open(const char*, eFileMode, eFileFlags, int) { return FR_OpenFailed; }
-int AssetStream::Close() { return FileStream::Close(); }
-DWORD AssetStream::GetLength() { return m_length; }
-bool AssetStream::IsOpen() { return FileStream::IsOpen(); }
-DWORD AssetStream::Seek(LONG d, DWORD m) { return FileStream::Seek(d, m); }
-DWORD AssetStream::Read(void* p, DWORD n) { return FileStream::Read(p, n); }
-TextFileStream::~TextFileStream() {}
-int TextFileStream::Close() { return AssetStream::Close(); }
-DWORD TextFileStream::GetLength() { return 0; }
-DWORD TextFileStream::Seek(LONG, DWORD) { return 0; }
-DWORD TextFileStream::Read(void*, DWORD) { return 0; }
-DWORD TextFileStream::Write(const void*, DWORD) { return 0; }
-void TextFileStream::DetectEncoding() {}
-void TextFileStream::LoadText() {}
-int TextFileStream::ReadLineNarrow(String*) { return 0; }
-int TextFileStream::ReadLine(String*) { return 0; }
-int TextFileStream::ReadLineWide(WideString*) { return 0; }
-int TextFileStream::WriteLine(String*) { return 0; }
-int TextFileStream::WriteNarrowLine(String*) { return 0; }
-int TextFileStream::WriteWideLine(WideString*) { return 0; }
-bool TextFileStream::ReadCharNarrow(char*) { return false; }
-bool TextFileStream::ReadChar(char*) { return false; }
-bool TextFileStream::ReadWideChar(wchar_t*) { return false; }
-void TextFileStream::UnreadChar(char) {}
-
-// The asset reader's disk/archive boundary; production UTF-8 validation and table parsing remain active.
-bool ReadUtf8TextAssetWithDiagnostics(const char* path, Utf8Text& output, const char** failureStage) {
-    if (failureStage) *failureStage = "UTF-8 validation";
-    const std::string bytes = Fixture(path);
-    if (bytes.empty()) return false;
-    const bool ok = Utf8Text::TryCreate(bytes, output);
-    if (ok && failureStage) *failureStage = "";
-    return ok;
-}
-bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
-    return ReadUtf8TextAssetWithDiagnostics(path, output, nullptr);
-}
-
-// Only formatter/UI presentation is stubbed. Lifecycle wrappers and game/save code are production-linked.
-TextFormatter::TextFormatter() {
-    m_language = LANGUAGE_ENGLISH_US;
-    m_stringTable = nullptr;
-    m_outputSize = 0;
-    m_output = nullptr;
-    m_tokenPrefix = '@';
-}
-TextFormatter::~TextFormatter() {}
-String TextFormatter::GetLanguageCode() { return String("_ENU"); }
-void TextFormatter::GetStringTableName(int, String* name) { if (name) name->Clear(); }
-void TextFormatter::SelectDefaultLanguage(bool) {}
-String PiratesTextFormatter::GetLanguageCode() { return String("_ENU"); }
-void PiratesTextFormatter::GetStringTableName(int language, String* name) {
-    if (name) { if (language == LANGUAGE_ENGLISH_US) name->Clear(); else *name = "_ENU"; }
-}
-void PiratesTextFormatter::SelectDefaultLanguage(bool) {}
-void PiratesTextFormatter::OnTextFormatted(String*) {}
-char* TextFormatter::SetTextArgs(const char* format, ...) {
-    g_strBuffer[0] = '\0';
-    va_list args;
-    va_start(args, format);
-    if (format && std::strcmp(format, "@PCNAME|") == 0) {
-        const NameRecord* name = va_arg(args, const NameRecord*);
-        if (name) {
-            const std::size_t n = std::min<std::size_t>(
-                static_cast<std::size_t>(std::max(0, name->text.Length())), sizeof(g_strBuffer) - 2);
-            std::memcpy(g_strBuffer, name->text.m_chars, n);
-            g_strBuffer[n] = '|';
-            g_strBuffer[n + 1] = '\0';
-        }
-    } else if (format) {
-        const std::size_t n = std::min<std::size_t>(std::strlen(format), sizeof(g_strBuffer) - 1);
-        std::memcpy(g_strBuffer, format, n);
-        g_strBuffer[n] = '\0';
+    if (argc != 2) {
+        std::fprintf(stderr,
+            "usage: utf8_name_lifecycle_check <case>\n"
+            "cases: quick_start signup_reconciliation fleet_capture_remove "
+            "flagship_promotion save_load_roundtrip failed_save_preparation failed_reset\n");
+        return 2;
     }
-    va_end(args);
-    return g_strBuffer;
-}
-char* TextFormatter::AppendTextArgs(const char* format, ...) {
-    if (format) {
-        const std::size_t used = std::strlen(g_strBuffer);
-        if (used < sizeof(g_strBuffer) - 1) {
-            const std::size_t n = std::min<std::size_t>(
-                std::strlen(format), sizeof(g_strBuffer) - used - 1);
-            std::memcpy(g_strBuffer + used, format, n);
-            g_strBuffer[used + n] = '\0';
-        }
-    }
-    return g_strBuffer;
-}
-void ParseNameRecord(const String* line, NameRecord* name) {
-    if (line && name) name->text = line->m_chars;
-}
 
-// Non-name UI/world queries are stub boundaries for the production save calls.
-bool DoesPathExist(const char*) { return fileExists; }
-String GetUserGameDirectory() { return String(); }
-int GetClosestCity(int, int, int, int, int) { return 0; }
-void ResetInputLogTime(double) {}
-void ShowTransientPopupMessage() {}
-int ShowMessageBox(int, int, const char*, unsigned int, unsigned int, MessageBoxSceneFn,
-                   MessageBoxFrameFn, int, bool, bool) { return 0; }
-int WordWrap(int, int) { return 0; }
-void InitializeMinDistFromCoastMap() {}
-void QueuePlaySound2D(int, int, int, int, Sound2D**, float, int) {}
-ShipWake::~ShipWake() {}
-HCURSOR SdlLoadCursor(LPCSTR) { return nullptr; }
-HCURSOR SdlSetCursor(HCURSOR cursor) { return cursor; }
-HCURSOR SdlGetCursor() { return nullptr; }
-void NoteBusyForHangWatchdog(int) {}
-void OutputRemarkToDebugger(const char*, int) {}
-void OutputDebugStringF(const char*, ...) {}
-
-int main() {
-    try {
+    for (const TestCase& test : tests) {
+        if (std::strcmp(argv[1], test.name) != 0) continue;
         for (int i = 0; i < SHIP_TYPE_COUNT; ++i) g_shipTypes[i].type = SR_Merchant;
-        TestQuickStartInitializationOrder();
-        TestSignupResetAndReconciliation();
-        TestCaptureRemoveAndSnapshots();
-        TestMakeFlagshipPreservesUtf8AndLegacyMetadata();
-        TestSaveLoadSaveLoadAll137Names();
-        TestFailedPreparationDoesNotTruncateFile();
-        TestFailedResetDoesNotLeakPreviousCareerNames();
-        std::puts("production-linked UTF-8 name lifecycle tests passed");
-        return 0;
-    } catch (const std::exception& e) {
-        std::fprintf(stderr, "production-linked UTF-8 name lifecycle failure: %s\n", e.what());
-        return 1;
+        try {
+            test.run();
+            std::printf("PASS %s\n", test.name);
+            return 0;
+        } catch (const std::exception& e) {
+            std::fprintf(stderr, "FAIL %s: %s\n", test.name, e.what());
+            return 1;
+        }
     }
+
+    std::fprintf(stderr, "unknown lifecycle test case: %s\n", argv[1]);
+    return 2;
 }
