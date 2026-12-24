@@ -192,7 +192,7 @@ int main(int argc, char** argv) {
     const bool hasCyrillic = font.m_glyphMap->GetAt(0x0416, cyrillic);
     const bool hasYoUpper = font.m_glyphMap->GetAt(0xA8, yoUpper);
     const bool hasYoLower = font.m_glyphMap->GetAt(0xB8, yoLower);
-    std::printf("%d\\t%zu\\t%.3f\\t%d\\t%d\\t%.3f\\t%d\\t%d\\t%.3f\\t%d\\t%.3f\\t%d\\t%.3f\\t%s\\t%s\\n",
+    std::printf("%d\t%zu\t%.3f\t%d\t%d\t%.3f\t%d\t%d\t%.3f\t%d\t%.3f\t%d\t%.3f\t%s\t%s\n",
                 font.m_loaded ? 1 : 0, font.m_glyphMap->Size(),
                 font.m_lineHeight, hasAscii ? 1 : 0, hasSpace ? 1 : 0,
                 hasSpace && space != NULL ? space->width : -1.0f,
