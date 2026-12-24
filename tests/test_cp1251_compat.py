@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NORMALISATION = str.maketrans({"Ё": "Е", "ё": "е", "–": "-", "—": "-"})
+NORMALISATION = str.maketrans({"–": "-", "—": "-"})
 SPECIAL_BYTES = range(0x80, 0xC0)
 
 HARNESS = r"""
@@ -150,10 +150,10 @@ class Cp1251CompatibilityTests(unittest.TestCase):
         )
         self.assertEqual(self.run_codepoints(codepoints), expected)
 
-    def test_yo_and_typographic_dashes_keep_legacy_normalisation(self):
+    def test_yo_uses_dedicated_cp1251_bytes_and_dashes_keep_legacy_fallback(self):
         self.assertEqual(
             self.run_codepoints([0x0401, 0x0451, 0x2013, 0x2014]),
-            ["1 c5", "1 e5", "1 2d", "1 2d"],
+            ["1 a8", "1 b8", "1 2d", "1 2d"],
         )
 
     def test_rejects_null_replacement_surrogates_and_values_above_unicode(self):
