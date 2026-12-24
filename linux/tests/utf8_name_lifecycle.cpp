@@ -35,15 +35,22 @@ void TestSignupResetAndReconciliation() {
 
     // This is the real repair path invoked before persistence; do not change R3 behavior here.
     Require(ReconcileUtf8NamesWithLegacy(), "production signup reconciliation failed");
-    if (GetUtf8Names().cityNames[0] != "City_signup_0") {
-        throw std::runtime_error(
-            "signup reconcile mismatch: before='" + before +
-            "' legacy='" + std::string(g_cityNames[0].text.m_chars) +
-            "' utf8='" + GetUtf8Names().cityNames[0] + "'");
+    for (std::size_t i = 0; i < CITY_COUNT; ++i) {
+        const std::string expected = i < 47 ? "City_signup_" + std::to_string(i) : "";
+        const std::string actual = GetUtf8Names().cityNames[i];
+        if (actual != expected) {
+            throw std::runtime_error(
+                "signup reconcile mismatch at city " + std::to_string(i) +
+                ": before='" + before +
+                "' legacy='" + std::string(g_cityNames[i].text.m_chars) +
+                "' utf8='" + actual + "'");
+        }
     }
 }
 
 void TestCaptureRemoveAndSnapshots() {
+    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+    Require(LoadShipNames(), "production LoadShipNames failed before fleet capture");
     PrepareFleet();
     g_player.nShips = 2;
     g_ships[0].type = ST_Sloop;
@@ -105,6 +112,8 @@ void TestCaptureRemoveAndSnapshots() {
 }
 
 void TestMakeFlagshipPreservesUtf8AndLegacyMetadata() {
+    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+    Require(LoadShipNames(), "production LoadShipNames failed before flagship promotion");
     PrepareFleet();
     g_player.nShips = 3;
     g_ships[0].type = ST_Sloop;
@@ -175,10 +184,13 @@ void TestSaveLoadSaveLoadAll137Names() {
 }
 
 void TestFailedPreparationDoesNotTruncateFile() {
+    InstallNames(MakeNames("preexisting-file"));
+    char saveName[] = "utf8-name-lifecycle.pirates_savegame";
+    Require(SaveGame(saveName, nullptr, false),
+            "could not create the existing save before rejected preparation");
     const auto before = disk;
     const std::string oversized(1025, 'A');
     g_cityNames[0].text = oversized.c_str();
-    char saveName[] = "utf8-name-lifecycle.pirates_savegame";
     Require(!SaveGame(saveName, nullptr, false),
             "SaveGame accepted a legacy name longer than the 1024-byte name limit");
     Require(disk == before, "failed preparation truncated or modified the existing save");
