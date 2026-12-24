@@ -134,7 +134,7 @@ class TextEncodingTests(unittest.TestCase):
             "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
             "static void InvalidateTextLoad(TextFileStream* file) {",
         )
-        helpers = "\\n\\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
+        helpers = "\n\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
 
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)

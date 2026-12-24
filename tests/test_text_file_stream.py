@@ -382,6 +382,7 @@ class TextFileStreamTests(unittest.TestCase):
         self.assertEqual(loaded["narrow"], b"")
         self.assertEqual(loaded["wide_hex"], "")
         self.assertEqual(loaded["empty"], b"\x00\x00\x00\x00")
+        self.assertEqual((loaded["opened"], loaded["closed"]), (1, 1))
 
     def test_empty_file_is_a_valid_empty_narrow_text(self):
         loaded = self.load(b"")
@@ -444,7 +445,11 @@ class TextFileStreamTests(unittest.TestCase):
         self.assertEqual(loaded["result"], 0)
         self.assertEqual(loaded["narrow"], raw)
 
-    def test_failed_raw_read_does_not_publish_partially_filled_buffers(self):
+    def test_failed_bom_probe_is_rejected_atomically(self):
+        self.assert_rejected(b"\xef\xbb\xbfprobe", max_read=1, fail_after=2)
+
+    def test_failed_narrow_and_wide_reads_do_not_publish_partial_buffers(self):
+        self.assert_rejected(b"ordinary narrow text", max_read=2, fail_after=5)
         self.assert_rejected(b"\xff\xfeA\x00B\x00", max_read=2, fail_after=5)
 
     def test_one_byte_utf16_payload_never_writes_to_the_shared_empty_buffer(self):
