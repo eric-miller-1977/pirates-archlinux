@@ -90,6 +90,21 @@ struct AssetEntry {
     unsigned int size;
     unsigned int position;
     AssetEntry() : size(0), position(0) {}
+    DWORD Seek(LONG distance, DWORD method) {
+        long long target = (long long)position;
+        const long long length = (long long)size;
+        if (method == FILE_BEGIN) {
+            target = distance;
+        } else if (method == FILE_CURRENT) {
+            target += distance;
+        } else if (method == FILE_END) {
+            target = length + distance;
+        }
+        if (target < 0) target = 0;
+        if (target > length) target = length;
+        position = (unsigned int)target;
+        return position;
+    }
 };
 class FpkArchive {
 public:
