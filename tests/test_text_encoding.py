@@ -123,38 +123,39 @@ class TextEncodingTests(unittest.TestCase):
 
         source = (ROOT / "src/core/TextFile.cpp").read_text(encoding="utf-8")
         marker = "void TextFileStream::DetectEncoding() {"
-        start = source.find(marker)
-        if start < 0:
-            raise AssertionError("DetectEncoding not found in TextFile.cpp; update the harness extraction")
-        end = source.find("\n}", start)
-        if end < 0:
-            raise AssertionError("DetectEncoding closing brace not found")
-        function = source[start:end + 2]
+        bugfix_start = source.find("#ifdef PIRATES_BUGFIX\\n" + marker)
+        original_start = source.find("#else\\n" + marker, bugfix_start)
+        if bugfix_start < 0 or original_start < 0:
+            raise AssertionError("both PIRATES_BUGFIX and matching DetectEncoding branches must exist")
+        functions = {
+            "bugfix": _extract_cpp_definition(source[bugfix_start:], marker),
+            "original": _extract_cpp_definition(source[original_start:], marker),
+        }
         helper_markers = (
             "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
             "static void InvalidateTextLoad(TextFileStream* file) {",
         )
-        helpers = "\n\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
+        helpers = "\\n\\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
 
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         directory = Path(cls.temp.name)
-        helper_block = "#ifdef PIRATES_BUGFIX\n" + helpers + "\n#endif"
-        driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", function)
-        (directory / "driver.cpp").write_text(driver, encoding="utf-8")
-
         cls.executables = {}
         for variant, flags in (("bugfix", ["-DPIRATES_BUGFIX"]), ("original", [])):
+            helper_block = "#ifdef PIRATES_BUGFIX\\n" + helpers + "\\n#endif" if variant == "bugfix" else ""
+            driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", functions[variant])
+            (directory / (variant + "-driver.cpp")).write_text(driver, encoding="utf-8")
             executable = directory / ("text-" + variant)
             result = subprocess.run(
-                [compiler, "-std=gnu++17", "-w", "-O0", *flags, str(directory / "driver.cpp"), "-o", str(executable)],
+                [compiler, "-std=gnu++17", "-w", "-O0", *flags,
+                 str(directory / (variant + "-driver.cpp")), "-o", str(executable)],
                 capture_output=True,
                 text=True,
                 timeout=180,
             )
             if result.returncode != 0:
                 raise AssertionError(
-                    "failed to compile the TextFileStream harness (" + variant + "):\n" + result.stderr
+                    "failed to compile the TextFileStream harness (" + variant + "):\\n" + result.stderr
                 )
             cls.executables[variant] = executable
 
