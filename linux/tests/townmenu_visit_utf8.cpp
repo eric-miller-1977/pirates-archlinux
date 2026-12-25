@@ -407,7 +407,28 @@ void TestMutinyNotification(bool singular) {
     g_player.monthsAtSea = 7;
     if (singular) g_player.specialists |= SP_Quartermaster;
     TownMenuVisitTest::SetCrewHappiness(0);
+
+    // In this city branch rand() is consumed three times by restocking before
+    // the mutiny roll. Select a deterministic seed that also covers 1 deserter.
+    unsigned int seed = 0;
+    int expectedDeserters = 0;
+    for (; seed < 100000; ++seed) {
+        std::srand(seed);
+        (void)std::rand();
+        (void)std::rand();
+        (void)std::rand();
+        expectedDeserters = std::rand() % 25 + 2;
+        if (singular) {
+            expectedDeserters /= 2;
+            if (expectedDeserters == 1) break;
+        } else if (expectedDeserters >= 2) {
+            break;
+        }
+    }
+    Require(seed < 100000, "could not find deterministic mutiny seed");
+    std::srand(seed);
     RunLeave();
+
     const auto cards = WaitCards();
     Require(cards.size() >= 2, "mutiny notification must show a second waiting card");
     Require(cards[1]->text.find("mutinous after 7 months") != std::string::npos,
@@ -415,12 +436,12 @@ void TestMutinyNotification(bool singular) {
     if (singular) {
         Require(cards[1]->text.find("1 crewman has deserted") != std::string::npos,
                 "singular mutiny wording is wrong");
-        Require(g_player.crew == 99, "singular mutiny must subtract exactly one crewman");
     } else {
-        Require(cards[1]->text.find("2 crewmen have deserted") != std::string::npos,
+        Require(cards[1]->text.find(std::to_string(expectedDeserters) + " crewmen have deserted") != std::string::npos,
                 "multiple-deserter mutiny wording is wrong");
-        Require(g_player.crew == 98, "multi-deserter mutiny must subtract two crewmen");
     }
+    Require(g_player.crew == 100 - expectedDeserters,
+            "mutiny must subtract the actual random deserter count");
     Require(TownMenuVisitTest::AllocationCalls() == 1,
             "mutiny must call UpdateCrewAndCargoAllocation exactly once");
     Require(TownMenuVisitTest::CrewAtAllocation() == g_player.crew,
