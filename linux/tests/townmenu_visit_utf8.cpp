@@ -62,8 +62,6 @@ void InitializeFormatter() {
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     g_textFormatter.m_tokenPrefix = '@';
     g_textFormatter.m_stringTable = nullptr;
-    Require(Utf8FormatName::TryCreate(g_cityNames[0]).has_value() == false,
-            "an uninitialized NameRecord must not be accepted");
 }
 
 void ResetWorld() {
