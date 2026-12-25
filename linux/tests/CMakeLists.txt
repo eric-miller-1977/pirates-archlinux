@@ -55,6 +55,62 @@ add_test(NAME core.string_format COMMAND stringformatcheck)
 set_tests_properties(core.string_format PROPERTIES LABELS "linux;unit" TIMEOUT 30)
 
 
+
+
+# Production-linked TownMenu::VisitTown UTF-8 consumer tests. The test target
+# compiles the real town-menu consumer, formatter, StringTable, NameRecord
+# bridge, UTF-8 text and WordWrap; only engine/render/audio/world boundaries
+# are routed through the narrowly scoped test hooks.
+add_executable(townmenu_visit_utf8_check
+  townmenu_visit_utf8.cpp
+  townmenu_visit_stubs.cpp
+  utf8_name_lifecycle_stubs.cpp
+  \${ROOT}/src/town/TownMenu.cpp
+  \${ROOT}/src/core/String.cpp
+  \${ROOT}/src/core/Utf8.cpp
+  \${ROOT}/src/core/Utf8Text.cpp
+  \${ROOT}/src/core/Utf8FormatName.cpp
+  \${ROOT}/src/core/TextFormat.cpp
+  \${ROOT}/src/core/StringTable.cpp
+  \${ROOT}/src/core/TextWrap.cpp)
+target_include_directories(townmenu_visit_utf8_check PRIVATE
+  \${ROOT}/src
+  \${CMAKE_BINARY_DIR}/generated
+  \${GAMEBRYO_INCLUDE_DIRS}
+  \${CMAKE_CURRENT_LIST_DIR}/../miles/include
+  \${CMAKE_CURRENT_LIST_DIR}/../bink/include)
+target_compile_definitions(townmenu_visit_utf8_check PRIVATE
+  PIRATES_MODERN PIRATES_BUGFIX PIRATES_TOWNMENU_VISIT_TESTING
+  PIRATES_TOWNMENU_REAL_FORMATTER PIRATES_TOWNMENU_REAL_WORDWRAP)
+target_compile_options(townmenu_visit_utf8_check PRIVATE
+  -ffunction-sections -fdata-sections -fno-rtti -fexceptions
+  -Wno-everything -Werror=non-pod-varargs)
+target_link_options(townmenu_visit_utf8_check PRIVATE -Wl,--gc-sections)
+target_link_libraries(townmenu_visit_utf8_check PRIVATE
+  win_compat winshim SDL3::SDL3 pthread dl)
+
+foreach(case_name IN ITEMS
+    town_types
+    wealth_variants
+    pirate_haven
+    choice_remapping
+    divide_masks
+    leave_text
+    recruit_notification
+    governor_notification
+    merchant_notification
+    mutiny_singular
+    mutiny_multiple
+    failure_atomicity
+    at_sea_side_effects)
+  add_test(NAME game.formatter_package_3b.visit_town.\${case_name}
+    COMMAND townmenu_visit_utf8_check \${case_name})
+  set_tests_properties(game.formatter_package_3b.visit_town.\${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;game"
+    TIMEOUT 60)
+endforeach()
+
+
 # Strict UTF-8 parsing and Unicode-aware Pedia title helpers.
 add_executable(pedia_utf8_check pedia_utf8.cpp ${ROOT}/src/core/Utf8.cpp ${ROOT}/src/core/Utf8Text.cpp)
 target_include_directories(pedia_utf8_check PRIVATE ${ROOT}/src)
