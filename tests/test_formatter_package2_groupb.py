@@ -325,6 +325,13 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
         self.assertIn('g_textFormatter.AppendText("(@RANKBONUS', promotion)
         self.assertLess(promotion_start, redress)
         self.assertLess(redress, utf8_suffix)
+        first_format_fallback = source.index("if (!promotionTextUtf8)", promotion_start)
+        self.assertLess(first_format_fallback, redress)
+        first_fallback_set = source.index(
+            'g_textFormatter.SetText("In recognition of your service',
+            first_format_fallback,
+        )
+        self.assertLess(first_fallback_set, redress)
 
         legacy_set = source.index(
             'g_textFormatter.SetText("In recognition of your service', promotion_start
