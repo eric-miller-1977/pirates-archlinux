@@ -181,7 +181,7 @@ void TownMenuVisitTestFadeOutOfTownScene() {}
 int AddLogEvent(char, int, int, int) { return 0; }
 int GetCrewHappiness() { return TownMenuVisitTest::CrewHappiness(); }
 int GetAgeLevel() { return 1; }
-int GetCityRank(int) { return CL_Colony; }
+eCityRank GetCityRank(int) { return CL_Colony; }
 void SetGoodPrices(int cityIndex) { (void)cityIndex; }
 int GetCityNearShip(int shipIndex) { return shipIndex + 17; }
 void UpdateCrewAndCargoAllocation(int gatherFleet, int updateCargo) {
