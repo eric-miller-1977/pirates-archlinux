@@ -5,6 +5,10 @@ class Sound2D;
 // Test-only boundaries for the production VisitTown consumer. The game,
 /// formatter, token handling, name bridge and WordWrap remain production code.
 void TownMenuVisitTestSetStreamingInterval(unsigned int interval);
+int TownMenuVisitTestRand();
+void TownMenuVisitTestRenderFrame();
+void TownMenuVisitTestFadeIntoTownScene();
+void TownMenuVisitTestFadeOutOfTownScene();
 int TownMenuVisitTestGetWaterDetail();
 void TownMenuVisitTestSetWaterDetail(int detail);
 void TownMenuVisitTestDetachLandscape();
