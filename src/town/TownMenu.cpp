@@ -811,22 +811,19 @@ bool VisitTown(int cityIndex)
 #ifdef PIRATES_MODERN
     char townUtf8Staging[sizeof(g_strBuffer)] = {};
     auto setTownUtf8Tokens = [&](const char* source, std::initializer_list<Utf8FormatArgument> arguments) {
-        return TryFormatUtf8TokensToBuffer(g_textFormatter, g_textFormatter.m_language, source,
+        return TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, source,
                                            arguments, townUtf8Staging, sizeof(townUtf8Staging));
     };
     auto setTownUtf8Literal = [&](const char* source) {
-        return TryFormatUtf8LiteralToBuffer(g_textFormatter, g_textFormatter.m_language, source,
+        return TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, source,
                                             townUtf8Staging, sizeof(townUtf8Staging));
     };
     auto appendTownUtf8Tokens = [&](const char* source, std::initializer_list<Utf8FormatArgument> arguments) {
-        return TryAppendUtf8TokensToBuffer(g_textFormatter, g_textFormatter.m_language, source,
+        return TryAppendUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, source,
                                            arguments, townUtf8Staging, sizeof(townUtf8Staging));
     };
     auto appendTownUtf8Literal = [&](const char* source) {
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-        if (TownMenuVisitTestFailAppend(source)) return false;
-#endif
-        return TryAppendUtf8LiteralToBuffer(g_textFormatter, g_textFormatter.m_language, source,
+        return TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, source,
                                             townUtf8Staging, sizeof(townUtf8Staging));
     };
     bool townSceneDetached = false;
@@ -970,11 +967,7 @@ stocked:
     }
     g_gameFlags |= GF_PassingTime;
     g_pendingScreenFlash = s_townCardAnchor;
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    PassTime(s_townTimePassingMs);
-#else
-    PassTime(s_townTimePassingMs);
-#endif
+PassTime(s_townTimePassingMs);
     g_gameFlags &= ~GF_PassingTime;
     wait.Restore();
 
@@ -1007,92 +1000,9 @@ stocked:
                 description = "The @NATIONALITY @CITYTYPE of @CITYNAME (pop. @NUM). ";
                 break;
         }
-#ifdef PIRATES_MODERN
-        g_strBuffer[0] = '\0';
-        townUtf8Staging[0] = '\0';
-        const auto cityNameUtf8 = Utf8FormatName::TryCreate(g_cityNames[cityIndex]);
-        if (!cityNameUtf8 ||
-            !setTownUtf8Tokens(description, {
-                Utf8FormatArgument::ListIndex(static_cast<size_t>(stats.nation)),
-                Utf8FormatArgument::ListIndex(static_cast<size_t>(GetCityRank(cityIndex))),
-                *cityNameUtf8,
-                Utf8FormatArgument::Number(stats.populationLevel * s_townPeoplePerPopulationLevel),
-            })) {
-            OutputDebugStringF("VisitTown: failed to format UTF-8 town description");
-            goto townTextFailure;
-        }
-        if (cityIndex < MAJOR_CITY_COUNT && !(stats.flags & CF_ChangedHands)) {
-            if (!appendTownUtf8Tokens("@UNIQUES", {
-                    Utf8FormatArgument::ListIndex(static_cast<size_t>(cityIndex)),
-                })) {
-                OutputDebugStringF("VisitTown: failed to append UTF-8 town uniques");
-                    goto townTextFailure;
-            }
-        }
-        if (!WrapTownUtf8Buffer(townUtf8Staging, 44, 0)) {
-            OutputDebugStringF("VisitTown: failed to wrap UTF-8 town description");
-            goto townTextFailure;
-        }
-#else
-#error "VisitTown UTF-8 formatter migration requires PIRATES_MODERN"
-#endif
-        const char* options;
-        switch (stats.type) {
-            case CT_PirateHaven:
-                if (!appendTownUtf8Literal("\nDo you...\n")) goto townTextFailure;
-                if (pirateHere == -1) {
-                    if (!appendTownUtf8Literal(" Talk to the Captain\n")) goto townTextFailure;
-                } else {
-                    int ship = g_topPirates[pirateHere].shipIndex;
-                    if (ship != -1 && !(g_ships[ship].flags & SF_Docked)) {
-                        // He is at sea: he cannot be spoken to, and sails home.
-                        const auto topPirateNameUtf8 = Utf8FormatName::TryCreate(g_topPirateNames[pirateHere]);
-                        if (!topPirateNameUtf8 ||
-                            !appendTownUtf8Tokens(" Talk to @TOP10 (at sea)\n", {*topPirateNameUtf8})) {
-                            goto townTextFailure;
-                        }
-                        g_ships[ship].flags = (eShipFlags)(g_ships[ship].flags | SF_ReturningHome);
-                        disabledOptions |= 1 << TOWN_OPTION_TALK;
-                        g_ships[ship].startingCity = (short)GetCityNearShip(ship);
-                    } else {
-                        const auto topPirateNameUtf8 = Utf8FormatName::TryCreate(g_topPirateNames[pirateHere]);
-                        if (!topPirateNameUtf8 ||
-                            !appendTownUtf8Tokens(" Talk to @TOP10\n", {*topPirateNameUtf8})) {
-                            goto townTextFailure;
-                        }
-                    }
-                }
-                options = " Visit the Tavern\n Trade with the Merchant\n Consult with the Shipwright\n Divide the "
-                          "Plunder\n";
-                goto colonyOptions;
-            case CT_IndianVillage:
-                if (!appendTownUtf8Literal("\nDo you...\n Talk to the Chief\n Trade with the Chief\n")) goto townTextFailure;
-                break;
-            case CT_JesuitMission:
-                if (!appendTownUtf8Literal("\nDo you...\n Talk to the Abbot\n Trade with the Abbot\n")) goto townTextFailure;
-                break;
-            case CT_Settlement:
-                if (!appendTownUtf8Literal("\nDo you...\n Talk to the Mayor\n Visit the Tavern\n Trade with the Merchant\n "
-                                             "Consult with the Shipwright\n Divide the Plunder\n")) goto townTextFailure;
-                // Not early in a voyage.
-                if (g_player.monthsAtSea <
-                    (g_difficulty != DIF_Apprentice ? s_settlementDivideMonths : s_settlementDivideMonthsApprentice)) {
-                    disabledOptions |= 1 << TOWN_OPTION_DIVIDE_PLUNDER;
-                }
-                break;
-            default:
-                options = " Do you...\n Talk to the Governor\n Visit the Tavern\n Trade with the Merchant\n Consult with "
-                          "the Shipwright\n Divide the Plunder\n";
-            colonyOptions:
-                if (!appendTownUtf8Literal(options)) goto townTextFailure;
-                // Not early in the game.
-                if (g_elapsedGameTicks / TICKS_PER_MONTH <
-                    (g_difficulty == DIF_Apprentice ? s_townDivideMonthsApprentice : s_townDivideMonths)) {
-                    disabledOptions |= 1 << TOWN_OPTION_DIVIDE_PLUNDER;
-                }
-                break;
-        }
-        if (!appendTownUtf8Literal(" Check Status\n")) goto townTextFailure;
+        const int pirateShip = pirateHere == -1 ? -1 : g_topPirates[pirateHere].shipIndex;
+        const bool pirateAtSea = stats.type == CT_PirateHaven && pirateShip != -1 &&
+                                 !(g_ships[pirateShip].flags & SF_Docked);
         const char* leave;
         if (g_gameFlags & GF_InLandingParty) {
             switch (stats.type) {
@@ -1112,17 +1022,132 @@ stocked:
         } else {
             leave = " Sail away\n";
         }
-        if (!appendTownUtf8Literal(leave)) goto townTextFailure;
-        if (!PublishTownUtf8Buffer(townUtf8Staging)) {
-            OutputDebugStringF("VisitTown: failed to publish complete UTF-8 town card");
-            goto townTextFailure;
+
+        bool townTextUtf8Ready = false;
+#ifdef PIRATES_MODERN
+        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
+            g_strBuffer[0] = '\0';
+            townUtf8Staging[0] = '\0';
+            const auto cityNameUtf8 = Utf8FormatName::TryCreate(g_cityNames[cityIndex]);
+            bool ok = cityNameUtf8 &&
+                      setTownUtf8Tokens(description, {
+                          Utf8FormatArgument::ListIndex(static_cast<size_t>(stats.nation)),
+                          Utf8FormatArgument::ListIndex(static_cast<size_t>(GetCityRank(cityIndex))),
+                          *cityNameUtf8,
+                          Utf8FormatArgument::Number(stats.populationLevel * s_townPeoplePerPopulationLevel),
+                      });
+            if (ok && cityIndex < MAJOR_CITY_COUNT && !(stats.flags & CF_ChangedHands)) {
+                ok = appendTownUtf8Tokens("@UNIQUES", {
+                    Utf8FormatArgument::ListIndex(static_cast<size_t>(cityIndex)),
+                });
+            }
+            if (ok) ok = WrapTownUtf8Buffer(townUtf8Staging, 44, 0);
+
+            if (ok) {
+                const char* options = nullptr;
+                switch (stats.type) {
+                    case CT_PirateHaven:
+                        ok = appendTownUtf8Literal("\nDo you...\n");
+                        if (ok && pirateHere == -1) {
+                            ok = appendTownUtf8Literal(" Talk to the Captain\n");
+                        } else if (ok && pirateAtSea) {
+                            const auto topPirateNameUtf8 = Utf8FormatName::TryCreate(g_topPirateNames[pirateHere]);
+                            ok = topPirateNameUtf8 &&
+                                 appendTownUtf8Tokens(" Talk to @TOP10 (at sea)\n", {*topPirateNameUtf8});
+                        } else if (ok) {
+                            const auto topPirateNameUtf8 = Utf8FormatName::TryCreate(g_topPirateNames[pirateHere]);
+                            ok = topPirateNameUtf8 &&
+                                 appendTownUtf8Tokens(" Talk to @TOP10\n", {*topPirateNameUtf8});
+                        }
+                        options = " Visit the Tavern\n Trade with the Merchant\n Consult with the Shipwright\n Divide the "
+                                  "Plunder\n";
+                        if (ok) ok = appendTownUtf8Literal(options);
+                        break;
+                    case CT_IndianVillage:
+                        ok = appendTownUtf8Literal("\nDo you...\n Talk to the Chief\n Trade with the Chief\n");
+                        break;
+                    case CT_JesuitMission:
+                        ok = appendTownUtf8Literal("\nDo you...\n Talk to the Abbot\n Trade with the Abbot\n");
+                        break;
+                    case CT_Settlement:
+                        ok = appendTownUtf8Literal("\nDo you...\n Talk to the Mayor\n Visit the Tavern\n Trade with the Merchant\n "
+                                                   "Consult with the Shipwright\n Divide the Plunder\n");
+                        break;
+                    default:
+                        options = " Do you...\n Talk to the Governor\n Visit the Tavern\n Trade with the Merchant\n Consult with "
+                                  "the Shipwright\n Divide the Plunder\n";
+                        ok = appendTownUtf8Literal(options);
+                        break;
+                }
+            }
+            if (ok) ok = appendTownUtf8Literal(" Check Status\n");
+            if (ok) ok = appendTownUtf8Literal(leave);
+            if (ok) townTextUtf8Ready = PublishTownUtf8Buffer(townUtf8Staging);
+            if (!townTextUtf8Ready) {
+                OutputDebugStringF("VisitTown: UTF-8 town-card formatting failed; using the legacy formatter");
+                g_strBuffer[0] = '\0';
+            }
         }
-        goto townTextReady;
-townTextFailure:
-        OutputDebugStringF("VisitTown: aborting town card after UTF-8 formatting failure");
-        g_strBuffer[0] = '\0';
-        goto leave;
-townTextReady:
+#endif
+        if (!townTextUtf8Ready) {
+            // Keep the original formatter available for non-Russian languages, vanilla builds and any UTF-8 failure.
+            g_textFormatter.SetText(description, (int)stats.nation, GetCityRank(cityIndex), g_cityNames[cityIndex],
+                                    stats.populationLevel * s_townPeoplePerPopulationLevel);
+            if (cityIndex < MAJOR_CITY_COUNT && !(stats.flags & CF_ChangedHands)) {
+                g_textFormatter.AppendText("@UNIQUES", cityIndex);
+            }
+            WordWrap(44, 0);
+            const char* options;
+            switch (stats.type) {
+                case CT_PirateHaven:
+                    g_textFormatter.AppendText("\nDo you...\n");
+                    if (pirateHere == -1) {
+                        g_textFormatter.AppendText(" Talk to the Captain\n");
+                    } else if (pirateAtSea) {
+                        g_textFormatter.AppendText(" Talk to @TOP10 (at sea)\n", g_topPirateNames[pirateHere]);
+                    } else {
+                        g_textFormatter.AppendText(" Talk to @TOP10\n", g_topPirateNames[pirateHere]);
+                    }
+                    options = " Visit the Tavern\n Trade with the Merchant\n Consult with the Shipwright\n Divide the "
+                              "Plunder\n";
+                    g_textFormatter.AppendText(options);
+                    break;
+                case CT_IndianVillage:
+                    g_textFormatter.AppendText("\nDo you...\n Talk to the Chief\n Trade with the Chief\n");
+                    break;
+                case CT_JesuitMission:
+                    g_textFormatter.AppendText("\nDo you...\n Talk to the Abbot\n Trade with the Abbot\n");
+                    break;
+                case CT_Settlement:
+                    g_textFormatter.AppendText("\nDo you...\n Talk to the Mayor\n Visit the Tavern\n Trade with the Merchant\n "
+                                               "Consult with the Shipwright\n Divide the Plunder\n");
+                    break;
+                default:
+                    options = " Do you...\n Talk to the Governor\n Visit the Tavern\n Trade with the Merchant\n Consult with "
+                              "the Shipwright\n Divide the Plunder\n";
+                    g_textFormatter.AppendText(options);
+                    break;
+            }
+            g_textFormatter.AppendText(" Check Status\n");
+            g_textFormatter.AppendText(leave);
+        }
+
+        // Apply the at-sea and divide-plunder state changes once, after either formatter has built the whole card.
+        if (pirateAtSea) {
+            g_ships[pirateShip].flags = (eShipFlags)(g_ships[pirateShip].flags | SF_ReturningHome);
+            disabledOptions |= 1 << TOWN_OPTION_TALK;
+            g_ships[pirateShip].startingCity = (short)GetCityNearShip(pirateShip);
+        }
+        if (stats.type == CT_Settlement) {
+            if (g_player.monthsAtSea <
+                (g_difficulty != DIF_Apprentice ? s_settlementDivideMonths : s_settlementDivideMonthsApprentice)) {
+                disabledOptions |= 1 << TOWN_OPTION_DIVIDE_PLUNDER;
+            }
+        } else if (stats.type != CT_IndianVillage && stats.type != CT_JesuitMission &&
+                   g_elapsedGameTicks / TICKS_PER_MONTH <
+                       (g_difficulty == DIF_Apprentice ? s_townDivideMonthsApprentice : s_townDivideMonths)) {
+            disabledOptions |= 1 << TOWN_OPTION_DIVIDE_PLUNDER;
+        }
         if (g_pendingScreenFlash != 0.0f) {
             PushScreenState(g_screenId | s_townScreenCleared);
 #ifdef PIRATES_TOWNMENU_VISIT_TESTING
@@ -1285,21 +1310,28 @@ townTextReady:
                     if (g_curRecruitableMen >= s_townRecruitOfferMin &&
                         g_ships[0].crewCount < g_shipTypes[g_ships[0].type].maxCrew * 2 / 3 &&
                         g_sailingFrameCount < s_townRecruitOfferTicks && g_talkedToInTavern == 0) {
+bool recruitTextUtf8Ready = false;
 #ifdef PIRATES_MODERN
-                        g_strBuffer[0] = '\0';
-                        townUtf8Staging[0] = '\0';
-                        if (!setTownUtf8Tokens("'Captain, there's a group of @NUM men back at the tavern eager to join our "
-                                               "crew.'\n",
-                                               {Utf8FormatArgument::Number(g_curRecruitableMen)}) ||
-                            !WrapTownUtf8Buffer(townUtf8Staging, 32, 0) ||
-                            !appendTownUtf8Literal(" Let's sign them up.\n No matter, cast off!\n") ||
-                            !PublishTownUtf8Buffer(townUtf8Staging)) {
-                            OutputDebugStringF("VisitTown: failed to format UTF-8 recruit notification");
-                            goto mutiny;
+                        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
+                            g_strBuffer[0] = '\0';
+                            townUtf8Staging[0] = '\0';
+                            recruitTextUtf8Ready =
+                                setTownUtf8Tokens("'Captain, there's a group of @NUM men back at the tavern eager to join our "
+                                                  "crew.'\n",
+                                                  {Utf8FormatArgument::Number(g_curRecruitableMen)}) &&
+                                WrapTownUtf8Buffer(townUtf8Staging, 32, 0) &&
+                                appendTownUtf8Literal(" Let's sign them up.\n No matter, cast off!\n") &&
+                                PublishTownUtf8Buffer(townUtf8Staging);
                         }
-#else
-#error "VisitTown UTF-8 formatter migration requires PIRATES_MODERN"
 #endif
+                        if (!recruitTextUtf8Ready) {
+                            g_strBuffer[0] = '\0';
+                            g_textFormatter.SetText("'Captain, there's a group of @NUM men back at the tavern eager to join our "
+                                                    "crew.'\n",
+                                                    g_curRecruitableMen);
+                            WordWrap(32, 0);
+                            g_textFormatter.AppendText(" Let's sign them up.\n No matter, cast off!\n");
+                        }
                         if (ShowTownCard(TOWN_CARD_WAIT, 0, cityIndex) == SUGGESTION_CHOICE_ACCEPT) {
                             goto tavern;
                         }
@@ -1311,23 +1343,29 @@ townTextReady:
                         town.playerFavor + g_player.favorWithNations[stats.nation] - (rank + 1) * (rank + 1) / 2 -
                                 g_player.promotions[stats.nation] >=
                             0) {
+bool governorTextUtf8Ready = false;
 #ifdef PIRATES_MODERN
-                        g_strBuffer[0] = '\0';
-                        townUtf8Staging[0] = '\0';
-                        const auto playerNameUtf8 = Utf8FormatName::TryCreate(g_playerName);
-                        if (!playerNameUtf8 ||
-                            !setTownUtf8Tokens("'@RANK @PCNAME, the governor requests the pleasure of your company!'\n",
-                                               {Utf8FormatArgument::ListIndex(static_cast<size_t>(rank)),
-                                                *playerNameUtf8}) ||
-                            !WrapTownUtf8Buffer(townUtf8Staging, 32, 0) ||
-                            !appendTownUtf8Literal(" Very well, tell him I'm coming.\n No matter, cast off!\n") ||
-                            !PublishTownUtf8Buffer(townUtf8Staging)) {
-                            OutputDebugStringF("VisitTown: failed to format UTF-8 governor notification");
-                            goto mutiny;
+                        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
+                            g_strBuffer[0] = '\0';
+                            townUtf8Staging[0] = '\0';
+                            const auto playerNameUtf8 = Utf8FormatName::TryCreate(g_playerName);
+                            governorTextUtf8Ready =
+                                playerNameUtf8 &&
+                                setTownUtf8Tokens("'@RANK @PCNAME, the governor requests the pleasure of your company!'\n",
+                                                  {Utf8FormatArgument::ListIndex(static_cast<size_t>(rank)),
+                                                   *playerNameUtf8}) &&
+                                WrapTownUtf8Buffer(townUtf8Staging, 32, 0) &&
+                                appendTownUtf8Literal(" Very well, tell him I'm coming.\n No matter, cast off!\n") &&
+                                PublishTownUtf8Buffer(townUtf8Staging);
                         }
-#else
-#error "VisitTown UTF-8 formatter migration requires PIRATES_MODERN"
 #endif
+                        if (!governorTextUtf8Ready) {
+                            g_strBuffer[0] = '\0';
+                            g_textFormatter.SetText("'@RANK @PCNAME, the governor requests the pleasure of your company!'\n",
+                                                    (int)rank, g_playerName);
+                            WordWrap(32, 0);
+                            g_textFormatter.AppendText(" Very well, tell him I'm coming.\n No matter, cast off!\n");
+                        }
                         if (ShowTownCard(TOWN_CARD_WAIT, 0, cityIndex) == SUGGESTION_CHOICE_ACCEPT) {
                             goto talk;
                         }
@@ -1342,17 +1380,26 @@ townTextReady:
                     if (WillCityTradeWithPlayer(cityIndex) && CanCityBuyPlayerGoods(cityIndex) &&
                         g_difficulty == DIF_Apprentice && goods >= s_townSellOfferMinGoods &&
                         g_sailingFrameCount < s_townSellOfferTicks) {
+bool merchantTextUtf8Ready = false;
 #ifdef PIRATES_MODERN
-                        g_strBuffer[0] = '\0';
-                        townUtf8Staging[0] = '\0';
-                        if (!setTownUtf8Literal("'Captain, the merchant will offer a good price for those goods we're "
-                                                "hauling.'\n") ||
-                            !WrapTownUtf8Buffer(townUtf8Staging, 32, 0) ||
-                            !appendTownUtf8Literal(" Let's sell them then.\n No matter, cast off!\n") ||
-                            !PublishTownUtf8Buffer(townUtf8Staging)) {
-                            OutputDebugStringF("VisitTown: failed to format UTF-8 merchant notification");
-                        } else
+                        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
+                            g_strBuffer[0] = '\0';
+                            townUtf8Staging[0] = '\0';
+                            merchantTextUtf8Ready =
+                                setTownUtf8Literal("'Captain, the merchant will offer a good price for those goods we're "
+                                                   "hauling.'\n") &&
+                                WrapTownUtf8Buffer(townUtf8Staging, 32, 0) &&
+                                appendTownUtf8Literal(" Let's sell them then.\n No matter, cast off!\n") &&
+                                PublishTownUtf8Buffer(townUtf8Staging);
+                        }
 #endif
+                        if (!merchantTextUtf8Ready) {
+                            g_strBuffer[0] = '\0';
+                            g_textFormatter.SetText("'Captain, the merchant will offer a good price for those goods we're "
+                                                    "hauling.'\n");
+                            WordWrap(32, 0);
+                            g_textFormatter.AppendText(" Let's sell them then.\n No matter, cast off!\n");
+                        }
                         if (ShowTownCard(TOWN_CARD_WAIT, 0, cityIndex) == SUGGESTION_CHOICE_ACCEPT) {
                             goto merchant;
                         }
@@ -1370,30 +1417,43 @@ townTextReady:
                     if (g_player.specialists & SP_Quartermaster) {
                         deserters /= 2;
                     }
-                    g_strBuffer[0] = '\0';
-                    townUtf8Staging[0] = '\0';
-                    bool mutinyTextReady = false;
-                    if (deserters == 1) {
-                        mutinyTextReady =
-                            setTownUtf8Tokens("The crew is mutinous after @NUM months of sailing. Roll call reveals that 1 "
-                                             "crewman has deserted.\n",
-                                             {Utf8FormatArgument::Number(static_cast<int>(g_player.monthsAtSea))}) &&
-                            WrapTownUtf8Buffer(townUtf8Staging, 44, 0) &&
-                            PublishTownUtf8Buffer(townUtf8Staging);
-                    } else {
-                        mutinyTextReady =
-                            setTownUtf8Tokens("The crew is mutinous after @NUM months of sailing. Roll call reveals that "
-                                             "@NUM crewmen have deserted.\n",
-                                             {Utf8FormatArgument::Number(static_cast<int>(g_player.monthsAtSea)),
-                                              Utf8FormatArgument::Number(deserters)}) &&
-                            WrapTownUtf8Buffer(townUtf8Staging, 44, 0) &&
-                            PublishTownUtf8Buffer(townUtf8Staging);
+                    bool mutinyTextUtf8Ready = false;
+#ifdef PIRATES_MODERN
+                    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
+                        g_strBuffer[0] = '\0';
+                        townUtf8Staging[0] = '\0';
+                        if (deserters == 1) {
+                            mutinyTextUtf8Ready =
+                                setTownUtf8Tokens("The crew is mutinous after @NUM months of sailing. Roll call reveals that 1 "
+                                                  "crewman has deserted.\n",
+                                                  {Utf8FormatArgument::Number(static_cast<int>(g_player.monthsAtSea))}) &&
+                                WrapTownUtf8Buffer(townUtf8Staging, 44, 0) &&
+                                PublishTownUtf8Buffer(townUtf8Staging);
+                        } else {
+                            mutinyTextUtf8Ready =
+                                setTownUtf8Tokens("The crew is mutinous after @NUM months of sailing. Roll call reveals that "
+                                                  "@NUM crewmen have deserted.\n",
+                                                  {Utf8FormatArgument::Number(static_cast<int>(g_player.monthsAtSea)),
+                                                   Utf8FormatArgument::Number(deserters)}) &&
+                                WrapTownUtf8Buffer(townUtf8Staging, 44, 0) &&
+                                PublishTownUtf8Buffer(townUtf8Staging);
+                        }
                     }
-                    if (mutinyTextReady) {
-                        ShowTownCard(TOWN_CARD_WAIT, 0, cityIndex);
-                    } else {
-                        OutputDebugStringF("VisitTown: failed to format UTF-8 mutiny notification");
+#endif
+                    if (!mutinyTextUtf8Ready) {
+                        g_strBuffer[0] = '\0';
+                        if (deserters == 1) {
+                            g_textFormatter.SetText("The crew is mutinous after @NUM months of sailing. Roll call reveals that 1 "
+                                                    "crewman has deserted.\n",
+                                                    (int)g_player.monthsAtSea);
+                        } else {
+                            g_textFormatter.SetText("The crew is mutinous after @NUM months of sailing. Roll call reveals that "
+                                                    "@NUM crewmen have deserted.\n",
+                                                    (int)g_player.monthsAtSea, deserters);
+                        }
+                        WordWrap(44, 0);
                     }
+                    ShowTownCard(TOWN_CARD_WAIT, 0, cityIndex);
                     g_player.crew -= deserters;
                     UpdateCrewAndCargoAllocation(0, 0);
                     g_strBuffer[0] = '\0';
