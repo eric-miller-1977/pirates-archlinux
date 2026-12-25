@@ -1221,7 +1221,7 @@ stocked:
                     if (g_curRecruitableMen >= s_townRecruitOfferMin &&
                         g_ships[0].crewCount < g_shipTypes[g_ships[0].type].maxCrew * 2 / 3 &&
                         g_sailingFrameCount < s_townRecruitOfferTicks && g_talkedToInTavern == 0) {
-bool recruitTextUtf8Ready = false;
+                        bool recruitTextUtf8Ready = false;
 #ifdef PIRATES_MODERN
                         if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
                             g_strBuffer[0] = '\0';
@@ -1254,7 +1254,7 @@ bool recruitTextUtf8Ready = false;
                         town.playerFavor + g_player.favorWithNations[stats.nation] - (rank + 1) * (rank + 1) / 2 -
                                 g_player.promotions[stats.nation] >=
                             0) {
-bool governorTextUtf8Ready = false;
+                        bool governorTextUtf8Ready = false;
 #ifdef PIRATES_MODERN
                         if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
                             g_strBuffer[0] = '\0';
@@ -1291,7 +1291,7 @@ bool governorTextUtf8Ready = false;
                     if (WillCityTradeWithPlayer(cityIndex) && CanCityBuyPlayerGoods(cityIndex) &&
                         g_difficulty == DIF_Apprentice && goods >= s_townSellOfferMinGoods &&
                         g_sailingFrameCount < s_townSellOfferTicks) {
-bool merchantTextUtf8Ready = false;
+                        bool merchantTextUtf8Ready = false;
 #ifdef PIRATES_MODERN
                         if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
                             g_strBuffer[0] = '\0';
