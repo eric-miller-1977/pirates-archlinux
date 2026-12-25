@@ -65,7 +65,7 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
                 self.assertEqual(actual.get(token), expected)
 
     def test_legacy_name_bridge_is_used_for_all_name_tokens(self):
-        self.assertEqual(VISIT.count("Utf8FormatName::TryCreate("), 3)
+        self.assertEqual(VISIT.count("Utf8FormatName::TryCreate("), 4)
         self.assertIn("Utf8FormatName::TryCreate(g_cityNames[cityIndex])", VISIT)
         self.assertIn("Utf8FormatName::TryCreate(g_topPirateNames[pirateHere])", VISIT)
         self.assertIn("Utf8FormatName::TryCreate(g_playerName)", VISIT)
