@@ -1,4 +1,5 @@
 #include "town/TownMenu.h"
+#include "town/TownMenuPlatform.h"
 
 #include <NiKFMTool.h>
 #include <string.h>
@@ -45,47 +46,12 @@
 #include "town/TradeScreen.h"
 #include "ui/MessageBox.h"
 #include "ui/RetirementScreen.h"
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-#include "townmenu_visit_test_hooks.h"
-#endif
 #ifdef PIRATES_MODERN
 #include "platform/Gamepad.h"
 #include "render/TimedEffects.h"
 #include "render/Widescreen.h"
 #include "input/Input.h"
 #endif
-
-// Scene fades (render/TimedEffects.h), where the original cuts; vanilla cuts. Going from the card into a scene: the
-// original's way into the governor's, one more polled frame of the card with the flash pending, which captures it.
-// The copy must match the card the player left: the same highlight, and laid out as the card, not as a scene's box
-// (ShowMessageBox moves a box in a town scene to the bottom of the screen when its y is even; the tavern sets
-// GF_InTownScene before it comes here, and g_hudHeight / 24 is even at some window sizes).
-static inline void FadeIntoTownScene(int disabledOptions, int cityIndex)
-{
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    (void)disabledOptions;
-    (void)cityIndex;
-    TownMenuVisitTestFadeIntoTownScene();
-#elif defined(PIRATES_MODERN)
-    if (CanStartSceneFade()) {
-        ArmSceneFade();
-        unsigned int inTownScene = g_gameFlags & GF_InTownScene;
-        g_gameFlags &= ~GF_InTownScene;
-        ShowTownCard(TOWN_CARD_POLLED, disabledOptions, cityIndex, g_lastMessageBoxHighlight);
-        g_gameFlags |= inTownScene;
-    }
-#endif
-}
-
-// Coming out of a scene, after its last frame and before it is torn down: that frame fades out over the card.
-static inline void FadeOutOfTownScene()
-{
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestFadeOutOfTownScene();
-#elif defined(PIRATES_MODERN)
-    CaptureSceneFade();
-#endif
-}
 
 // The world the town's screens leave out of the frame (the sky and the sea), and the shadows a landing party's
 // town screen draws.
@@ -178,11 +144,16 @@ static const int s_townCardFlagSizes[20] = {
 static const int s_townSettlementFlagOffset = 5;
 static const int s_townMaxFlagLevel = 3;
 
-void PlayTownAmbience(int group)
-{
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestPlayTownAmbience(group);
-#else
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
+void TownMenuSetStreamingInterval(unsigned int interval) { g_pLandscapeManager->m_framesSinceStreaming = interval; }
+void TownMenuStopSailingSounds() { StopSailingSounds(); }
+void TownMenuStartTownSounds(bool keepMusic) { StartTownSounds(keepMusic); }
+void TownMenuStopTownSounds(bool keepMusic) { StopTownSounds(keepMusic); }
+void TownMenuStartSailingSounds() { StartSailingSounds(); }
+void TownMenuPlayTownMusic(int music) { QueuePlayMusic(music, true, s_townMusicFade, true, -1, -1, -1, NULL, g_townMusicVariant); }
+void TownMenuPlayArrivalMusic() { QueuePlayMusic(S2D_Carib_Town_Main_Music, true, s_townArrivalFade, false, -1, -1, -1, NULL, g_townMusicVariant); }
+void TownMenuPlayReturnMusic() { QueuePlayMusic(S2D_Carib_Town_Main_Music, 1, s_townMusicFade, 1, -1, -1, -1, 0, g_townMusicVariant); }
+void TownMenuPostTownAmbiencePlay(int group) {
     if (!g_audioManager.m_queueDisabled) {
         AudioCommand command;
         command.type = AC_PlaySoundGroup;
@@ -192,30 +163,53 @@ void PlayTownAmbience(int group)
         command.objects[0] = &g_townAmbience;
         g_audioManager.m_queue.Post(command);
     }
-#endif
 }
-
-void StopTownAmbience(float fadeTime)
-{
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestStopTownAmbience(fadeTime);
-#else
+void TownMenuPostTownAmbienceStop(float fadeTime) {
     AudioCommand command;
     command.type = AC_StopSoundGroup;
     command.objects[0] = &g_townAmbience;
     command.values[0] = fadeTime;
     g_audioManager.m_queue.Post(command);
-#endif
 }
-
-static __forceinline void StartTownMusic(int music)
-{
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestPlayMusic(music);
+void TownMenuRenderFrame(float flashDuration) { RenderFrame(false, flashDuration, NULL); }
+void TownMenuFadeIntoScene(int disabledOptions, int cityIndex) {
+#ifdef PIRATES_MODERN
+    if (CanStartSceneFade()) {
+        ArmSceneFade();
+        unsigned int inTownScene = g_gameFlags & GF_InTownScene;
+        g_gameFlags &= ~GF_InTownScene;
+        ShowTownCard(TOWN_CARD_POLLED, disabledOptions, cityIndex, g_lastMessageBoxHighlight);
+        g_gameFlags |= inTownScene;
+    }
 #else
-    QueuePlayMusic(music, true, s_townMusicFade, true, -1, -1, -1, NULL, g_townMusicVariant);
+    (void)disabledOptions;
+    (void)cityIndex;
 #endif
 }
+void TownMenuFadeOutScene() {
+#ifdef PIRATES_MODERN
+    CaptureSceneFade();
+#endif
+}
+int TownMenuDetachLandscape() {
+    g_spSetRoot->DetachChild(g_pLandscapeManager->m_spRoot);
+    const int detail = g_pWater->m_detail;
+    if (detail > 0) g_pWater->SetDetail(1);
+    return detail;
+}
+void TownMenuRestoreLandscape(int waterDetail) {
+    g_pWater->SetDetail(waterDetail);
+    g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
+}
+void TownMenuRunStatusMenu() { g_pPauseMenu->Run(PMP_Status, false, true, false); }
+void TownMenuReleaseSound(Sound2D** handle) { ReleaseSound2D(handle); }
+#endif
+
+
+void PlayTownAmbience(int group) { TownMenuPostTownAmbiencePlay(group); }
+void StopTownAmbience(float fadeTime) { TownMenuPostTownAmbienceStop(fadeTime); }
+
+static __forceinline void StartTownMusic(int music) { TownMenuPlayTownMusic(music); }
 
 // Villages and missions have no music of their own.
 static __forceinline bool HasTownMusic(const CityStats& stats)
@@ -322,7 +316,7 @@ void VisitMerchant(int cityIndex)
         ShowMessageBox(g_hudWidth / 4, g_hudHeight / 12, "", 0, MESSAGE_BOX_NO_TIMEOUT, NULL, UpdateLeaderScene, -1,
                        false, false);
 #endif
-        FadeOutOfTownScene();
+        TownMenuFadeOutScene();
         EndLeaderScene();
         return;
     }
@@ -335,7 +329,7 @@ void VisitMerchant(int cityIndex)
         TradeScreen* screen = new TradeScreen(false, cityIndex, TM_Merchant, g_curCityStock, g_curCityPrices, -1);
         // A village's or mission's trader leaves with the original's flash (EndLeaderScene).
         if (!g_bLeaderSceneIsVillage && !g_bLeaderSceneIsMission) {
-            FadeOutOfTownScene();
+            TownMenuFadeOutScene();
         }
         delete screen;
     }
@@ -356,11 +350,6 @@ void VisitMerchant(int cityIndex)
 }
 
 
-#else
-void VisitMerchant(int cityIndex)
-{
-    TownMenuVisitTestVisitMerchant(cityIndex);
-}
 #endif
 
 #ifndef PIRATES_TOWNMENU_VISIT_TESTING
@@ -379,11 +368,6 @@ void VisitShipwright(int cityIndex)
 }
 
 
-#else
-void VisitShipwright(int cityIndex)
-{
-    TownMenuVisitTestVisitShipwright(cityIndex);
-}
 #endif
 
 #ifdef PIRATES_MODERN
@@ -707,11 +691,6 @@ int ShowTownCard(int timeout, int disabledOptions, int cityIndex)
 
 
 
-#else
-bool DivideLoot()
-{
-    return TownMenuVisitTestDivideLoot();
-}
 #endif
 
 
@@ -785,29 +764,16 @@ bool VisitTown(int cityIndex)
                 QueuePlaySound2D(S2D_Sailing_ECannon, -1, -1, -1, NULL, -1.0f, -1);
             }
             PopScreenState();
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-            TownMenuVisitTestSetStreamingInterval(s_townLandscapeStreamingInterval);
-#else
-            g_pLandscapeManager->m_framesSinceStreaming = s_townLandscapeStreamingInterval;
-#endif
+            TownMenuSetStreamingInterval(s_townLandscapeStreamingInterval);
             if (!ApproachTown(cityIndex)) {
                 return false;
             }
             PushTownScreenState();
         }
     }
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestStopSailingSounds();
-    TownMenuVisitTestStartTownSounds(false);
-#else
-    StopSailingSounds();
-    StartTownSounds(false);
-#endif
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    struct TestWaitCursor { void Restore() {} } wait;
-#else
+    TownMenuStopSailingSounds();
+    TownMenuStartTownSounds(false);
     WaitCursor wait;
-#endif
 #ifdef PIRATES_MODERN
     char townUtf8Staging[sizeof(g_strBuffer)] = {};
     auto setTownUtf8Tokens = [&](const char* source, std::initializer_list<Utf8FormatArgument> arguments) {
@@ -829,11 +795,7 @@ bool VisitTown(int cityIndex)
     bool townSceneDetached = false;
 #endif
     AddLogEvent(LE_PlayerVisitedCity, cityIndex, 0, 0);
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestPlayMusic(S2D_Carib_Town_Main_Music);
-#else
-    QueuePlayMusic(S2D_Carib_Town_Main_Music, true, s_townArrivalFade, false, -1, -1, -1, NULL, g_townMusicVariant);
-#endif
+    TownMenuPlayArrivalMusic();
     g_lastCityVisited = cityIndex;
 
     int disabledOptions;
@@ -1138,11 +1100,7 @@ PassTime(s_townTimePassingMs);
         }
         if (g_pendingScreenFlash != 0.0f) {
             PushScreenState(g_screenId | s_townScreenCleared);
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-            TownMenuVisitTestRenderFrame();
-#else
-            RenderFrame(false, g_pendingScreenFlash, NULL);
-#endif
+            TownMenuRenderFrame(g_pendingScreenFlash);
             PopScreenState();
         }
 #ifdef PIRATES_MODERN
@@ -1163,20 +1121,9 @@ PassTime(s_townTimePassingMs);
         if ((stats.type == CT_JesuitMission || stats.type == CT_IndianVillage) && choice > 0) {
             choice += choice != 1 ? 3 : 1;
         }
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-        TownMenuVisitTestDetachLandscape();
-        townSceneDetached = true;
-        waterDetail = TownMenuVisitTestGetWaterDetail();
-        if (waterDetail > 0) TownMenuVisitTestSetWaterDetail(1);
-#else
-        g_spSetRoot->DetachChild(g_pLandscapeManager->m_spRoot);
+        waterDetail = TownMenuDetachLandscape();
 #ifdef PIRATES_MODERN
         townSceneDetached = true;
-#endif
-        waterDetail = g_pWater->m_detail;
-        if (waterDetail > 0) {
-            g_pWater->SetDetail(1);
-        }
 #endif
         switch (choice) {
             case TOWN_OPTION_TALK:
@@ -1195,17 +1142,13 @@ PassTime(s_townTimePassingMs);
                 }
                 // Only from the Apprentice suggestion's goto: the menu's path has the original's flash running. The way back has
                 // the original's farewell flash.
-                FadeIntoTownScene(disabledOptions, cityIndex);
+                TownMenuFadeIntoScene(disabledOptions, cityIndex);
                 SpeakToLeader(cityIndex);
                 if (stats.type == CT_Settlement) {
                     StopTownAmbience(s_townMayorAmbienceFade);
                 }
                 if (HasTownMusic(stats) && !g_bWeddingMusicPlaying) {
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                    TownMenuVisitTestPlayMusic(S2D_Carib_Town_Main_Music);
-#else
-                    QueuePlayMusic(S2D_Carib_Town_Main_Music, 1, s_townMusicFade, 1, -1, -1, -1, 0, g_townMusicVariant);
-#endif
+                    TownMenuPlayReturnMusic();
                 }
                 g_bWeddingMusicPlaying = 0;
                 break;
@@ -1215,7 +1158,7 @@ PassTime(s_townTimePassingMs);
                     StartTownMusic(S2D_Carib_Town_Tavern_Music);
                 }
                 g_gameFlags |= GF_InTownScene;
-                FadeIntoTownScene(disabledOptions, cityIndex);
+                TownMenuFadeIntoScene(disabledOptions, cityIndex);
                 VisitTavern(cityIndex);
                 g_gameFlags &= ~GF_InTownScene;
                 if (HasTownMusic(stats)) {
@@ -1232,33 +1175,25 @@ PassTime(s_townTimePassingMs);
                     g_bMusicPlaying = 0;
                     g_bMusic2Playing = 0;
                 }
-                FadeIntoTownScene(disabledOptions, cityIndex);  // not a village's or mission's: it has the original's flash
+                TownMenuFadeIntoScene(disabledOptions, cityIndex);  // not a village's or mission's: it has the original's flash
                 VisitMerchant(cityIndex);
                 if (HasTownMusic(stats)) {
                     StartTownMusic(S2D_Carib_Town_Main_Music);
                 }
                 if (stats.nation == NAT_Indian || stats.nation == NAT_Jesuit) {
                     if (g_bMusicPlaying) {
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                        TownMenuVisitTestReleaseSound(&g_musicSound);
-#else
-                        ReleaseSound2D(&g_musicSound);
-#endif
+                        TownMenuReleaseSound(&g_musicSound);
                         g_bMusicPlaying = 0;
                     }
                 } else if (stats.nation <= NAT_Dutch) {
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                    TownMenuVisitTestReleaseSound(&g_merchantSpeech);
-#else
-                    ReleaseSound2D(&g_merchantSpeech);
-#endif
+                    TownMenuReleaseSound(&g_merchantSpeech);
                 }
                 break;
             case TOWN_OPTION_SHIPWRIGHT:
                 if (HasTownMusic(stats)) {
                     StartTownMusic(S2D_Carib_Town_Shipwright_Music);
                 }
-                FadeIntoTownScene(disabledOptions, cityIndex);
+                TownMenuFadeIntoScene(disabledOptions, cityIndex);
                 VisitShipwright(cityIndex);
                 if (HasTownMusic(stats)) {
                     StartTownMusic(S2D_Carib_Town_Main_Music);
@@ -1267,29 +1202,17 @@ PassTime(s_townTimePassingMs);
             case TOWN_OPTION_DIVIDE_PLUNDER:
                 if (DivideLoot()) {
 #ifdef PIRATES_BUGFIX
-                    // The menu lowered the sea's detail and took the landscape out of the scene for the option; the
-                    // jump back skipped putting them back, so the next menu saved the lowered detail as the player's.
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                    TownMenuVisitTestSetWaterDetail(waterDetail);
-                    TownMenuVisitTestAttachLandscape();
-                    townSceneDetached = false;
-#else
-                    g_pWater->SetDetail(waterDetail);
-                    g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
+                    // Restore water and landscape before restocking; keep the original detail for the next screen.
+                    TownMenuRestoreLandscape(waterDetail);
 #ifdef PIRATES_MODERN
                     townSceneDetached = false;
-#endif
 #endif
 #endif
                     goto restock;
                 }
                 break;
             case TOWN_OPTION_STATUS:
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                TownMenuVisitTestRunPauseMenu();
-#else
-                g_pPauseMenu->Run(PMP_Status, false, true, false);
-#endif
+                TownMenuRunStatusMenu();
                 break;
             default: {
                 // Leaving: on Apprentice the crew points out recruits waiting in the tavern, or the governor sends
@@ -1444,31 +1367,17 @@ bool merchantTextUtf8Ready = false;
                 }
                 stats.flags = (eCityFlags)(stats.flags & ~(CF_PromotedThisVisit | CF_DaughterCameThisVisit));
                 g_pendingScreenFlash = s_townCardAnchor;
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                TownMenuVisitTestSetWaterDetail(waterDetail);
-                TownMenuVisitTestAttachLandscape();
-                townSceneDetached = false;
-#else
-                g_pWater->SetDetail(waterDetail);
-                g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
+                TownMenuRestoreLandscape(waterDetail);
 #ifdef PIRATES_MODERN
                 townSceneDetached = false;
-#endif
 #endif
                 ShowTownCard(TOWN_CARD_POLLED, disabledOptions, cityIndex);
                 goto leave;
             }
         }
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-        TownMenuVisitTestSetWaterDetail(waterDetail);
-        TownMenuVisitTestAttachLandscape();
-        townSceneDetached = false;
-#else
-        g_pWater->SetDetail(waterDetail);
-        g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
+        TownMenuRestoreLandscape(waterDetail);
 #ifdef PIRATES_MODERN
         townSceneDetached = false;
-#endif
 #endif
         if (g_bQuitting) {
             break;
@@ -1477,26 +1386,14 @@ bool merchantTextUtf8Ready = false;
 leave:
 #ifdef PIRATES_MODERN
     if (townSceneDetached) {
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-        TownMenuVisitTestSetWaterDetail(waterDetail);
-        TownMenuVisitTestAttachLandscape();
-#else
-        g_pWater->SetDetail(waterDetail);
-        g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
-#endif
+        TownMenuRestoreLandscape(waterDetail);
         townSceneDetached = false;
     }
 #endif
     PopScreenState();
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    TownMenuVisitTestSetStreamingInterval(s_townLandscapeStreamingInterval);
-    TownMenuVisitTestStopTownSounds(false);
-    TownMenuVisitTestStartSailingSounds();
-#else
-    g_pLandscapeManager->m_framesSinceStreaming = s_townLandscapeStreamingInterval;
-    StopTownSounds(false);
-    StartSailingSounds();
-#endif
+    TownMenuSetStreamingInterval(s_townLandscapeStreamingInterval);
+    TownMenuStopTownSounds(false);
+    TownMenuStartSailingSounds();
     return true;
 }
 
