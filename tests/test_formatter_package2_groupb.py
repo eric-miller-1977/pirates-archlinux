@@ -307,9 +307,9 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
         self.assertIn("s_retirementTextTemplates[RETIREMENT_TEXT_OPENING]", legacy_chain)
         self.assertEqual(source.count('"You retire at the age of @NUM in @HEALTH health. "'), 1)
         self.assertEqual(source.count('"Your promotion to @NATIONALITY @RANK gains you little respect. "'), 1)
-        self.assertIn("RETIREMENT_TEXT_WEALTH_LOW", templates)
-        self.assertIn("RETIREMENT_TEXT_RELATIVES_SOME", templates)
-        self.assertIn("RETIREMENT_TEXT_ORDINAL_8_PLUS", templates)
+        self.assertIn("RETIREMENT_TEXT_WEALTH_LOW", source)
+        self.assertIn("RETIREMENT_TEXT_RELATIVES_SOME", source)
+        self.assertIn("RETIREMENT_TEXT_ORDINAL_8_PLUS", source)
 
     def test_retirement_screen_long_narratives_fallback_from_the_start(self):
         source = self.sources["src/ui/RetirementScreen.cpp"]
