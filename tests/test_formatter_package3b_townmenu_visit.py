@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/town/TownMenu.cpp").read_text(encoding="utf-8")
-TEXT_INI = (ROOT / "localization/ru/text.ini").read_text(encoding="utf-8-sig")
+TEXT_INI = (ROOT / "localization/ru/text.ini").read_text(encoding="cp1251")
 
 START = SOURCE.index("bool VisitTown(int cityIndex)")
 END = SOURCE.index("\nvoid PushTownScreenState", START)
