@@ -51,12 +51,21 @@ def parse_token_types(text: str) -> dict[str, str]:
 
 class FormatterPackage3BTownMenuTests(unittest.TestCase):
     def test_exactly_twenty_visit_town_formatter_operations_are_migrated(self):
-        self.assertEqual(len(re.findall(r"\bg_textFormatter\.SetText\s*\(", VISIT)), 0)
-        self.assertEqual(len(re.findall(r"\bg_textFormatter\.AppendText\s*\(", VISIT)), 0)
+        # Legacy formatter calls are intentional fallback paths for every non-Russian
+        # locale and for an individual UTF-8 conversion/publication failure.
+        self.assertEqual(len(re.findall(r"\bg_textFormatter\.SetText\s*\(", VISIT)), 6)
+        self.assertEqual(len(re.findall(r"\bg_textFormatter\.AppendText\s*\(", VISIT)), 15)
         self.assertEqual(VISIT.count("setTownUtf8Tokens("), 5)
         self.assertEqual(VISIT.count("setTownUtf8Literal("), 1)
         self.assertEqual(VISIT.count("appendTownUtf8Tokens("), 3)
-        self.assertEqual(VISIT.count("appendTownUtf8Literal("), 11)
+        self.assertEqual(VISIT.count("appendTownUtf8Literal("), 12)
+        for fallback in ("townTextUtf8Ready", "recruitTextUtf8Ready",
+                         "governorTextUtf8Ready", "merchantTextUtf8Ready",
+                         "mutinyTextUtf8Ready"):
+            with self.subTest(fallback=fallback):
+                self.assertIn(f"if (!{fallback})", VISIT)
+        self.assertNotIn("#error", VISIT)
+        self.assertIn("g_textFormatter.m_language == LANGUAGE_RUSSIAN", VISIT)
 
     def test_actual_text_ini_token_types_match_typed_arguments(self):
         actual = parse_token_types(TEXT_INI)
@@ -83,10 +92,11 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
         self.assertRegex(VISIT, r"default:\s*description\s*=\s*")
 
     def test_pirate_haven_sea_condition_and_side_effects_are_unchanged(self):
-        self.assertIn("ship != -1 && !(g_ships[ship].flags & SF_Docked)", VISIT)
-        self.assertIn("g_ships[ship].flags | SF_ReturningHome", VISIT)
+        self.assertIn("pirateShip != -1 &&", VISIT)
+        self.assertIn("!(g_ships[pirateShip].flags & SF_Docked)", VISIT)
+        self.assertIn("g_ships[pirateShip].flags | SF_ReturningHome", VISIT)
         self.assertIn("disabledOptions |= 1 << TOWN_OPTION_TALK", VISIT)
-        self.assertIn("g_ships[ship].startingCity = (short)GetCityNearShip(ship)", VISIT)
+        self.assertIn("g_ships[pirateShip].startingCity = (short)GetCityNearShip(pirateShip)", VISIT)
         self.assertIn("if (pirateHere == -1)", VISIT)
 
     def test_short_menu_choice_remapping_is_unchanged(self):
@@ -98,13 +108,13 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
         )
 
     def test_settlement_and_colony_divide_thresholds_remain_separate(self):
-        settlement = VISIT.index("case CT_Settlement:")
-        common = VISIT.index("colonyOptions:", settlement)
-        settlement_block = VISIT[settlement:common]
-        common_block = VISIT[common:VISIT.index("if (!appendTownUtf8Literal(\" Check Status", common)]
-        self.assertIn("g_player.monthsAtSea <", settlement_block)
-        self.assertIn("g_elapsedGameTicks / TICKS_PER_MONTH <", common_block)
-        self.assertIn("goto colonyOptions;", VISIT)
+        apply_state = VISIT.index("// Apply the at-sea and divide-plunder state changes once")
+        state_block = VISIT[apply_state:]
+        self.assertIn("if (stats.type == CT_Settlement)", state_block)
+        self.assertIn("g_player.monthsAtSea <", state_block)
+        self.assertIn("g_elapsedGameTicks / TICKS_PER_MONTH <", state_block)
+        self.assertIn("stats.type != CT_IndianVillage", state_block)
+        self.assertIn("stats.type != CT_JesuitMission", state_block)
 
     def test_leave_text_and_town_card_fragment_order_are_preserved(self):
         self.assertIn("if (g_gameFlags & GF_InLandingParty)", VISIT)
