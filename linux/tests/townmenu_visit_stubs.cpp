@@ -50,6 +50,10 @@ Sound2D* g_merchantSpeech;
 Sound2D* g_governorSpeech;
 SoundGroup* g_townAmbience;
 StringTable* g_pStringTable = nullptr;
+bool g_fixEnabled[FIX_COUNT] = {};
+bool g_bIndianRelations = false;
+bool g_bPirateHavenRelations = false;
+bool g_bEnemyMerchantsRefuse = false;
 NiTArray<StringTable*>* g_openStringTables = nullptr;
 
 namespace TownMenuVisitTest {
@@ -185,6 +189,7 @@ int GetAgeLevel() { return 1; }
 eCityRank GetCityRank(int) { return CL_Colony; }
 void SetGoodPrices(int cityIndex) { (void)cityIndex; }
 int GetCityNearShip(int shipIndex) { return shipIndex + 17; }
+bool HasHavenCaptainGrudge(int cityIndex) { (void)cityIndex; return false; }
 void UpdateCrewAndCargoAllocation(int gatherFleet, int updateCargo) {
     (void)gatherFleet;
     (void)updateCargo;
