@@ -213,11 +213,11 @@ def assert_preprocessor_conditionals_balanced(test: unittest.TestCase, path: str
     stack: list[tuple[int, str]] = []
     for line_number, line in enumerate(source.splitlines(), start=1):
         directive = line.lstrip()
-        if re.match(r"#\\s*(?:if|ifdef|ifndef)\\b", directive):
+        if re.match(r"#\s*(?:if|ifdef|ifndef)\b", directive):
             stack.append((line_number, directive))
-        elif re.match(r"#\\s*(?:else|elif)\\b", directive):
+        elif re.match(r"#\s*(?:else|elif)\b", directive):
             test.assertTrue(stack, f"{path}:{line_number} has {directive.strip()} without an open conditional")
-        elif re.match(r"#\\s*endif\\b", directive):
+        elif re.match(r"#\s*endif\b", directive):
             test.assertTrue(stack, f"{path}:{line_number} has #endif without an open conditional")
             stack.pop()
 
