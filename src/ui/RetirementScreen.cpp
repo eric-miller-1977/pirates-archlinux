@@ -84,6 +84,12 @@ static const int s_retirePromotionWrap = 48;
 static const int s_retirePromotionAnimation = 0x424;
 static const int s_retirePromotionBowAnimation = 0x3f2;
 static const int s_retirePromotionTitleAnimation = 0x42e;
+
+// Shared text for the promotion speech, used by UTF-8 and legacy formatters.
+static const char* const s_retirePromotionText =
+    "In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
+    "the rank of @RANK, Congratulations! ";
+static const char* const s_retirePromotionBonus = "(@RANKBONUS in @NATIONALITY ports)\\n";
 static const int s_retireTreasurePerPlace = 1000;
 
 void ShowRetirementScreen()
@@ -562,42 +568,38 @@ void ShowRetirementScreen()
 #ifdef PIRATES_MODERN
             bool promotionTextUtf8 = TryFormatUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                "the rank of @RANK, Congratulations! ",
+                s_retirePromotionText,
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation)),
                  Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation]))},
                 g_strBuffer, sizeof(g_strBuffer));
             if (!promotionTextUtf8) {
-                g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                                        "the rank of @RANK, Congratulations! ",
+                g_textFormatter.SetText(s_retirePromotionText,
                                         nation, (unsigned char)g_player.promotions[nation]);
             }
 #else
-            g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                                    "the rank of @RANK, Congratulations! ",
+            g_textFormatter.SetText(s_retirePromotionText,
                                     nation, (unsigned char)g_player.promotions[nation]);
 #endif
             RedressTownScenePlayer(*city, -1);
 #ifdef PIRATES_MODERN
             if (promotionTextUtf8) {
                 promotionTextUtf8 = TryAppendUtf8TokensToBuffer(
-                    g_textFormatter, LANGUAGE_RUSSIAN, "(@RANKBONUS in @NATIONALITY ports)\n",
+                    g_textFormatter, LANGUAGE_RUSSIAN, s_retirePromotionBonus,
                     {Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation])),
                      Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation))},
                     g_strBuffer, sizeof(g_strBuffer));
                 if (!promotionTextUtf8) {
-                    g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                                            "the rank of @RANK, Congratulations! ",
+                    g_textFormatter.SetText(s_retirePromotionText,
                                             nation, (unsigned char)g_player.promotions[nation]);
-                    g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+                    g_textFormatter.AppendText(s_retirePromotionBonus,
                                                (unsigned char)g_player.promotions[nation], nation);
                 }
             } else {
-                g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+                g_textFormatter.AppendText(s_retirePromotionBonus,
                                            (unsigned char)g_player.promotions[nation], nation);
             }
 #else
-            g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+            g_textFormatter.AppendText(s_retirePromotionBonus,
                                        (unsigned char)g_player.promotions[nation], nation);
 #endif
 
