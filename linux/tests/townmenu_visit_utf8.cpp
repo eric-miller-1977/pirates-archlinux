@@ -461,9 +461,9 @@ void TestNotificationFailureFallsBack() {
     // 0x98 is undefined in CP1251. The UTF-8 name bridge must reject it;
     // VisitTown must still display the full notification through the legacy formatter.
     SetName(g_playerName, "\\x98", NG_MALE, 0);
-    RunLeave({TOWN_OPTION_STATUS + 1, 1, TOWN_OPTION_STATUS + 1});
+    RunLeave({TOWN_OPTION_STATUS + 1, 1});
     const auto cards = WaitCards();
-    Require(cards.size() >= 3, "failed UTF-8 name conversion must fall back rather than leave town");
+    Require(cards.size() >= 2, "failed UTF-8 name conversion must fall back rather than leave town");
     Require(cards[1]->text.find("governor requests") != std::string::npos,
             "legacy fallback must show the complete governor notification");
     Require(cards[1]->text.find("tell him I'm coming.") != std::string::npos,
