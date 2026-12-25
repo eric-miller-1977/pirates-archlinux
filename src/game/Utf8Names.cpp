@@ -175,10 +175,16 @@ bool ReconcileUtf8NamesWithLegacy() {
     Utf8NamesStore::CityLegacyNames cities;
     Utf8NamesStore::ShipLegacyNames ships;
     for (std::size_t i = 0; i < cities.size(); ++i) {
-        cities[i] = LegacyBytes(g_cityNames[i].text);
+        const String& text = g_cityNames[i].text;
+        const int length = text.Length();
+        cities[i] = std::string_view(
+            text.m_chars, length > 0 ? static_cast<std::size_t>(length) : 0);
     }
     for (std::size_t i = 0; i < ships.size(); ++i) {
-        ships[i] = LegacyBytes(g_playerShipNames[i].text);
+        const String& text = g_playerShipNames[i].text;
+        const int length = text.Length();
+        ships[i] = std::string_view(
+            text.m_chars, length > 0 ? static_cast<std::size_t>(length) : 0);
     }
     const std::string player = LegacyBytes(g_playerName.text);
     return s_utf8Names.ReconcileFromLegacy(
