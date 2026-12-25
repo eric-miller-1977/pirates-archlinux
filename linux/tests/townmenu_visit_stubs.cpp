@@ -40,6 +40,7 @@ int g_screenId;
 int g_screenDepth;
 int g_screenStack[100];
 int g_townMusicVariant;
+float g_leaderSceneFlash;
 float g_pendingScreenFlash;
 char g_bWeddingMusicPlaying;
 char g_bMusicPlaying;
