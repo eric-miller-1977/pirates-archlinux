@@ -541,7 +541,7 @@ bool DivideLoot()
     g_player.bankedGold += playerShare;
     g_talkedToInTavern = 0;
     g_player.stock[GT_Food] = s_plunderNewVoyageFood;
-    PassTime(s_townTimePassingMs);
+        PassTime(s_townTimePassingMs);
     g_gameFlags |= GF_PassingTime;
     for (int month = 0; month < rand() % s_plunderMonthsSpread + s_plunderMinMonths; ++month) {
         g_elapsedGameTicks += TICKS_PER_MONTH;
@@ -847,16 +847,8 @@ restock:
     // The day's offers and the shop's stock.
     g_curUpgradeOffered = (town.daughterBeauty + cityIndex) % s_townUpgradeKinds;
     disabledOptions = 0;
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    g_curSpecialItemOffered = TownMenuVisitTestRand() % SPECIAL_ITEM_COUNT;
-#else
     g_curSpecialItemOffered = rand() % SPECIAL_ITEM_COUNT;
-#endif
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    if (TownMenuVisitTestRand() % s_townJewelryOfferChance == 0 && g_player.specialItems[IT_Jewelry] == 0) {
-#else
     if (rand() % s_townJewelryOfferChance == 0 && g_player.specialItems[IT_Jewelry] == 0) {
-#endif
         g_curSpecialItemOffered = IT_Jewelry;
     }
     g_tavernRecruitResult = (g_curRecruitableMen >= TAVERN_MIN_RECRUITS) - 1;
@@ -939,11 +931,7 @@ restock:
                 g_curCityStock[GT_Gold] = rand() % 100 + 50;
                 g_curCityStock[GT_Food] = rand() % 10 + 5;
             }
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-            if (TownMenuVisitTestRand() % s_townAnnoyingCaptainChance <= g_difficulty + 2 &&
-#else
             if (rand() % s_townAnnoyingCaptainChance <= g_difficulty + 2 &&
-#endif
                 g_player.stock[GT_Gold] > s_townAnnoyingCaptainMinGold && cityIndex < MAJOR_CITY_COUNT) {
                 stats.flags = (eCityFlags)(stats.flags | CF_HasAnnoyingCaptainInTavern);
             }
@@ -1409,11 +1397,7 @@ bool merchantTextUtf8Ready = false;
                 // A crew with no heart left deserts in part as the ship sails.
                 if (GetCrewHappiness() == 0 && g_player.crew > s_townMutinyMinCrew) {
                     int quarter = g_player.crew / 4;
-#ifdef PIRATES_TOWNMENU_VISIT_TESTING
-                    int deserters = (quarter > 0 ? TownMenuVisitTestRand() % quarter : 0) + s_townMinDeserters;
-#else
                     int deserters = (quarter > 0 ? rand() % quarter : 0) + s_townMinDeserters;
-#endif
                     if (g_player.specialists & SP_Quartermaster) {
                         deserters /= 2;
                     }
