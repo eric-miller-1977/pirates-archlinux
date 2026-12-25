@@ -704,6 +704,17 @@ int ShowTownCard(int timeout, int disabledOptions, int cityIndex)
 }
 
 
+
+
+
+#else
+bool DivideLoot()
+{
+    return TownMenuVisitTestDivideLoot();
+}
+#endif
+
+
 // TownMenu publishes only complete UTF-8 messages. Wrapping still uses the
 // production WordWrap implementation; its global scratch buffer is restored
 // before the completed message is copied back to the caller.
@@ -742,14 +753,6 @@ static bool WrapTownUtf8Buffer(char* staging, int width, int indent)
                     CopyUtf8TextToBuffer(wrapped, staging, sizeof(g_strBuffer));
     memcpy(g_strBuffer, previous, sizeof(previous));
     return ok;
-}
-#endif
-
-
-#else
-bool DivideLoot()
-{
-    return TownMenuVisitTestDivideLoot();
 }
 #endif
 
