@@ -525,7 +525,7 @@ bool DivideLoot()
     g_player.bankedGold += playerShare;
     g_talkedToInTavern = 0;
     g_player.stock[GT_Food] = s_plunderNewVoyageFood;
-        PassTime(s_townTimePassingMs);
+    PassTime(s_townTimePassingMs);
     g_gameFlags |= GF_PassingTime;
     for (int month = 0; month < rand() % s_plunderMonthsSpread + s_plunderMinMonths; ++month) {
         g_elapsedGameTicks += TICKS_PER_MONTH;
@@ -917,7 +917,7 @@ stocked:
     }
     g_gameFlags |= GF_PassingTime;
     g_pendingScreenFlash = s_townCardAnchor;
-PassTime(s_townTimePassingMs);
+    PassTime(s_townTimePassingMs);
     g_gameFlags &= ~GF_PassingTime;
     wait.Restore();
 
