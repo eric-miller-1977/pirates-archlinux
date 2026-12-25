@@ -64,6 +64,10 @@ void InitializeFormatter() {
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     g_textFormatter.m_tokenPrefix = '@';
     g_textFormatter.m_stringTable = nullptr;
+    // The production game binds legacy formatter output to the shared UI buffer.
+    // FormatV only publishes there when both fields are configured.
+    g_textFormatter.m_output = g_strBuffer;
+    g_textFormatter.m_outputSize = sizeof(g_strBuffer);
     StringTable closedTable;
     Utf8Text missing;
     Require(!closedTable.LookupUtf8(0x12345678, &missing),
