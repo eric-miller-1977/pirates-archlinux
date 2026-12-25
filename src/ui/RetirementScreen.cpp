@@ -11,6 +11,10 @@
 #include "core/Angles.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8FormatBuffer.h"
+#include "core/Utf8FormatName.h"
+#endif
 #include "core/TextWrap.h"
 #include "duel/Duel.h"
 #include "duel/DuelIntro.h"
@@ -153,7 +157,14 @@ void ShowRetirementScreen()
                     HUD_ALIGN_LEFT, -1, 0);
         DrawHudModel(portrait, g_hudWidth * 2 / 3, g_hudHeight / 3 + 32, 50.0f, 0.0f);
         for (int job = 0, y = 0; y < RETIREMENT_JOB_COUNT * s_retireJobLineHeight; ++job, y += s_retireJobLineHeight) {
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@QUAYLE",
+                    {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(job))}, g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("@QUAYLE", job);
+            }
+#else
             g_textFormatter.SetText("@QUAYLE", job);
+#endif
             TruncateTextToWidth(g_hudWidth * 2 / 7, NULL);
             if (job == record.retirementJob) {
                 DrawHudText(g_fonts[MENU_FONT_HEADING], g_strBuffer, g_hudWidth * 6 / 7, g_hudHeight / 16 + y - 6, 75,
@@ -164,34 +175,89 @@ void ShowRetirementScreen()
             }
         }
 
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Rank", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Rank");
+        }
+#else
         g_textFormatter.SetText("Rank");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 24, g_hudHeight / 2 + 16, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Villain Avenged", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Villain Avenged");
+        }
+#else
         g_textFormatter.SetText("Villain Avenged");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 2 - 64, g_hudHeight / 2 + 16, 51,
                     s_retireTextColour, HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Relatives Rescued", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Relatives Rescued");
+        }
+#else
         g_textFormatter.SetText("Relatives Rescued");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 24, g_hudHeight * 3 / 4, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Pirates", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Pirates");
+        }
+#else
         g_textFormatter.SetText("Pirates");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 3, g_hudHeight * 3 / 4, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Treasures", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Treasures");
+        }
+#else
         g_textFormatter.SetText("Treasures");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 2, g_hudHeight * 3 / 4, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Romance", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Romance");
+        }
+#else
         g_textFormatter.SetText("Romance");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth * 2 / 3, g_hudHeight * 3 / 4, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Fame", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Fame");
+        }
+#else
         g_textFormatter.SetText("Fame");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth * 5 / 6, g_hudHeight * 3 / 4, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Lost Cities Found", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Lost Cities Found");
+        }
+#else
         g_textFormatter.SetText("Lost Cities Found");
+#endif
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 24, g_hudHeight * 7 / 8 - 8, 51, s_retireTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
 
         // The four nations, two to a row: the rank's insignia, or a cross for none or a letter of marque.
         for (int nation = 0; nation < NAT_Pirate; ++nation) {
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NATIONALITY",
+                    {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation))}, g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("@NATIONALITY", nation);
+            }
+#else
             g_textFormatter.SetText("@NATIONALITY", nation);
+#endif
             int row = nation / 2 * 40;
             int column = nation % 2 * 112;
             DrawHudText(NULL, g_strBuffer, g_hudWidth / 24 + column, g_hudHeight / 2 + 56 + row, 55,
@@ -270,7 +336,14 @@ void ShowRetirementScreen()
         }
 
         DrawSceneModelScaled(&g_famePointsFrame, g_hudWidth * 5 / 6, g_hudHeight * 3 / 4 + 32, 60.0f);
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                {Utf8FormatArgument::Number(GetFamePoints())}, g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("@NUM", GetFamePoints());
+        }
+#else
         g_textFormatter.SetText("@NUM", GetFamePoints());
+#endif
         DrawHudText(NULL, g_strBuffer, g_hudWidth * 5 / 6 + 18, g_hudHeight * 3 / 4 + 32, 68,
                     s_retireTextColour, HUD_ALIGN_CENTRED, -1, 0);
 
@@ -312,20 +385,51 @@ void ShowRetirementScreen()
             if (hover >= s_retireRegionRanks && hover <= s_retireRegionRanks + 3) {
                 int nation = hover - s_retireRegionRanks;
                 if ((unsigned char)g_player.promotions[nation] > R_LetterOfMarque) {
+                    #ifdef PIRATES_MODERN
+                    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@RANK",
+                            {Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation]))},
+                            g_strBuffer, sizeof(g_strBuffer))) {
+                        g_textFormatter.SetText("@RANK", (unsigned char)g_player.promotions[nation]);
+                    }
+#else
                     g_textFormatter.SetText("@RANK", (unsigned char)g_player.promotions[nation]);
+#endif
                 } else {
+                    #ifdef PIRATES_MODERN
+                    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "No Rank", g_strBuffer, sizeof(g_strBuffer))) {
+                        g_textFormatter.SetText("No Rank");
+                    }
+#else
                     g_textFormatter.SetText("No Rank");
+#endif
                 }
                 x = nation % 2 * 112 + g_hudWidth / 24 + 70;
                 y = g_hudHeight / 2 + 76 + nation / 2 * 40;
                 size = 51;
             } else if (hover == s_retireRegionMontalban) {
+                #ifdef PIRATES_MODERN
+                const auto evilName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_evilNames[2]) : std::nullopt;
+                if (!evilName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@EVILNAME",
+                        {*evilName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@EVILNAME", g_evilNames[2]);
+                }
+#else
                 g_textFormatter.SetText("@EVILNAME", g_evilNames[2]);
+#endif
                 x = g_hudWidth / 2 - 4;
                 y = g_hudHeight / 2 + 116;
                 size = 51;
             } else if (hover >= s_retireRegionRelatives && hover <= s_retireRegionRelatives + 3) {
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@RELATIVE",
+                        {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(hover - s_retireRegionRelatives))},
+                        g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@RELATIVE", hover - s_retireRegionRelatives);
+                }
+#else
                 g_textFormatter.SetText("@RELATIVE", hover - s_retireRegionRelatives);
+#endif
                 x = (hover - s_retireRegionRelatives) * 32 + g_hudWidth / 24 + 8;
                 y = g_hudHeight * 3 / 4 + 50;
                 size = 51;
@@ -336,7 +440,16 @@ void ShowRetirementScreen()
                         ++listed;
                     }
                 }
+                #ifdef PIRATES_MODERN
+                const auto topPirateName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_topPirateNames[hover - s_retireRegionPirates]) : std::nullopt;
+                if (!topPirateName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@TOP10",
+                        {*topPirateName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@TOP10", g_topPirateNames[hover - s_retireRegionPirates]);
+                }
+#else
                 g_textFormatter.SetText("@TOP10", g_topPirateNames[hover - s_retireRegionPirates]);
+#endif
                 size = 51;
                 x = listed % 3 * 28 + g_hudWidth / 3 + 8;
                 y = g_hudHeight * 3 / 4 + 50 + listed / 3 * 28;
@@ -347,22 +460,51 @@ void ShowRetirementScreen()
                         ++listed;
                     }
                 }
+                #ifdef PIRATES_MODERN
+                const auto topPirateName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_topPirateNames[hover - s_retireRegionTreasures]) : std::nullopt;
+                if (!topPirateName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@TOP10",
+                        {*topPirateName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@TOP10", g_topPirateNames[hover - s_retireRegionTreasures]);
+                }
+#else
                 g_textFormatter.SetText("@TOP10", g_topPirateNames[hover - s_retireRegionTreasures]);
+#endif
                 size = 51;
                 x = listed % 3 * 28 + g_hudWidth / 2 + 8;
                 y = g_hudHeight * 3 / 4 + 50 + listed / 3 * 28;
             } else if (hover >= s_retireRegionLostCities && hover <= s_retireRegionLostCities + 3) {
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@LOSTCITY",
+                        {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(hover - s_retireRegionLostCities))},
+                        g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@LOSTCITY", hover - s_retireRegionLostCities);
+                }
+#else
                 g_textFormatter.SetText("@LOSTCITY", hover - s_retireRegionLostCities);
+#endif
                 x = (hover - s_retireRegionLostCities) * 32 + g_hudWidth / 24 + 8;
                 y = g_hudHeight * 7 / 8 + 42;
                 size = 51;
             } else if (hover == s_retireRegionWedding) {
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Wedding", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Wedding");
+                }
+#else
                 g_textFormatter.SetText("Wedding");
+#endif
                 x = g_hudWidth * 2 / 3 + 32;
                 y = g_hudHeight * 3 / 4 + 96;
                 size = 51;
             } else if (hover == s_retireRegionExit) {
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Exit", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Exit");
+                }
+#else
                 g_textFormatter.SetText("Exit");
+#endif
                 x = g_hudWidth - 40;
                 exitAnimation = s_retireExitHighlight;
                 y = g_hudHeight - 48;
@@ -417,12 +559,37 @@ void ShowRetirementScreen()
             g_townSceneTextPending = 1;
             BeginTownScene(1, *city);
             PlayTownSceneAnimation(s_retirePromotionAnimation);
+#ifdef PIRATES_MODERN
+            bool promotionTextUtf8 = TryFormatUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
+                "the rank of @RANK, Congratulations! ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation)),
+                 Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation]))},
+                g_strBuffer, sizeof(g_strBuffer));
+            if (promotionTextUtf8) {
+                promotionTextUtf8 = TryAppendUtf8TokensToBuffer(
+                    g_textFormatter, LANGUAGE_RUSSIAN, "(@RANKBONUS in @NATIONALITY ports)\n",
+                    {Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation])),
+                     Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation))},
+                    g_strBuffer, sizeof(g_strBuffer));
+            }
+            if (!promotionTextUtf8) {
+                g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
+                                        "the rank of @RANK, Congratulations! ",
+                                        nation, (unsigned char)g_player.promotions[nation]);
+                g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+                                           (unsigned char)g_player.promotions[nation], nation);
+            }
+#else
             g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                              "the rank of @RANK, Congratulations! ",
-                              nation, (unsigned char)g_player.promotions[nation]);
+                                    "the rank of @RANK, Congratulations! ",
+                                    nation, (unsigned char)g_player.promotions[nation]);
+            g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+                                       (unsigned char)g_player.promotions[nation], nation);
+#endif
             RedressTownScenePlayer(*city, -1);
-            g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n", (unsigned char)g_player.promotions[nation],
-                                 nation);
+
             PlayTownSceneAnimation((unsigned char)g_player.promotions[nation] > R_LetterOfMarque
                                        ? s_retirePromotionTitleAnimation
                                        : s_retirePromotionBowAnimation);
@@ -452,11 +619,41 @@ void ShowRetirementScreen()
             g_duelLocation = DST_Ramparts;
             g_duelIntro = DUEL_INTRO_RAMPARTS;
             g_duelOpponentLevel = s_retireReplayOpponentLevel;
+#ifdef PIRATES_MODERN
+            bool montalbanSpeechUtf8 = TryFormatUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "'You are a master tactician, sir. Truly I have done your family a terrible injustice. ",
+                g_strBuffer, sizeof(g_strBuffer));
+            if (montalbanSpeechUtf8) {
+                montalbanSpeechUtf8 = TryAppendUtf8LiteralToBuffer(
+                    g_textFormatter, LANGUAGE_RUSSIAN,
+                    "I give you 100,000 gold pieces which are rightfully yours. ", g_strBuffer, sizeof(g_strBuffer));
+            }
+            if (montalbanSpeechUtf8) {
+                montalbanSpeechUtf8 = TryAppendUtf8LiteralToBuffer(
+                    g_textFormatter, LANGUAGE_RUSSIAN,
+                    "Among my crew are eight specialists of extraordinary skill, henceforth they will serve you. ",
+                    g_strBuffer, sizeof(g_strBuffer));
+            }
+            if (montalbanSpeechUtf8) {
+                montalbanSpeechUtf8 = TryAppendUtf8LiteralToBuffer(
+                    g_textFormatter, LANGUAGE_RUSSIAN,
+                    "I myself will serve as your cabin steward.'\n", g_strBuffer, sizeof(g_strBuffer));
+            }
+            if (!montalbanSpeechUtf8) {
+                g_textFormatter.SetText("'You are a master tactician, sir. Truly I have done your family a terrible injustice. ");
+                g_textFormatter.AppendText("I give you 100,000 gold pieces which are rightfully yours. ");
+                g_textFormatter.AppendText(
+                    "Among my crew are eight specialists of extraordinary skill, henceforth they will serve you. ");
+                g_textFormatter.AppendText("I myself will serve as your cabin steward.'\n");
+            }
+#else
             g_textFormatter.SetText("'You are a master tactician, sir. Truly I have done your family a terrible injustice. ");
             g_textFormatter.AppendText("I give you 100,000 gold pieces which are rightfully yours. ");
             g_textFormatter.AppendText(
                 "Among my crew are eight specialists of extraordinary skill, henceforth they will serve you. ");
             g_textFormatter.AppendText("I myself will serve as your cabin steward.'\n");
+#endif
             WordWrapToThreeLines(s_retireMessageWidth);
             options.text0 = g_strBuffer;
             g_textFormatter.SetText("Marquis Montalban");
@@ -499,8 +696,18 @@ void ShowRetirementScreen()
         case INPUT_KEY_REGION + s_retireRegionRelatives + 2:
         case INPUT_KEY_REGION + s_retireRegionRelatives + 3:
             StopPreparedMusic(true, true, 0.0f);
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                    "You have rescued your long lost @RELATIVE! ",
+                    {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(input - INPUT_KEY_REGION - s_retireRegionRelatives))},
+                    g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("You have rescued your long lost @RELATIVE! ",
+                                        input - INPUT_KEY_REGION - s_retireRegionRelatives);
+            }
+#else
             g_textFormatter.SetText("You have rescued your long lost @RELATIVE! ",
-                              input - INPUT_KEY_REGION - s_retireRegionRelatives);
+                                    input - INPUT_KEY_REGION - s_retireRegionRelatives);
+#endif
             PlayFoundPersonAnimationAndUpdateState(input - INPUT_KEY_REGION - s_retireRegionRelatives, -1, false);
             break;
         case INPUT_KEY_REGION + s_retireRegionPirates + 1:
@@ -609,15 +816,34 @@ void ShowRetirementScreen()
         case INPUT_KEY_REGION + s_retireRegionTreasures + 9: {
             int pirate = input - INPUT_KEY_REGION - s_retireRegionTreasures;
             StopPreparedMusic(true, true, 0.0f);
+            #ifdef PIRATES_MODERN
+            const auto topPirateName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                ? Utf8FormatName::TryCreate(g_topPirateNames[pirate]) : std::nullopt;
+            if (!topPirateName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                    "A few hours of digging uncovers @TOP10's buried treasure worth @NUM gold pieces!\n",
+                    {*topPirateName, Utf8FormatArgument::Number((11 - pirate) * s_retireTreasurePerPlace)},
+                    g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("A few hours of digging uncovers @TOP10's buried treasure worth @NUM gold pieces!\n",
+                                        g_topPirateNames[pirate], (11 - pirate) * s_retireTreasurePerPlace);
+            }
+#else
             g_textFormatter.SetText("A few hours of digging uncovers @TOP10's buried treasure worth @NUM gold pieces!\n",
-                              g_topPirateNames[pirate], (11 - pirate) * s_retireTreasurePerPlace);
+                                    g_topPirateNames[pirate], (11 - pirate) * s_retireTreasurePerPlace);
+#endif
             WordWrapToThreeLines(s_retireDigMessageWidth);
             PlayTreasureDigScene();
             break;
         }
         case INPUT_KEY_REGION + s_retireRegionWedding:
             StopPreparedMusic(true, true, 0.0f);
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                    "'I now pronounce you man and wife - you may kiss the bride.'\n", g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("'I now pronounce you man and wife - you may kiss the bride.'\n");
+            }
+#else
             g_textFormatter.SetText("'I now pronounce you man and wife - you may kiss the bride.'\n");
+#endif
             WordWrapToThreeLines(s_retireMessageWidth);
             PlayWeddingScene(g_marriageCityIndex, NULL, NULL);
             break;
@@ -626,9 +852,21 @@ void ShowRetirementScreen()
         case INPUT_KEY_REGION + s_retireRegionLostCities + 2:
         case INPUT_KEY_REGION + s_retireRegionLostCities + 3:
             StopPreparedMusic(true, true, 0.0f);
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                    "A thorough search of the legendary lost city of the @LOSTCITY reveals treasure worth "
+                    "over 50,000 gold pieces!\n",
+                    {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(input - INPUT_KEY_REGION - s_retireRegionLostCities))},
+                    g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("A thorough search of the legendary lost city of the @LOSTCITY reveals treasure worth "
+                                        "over 50,000 gold pieces!\n",
+                                        input - INPUT_KEY_REGION - s_retireRegionLostCities);
+            }
+#else
             g_textFormatter.SetText("A thorough search of the legendary lost city of the @LOSTCITY reveals treasure worth "
-                              "over 50,000 gold pieces!\n",
-                              input - INPUT_KEY_REGION - s_retireRegionLostCities);
+                                    "over 50,000 gold pieces!\n",
+                                    input - INPUT_KEY_REGION - s_retireRegionLostCities);
+#endif
             WordWrapToThreeLines(s_retireLostCityMessageWidth);
             PlayLostCityScene(NULL);
             break;

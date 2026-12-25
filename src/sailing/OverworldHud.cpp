@@ -5,6 +5,10 @@
 #include "core/Angles.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8FormatBuffer.h"
+#include "core/Utf8FormatName.h"
+#endif
 #include "game/CityQueries.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
@@ -97,7 +101,13 @@ void OverworldHudDraw()
     g_strBuffer[0] = '\0';
     int x = s_hudIconsLeft;
     if (g_hudQuestIconCount != 0) {
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Quests:", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("Quests:");
+        }
+#else
         g_textFormatter.SetText("Quests:");
+#endif
         int labelWidth = (int)MeasureTextScaled(NULL, g_strBuffer);
         DrawHudPanel(10, 12, labelWidth + g_hudQuestIconCount * s_hudIconSpacing + 6, 14, 2);
         g_hudTextSize = 75;
@@ -117,17 +127,47 @@ void OverworldHudDraw()
             tooltipX = x;
             tooltipY = s_hudTooltipY;
             switch (quest) {
-            case MQ_BuriedTreasure:
+            case MQ_BuriedTreasure: {
+#ifdef PIRATES_MODERN
+                const auto topPirateName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate]) : std::nullopt;
+                if (!topPirateName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                        "@TOP10's Treasure", {*topPirateName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@TOP10's Treasure", g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate]);
+                }
+#else
                 g_textFormatter.SetText("@TOP10's Treasure", g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate]);
+#endif
                 break;
+            }
             case MQ_LostRelative:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Lost @RELATIVE",
+                        {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(g_player.nRelativesFound))},
+                        g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Lost @RELATIVE", (int)g_player.nRelativesFound);
+                }
+#else
                 g_textFormatter.SetText("Lost @RELATIVE", (int)g_player.nRelativesFound);
+#endif
                 break;
             case MQ_LostCity:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Lost City", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Lost City");
+                }
+#else
                 g_textFormatter.SetText("Lost City");
+#endif
                 break;
             case MQ_MontalbansHideout:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Marquis Montalban's Hideout", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Marquis Montalban's Hideout");
+                }
+#else
                 g_textFormatter.SetText("Marquis Montalban's Hideout");
+#endif
                 break;
             }
             tooltip = g_strBuffer;
@@ -181,12 +221,43 @@ void OverworldHudDraw()
             tooltipX = x;
             tooltipY = s_hudTooltipY;
             if (villain >= V_Mendoza) {
+                #ifdef PIRATES_MODERN
+                const auto evilName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_evilNames[villain - V_Mendoza]) : std::nullopt;
+                if (!evilName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@EVILNAME",
+                        {*evilName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@EVILNAME", g_evilNames[villain - V_Mendoza]);
+                }
+#else
                 g_textFormatter.SetText("@EVILNAME", g_evilNames[villain - V_Mendoza]);
+#endif
             } else if (villain >= V_Chatterly) {
+                #ifdef PIRATES_MODERN
+                const auto criminalName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_criminalNames[villain - V_Chatterly]) : std::nullopt;
+                if (!criminalName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                        "Mr. @CHAR. @NPCNAME",
+                        {Utf8FormatArgument::Character(static_cast<char32_t>(vq.missionIndex % 26 + 'A')),
+                         *criminalName},
+                        g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Mr. @CHAR. @NPCNAME", (char)(vq.missionIndex % 26 + 'A'),
+                                            g_criminalNames[villain - V_Chatterly]);
+                }
+#else
                 g_textFormatter.SetText("Mr. @CHAR. @NPCNAME", (char)(vq.missionIndex % 26 + 'A'),
-                                  g_criminalNames[villain - V_Chatterly]);
+                                        g_criminalNames[villain - V_Chatterly]);
+#endif
             } else {
+                #ifdef PIRATES_MODERN
+                const auto topPirateName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(g_topPirateNames[villain]) : std::nullopt;
+                if (!topPirateName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@TOP10",
+                        {*topPirateName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@TOP10", g_topPirateNames[villain]);
+                }
+#else
                 g_textFormatter.SetText("@TOP10", g_topPirateNames[villain]);
+#endif
             }
             tooltip = g_strBuffer;
         }
@@ -205,19 +276,40 @@ void OverworldHudDraw()
     }
     int widest = 0;
     g_hudTextSize = 75;
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+            {Utf8FormatArgument::Number(g_player.stock[GT_Gold])}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM", g_player.stock[GT_Gold]);
+    }
+#else
     g_textFormatter.SetText("@NUM", g_player.stock[GT_Gold]);
+#endif
     int width = (int)MeasureTextScaled(NULL, g_strBuffer);
     if (width > widest) {
         widest = width;
     }
     g_hudTextSize = 50;
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM months",
+            {Utf8FormatArgument::Number(foodMonths)}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM months", foodMonths);
+    }
+#else
     g_textFormatter.SetText("@NUM months", foodMonths);
+#endif
     width = (int)MeasureTextScaled(NULL, g_strBuffer);
     if (width > widest) {
         widest = width;
     }
     g_hudTextSize = 50;
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM crew",
+            {Utf8FormatArgument::Number(g_player.crew)}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM crew", g_player.crew);
+    }
+#else
     g_textFormatter.SetText("@NUM crew", g_player.crew);
+#endif
     width = (int)MeasureTextScaled(NULL, g_strBuffer);
     if (width > widest) {
         widest = width;
@@ -247,15 +339,36 @@ void OverworldHudDraw()
         windHeading = g_windFromHeading + ANGLE_HALF_TURN;
     }
     DrawHudModel(&g_windArrow, compassX, compassY, (float)(windSpeed / 2 + 10), HeadingToDegrees(windHeading));
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM knots",
+            {Utf8FormatArgument::Number(windSpeed)}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM knots", windSpeed);
+    }
+#else
     g_textFormatter.SetText("@NUM knots", windSpeed);
+#endif
     g_hudTextSize = 50;
     DrawHudText(NULL, g_strBuffer, compassX, compassY + g_hudHeight / 20, 50, 0xffffffff, HUD_ALIGN_CENTRED, -1,
                 0);
 
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+            {Utf8FormatArgument::Number(g_player.stock[GT_Gold])}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM", g_player.stock[GT_Gold]);
+    }
+#else
     g_textFormatter.SetText("@NUM", g_player.stock[GT_Gold]);
+#endif
     g_hudTextSize = 75;
     DrawHudText(NULL, g_strBuffer, frameX + 100, frameY + 66, 75, 0xffffffff, HUD_ALIGN_LEFT, -1, 0);
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM months",
+            {Utf8FormatArgument::Number(foodMonths)}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM months", foodMonths);
+    }
+#else
     g_textFormatter.SetText("@NUM months", foodMonths);
+#endif
     g_hudTextSize = 50;
     DrawHudText(NULL, g_strBuffer, frameX + 107, frameY + 93, 50, 0xffffffff, HUD_ALIGN_LEFT, -1, 0);
     // A crew without a mood blinks.
@@ -270,17 +383,37 @@ void OverworldHudDraw()
         }
         DrawHudModel(&g_moraleIcons[moodIcon], frameX + 88, frameY + 124, 24.0f, 0.0f);
     }
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM crew",
+            {Utf8FormatArgument::Number(g_player.crew)}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM crew", g_player.crew);
+    }
+#else
     g_textFormatter.SetText("@NUM crew", g_player.crew);
+#endif
     g_hudTextSize = 50;
     DrawHudText(NULL, g_strBuffer, frameX + 99, frameY + 118, 50, 0xffffffff, HUD_ALIGN_LEFT, -1, 0);
 
     int fameY = g_hudHeight - g_hudHeight / 3;
     g_strBuffer[0] = '\0';
     g_hudTextSize = 100;
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+            {Utf8FormatArgument::Number(GetFamePoints())}, g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@NUM", GetFamePoints());
+    }
+#else
     g_textFormatter.SetText("@NUM", GetFamePoints());
+#endif
     DrawHudText(NULL, g_strBuffer, g_hudWidth / 13, fameY, g_hudTextSize, s_hudFameColour,
                 HUD_ALIGN_CENTRED, -1, 0);
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Fame", g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("Fame");
+    }
+#else
     g_textFormatter.SetText("Fame");
+#endif
     g_hudTextSize = 75;
     DrawHudText(NULL, g_strBuffer, g_hudWidth / 13, fameY + 34, 75, 0xffffffff, HUD_ALIGN_CENTRED, -1, 0);
 
@@ -334,7 +467,17 @@ void OverworldHudDraw()
 #endif
     int ticks = g_elapsedGameTicks;
     int year = g_elapsedYears + g_eraStartYear;
+    #ifdef PIRATES_MODERN
+    if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@MONTH @NUM, @NUM",
+            {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ticks / TICKS_PER_MONTH % 12)),
+             Utf8FormatArgument::Number(GetDayOfMonth(ticks)),
+             Utf8FormatArgument::Number(year)},
+            g_strBuffer, sizeof(g_strBuffer))) {
+        g_textFormatter.SetText("@MONTH @NUM, @NUM", ticks / TICKS_PER_MONTH % 12, GetDayOfMonth(ticks), year);
+    }
+#else
     g_textFormatter.SetText("@MONTH @NUM, @NUM", ticks / TICKS_PER_MONTH % 12, GetDayOfMonth(ticks), year);
+#endif
     g_hudTextSize = 67;
     DrawHudText(NULL, g_strBuffer, 8, g_hudHeight - 18, 67, 0xffffffff, HUD_ALIGN_LEFT, -1, 0);
 }

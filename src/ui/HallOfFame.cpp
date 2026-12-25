@@ -16,6 +16,10 @@
 #include "ui/CreditsText.h"
 #endif
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8FormatBuffer.h"
+#include "core/Utf8FormatName.h"
+#endif
 #include "core/TextWrap.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
@@ -262,11 +266,24 @@ void ShowHallOfChampions()
         // Widescreen: the 4:3 backdrop centred with black bars; vanilla's fills a 4:3 screen.
         PillarboxFrame();
 #endif
+        #ifdef PIRATES_MODERN
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "The Hall Of Champions!", g_strBuffer, sizeof(g_strBuffer))) {
+            g_textFormatter.SetText("The Hall Of Champions!");
+        }
+#else
         g_textFormatter.SetText("The Hall Of Champions!");
+#endif
         g_hudTextSize = 100;
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 2, 12, 100, s_hallTextColour, HUD_ALIGN_CENTRED, -1, 0);
         if (names[0].text.Length() == 0) {
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                    "There are currently no champions.\nWill you be the first?", g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("There are currently no champions.\nWill you be the first?");
+            }
+#else
             g_textFormatter.SetText("There are currently no champions.\nWill you be the first?");
+#endif
             DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 2, g_hudHeight / 3, 68, s_hallTextColour,
                         HUD_ALIGN_CENTRED, -1, 0);
         } else {
@@ -283,14 +300,32 @@ void ShowHallOfChampions()
                 if (names[place].text.Length() == 0) {
                     continue;
                 }
+                #ifdef PIRATES_MODERN
+                const auto championName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
+                    ? Utf8FormatName::TryCreate(names[place]) : std::nullopt;
+                if (!championName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                        "@NUM. @PCNAME",
+                        {Utf8FormatArgument::Number(place + 1), *championName}, g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("@NUM. @PCNAME", place + 1, names[place]);
+                }
+#else
                 g_textFormatter.SetText("@NUM. @PCNAME", place + 1, names[place]);
+#endif
                 TruncateTextToWidth(g_hudWidth / 3 - 20, NULL);
                 DrawHudText(NULL, g_strBuffer, g_hudWidth / 20, place * g_hudHeight / 15 + 3 + g_hudHeight / 4,
                             85, s_hallTextColour, HUD_ALIGN_LEFT, -1, 0);
                 int x = g_hudWidth / 20;
                 int y = g_hudHeight / 4 - 46;
                 AddClickRegion(HALL_HEADING_NAME, x, y, x + g_hudWidth / 3 - 40, y + g_hudHeight * 3 / 4 + 8);
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "(@DIFFICULTY)",
+                        {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(records[place].difficulty))},
+                        g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("(@DIFFICULTY)", records[place].difficulty);
+                }
+#else
                 g_textFormatter.SetText("(@DIFFICULTY)", records[place].difficulty);
+#endif
                 TruncateTextToWidth(g_hudWidth / 3 - 20, NULL);
                 DrawHudText(NULL, g_strBuffer, g_hudWidth / 20,
                             place * g_hudHeight / 15 + 20 + g_hudHeight / 4, 68, s_hallTextColour,
@@ -298,29 +333,87 @@ void ShowHallOfChampions()
                 for (int column = 0; column < HALL_COLUMN_COUNT; ++column) {
                     switch (column) {
                     case HALL_COLUMN_FAME:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                                {Utf8FormatArgument::Number(records[place].fame)}, g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@NUM", records[place].fame);
+                        }
+#else
                         g_textFormatter.SetText("@NUM", records[place].fame);
+#endif
                         break;
                     case HALL_COLUMN_WEALTH:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                                {Utf8FormatArgument::Number(records[place].wealthPoints)}, g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@NUM", records[place].wealthPoints);
+                        }
+#else
                         g_textFormatter.SetText("@NUM", records[place].wealthPoints);
+#endif
                         break;
                     case HALL_COLUMN_RANK:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                                {Utf8FormatArgument::Number(records[place].rankPoints)}, g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@NUM", records[place].rankPoints);
+                        }
+#else
                         g_textFormatter.SetText("@NUM", records[place].rankPoints);
+#endif
                         break;
                     case HALL_COLUMN_PIRATES:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                                {Utf8FormatArgument::Number(records[place].piratesDefeated)}, g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@NUM", records[place].piratesDefeated);
+                        }
+#else
                         g_textFormatter.SetText("@NUM", records[place].piratesDefeated);
+#endif
                         break;
                     case HALL_COLUMN_TREASURES:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                                {Utf8FormatArgument::Number(records[place].treasuresFound)}, g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@NUM", records[place].treasuresFound);
+                        }
+#else
                         g_textFormatter.SetText("@NUM", records[place].treasuresFound);
+#endif
                         break;
                     case HALL_COLUMN_ROMANCE:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
+                                {Utf8FormatArgument::Number(records[place].romancePoints)}, g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@NUM", records[place].romancePoints);
+                        }
+#else
                         g_textFormatter.SetText("@NUM", records[place].romancePoints);
+#endif
                         break;
                     case HALL_COLUMN_CAREER:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@QUAYLE",
+                                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(records[place].retirementJob))},
+                                g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@QUAYLE", records[place].retirementJob);
+                        }
+#else
                         g_textFormatter.SetText("@QUAYLE", records[place].retirementJob);
+#endif
                         TruncateTextToWidth(g_hudWidth / 6, NULL);
                         break;
                     case HALL_HEADING_DIFFICULTY:
+                        #ifdef PIRATES_MODERN
+                        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@DIFFICULTY",
+                                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(records[place].difficulty))},
+                                g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("@DIFFICULTY", records[place].difficulty);
+                        }
+#else
                         g_textFormatter.SetText("@DIFFICULTY", records[place].difficulty);
+#endif
                         break;
                     }
                     DrawHudText(NULL, g_strBuffer, column * g_hudWidth / 11 + g_hudWidth / 3,
@@ -366,37 +459,103 @@ void ShowHallOfChampions()
             hover = lastHover;
             switch (hover) {
             case HALL_COLUMN_FAME:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Total\nScore", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Total\nScore");
+                }
+#else
                 g_textFormatter.SetText("Total\nScore");
+#endif
                 break;
             case HALL_COLUMN_WEALTH:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Gold\nPlundered", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Gold\nPlundered");
+                }
+#else
                 g_textFormatter.SetText("Gold\nPlundered");
+#endif
                 break;
             case HALL_COLUMN_RANK:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Rank\nGained", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Rank\nGained");
+                }
+#else
                 g_textFormatter.SetText("Rank\nGained");
+#endif
                 break;
             case HALL_COLUMN_PIRATES:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Pirates\nRetired", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Pirates\nRetired");
+                }
+#else
                 g_textFormatter.SetText("Pirates\nRetired");
+#endif
                 break;
             case HALL_COLUMN_TREASURES:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Treasures\nFound", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Treasures\nFound");
+                }
+#else
                 g_textFormatter.SetText("Treasures\nFound");
+#endif
                 break;
             case HALL_COLUMN_ROMANCE:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Romances\nAcquired", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Romances\nAcquired");
+                }
+#else
                 g_textFormatter.SetText("Romances\nAcquired");
+#endif
                 break;
             case HALL_COLUMN_CAREER:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Career\nEntered", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Career\nEntered");
+                }
+#else
                 g_textFormatter.SetText("Career\nEntered");
+#endif
                 break;
             case HALL_HEADING_NAME:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Name &\nDifficulty", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Name &\nDifficulty");
+                }
+#else
                 g_textFormatter.SetText("Name &\nDifficulty");
+#endif
                 break;
             case HALL_HEADING_DIFFICULTY:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Difficulty", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Difficulty");
+                }
+#else
                 g_textFormatter.SetText("Difficulty");
+#endif
                 break;
             case HALL_REGION_EXIT:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Exit", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Exit");
+                }
+#else
                 g_textFormatter.SetText("Exit");
+#endif
                 break;
             case HALL_REGION_CLEAR:
+                #ifdef PIRATES_MODERN
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Clear Entries", g_strBuffer, sizeof(g_strBuffer))) {
+                    g_textFormatter.SetText("Clear Entries");
+                }
+#else
                 g_textFormatter.SetText("Clear Entries");
+#endif
                 break;
             }
             String label = g_strBuffer;
@@ -444,7 +603,15 @@ void ShowHallOfChampions()
         }
         if (input == INPUT_KEY_REGION + HALL_REGION_CLEAR) {
             PlayMenuSound(MNS_ButtonClick);
+            #ifdef PIRATES_MODERN
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
+                    "This will clear all Hall Of Champions entries. Are you sure?\n Yes\n No\n",
+                    g_strBuffer, sizeof(g_strBuffer))) {
+                g_textFormatter.SetText("This will clear all Hall Of Champions entries. Are you sure?\n Yes\n No\n");
+            }
+#else
             g_textFormatter.SetText("This will clear all Hall Of Champions entries. Are you sure?\n Yes\n No\n");
+#endif
             g_hudTextSize = 150;
             WordWrap(48, 0);
             g_clickRegionCount = 0;
@@ -716,8 +883,217 @@ SceneModel* CreateRankModel(int rank)
     }
 }
 
+
+#ifdef PIRATES_MODERN
+// Format the complete retirement narrative with UTF-8 output. Any failure returns to the
+// caller, which rebuilds the entire narrative through the legacy formatter from its first
+// segment; no UTF-8 prefix is ever appended to CP1251 fallback output.
+static bool TryFormatRetirementTextUtf8(ChampionRecord record)
+{
+    if (!TryFormatUtf8TokensToBuffer(
+            g_textFormatter, LANGUAGE_RUSSIAN, "You retire at the age of @NUM in @HEALTH health. ",
+            {Utf8FormatArgument::Number(g_elapsedYears + 18),
+             Utf8FormatArgument::ListIndex(static_cast<std::size_t>(GetAgeLevel()))},
+            g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+
+    auto cityName = Utf8FormatName::TryCreate(g_cityNames[record.city]);
+    if (!cityName || !TryAppendUtf8TokensToBuffer(
+            g_textFormatter, LANGUAGE_RUSSIAN,
+            "You take up residence in the city of @CITYNAME with the profession of @QUAYLE. ",
+            {*cityName, Utf8FormatArgument::ListIndex(static_cast<std::size_t>(record.retirementJob))},
+            g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+
+    if (g_marriageCityIndex != -1) {
+        auto marriageCityName = Utf8FormatName::TryCreate(g_cityNames[g_marriageCityIndex]);
+        if (!marriageCityName || !TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "You are joined by your wife, the @BEAUTY daughter of the Governor of @CITYNAME. ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(
+                     g_cities[g_marriageCityIndex].daughterBeauty & s_championRomanceBeautyMask)),
+                 *marriageCityName},
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else if (record.romanceCity != -1) {
+        auto romanceCityName = Utf8FormatName::TryCreate(g_cityNames[record.romanceCity]);
+        if (!romanceCityName || !TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Though a bachelor, you retain fond memories of the @BEAUTY daughter of the Governor of @CITYNAME. ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(
+                     g_cities[record.romanceCity].daughterBeauty & s_championRomanceBeautyMask)),
+                 *romanceCityName},
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    }
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n\n", g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+
+    // The highest rank with any nation, the first nation to give it.
+    int nation = -1;
+    unsigned int rank = R_LetterOfMarque;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if ((unsigned char)g_player.promotions[other] > rank) {
+            nation = other;
+            rank = (unsigned char)g_player.promotions[other];
+        }
+    }
+    if (nation != -1) {
+        const char* text;
+        if (rank < R_Colonel) {
+            text = "Your promotion to @NATIONALITY @RANK gains you little respect. ";
+        } else if (rank < R_Baron) {
+            text = "Your rank of @NATIONALITY @RANK gains you some small influence. ";
+        } else {
+            text = "Your title of @NATIONALITY @RANK makes you an influential citizen. ";
+        }
+        if (!TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN, text,
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation)),
+                 Utf8FormatArgument::ListIndex(static_cast<std::size_t>(rank))},
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    }
+
+    int estate = 0;
+    for (int city = 0; city < MAJOR_CITY_COUNT; ++city) {
+        estate += g_cities[city].playerEstate;
+    }
+    const char* wealth;
+    if (g_player.bankedGold < 5000) {
+        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you just the bare "
+                 "necessities in a small room near the docks. ";
+    } else if (g_player.bankedGold < 10000) {
+        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you some modest luxuries "
+                 "and a pleasant house near the edge of town. ";
+    } else {
+        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you an extravagant "
+                 "lifestyle in a mansion near the town center. ";
+    }
+    if (!TryAppendUtf8TokensToBuffer(
+            g_textFormatter, LANGUAGE_RUSSIAN, wealth,
+            {Utf8FormatArgument::Number(g_player.bankedGold),
+             Utf8FormatArgument::Number(estate * s_championAcresPerEstate)},
+            g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n\n", g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+
+    if (g_gameFlags & GF_DefeatedMontalban) {
+        if (!TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Vanquishing the evil Marquis de la Montalban remains the highlight of your career. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else if (!TryAppendUtf8LiteralToBuffer(
+                   g_textFormatter, LANGUAGE_RUSSIAN,
+                   "Sadly, the evil Marquis de la Montalban remains at large - a threat to good people everywhere. ",
+                   g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+
+    if (g_player.nRelativesFound == 0) {
+        if (!TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Unfortunately, you were unable to rescue any members of your family. This omission "
+                "haunts you throughout your remaining years. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else if (g_player.nRelativesFound == 4) {
+        if (!TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Happily, you were able to rescue all of your missing family members. Joyous family "
+                "gatherings highlight your remaining years. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else if (!TryAppendUtf8TokensToBuffer(
+                   g_textFormatter, LANGUAGE_RUSSIAN,
+                   "You were able to rescue @NUM of your missing family members. Joy is tempered with "
+                   "sadness as you live out your remaining years. ",
+                   {Utf8FormatArgument::Number(g_player.nRelativesFound)},
+                   g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n\n", g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+
+    short ordinal = g_topPirates[0].ordinal;
+    if (ordinal < 3) {
+        if (!TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Your bold exploits make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
+                g_strBuffer, sizeof(g_strBuffer)) ||
+            !TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "The legend of your dazzling victories and incredible adventures grows with each passing year. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else if (ordinal < 5) {
+        if (!TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Your adventure-filled travels make you the @ORDINAL most notorious pirate on the entire "
+                "Spanish Main. ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
+                g_strBuffer, sizeof(g_strBuffer)) ||
+            !TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "The tale of your brave exploits and bloody battles is handed down from generation to generation. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else if (ordinal < 7) {
+        if (!TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Your hard-won victories make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
+                g_strBuffer, sizeof(g_strBuffer)) ||
+            !TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "The story of your dramatic encounters and far-ranging travels is told around the fireside. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    } else {
+        if (!TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN,
+                "Your limited success makes you merely the @ORDINAL most notorious pirate on the entire "
+                "Spanish Main. ",
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
+                g_strBuffer, sizeof(g_strBuffer)) ||
+            !TryAppendUtf8LiteralToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN, "Your exploits are rather quickly forgotten. ",
+                g_strBuffer, sizeof(g_strBuffer))) {
+            return false;
+        }
+    }
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n", g_strBuffer, sizeof(g_strBuffer))) {
+        return false;
+    }
+    return true;
+}
+#endif
+
 void FormatRetirementText(ChampionRecord record)
 {
+#ifdef PIRATES_MODERN
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && TryFormatRetirementTextUtf8(record)) {
+        return;
+    }
+#endif
     g_textFormatter.SetText("You retire at the age of @NUM in @HEALTH health. ", g_elapsedYears + 18, GetAgeLevel());
     g_textFormatter.AppendText("You take up residence in the city of @CITYNAME with the profession of @QUAYLE. ",
                          g_cityNames[record.city], record.retirementJob);
