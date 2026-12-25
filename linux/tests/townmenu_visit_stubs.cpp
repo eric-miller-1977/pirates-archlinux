@@ -72,6 +72,28 @@ Mutex g_fileMutex;
 // external asset/thread services at the native-test boundary.
 AssetIndex* MountAssetIndex(const char*, const char*) { return nullptr; }
 bool OutputIniParserRemarksF(int, const char*, ...) { return true; }
+// The locale integration fixture reads loose checkout files; packed archive entries are outside this harness.
+// Keep these engine archive edges linkable without pretending to exercise FPK I/O.
+DWORD FpkArchive::ReadEntry(DWORD count, AssetEntry* entry, void* destination) {
+    (void)count;
+    (void)entry;
+    (void)destination;
+    return 0;
+}
+unsigned int AssetEntry::Seek(LONG distance, DWORD method) {
+    long long next = static_cast<long long>(position);
+    if (method == FILE_BEGIN) {
+        next = distance;
+    } else if (method == FILE_CURRENT) {
+        next += distance;
+    } else if (method == FILE_END) {
+        next = size + static_cast<long long>(distance);
+    }
+    if (next < 0) next = 0;
+    if (next > static_cast<long long>(size)) next = size;
+    position = static_cast<unsigned int>(next);
+    return position;
+}
 bool AssetExists(const char* path) {
 #if defined(PIRATES_TEST_SOURCE_DIR)
     if (path == nullptr) return false;
