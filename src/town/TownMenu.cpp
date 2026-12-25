@@ -45,6 +45,9 @@
 #include "town/TradeScreen.h"
 #include "ui/MessageBox.h"
 #include "ui/RetirementScreen.h"
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+#include "townmenu_visit_test_hooks.h"
+#endif
 #ifdef PIRATES_MODERN
 #include "platform/Gamepad.h"
 #include "render/TimedEffects.h"
@@ -171,6 +174,9 @@ static const int s_townMaxFlagLevel = 3;
 
 void PlayTownAmbience(int group)
 {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestPlayTownAmbience(group);
+#else
     if (!g_audioManager.m_queueDisabled) {
         AudioCommand command;
         command.type = AC_PlaySoundGroup;
@@ -180,20 +186,29 @@ void PlayTownAmbience(int group)
         command.objects[0] = &g_townAmbience;
         g_audioManager.m_queue.Post(command);
     }
+#endif
 }
 
 void StopTownAmbience(float fadeTime)
 {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestStopTownAmbience(fadeTime);
+#else
     AudioCommand command;
     command.type = AC_StopSoundGroup;
     command.objects[0] = &g_townAmbience;
     command.values[0] = fadeTime;
     g_audioManager.m_queue.Post(command);
+#endif
 }
 
 static __forceinline void StartTownMusic(int music)
 {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestPlayMusic(music);
+#else
     QueuePlayMusic(music, true, s_townMusicFade, true, -1, -1, -1, NULL, g_townMusicVariant);
+#endif
 }
 
 // Villages and missions have no music of their own.
@@ -260,6 +275,7 @@ bool CanCityBuyPlayerGoods(int cityIndex)
     return canBuy;
 }
 
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
 void VisitMerchant(int cityIndex)
 {
     if (!WillCityTradeWithPlayer(cityIndex)) {
@@ -333,6 +349,15 @@ void VisitMerchant(int cityIndex)
     }
 }
 
+
+#else
+void VisitMerchant(int cityIndex)
+{
+    TownMenuVisitTestVisitMerchant(cityIndex);
+}
+#endif
+
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
 void VisitShipwright(int cityIndex)
 {
     PlayTownAmbience(TOWN_AMBIENCE_SHIPWRIGHT);
@@ -347,6 +372,14 @@ void VisitShipwright(int cityIndex)
     StopTownAmbience(s_townAmbienceStopAtOnce);
 }
 
+
+#else
+void VisitShipwright(int cityIndex)
+{
+    TownMenuVisitTestVisitShipwright(cityIndex);
+}
+#endif
+
 #ifdef PIRATES_MODERN
 // The crew's morale after the plunder is divided: the original's gold per man, or the Challenge Pack's formula.
 static void SetDivisionMorale()
@@ -359,6 +392,7 @@ static void SetDivisionMorale()
 }
 #endif
 
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
 bool DivideLoot()
 {
     short sharePercents[5];
@@ -705,6 +739,14 @@ static bool WrapTownUtf8Buffer(char* staging, int width, int indent)
 }
 #endif
 
+
+#else
+bool DivideLoot()
+{
+    return TownMenuVisitTestDivideLoot();
+}
+#endif
+
 bool VisitTown(int cityIndex)
 {
 #ifdef PIRATES_MODERN
@@ -734,15 +776,24 @@ bool VisitTown(int cityIndex)
                 QueuePlaySound2D(S2D_Sailing_ECannon, -1, -1, -1, NULL, -1.0f, -1);
             }
             PopScreenState();
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+            TownMenuVisitTestSetStreamingInterval(s_townLandscapeStreamingInterval);
+#else
             g_pLandscapeManager->m_framesSinceStreaming = s_townLandscapeStreamingInterval;
+#endif
             if (!ApproachTown(cityIndex)) {
                 return false;
             }
             PushTownScreenState();
         }
     }
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestStopSailingSounds();
+    TownMenuVisitTestStartTownSounds(false);
+#else
     StopSailingSounds();
     StartTownSounds(false);
+#endif
     WaitCursor wait;
 #ifdef PIRATES_MODERN
     char townUtf8Staging[sizeof(g_strBuffer)] = {};
@@ -759,6 +810,9 @@ bool VisitTown(int cityIndex)
                                            arguments, townUtf8Staging, sizeof(townUtf8Staging));
     };
     auto appendTownUtf8Literal = [&](const char* source) {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+        if (TownMenuVisitTestFailAppend(source)) return false;
+#endif
         return TryAppendUtf8LiteralToBuffer(g_textFormatter, g_textFormatter.m_language, source,
                                             townUtf8Staging, sizeof(townUtf8Staging));
     };
@@ -766,7 +820,11 @@ bool VisitTown(int cityIndex)
     bool townSceneDetached = false;
 #endif
     AddLogEvent(LE_PlayerVisitedCity, cityIndex, 0, 0);
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestPlayMusic(S2D_Carib_Town_Main_Music);
+#else
     QueuePlayMusic(S2D_Carib_Town_Main_Music, true, s_townArrivalFade, false, -1, -1, -1, NULL, g_townMusicVariant);
+#endif
     g_lastCityVisited = cityIndex;
 
     int disabledOptions;
@@ -1065,6 +1123,12 @@ townTextReady:
         if ((stats.type == CT_JesuitMission || stats.type == CT_IndianVillage) && choice > 0) {
             choice += choice != 1 ? 3 : 1;
         }
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+        TownMenuVisitTestDetachLandscape();
+        townSceneDetached = true;
+        waterDetail = TownMenuVisitTestGetWaterDetail();
+        if (waterDetail > 0) TownMenuVisitTestSetWaterDetail(1);
+#else
         g_spSetRoot->DetachChild(g_pLandscapeManager->m_spRoot);
 #ifdef PIRATES_MODERN
         townSceneDetached = true;
@@ -1073,6 +1137,7 @@ townTextReady:
         if (waterDetail > 0) {
             g_pWater->SetDetail(1);
         }
+#endif
         switch (choice) {
             case TOWN_OPTION_TALK:
                 if (stats.nation == NAT_Indian || stats.nation == NAT_Jesuit) {
@@ -1096,7 +1161,11 @@ townTextReady:
                     StopTownAmbience(s_townMayorAmbienceFade);
                 }
                 if (HasTownMusic(stats) && !g_bWeddingMusicPlaying) {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                    TownMenuVisitTestPlayMusic(S2D_Carib_Town_Main_Music);
+#else
                     QueuePlayMusic(S2D_Carib_Town_Main_Music, 1, s_townMusicFade, 1, -1, -1, -1, 0, g_townMusicVariant);
+#endif
                 }
                 g_bWeddingMusicPlaying = 0;
                 break;
@@ -1130,11 +1199,19 @@ townTextReady:
                 }
                 if (stats.nation == NAT_Indian || stats.nation == NAT_Jesuit) {
                     if (g_bMusicPlaying) {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                        TownMenuVisitTestReleaseSound(&g_musicSound);
+#else
                         ReleaseSound2D(&g_musicSound);
+#endif
                         g_bMusicPlaying = 0;
                     }
                 } else if (stats.nation <= NAT_Dutch) {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                    TownMenuVisitTestReleaseSound(&g_merchantSpeech);
+#else
                     ReleaseSound2D(&g_merchantSpeech);
+#endif
                 }
                 break;
             case TOWN_OPTION_SHIPWRIGHT:
@@ -1152,17 +1229,27 @@ townTextReady:
 #ifdef PIRATES_BUGFIX
                     // The menu lowered the sea's detail and took the landscape out of the scene for the option; the
                     // jump back skipped putting them back, so the next menu saved the lowered detail as the player's.
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                    TownMenuVisitTestSetWaterDetail(waterDetail);
+                    TownMenuVisitTestAttachLandscape();
+                    townSceneDetached = false;
+#else
                     g_pWater->SetDetail(waterDetail);
                     g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
 #ifdef PIRATES_MODERN
                     townSceneDetached = false;
 #endif
 #endif
+#endif
                     goto restock;
                 }
                 break;
             case TOWN_OPTION_STATUS:
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                TownMenuVisitTestRunPauseMenu();
+#else
                 g_pPauseMenu->Run(PMP_Status, false, true, false);
+#endif
                 break;
             default: {
                 // Leaving: on Apprentice the crew points out recruits waiting in the tavern, or the governor sends
@@ -1282,19 +1369,31 @@ townTextReady:
                 }
                 stats.flags = (eCityFlags)(stats.flags & ~(CF_PromotedThisVisit | CF_DaughterCameThisVisit));
                 g_pendingScreenFlash = s_townCardAnchor;
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                TownMenuVisitTestSetWaterDetail(waterDetail);
+                TownMenuVisitTestAttachLandscape();
+                townSceneDetached = false;
+#else
                 g_pWater->SetDetail(waterDetail);
                 g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
 #ifdef PIRATES_MODERN
                 townSceneDetached = false;
 #endif
+#endif
                 ShowTownCard(TOWN_CARD_POLLED, disabledOptions, cityIndex);
                 goto leave;
             }
         }
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+        TownMenuVisitTestSetWaterDetail(waterDetail);
+        TownMenuVisitTestAttachLandscape();
+        townSceneDetached = false;
+#else
         g_pWater->SetDetail(waterDetail);
         g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
 #ifdef PIRATES_MODERN
         townSceneDetached = false;
+#endif
 #endif
         if (g_bQuitting) {
             break;
@@ -1303,15 +1402,26 @@ townTextReady:
 leave:
 #ifdef PIRATES_MODERN
     if (townSceneDetached) {
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+        TownMenuVisitTestSetWaterDetail(waterDetail);
+        TownMenuVisitTestAttachLandscape();
+#else
         g_pWater->SetDetail(waterDetail);
         g_spSetRoot->AttachChild(g_pLandscapeManager->m_spRoot, true);
+#endif
         townSceneDetached = false;
     }
 #endif
     PopScreenState();
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestSetStreamingInterval(s_townLandscapeStreamingInterval);
+    TownMenuVisitTestStopTownSounds(false);
+    TownMenuVisitTestStartSailingSounds();
+#else
     g_pLandscapeManager->m_framesSinceStreaming = s_townLandscapeStreamingInterval;
     StopTownSounds(false);
     StartSailingSounds();
+#endif
     return !townFormattingFailed;
 }
 
