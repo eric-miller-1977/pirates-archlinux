@@ -49,6 +49,7 @@ Sound2D* g_merchantSpeech;
 Sound2D* g_governorSpeech;
 SoundGroup* g_townAmbience;
 StringTable* g_pStringTable = nullptr;
+NiTArray<StringTable*>* g_openStringTables = nullptr;
 
 namespace TownMenuVisitTest {
 static std::vector<CapturedCard> s_cards;
