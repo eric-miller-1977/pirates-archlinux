@@ -567,6 +567,132 @@ int main() {
 }
 """
 
+
+def build_package2_groupb_russian_ini_test():
+    """Generate production formatter cases from the repository's real Russian text.ini."""
+    raw = (ROOT / "localization/ru/text.ini").read_bytes()
+    values_are_utf8 = raw.startswith(bytes((0xEF, 0xBB, 0xBF)))
+    decoded = raw.decode("utf-8-sig" if values_are_utf8 else "cp1251")
+    groups = {}
+    current = None
+    for raw_line in decoded.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith(";"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            current = line[1:-1].strip().upper()
+            groups[current] = {"type": None, "values": []}
+        elif current is not None and "=" in line:
+            key, value = (part.strip() for part in line.split("=", 1))
+            if key.lower() == "type":
+                groups[current]["type"] = value.upper()
+            elif key.lower() == "value":
+                groups[current]["values"].append(value)
+
+    indices = {
+        "NATIONALITY": 4, "RANK": 3, "RANKBONUS": 2, "HEALTH": 2,
+        "QUAYLE": 2, "BEAUTY": 2, "RELATIVE": 1, "ORDINAL": 1,
+        "DIFFICULTY": 2, "MONTH": 3,
+    }
+    expected_types = {
+        **{name: "__VAR" for name in indices},
+        "CITYNAME": "__PER", "PCNAME": "__MALE", "TOP10": "__MALE",
+        "EVILNAME": "__MALE", "NPCNAME": "__MALE", "NUM": "__NUM", "CHAR": "__CHAR",
+    }
+    for name, expected_type in expected_types.items():
+        actual = groups.get(name, {}).get("type")
+        if actual != expected_type:
+            raise AssertionError(
+                f"Russian text.ini [{name}] type changed: expected {expected_type}, got {actual}"
+            )
+
+    def cpp_bytes(value):
+        encoding = "utf-8" if values_are_utf8 else "cp1251"
+        return 'std::string("' + "".join("\\x%02X" % byte for byte in value.encode(encoding)) + '")'
+
+    def cpp_utf8(value):
+        return '"' + value + '"'
+
+    lines = [
+        "static void TestPackage2GroupBRussianTextIniTokens() {",
+        "    TextFormatter formatter;",
+        "    formatter.m_language = 25;",
+    ]
+    expected_parts = []
+    for name, index in indices.items():
+        values = groups[name]["values"]
+        if index >= len(values):
+            raise AssertionError(f"Russian text.ini [{name}] has no index {index}")
+        expected_parts.append(values[index])
+        variable = name.lower()
+        value_array = variable + "Values"
+        entries = ",\\n            ".join(cpp_bytes(value) for value in values)
+        lines.extend([
+            f"    TextVariable {variable};",
+            f"    NiTArray<String> {value_array};",
+            f'    SetVariable({variable}, TTK_LIST, "{name}");',
+            "    for (const std::string& value : std::vector<std::string>{",
+            f"            {entries}}}) {{",
+            f"        {value_array}.Add(String(value));",
+            "    }",
+            f"    {variable}.values = &{value_array};",
+            f"    {variable}.valuesAreUtf8 = {'true' if values_are_utf8 else 'false'};",
+            f"    formatter.m_variables.Add(&{variable});",
+        ])
+
+    name_tokens = [
+        ("CITYNAME", "TTK_PERSON", "Санто-Доминго", "NG_FEMALE"),
+        ("PCNAME", "TTK_MALE", "Капитан", "NG_MALE"),
+        ("TOP10", "TTK_MALE", "Чемпион", "NG_MALE"),
+        ("EVILNAME", "TTK_MALE", "Монтальбан", "NG_MALE"),
+        ("NPCNAME", "TTK_MALE", "Корсар", "NG_MALE"),
+    ]
+    for name, kind, value, gender in name_tokens:
+        variable = name.lower()
+        lines.extend([
+            f"    TextVariable {variable};",
+            f'    SetVariable({variable}, {kind}, "{name}");',
+            f"    formatter.m_variables.Add(&{variable});",
+        ])
+        expected_parts.append(value)
+
+    lines.extend([
+        "    TextVariable number, character;",
+        '    SetVariable(number, TTK_NUMBER, "NUM");',
+        '    SetVariable(character, TTK_CHAR, "CHAR");',
+        "    formatter.m_variables.Add(&number);",
+        "    formatter.m_variables.Add(&character);",
+    ])
+    expected_parts.extend(["2026", "Ж"])
+
+    source = (
+        "@NATIONALITY|@RANK|@RANKBONUS|@HEALTH|@QUAYLE|@BEAUTY|@RELATIVE|"
+        "@ORDINAL|@DIFFICULTY|@MONTH|@NUM|@CHAR|@CITYNAME|@PCNAME|@TOP10|@EVILNAME|@NPCNAME"
+    )
+    args = [
+        "Utf8FormatArgument::ListIndex(4)", "Utf8FormatArgument::ListIndex(3)",
+        "Utf8FormatArgument::ListIndex(2)", "Utf8FormatArgument::ListIndex(2)",
+        "Utf8FormatArgument::ListIndex(2)", "Utf8FormatArgument::ListIndex(2)",
+        "Utf8FormatArgument::ListIndex(1)", "Utf8FormatArgument::ListIndex(1)",
+        "Utf8FormatArgument::ListIndex(2)", "Utf8FormatArgument::ListIndex(3)",
+        "Utf8FormatArgument::Number(2026)", "Utf8FormatArgument::Character(0x0416)",
+    ]
+    args.extend(
+        f"Utf8FormatArgument::Name(Text({cpp_utf8(value)}), {gender}, false)"
+        for _name, _kind, value, gender in name_tokens
+    )
+    lines.extend([
+        "    Utf8Text output;",
+        f"    const bool formatted = formatter.FormatUtf8({cpp_utf8(source)},",
+        "        {" + ", ".join(args) + "}, &output);",
+        '    Check(formatted, "Package 2 Group B production formatter accepts actual Russian text.ini tokens");',
+        f"    Check(Bytes(output) == {cpp_utf8('|'.join(expected_parts))},",
+        '          "Package 2 Group B expands actual CP1251 text.ini list values and NameRecord token kinds");',
+        "}",
+    ])
+    return "\\n".join(lines) + "\\n"
+
+
 def extract_cpp_definition(source: str, marker: str) -> str:
     start = source.find(marker)
     if start < 0:
@@ -649,6 +775,13 @@ class TextFormatterUtf8TokenTests(unittest.TestCase):
         driver = HARNESS.replace("__PRODUCTION_FUNCTION__", formatter).replace(
             "__STRINGTABLE_LOOKUP__", lookup
         )
+        package2_test = build_package2_groupb_russian_ini_test()
+        driver = driver.replace("int main() {", package2_test + "\\nint main() {", 1)
+        driver = driver.replace(
+            "    TestEveryTokenKindAndReordering();",
+            "    TestPackage2GroupBRussianTextIniTokens();\\n    TestEveryTokenKindAndReordering();",
+            1,
+        )
         (directory / "harness.cpp").write_text(driver, encoding="utf-8")
         cls.executables = []
         for codepage in ("1251", "1252"):
@@ -681,6 +814,7 @@ class TextFormatterUtf8TokenTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("ok: formatter looks up the legacy CP1251 hash", result.stdout)
         self.assertIn("ok: translation reorders", result.stdout)
+        self.assertIn("ok: Package 2 Group B expands actual CP1251 text.ini list values", result.stdout)
 
     def test_production_typed_utf8_token_formatter_cp1252(self):
         result = subprocess.run(
