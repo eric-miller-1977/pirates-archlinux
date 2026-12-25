@@ -105,6 +105,19 @@ bool LandscapeAttached() { return s_landscapeAttached; }
 unsigned int StreamingInterval() { return s_streamingInterval; }
 int CrewAtAllocation() { return s_crewAtAllocation; }
 int AllocationCalls() { return s_allocationCalls; }
+int CrewHappiness() { return s_crewHappiness; }
+int RandomValue() { return s_randomValue; }
+bool FailAppend(const char* source) { return ShouldFailAppend(source); }
+void SetWaterDetail(int detail) { s_waterDetail = detail; }
+void SetStreamingInterval(unsigned int interval) { s_streamingInterval = interval; }
+void DetachLandscape() { s_landscapeAttached = false; }
+void AttachLandscape() { s_landscapeAttached = true; }
+void RecordAllocation(int crew) { s_crewAtAllocation = crew; ++s_allocationCalls; }
+void RecordMerchantVisit() { ++s_merchantVisits; Event("merchant"); }
+void RecordShipwrightVisit() { ++s_shipwrightVisits; Event("shipwright"); }
+void RecordStatusVisit() { ++s_statusVisits; Event("status"); }
+void RecordLeaderVisit() { ++s_leaderVisits; Event("leader"); }
+void RecordTavernVisit() { ++s_tavernVisits; Event("tavern"); }
 
 int NextChoice() {
     if (s_choiceIndex < s_choices.size()) return s_choices[s_choiceIndex++];
@@ -128,21 +141,15 @@ int ShowTownCard(int timeout, int disabledOptions, int cityIndex, int highlighte
 }
 
 void TownMenuVisitTestSetStreamingInterval(unsigned int interval) {
-    (void)interval;
-    TownMenuVisitTest::Event("streaming-interval");
+    TownMenuVisitTest::SetStreamingInterval(interval);
 }
 int TownMenuVisitTestGetWaterDetail() { return TownMenuVisitTest::WaterDetail(); }
 void TownMenuVisitTestSetWaterDetail(int detail) {
-    // Keep a separate local state in the test boundary.
-    extern void TownMenuVisitTestSetWaterDetailStorage(int);
-    TownMenuVisitTestSetWaterDetailStorage(detail);
+    TownMenuVisitTest::SetWaterDetail(detail);
 }
-void TownMenuVisitTestSetWaterDetailStorage(int detail) {
-    (void)detail;
-}
-void TownMenuVisitTestDetachLandscape() { TownMenuVisitTest::Event("landscape-detach"); }
-void TownMenuVisitTestAttachLandscape() { TownMenuVisitTest::Event("landscape-attach"); }
-void TownMenuVisitTestRunPauseMenu() { TownMenuVisitTest::Event("status"); }
+void TownMenuVisitTestDetachLandscape() { TownMenuVisitTest::DetachLandscape(); }
+void TownMenuVisitTestAttachLandscape() { TownMenuVisitTest::AttachLandscape(); }
+void TownMenuVisitTestRunPauseMenu() { TownMenuVisitTest::RecordStatusVisit(); }
 void TownMenuVisitTestPlayMusic(int music) { (void)music; }
 void TownMenuVisitTestStartTownSounds(bool keepMusic) { (void)keepMusic; }
 void TownMenuVisitTestStopTownSounds(bool keepMusic) { (void)keepMusic; }
@@ -153,32 +160,25 @@ void TownMenuVisitTestStopTownAmbience(float fadeTime) { (void)fadeTime; }
 void TownMenuVisitTestReleaseSound(Sound2D** handle) { if (handle) *handle = nullptr; }
 void TownMenuVisitTestVisitMerchant(int cityIndex) {
     (void)cityIndex;
-    TownMenuVisitTest::Event("merchant");
+    TownMenuVisitTest::RecordMerchantVisit();
 }
 void TownMenuVisitTestVisitShipwright(int cityIndex) {
     (void)cityIndex;
-    TownMenuVisitTest::Event("shipwright");
+    TownMenuVisitTest::RecordShipwrightVisit();
 }
 bool TownMenuVisitTestDivideLoot() { return false; }
 bool TownMenuVisitTestFailAppend(const char* source) {
-    extern bool TownMenuVisitTestShouldFailAppend(const char*);
-    return TownMenuVisitTestShouldFailAppend(source);
-}
-bool TownMenuVisitTestShouldFailAppend(const char* source) {
-    // Kept as a forwarding seam so the test support header stays small.
-    return false;
+    return TownMenuVisitTest::FailAppend(source);
 }
 int TownMenuVisitTestRand() {
-    extern int TownMenuVisitTestRandomValue();
-    return TownMenuVisitTestRandomValue();
+    return TownMenuVisitTest::RandomValue();
 }
-int TownMenuVisitTestRandomValue() { return 0; }
 void TownMenuVisitTestRenderFrame() {}
 void TownMenuVisitTestFadeIntoTownScene() {}
 void TownMenuVisitTestFadeOutOfTownScene() {}
 
 int AddLogEvent(char, int, int, int) { return 0; }
-int GetCrewHappiness() { return 2; }
+int GetCrewHappiness() { return TownMenuVisitTest::CrewHappiness(); }
 int GetAgeLevel() { return 1; }
 int GetCityRank(int) { return CL_Colony; }
 void SetGoodPrices(int cityIndex) { (void)cityIndex; }
@@ -186,11 +186,11 @@ int GetCityNearShip(int shipIndex) { return shipIndex + 17; }
 void UpdateCrewAndCargoAllocation(int gatherFleet, int updateCargo) {
     (void)gatherFleet;
     (void)updateCargo;
-    TownMenuVisitTest::Event("crew-allocation");
+    TownMenuVisitTest::RecordAllocation(g_player.crew);
 }
 void PassTime(int ticks) { (void)ticks; }
 void UpdateTownListener() {}
-void VisitTavern(int cityIndex) { (void)cityIndex; }
-void SpeakToLeader(int cityIndex) { (void)cityIndex; }
+void VisitTavern(int cityIndex) { (void)cityIndex; TownMenuVisitTest::RecordTavernVisit(); }
+void SpeakToLeader(int cityIndex) { (void)cityIndex; TownMenuVisitTest::RecordLeaderVisit(); }
 bool IsLastInputGamepad() { return false; }
 int ApproachTown(int cityIndex) { (void)cityIndex; return 1; }
