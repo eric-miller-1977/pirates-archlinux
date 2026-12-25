@@ -884,6 +884,63 @@ SceneModel* CreateRankModel(int rank)
 }
 
 
+enum eRetirementTextTemplate {
+    RETIREMENT_TEXT_OPENING,
+    RETIREMENT_TEXT_RESIDENCE,
+    RETIREMENT_TEXT_MARRIED,
+    RETIREMENT_TEXT_BACHELOR,
+    RETIREMENT_TEXT_PARAGRAPH_BREAK,
+    RETIREMENT_TEXT_PROMOTION_LOW,
+    RETIREMENT_TEXT_PROMOTION_MID,
+    RETIREMENT_TEXT_PROMOTION_HIGH,
+    RETIREMENT_TEXT_WEALTH_LOW,
+    RETIREMENT_TEXT_WEALTH_MID,
+    RETIREMENT_TEXT_WEALTH_HIGH,
+    RETIREMENT_TEXT_MONTALBAN_DEFEATED,
+    RETIREMENT_TEXT_MONTALBAN_AT_LARGE,
+    RETIREMENT_TEXT_RELATIVES_NONE,
+    RETIREMENT_TEXT_RELATIVES_ALL,
+    RETIREMENT_TEXT_RELATIVES_SOME,
+    RETIREMENT_TEXT_ORDINAL_TOP_3,
+    RETIREMENT_TEXT_LEGEND_TOP_3,
+    RETIREMENT_TEXT_ORDINAL_4_5,
+    RETIREMENT_TEXT_LEGEND_4_5,
+    RETIREMENT_TEXT_ORDINAL_6_7,
+    RETIREMENT_TEXT_LEGEND_6_7,
+    RETIREMENT_TEXT_ORDINAL_8_PLUS,
+    RETIREMENT_TEXT_LEGEND_8_PLUS,
+    RETIREMENT_TEXT_FINAL_NEWLINE,
+};
+
+static const char* const s_retirementTextTemplates[] = {
+    "You retire at the age of @NUM in @HEALTH health. ",
+    "You take up residence in the city of @CITYNAME with the profession of @QUAYLE. ",
+    "You are joined by your wife, the @BEAUTY daughter of the Governor of @CITYNAME. ",
+    "Though a bachelor, you retain fond memories of the @BEAUTY daughter of the Governor of @CITYNAME. ",
+    "\n\n",
+    "Your promotion to @NATIONALITY @RANK gains you little respect. ",
+    "Your rank of @NATIONALITY @RANK gains you some small influence. ",
+    "Your title of @NATIONALITY @RANK makes you an influential citizen. ",
+    "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you just the bare necessities in a small room near the docks. ",
+    "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you some modest luxuries and a pleasant house near the edge of town. ",
+    "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you an extravagant lifestyle in a mansion near the town center. ",
+    "Vanquishing the evil Marquis de la Montalban remains the highlight of your career. ",
+    "Sadly, the evil Marquis de la Montalban remains at large - a threat to good people everywhere. ",
+    "Unfortunately, you were unable to rescue any members of your family. This omission haunts you throughout your remaining years. ",
+    "Happily, you were able to rescue all of your missing family members. Joyous family gatherings highlight your remaining years. ",
+    "You were able to rescue @NUM of your missing family members. Joy is tempered with sadness as you live out your remaining years. ",
+    "Your bold exploits make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+    "The legend of your dazzling victories and incredible adventures grows with each passing year. ",
+    "Your adventure-filled travels make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+    "The tale of your brave exploits and bloody battles is handed down from generation to generation. ",
+    "Your hard-won victories make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+    "The story of your dramatic encounters and far-ranging travels is told around the fireside. ",
+    "Your limited success makes you merely the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+    "Your exploits are rather quickly forgotten. ",
+    "\n",
+};
+
+#ifdef PIRATES_MODERN
 #ifdef PIRATES_MODERN
 // Format the complete retirement narrative with UTF-8 output. Any failure returns to the
 // caller, which rebuilds the entire narrative through the legacy formatter from its first
@@ -891,7 +948,7 @@ SceneModel* CreateRankModel(int rank)
 static bool TryFormatRetirementTextUtf8(ChampionRecord record)
 {
     if (!TryFormatUtf8TokensToBuffer(
-            g_textFormatter, LANGUAGE_RUSSIAN, "You retire at the age of @NUM in @HEALTH health. ",
+            g_textFormatter, LANGUAGE_RUSSIAN, s_retirementTextTemplates[RETIREMENT_TEXT_OPENING],
             {Utf8FormatArgument::Number(g_elapsedYears + 18),
              Utf8FormatArgument::ListIndex(static_cast<std::size_t>(GetAgeLevel()))},
             g_strBuffer, sizeof(g_strBuffer))) {
@@ -901,7 +958,7 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
     auto cityName = Utf8FormatName::TryCreate(g_cityNames[record.city]);
     if (!cityName || !TryAppendUtf8TokensToBuffer(
             g_textFormatter, LANGUAGE_RUSSIAN,
-            "You take up residence in the city of @CITYNAME with the profession of @QUAYLE. ",
+            s_retirementTextTemplates[RETIREMENT_TEXT_RESIDENCE],
             {*cityName, Utf8FormatArgument::ListIndex(static_cast<std::size_t>(record.retirementJob))},
             g_strBuffer, sizeof(g_strBuffer))) {
         return false;
@@ -911,7 +968,7 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
         auto marriageCityName = Utf8FormatName::TryCreate(g_cityNames[g_marriageCityIndex]);
         if (!marriageCityName || !TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "You are joined by your wife, the @BEAUTY daughter of the Governor of @CITYNAME. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_MARRIED],
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(
                      g_cities[g_marriageCityIndex].daughterBeauty & s_championRomanceBeautyMask)),
                  *marriageCityName},
@@ -922,7 +979,7 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
         auto romanceCityName = Utf8FormatName::TryCreate(g_cityNames[record.romanceCity]);
         if (!romanceCityName || !TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Though a bachelor, you retain fond memories of the @BEAUTY daughter of the Governor of @CITYNAME. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_BACHELOR],
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(
                      g_cities[record.romanceCity].daughterBeauty & s_championRomanceBeautyMask)),
                  *romanceCityName},
@@ -930,7 +987,7 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
             return false;
         }
     }
-    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n\n", g_strBuffer, sizeof(g_strBuffer))) {
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, s_retirementTextTemplates[RETIREMENT_TEXT_PARAGRAPH_BREAK], g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
 
@@ -946,11 +1003,11 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
     if (nation != -1) {
         const char* text;
         if (rank < R_Colonel) {
-            text = "Your promotion to @NATIONALITY @RANK gains you little respect. ";
+            text = s_retirementTextTemplates[RETIREMENT_TEXT_PROMOTION_LOW];
         } else if (rank < R_Baron) {
-            text = "Your rank of @NATIONALITY @RANK gains you some small influence. ";
+            text = s_retirementTextTemplates[RETIREMENT_TEXT_PROMOTION_MID];
         } else {
-            text = "Your title of @NATIONALITY @RANK makes you an influential citizen. ";
+            text = s_retirementTextTemplates[RETIREMENT_TEXT_PROMOTION_HIGH];
         }
         if (!TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN, text,
@@ -967,14 +1024,11 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
     }
     const char* wealth;
     if (g_player.bankedGold < 5000) {
-        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you just the bare "
-                 "necessities in a small room near the docks. ";
+        wealth = s_retirementTextTemplates[RETIREMENT_TEXT_WEALTH_LOW];
     } else if (g_player.bankedGold < 10000) {
-        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you some modest luxuries "
-                 "and a pleasant house near the edge of town. ";
+        wealth = s_retirementTextTemplates[RETIREMENT_TEXT_WEALTH_MID];
     } else {
-        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you an extravagant "
-                 "lifestyle in a mansion near the town center. ";
+        wealth = s_retirementTextTemplates[RETIREMENT_TEXT_WEALTH_HIGH];
     }
     if (!TryAppendUtf8TokensToBuffer(
             g_textFormatter, LANGUAGE_RUSSIAN, wealth,
@@ -983,20 +1037,20 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
             g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
-    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n\n", g_strBuffer, sizeof(g_strBuffer))) {
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, s_retirementTextTemplates[RETIREMENT_TEXT_PARAGRAPH_BREAK], g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
 
     if (g_gameFlags & GF_DefeatedMontalban) {
         if (!TryAppendUtf8LiteralToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Vanquishing the evil Marquis de la Montalban remains the highlight of your career. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_MONTALBAN_DEFEATED],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     } else if (!TryAppendUtf8LiteralToBuffer(
                    g_textFormatter, LANGUAGE_RUSSIAN,
-                   "Sadly, the evil Marquis de la Montalban remains at large - a threat to good people everywhere. ",
+                   s_retirementTextTemplates[RETIREMENT_TEXT_MONTALBAN_AT_LARGE],
                    g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
@@ -1004,28 +1058,25 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
     if (g_player.nRelativesFound == 0) {
         if (!TryAppendUtf8LiteralToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Unfortunately, you were unable to rescue any members of your family. This omission "
-                "haunts you throughout your remaining years. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_RELATIVES_NONE],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     } else if (g_player.nRelativesFound == 4) {
         if (!TryAppendUtf8LiteralToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Happily, you were able to rescue all of your missing family members. Joyous family "
-                "gatherings highlight your remaining years. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_RELATIVES_ALL],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     } else if (!TryAppendUtf8TokensToBuffer(
                    g_textFormatter, LANGUAGE_RUSSIAN,
-                   "You were able to rescue @NUM of your missing family members. Joy is tempered with "
-                   "sadness as you live out your remaining years. ",
+                   s_retirementTextTemplates[RETIREMENT_TEXT_RELATIVES_SOME],
                    {Utf8FormatArgument::Number(g_player.nRelativesFound)},
                    g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
-    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n\n", g_strBuffer, sizeof(g_strBuffer))) {
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, s_retirementTextTemplates[RETIREMENT_TEXT_PARAGRAPH_BREAK], g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
 
@@ -1033,54 +1084,52 @@ static bool TryFormatRetirementTextUtf8(ChampionRecord record)
     if (ordinal < 3) {
         if (!TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Your bold exploits make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_TOP_3],
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
                 g_strBuffer, sizeof(g_strBuffer)) ||
             !TryAppendUtf8LiteralToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "The legend of your dazzling victories and incredible adventures grows with each passing year. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_TOP_3],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     } else if (ordinal < 5) {
         if (!TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Your adventure-filled travels make you the @ORDINAL most notorious pirate on the entire "
-                "Spanish Main. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_4_5],
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
                 g_strBuffer, sizeof(g_strBuffer)) ||
             !TryAppendUtf8LiteralToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "The tale of your brave exploits and bloody battles is handed down from generation to generation. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_4_5],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     } else if (ordinal < 7) {
         if (!TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Your hard-won victories make you the @ORDINAL most notorious pirate on the entire Spanish Main. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_6_7],
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
                 g_strBuffer, sizeof(g_strBuffer)) ||
             !TryAppendUtf8LiteralToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "The story of your dramatic encounters and far-ranging travels is told around the fireside. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_6_7],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     } else {
         if (!TryAppendUtf8TokensToBuffer(
                 g_textFormatter, LANGUAGE_RUSSIAN,
-                "Your limited success makes you merely the @ORDINAL most notorious pirate on the entire "
-                "Spanish Main. ",
+                s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_8_PLUS],
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ordinal))},
                 g_strBuffer, sizeof(g_strBuffer)) ||
             !TryAppendUtf8LiteralToBuffer(
-                g_textFormatter, LANGUAGE_RUSSIAN, "Your exploits are rather quickly forgotten. ",
+                g_textFormatter, LANGUAGE_RUSSIAN, s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_8_PLUS],
                 g_strBuffer, sizeof(g_strBuffer))) {
             return false;
         }
     }
-    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n", g_strBuffer, sizeof(g_strBuffer))) {
+    if (!TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, s_retirementTextTemplates[RETIREMENT_TEXT_FINAL_NEWLINE], g_strBuffer, sizeof(g_strBuffer))) {
         return false;
     }
     return true;
@@ -1094,19 +1143,19 @@ void FormatRetirementText(ChampionRecord record)
         return;
     }
 #endif
-    g_textFormatter.SetText("You retire at the age of @NUM in @HEALTH health. ", g_elapsedYears + 18, GetAgeLevel());
-    g_textFormatter.AppendText("You take up residence in the city of @CITYNAME with the profession of @QUAYLE. ",
+    g_textFormatter.SetText(s_retirementTextTemplates[RETIREMENT_TEXT_OPENING], g_elapsedYears + 18, GetAgeLevel());
+    g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_RESIDENCE],
                          g_cityNames[record.city], record.retirementJob);
     if (g_marriageCityIndex != -1) {
-        g_textFormatter.AppendText("You are joined by your wife, the @BEAUTY daughter of the Governor of @CITYNAME. ",
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_MARRIED],
                              g_cities[g_marriageCityIndex].daughterBeauty & s_championRomanceBeautyMask,
                              g_cityNames[g_marriageCityIndex]);
     } else if (record.romanceCity != -1) {
         g_textFormatter.AppendText(
-            "Though a bachelor, you retain fond memories of the @BEAUTY daughter of the Governor of @CITYNAME. ",
+            s_retirementTextTemplates[RETIREMENT_TEXT_BACHELOR],
             g_cities[record.romanceCity].daughterBeauty & s_championRomanceBeautyMask, g_cityNames[record.romanceCity]);
     }
-    strcat(g_strBuffer, "\n\n");
+    strcat(g_strBuffer, s_retirementTextTemplates[RETIREMENT_TEXT_PARAGRAPH_BREAK]);
 
     // The highest rank with any nation, the first nation to give it.
     int nation = -1;
@@ -1120,11 +1169,11 @@ void FormatRetirementText(ChampionRecord record)
     if (nation != -1) {
         const char* text;
         if (rank < R_Colonel) {
-            text = "Your promotion to @NATIONALITY @RANK gains you little respect. ";
+            text = s_retirementTextTemplates[RETIREMENT_TEXT_PROMOTION_LOW];
         } else if (rank < R_Baron) {
-            text = "Your rank of @NATIONALITY @RANK gains you some small influence. ";
+            text = s_retirementTextTemplates[RETIREMENT_TEXT_PROMOTION_MID];
         } else {
-            text = "Your title of @NATIONALITY @RANK makes you an influential citizen. ";
+            text = s_retirementTextTemplates[RETIREMENT_TEXT_PROMOTION_HIGH];
         }
         g_textFormatter.AppendText(text, nation, rank);
     }
@@ -1135,61 +1184,53 @@ void FormatRetirementText(ChampionRecord record)
     }
     const char* wealth;
     if (g_player.bankedGold < 5000) {
-        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you just the bare "
-                 "necessities in a small room near the docks. ";
+        wealth = s_retirementTextTemplates[RETIREMENT_TEXT_WEALTH_LOW];
     } else if (g_player.bankedGold < 10000) {
-        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you some modest luxuries "
-                 "and a pleasant house near the edge of town. ";
+        wealth = s_retirementTextTemplates[RETIREMENT_TEXT_WEALTH_MID];
     } else {
-        wealth = "Your accumulated wealth of @NUM gold pieces and @NUM acres of land provide you an extravagant "
-                 "lifestyle in a mansion near the town center. ";
+        wealth = s_retirementTextTemplates[RETIREMENT_TEXT_WEALTH_HIGH];
     }
     g_textFormatter.AppendText(wealth, g_player.bankedGold, estate * s_championAcresPerEstate);
-    strcat(g_strBuffer, "\n\n");
+    strcat(g_strBuffer, s_retirementTextTemplates[RETIREMENT_TEXT_PARAGRAPH_BREAK]);
 
     if (g_gameFlags & GF_DefeatedMontalban) {
-        g_textFormatter.AppendText("Vanquishing the evil Marquis de la Montalban remains the highlight of your career. ");
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_MONTALBAN_DEFEATED]);
     } else {
         g_textFormatter.AppendText(
-            "Sadly, the evil Marquis de la Montalban remains at large - a threat to good people everywhere. ");
+            s_retirementTextTemplates[RETIREMENT_TEXT_MONTALBAN_AT_LARGE]);
     }
     if (g_player.nRelativesFound == 0) {
-        g_textFormatter.AppendText("Unfortunately, you were unable to rescue any members of your family. This omission "
-                             "haunts you throughout your remaining years. ");
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_RELATIVES_NONE]);
     } else if (g_player.nRelativesFound == 4) {
-        g_textFormatter.AppendText("Happily, you were able to rescue all of your missing family members. Joyous family "
-                             "gatherings highlight your remaining years. ");
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_RELATIVES_ALL]);
     } else {
-        g_textFormatter.AppendText("You were able to rescue @NUM of your missing family members. Joy is tempered with "
-                             "sadness as you live out your remaining years. ",
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_RELATIVES_SOME],
                              g_player.nRelativesFound);
     }
-    strcat(g_strBuffer, "\n\n");
+    strcat(g_strBuffer, s_retirementTextTemplates[RETIREMENT_TEXT_PARAGRAPH_BREAK]);
 
     short ordinal = g_topPirates[0].ordinal;
     if (ordinal < 3) {
         g_textFormatter.AppendText(
-            "Your bold exploits make you the @ORDINAL most notorious pirate on the entire Spanish Main. ", ordinal);
+            s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_TOP_3], ordinal);
         g_textFormatter.AppendText(
-            "The legend of your dazzling victories and incredible adventures grows with each passing year. ");
+            s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_TOP_3]);
     } else if (ordinal < 5) {
-        g_textFormatter.AppendText("Your adventure-filled travels make you the @ORDINAL most notorious pirate on the entire "
-                             "Spanish Main. ",
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_4_5],
                              ordinal);
         g_textFormatter.AppendText(
-            "The tale of your brave exploits and bloody battles is handed down from generation to generation. ");
+            s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_4_5]);
     } else if (ordinal < 7) {
         g_textFormatter.AppendText(
-            "Your hard-won victories make you the @ORDINAL most notorious pirate on the entire Spanish Main. ", ordinal);
+            s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_6_7], ordinal);
         g_textFormatter.AppendText(
-            "The story of your dramatic encounters and far-ranging travels is told around the fireside. ");
+            s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_6_7]);
     } else {
-        g_textFormatter.AppendText("Your limited success makes you merely the @ORDINAL most notorious pirate on the entire "
-                             "Spanish Main. ",
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_ORDINAL_8_PLUS],
                              ordinal);
-        g_textFormatter.AppendText("Your exploits are rather quickly forgotten. ");
+        g_textFormatter.AppendText(s_retirementTextTemplates[RETIREMENT_TEXT_LEGEND_8_PLUS]);
     }
-    strcat(g_strBuffer, "\n");
+    strcat(g_strBuffer, s_retirementTextTemplates[RETIREMENT_TEXT_FINAL_NEWLINE]);
 }
 
 String GetDaughterIconPath(int city)
