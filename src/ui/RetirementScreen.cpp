@@ -567,6 +567,11 @@ void ShowRetirementScreen()
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation)),
                  Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation]))},
                 g_strBuffer, sizeof(g_strBuffer));
+            if (!promotionTextUtf8) {
+                g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
+                                        "the rank of @RANK, Congratulations! ",
+                                        nation, (unsigned char)g_player.promotions[nation]);
+            }
 #else
             g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
                                     "the rank of @RANK, Congratulations! ",
@@ -580,11 +585,14 @@ void ShowRetirementScreen()
                     {Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation])),
                      Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation))},
                     g_strBuffer, sizeof(g_strBuffer));
-            }
-            if (!promotionTextUtf8) {
-                g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                                        "the rank of @RANK, Congratulations! ",
-                                        nation, (unsigned char)g_player.promotions[nation]);
+                if (!promotionTextUtf8) {
+                    g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
+                                            "the rank of @RANK, Congratulations! ",
+                                            nation, (unsigned char)g_player.promotions[nation]);
+                    g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+                                               (unsigned char)g_player.promotions[nation], nation);
+                }
+            } else {
                 g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
                                            (unsigned char)g_player.promotions[nation], nation);
             }
