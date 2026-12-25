@@ -1,5 +1,6 @@
 #include "utf8_name_lifecycle_support.h"
 #include "townmenu_visit_test_support.h"
+#include "town/TownMenuPlatform.h"
 
 #include <algorithm>
 #include <cstring>
@@ -136,36 +137,46 @@ int ShowTownCard(int timeout, int disabledOptions, int cityIndex, int highlighte
     return 0;
 }
 
-void TownMenuVisitTestSetStreamingInterval(unsigned int interval) {
+void TownMenuSetStreamingInterval(unsigned int interval) {
     TownMenuVisitTest::SetStreamingInterval(interval);
 }
-int TownMenuVisitTestGetWaterDetail() { return TownMenuVisitTest::WaterDetail(); }
-void TownMenuVisitTestSetWaterDetail(int detail) {
-    TownMenuVisitTest::SetWaterDetail(detail);
+void TownMenuStopSailingSounds() {}
+void TownMenuStartTownSounds(bool keepMusic) { (void)keepMusic; }
+void TownMenuStopTownSounds(bool keepMusic) { (void)keepMusic; }
+void TownMenuStartSailingSounds() {}
+void TownMenuPlayTownMusic(int music) { (void)music; }
+void TownMenuPlayArrivalMusic() {}
+void TownMenuPlayReturnMusic() {}
+void TownMenuPostTownAmbiencePlay(int group) { (void)group; }
+void TownMenuPostTownAmbienceStop(float fadeTime) { (void)fadeTime; }
+void TownMenuRenderFrame(float flashDuration) { (void)flashDuration; }
+void TownMenuFadeIntoScene(int disabledOptions, int cityIndex) {
+    (void)disabledOptions;
+    (void)cityIndex;
 }
-void TownMenuVisitTestDetachLandscape() { TownMenuVisitTest::DetachLandscape(); }
-void TownMenuVisitTestAttachLandscape() { TownMenuVisitTest::AttachLandscape(); }
-void TownMenuVisitTestRunPauseMenu() { TownMenuVisitTest::RecordStatusVisit(); }
-void TownMenuVisitTestPlayMusic(int music) { (void)music; }
-void TownMenuVisitTestStartTownSounds(bool keepMusic) { (void)keepMusic; }
-void TownMenuVisitTestStopTownSounds(bool keepMusic) { (void)keepMusic; }
-void TownMenuVisitTestStopSailingSounds() {}
-void TownMenuVisitTestStartSailingSounds() {}
-void TownMenuVisitTestPlayTownAmbience(int group) { (void)group; }
-void TownMenuVisitTestStopTownAmbience(float fadeTime) { (void)fadeTime; }
-void TownMenuVisitTestReleaseSound(Sound2D** handle) { if (handle) *handle = nullptr; }
-void TownMenuVisitTestVisitMerchant(int cityIndex) {
+void TownMenuFadeOutScene() {}
+int TownMenuDetachLandscape() {
+    TownMenuVisitTest::DetachLandscape();
+    const int detail = TownMenuVisitTest::WaterDetail();
+    if (detail > 0) TownMenuVisitTest::SetWaterDetail(1);
+    return detail;
+}
+void TownMenuRestoreLandscape(int waterDetail) {
+    TownMenuVisitTest::SetWaterDetail(waterDetail);
+    TownMenuVisitTest::AttachLandscape();
+}
+void TownMenuRunStatusMenu() { TownMenuVisitTest::RecordStatusVisit(); }
+void TownMenuReleaseSound(Sound2D** handle) { if (handle) *handle = nullptr; }
+
+void VisitMerchant(int cityIndex) {
     (void)cityIndex;
     TownMenuVisitTest::RecordMerchantVisit();
 }
-void TownMenuVisitTestVisitShipwright(int cityIndex) {
+void VisitShipwright(int cityIndex) {
     (void)cityIndex;
     TownMenuVisitTest::RecordShipwrightVisit();
 }
-bool TownMenuVisitTestDivideLoot() { return false; }
-void TownMenuVisitTestRenderFrame() {}
-void TownMenuVisitTestFadeIntoTownScene() {}
-void TownMenuVisitTestFadeOutOfTownScene() {}
+bool DivideLoot() { return false; }
 
 int AddLogEvent(char, int, int, int) { return 0; }
 int GetCrewHappiness() { return TownMenuVisitTest::CrewHappiness(); }
