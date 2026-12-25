@@ -941,7 +941,6 @@ static const char* const s_retirementTextTemplates[] = {
 };
 
 #ifdef PIRATES_MODERN
-#ifdef PIRATES_MODERN
 // Format the complete retirement narrative with UTF-8 output. Any failure returns to the
 // caller, which rebuilds the entire narrative through the legacy formatter from its first
 // segment; no UTF-8 prefix is ever appended to CP1251 fallback output.
