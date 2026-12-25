@@ -626,7 +626,7 @@ def build_package2_groupb_russian_ini_test():
         expected_parts.append(values[index])
         variable = name.lower()
         value_array = variable + "Values"
-        entries = ",\\n            ".join(cpp_bytes(value) for value in values)
+        entries = ",\n            ".join(cpp_bytes(value) for value in values)
         lines.extend([
             f"    TextVariable {variable};",
             f"    NiTArray<String> {value_array};",
@@ -690,7 +690,7 @@ def build_package2_groupb_russian_ini_test():
         '          "Package 2 Group B expands actual CP1251 text.ini list values and NameRecord token kinds");',
         "}",
     ])
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 
 def extract_cpp_definition(source: str, marker: str) -> str:
@@ -776,10 +776,10 @@ class TextFormatterUtf8TokenTests(unittest.TestCase):
             "__STRINGTABLE_LOOKUP__", lookup
         )
         package2_test = build_package2_groupb_russian_ini_test()
-        driver = driver.replace("int main() {", package2_test + "\\nint main() {", 1)
+        driver = driver.replace("int main() {", package2_test + "\nint main() {", 1)
         driver = driver.replace(
             "    TestEveryTokenKindAndReordering();",
-            "    TestPackage2GroupBRussianTextIniTokens();\\n    TestEveryTokenKindAndReordering();",
+            "    TestPackage2GroupBRussianTextIniTokens();\n    TestEveryTokenKindAndReordering();",
             1,
         )
         (directory / "harness.cpp").write_text(driver, encoding="utf-8")
