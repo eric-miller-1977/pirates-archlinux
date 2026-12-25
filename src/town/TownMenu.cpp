@@ -826,7 +826,6 @@ bool VisitTown(int cityIndex)
         return TryAppendUtf8LiteralToBuffer(g_textFormatter, g_textFormatter.m_language, source,
                                             townUtf8Staging, sizeof(townUtf8Staging));
     };
-    bool townFormattingFailed = false;
     bool townSceneDetached = false;
 #endif
     AddLogEvent(LE_PlayerVisitedCity, cityIndex, 0, 0);
@@ -1017,7 +1016,6 @@ stocked:
                 Utf8FormatArgument::Number(stats.populationLevel * s_townPeoplePerPopulationLevel),
             })) {
             OutputDebugStringF("VisitTown: failed to format UTF-8 town description");
-            townFormattingFailed = true;
             goto townTextFailure;
         }
         if (cityIndex < MAJOR_CITY_COUNT && !(stats.flags & CF_ChangedHands)) {
@@ -1025,13 +1023,11 @@ stocked:
                     Utf8FormatArgument::ListIndex(static_cast<size_t>(cityIndex)),
                 })) {
                 OutputDebugStringF("VisitTown: failed to append UTF-8 town uniques");
-                townFormattingFailed = true;
-                goto townTextFailure;
+                    goto townTextFailure;
             }
         }
         if (!WrapTownUtf8Buffer(townUtf8Staging, 44, 0)) {
             OutputDebugStringF("VisitTown: failed to wrap UTF-8 town description");
-            townFormattingFailed = true;
             goto townTextFailure;
         }
 #else
@@ -1116,13 +1112,11 @@ stocked:
         if (!appendTownUtf8Literal(leave)) goto townTextFailure;
         if (!PublishTownUtf8Buffer(townUtf8Staging)) {
             OutputDebugStringF("VisitTown: failed to publish complete UTF-8 town card");
-            townFormattingFailed = true;
             goto townTextFailure;
         }
         goto townTextReady;
 townTextFailure:
         OutputDebugStringF("VisitTown: aborting town card after UTF-8 formatting failure");
-        townFormattingFailed = true;
         g_strBuffer[0] = '\0';
         goto leave;
 townTextReady:
@@ -1456,7 +1450,7 @@ leave:
     StopTownSounds(false);
     StartSailingSounds();
 #endif
-    return !townFormattingFailed;
+    return true;
 }
 
 void PushTownScreenState()
