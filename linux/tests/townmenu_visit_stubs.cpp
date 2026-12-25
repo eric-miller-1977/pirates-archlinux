@@ -61,6 +61,7 @@ bool g_bIndianRelations = false;
 bool g_bPirateHavenRelations = false;
 bool g_bEnemyMerchantsRefuse = false;
 NiTArray<StringTable*>* g_openStringTables = nullptr;
+int g_tempFileCount = 0;
 
 char g_bCanadian = 0;
 bool g_bTalkLikeAPirateDay = false;
