@@ -72,7 +72,7 @@ void InitializeFormatter() {
 
 void ResetWorld() {
     TownMenuVisitTest::Reset();
-    std::srand(0);
+    srand(0);
     std::memset(g_strBuffer, 0, sizeof(g_strBuffer));
     std::memset(g_curCityPrices, 0, sizeof(g_curCityPrices));
     std::memset(g_curCityPrevStock, 0, sizeof(g_curCityPrevStock));
@@ -413,11 +413,11 @@ void TestMutinyNotification(bool singular) {
     unsigned int seed = 0;
     int expectedDeserters = 0;
     for (; seed < 100000; ++seed) {
-        std::srand(seed);
-        (void)std::rand();
-        (void)std::rand();
-        (void)std::rand();
-        expectedDeserters = std::rand() % 25 + 2;
+        srand(seed);
+        (void)rand();
+        (void)rand();
+        (void)rand();
+        expectedDeserters = rand() % 25 + 2;
         if (singular) {
             expectedDeserters /= 2;
             if (expectedDeserters == 1) break;
@@ -426,7 +426,7 @@ void TestMutinyNotification(bool singular) {
         }
     }
     Require(seed < 100000, "could not find deterministic mutiny seed");
-    std::srand(seed);
+    srand(seed);
     RunLeave();
 
     const auto cards = WaitCards();
