@@ -201,9 +201,11 @@ char* TextFormatter::AppendTextArgs(const char* format, ...) {
 }
 #endif  // PIRATES_TOWNMENU_REAL_FORMATTER
 
+#ifndef PIRATES_TOWNMENU_REAL_FORMATTER
 void ParseNameRecord(const String* line, NameRecord* name) {
     if (line && name) name->text = line->m_chars;
 }
+#endif
 
 // Non-name UI/world queries are stub boundaries for the production save calls.
 bool DoesPathExist(const char*) { return fileExists; }
