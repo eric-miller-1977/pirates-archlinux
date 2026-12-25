@@ -124,8 +124,7 @@ target_include_directories(townmenu_visit_legacy_compile PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
 target_compile_definitions(townmenu_visit_legacy_compile PRIVATE PIRATES_BUGFIX)
 target_compile_options(townmenu_visit_legacy_compile PRIVATE
-  -fno-rtti -fexceptions -Wno-everything -Werror=non-pod-varargs
-  -include ${CMAKE_CURRENT_LIST_DIR}/legacy_miles_compat.h)
+  -fno-rtti -fexceptions -Wno-everything -Werror=non-pod-varargs)
 target_link_libraries(townmenu_visit_legacy_compile PRIVATE win_compat)
 
 

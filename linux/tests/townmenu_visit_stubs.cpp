@@ -69,6 +69,9 @@ Mutex g_fileMutex;
 // external asset/thread services at the native-test boundary.
 AssetIndex* MountAssetIndex(const char*, const char*) { return nullptr; }
 bool AssetExists(const char*) { return false; }
+TlsSlot::~TlsSlot() {
+    if (m_index != TLS_OUT_OF_INDEXES) TlsFree(m_index);
+}
 DWORD Thread::Wait(HANDLE handle, DWORD milliseconds) {
     return WaitForSingleObject(handle, milliseconds);
 }

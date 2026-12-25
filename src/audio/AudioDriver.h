@@ -20,7 +20,7 @@ typedef void (*AudioFreeCallback)(void* block);
 // A 3D voice, the 3D listener, and the end callback of a 3D voice. Miles 6.6 plays positional sound through a 3D
 // provider, and these are its objects. Miles 9.x has no providers: a 3D voice is an HSAMPLE on the digital driver
 // that has been given a position, and the listener is the digital driver itself.
-#ifdef PIRATES_MODERN
+#if defined(PIRATES_MODERN) || defined(PIRATES_LINUX)
 typedef HSAMPLE MilesSample3D;
 typedef HDIGDRIVER MilesListener3D;
 typedef AILSAMPLECB MilesSample3DCallback;
