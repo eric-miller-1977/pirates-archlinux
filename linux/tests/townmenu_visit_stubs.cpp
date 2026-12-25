@@ -112,6 +112,8 @@ bool LandscapeAttached() { return s_landscapeAttached; }
 unsigned int StreamingInterval() { return s_streamingInterval; }
 int CrewAtAllocation() { return s_crewAtAllocation; }
 int AllocationCalls() { return s_allocationCalls; }
+bool ShouldFailAppend(const char* source);
+void Event(const char* value);
 int CrewHappiness() { return s_crewHappiness; }
 int RandomValue() { return s_randomValue; }
 bool FailAppend(const char* source) { return ShouldFailAppend(source); }
