@@ -112,15 +112,15 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, VISIT)
         self.assertLess(VISIT.index("WrapTownUtf8Buffer(townUtf8Staging, 44, 0)"),
-                        VISIT.index('appendTownUtf8Literal("\\\\nDo you...'))
+                        VISIT.index('appendTownUtf8Literal("\\nDo you...'))
         self.assertLess(VISIT.index('appendTownUtf8Literal(" Check Status'),
                         VISIT.index("PublishTownUtf8Buffer(townUtf8Staging)", VISIT.index('appendTownUtf8Literal(" Check Status')))
 
     def test_notifications_stage_wrap_append_then_publish(self):
         expected = (
-            ("recruit", "crew.'\\\\n", " Let's sign them up."),
-            ("governor", "company!'\\\\n", " Very well, tell him I'm coming."),
-            ("merchant", "hauling.'\\\\n", " Let's sell them then."),
+            ("recruit", "crew.'\\n", " Let's sign them up."),
+            ("governor", "company!'\\n", " Very well, tell him I'm coming."),
+            ("merchant", "hauling.'\\n", " Let's sell them then."),
         )
         for name, first_fragment, append_fragment in expected:
             with self.subTest(notification=name):
