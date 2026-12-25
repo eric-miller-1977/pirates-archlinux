@@ -6,7 +6,7 @@ import re
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/town/TownMenu.cpp").read_text(encoding="utf-8")
 TEXT_INI = (ROOT / "localization/ru/text.ini").read_text(encoding="utf-8-sig")
 
