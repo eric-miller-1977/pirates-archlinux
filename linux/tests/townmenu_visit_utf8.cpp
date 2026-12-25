@@ -516,12 +516,10 @@ void TestRealRussianCatalogueTownDescription() {
 
     const std::string& card = FirstWaitCard().text;
     Require(Utf8Text::IsValid(card), "catalogue-translated town description must be valid UTF-8");
-    Require(ContainsWrappedText(card, "Порт"),
-            "catalogue translation must resolve the real CITYNAME typed argument");
-    Require(ContainsWrappedText(card, "Англии"),
-            "catalogue translation must use the real NATIONALITY/CITYTYPE token values");
-    Require(ContainsWrappedText(card, "Здесь кипит жизнь."),
-            "VisitTown must use the real Russian strings.tsv translation for its dynamic wealth description");
+    Require(ContainsWrappedText(
+                card, "Порт - колония в землях Англии (население: 2200). Здесь кипит жизнь."),
+            "VisitTown must resolve the real CITYNAME, NATIONALITY, CITYTYPE and NUM arguments "
+            "through the matching Russian catalogue row");
     Require(!ContainsWrappedText(card, "bustling with activity"),
             "catalogue integration must not silently fall back to the English source description");
 }
