@@ -15,8 +15,6 @@ struct CapturedCard {
 void Reset();
 void SetChoices(const std::vector<int>& choices);
 void SetCrewHappiness(int value);
-void SetRandomValue(int value);
-void FailAppend(const std::string& fragment);
 const std::vector<CapturedCard>& Cards();
 const std::vector<std::string>& Events();
 int MerchantVisits();
