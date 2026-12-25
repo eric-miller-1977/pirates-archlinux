@@ -567,9 +567,16 @@ void ShowRetirementScreen()
                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation)),
                  Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation]))},
                 g_strBuffer, sizeof(g_strBuffer));
+#else
+            g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
+                                    "the rank of @RANK, Congratulations! ",
+                                    nation, (unsigned char)g_player.promotions[nation]);
+#endif
+            RedressTownScenePlayer(*city, -1);
+#ifdef PIRATES_MODERN
             if (promotionTextUtf8) {
                 promotionTextUtf8 = TryAppendUtf8TokensToBuffer(
-                    g_textFormatter, LANGUAGE_RUSSIAN, "(@RANKBONUS in @NATIONALITY ports)\n",
+                    g_textFormatter, LANGUAGE_RUSSIAN, "(@RANKBONUS in @NATIONALITY ports)\\n",
                     {Utf8FormatArgument::ListIndex(static_cast<std::size_t>((unsigned char)g_player.promotions[nation])),
                      Utf8FormatArgument::ListIndex(static_cast<std::size_t>(nation))},
                     g_strBuffer, sizeof(g_strBuffer));
@@ -578,17 +585,13 @@ void ShowRetirementScreen()
                 g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
                                         "the rank of @RANK, Congratulations! ",
                                         nation, (unsigned char)g_player.promotions[nation]);
-                g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+                g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\\n",
                                            (unsigned char)g_player.promotions[nation], nation);
             }
 #else
-            g_textFormatter.SetText("In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
-                                    "the rank of @RANK, Congratulations! ",
-                                    nation, (unsigned char)g_player.promotions[nation]);
-            g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\n",
+            g_textFormatter.AppendText("(@RANKBONUS in @NATIONALITY ports)\\n",
                                        (unsigned char)g_player.promotions[nation], nation);
 #endif
-            RedressTownScenePlayer(*city, -1);
 
             PlayTownSceneAnimation((unsigned char)g_player.promotions[nation] > R_LetterOfMarque
                                        ? s_retirePromotionTitleAnimation
