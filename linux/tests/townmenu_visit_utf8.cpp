@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -71,6 +72,7 @@ void InitializeFormatter() {
 
 void ResetWorld() {
     TownMenuVisitTest::Reset();
+    std::srand(0);
     std::memset(g_strBuffer, 0, sizeof(g_strBuffer));
     std::memset(g_curCityPrices, 0, sizeof(g_curCityPrices));
     std::memset(g_curCityPrevStock, 0, sizeof(g_curCityPrevStock));
@@ -426,17 +428,33 @@ void TestMutinyNotification(bool singular) {
     Require(g_strBuffer[0] == '\0', "mutiny path must clear the shared text buffer");
 }
 
-void TestNotificationFailureAtomicity() {
+void TestNotificationFailureFallsBack() {
     ResetWorld();
     SetTown(CT_EnglishCity, NAT_English);
     g_difficulty = DIF_Apprentice;
-    g_cities[0].baseRecruitableMen = 100;
-    TownMenuVisitTest::SetCrewHappiness(3);
-    TownMenuVisitTest::FailAppend("Let's sign them up.");
-    RunLeave();
+    g_cities[0].baseRecruitableMen = 0;
+    g_player.promotions[NAT_English] = R_Captain;
+    g_player.favorWithNations[NAT_English] = 300;
+    g_cities[0].playerFavor = 300;
+
+    // 0x98 is undefined in CP1251. The UTF-8 name bridge must reject it;
+    // VisitTown must still display the full notification through the legacy formatter.
+    SetName(g_playerName, "\\x98", NG_MALE, 0);
+    RunLeave({TOWN_OPTION_STATUS + 1, 1, TOWN_OPTION_STATUS + 1});
     const auto cards = WaitCards();
-    Require(cards.size() == 1, "failed second-fragment append must not show a partial notification");
-    Require(g_strBuffer[0] == '\0', "failure must not publish the staged first fragment");
+    Require(cards.size() >= 3, "failed UTF-8 name conversion must fall back rather than leave town");
+    Require(cards[1]->text.find("governor requests") != std::string::npos,
+            "legacy fallback must show the complete governor notification");
+    Require(cards[1]->text.find("tell him I'm coming.") != std::string::npos,
+            "legacy fallback must include the notification's appended choice fragment");
+}
+
+void TestNonRussianLegacyPath() {
+    ResetWorld();
+    g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
+    RunLeave();
+    Require(FirstWaitCard().text.find("Talk to the Governor") != std::string::npos,
+            "non-Russian language must use the legacy town formatter");
 }
 
 void TestAtSeaSideEffectsAndControlFlow() {
@@ -469,7 +487,8 @@ int main(int argc, char** argv) {
         else if (name == "merchant_notification") TestMerchantNotification();
         else if (name == "mutiny_singular") TestMutinyNotification(true);
         else if (name == "mutiny_multiple") TestMutinyNotification(false);
-        else if (name == "failure_atomicity") TestNotificationFailureAtomicity();
+        else if (name == "notification_failure_fallback") TestNotificationFailureFallsBack();
+        else if (name == "non_russian_legacy_path") TestNonRussianLegacyPath();
         else if (name == "at_sea_side_effects") TestAtSeaSideEffectsAndControlFlow();
         else throw std::runtime_error("unknown VisitTown test scenario");
 
