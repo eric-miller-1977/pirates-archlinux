@@ -70,6 +70,7 @@ Mutex g_fileMutex;
 // TextFormat.cpp and StringTable.cpp are linked as production code; keep their
 // external asset/thread services at the native-test boundary.
 AssetIndex* MountAssetIndex(const char*, const char*) { return nullptr; }
+bool OutputIniParserRemarksF(int, const char*, ...) { return true; }
 bool AssetExists(const char* path) {
 #if defined(PIRATES_TEST_SOURCE_DIR)
     if (path == nullptr) return false;
