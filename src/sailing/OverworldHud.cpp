@@ -101,7 +101,7 @@ void OverworldHudDraw()
     g_strBuffer[0] = '\0';
     int x = s_hudIconsLeft;
     if (g_hudQuestIconCount != 0) {
-        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
         if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Quests:", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("Quests:");
         }
@@ -141,7 +141,7 @@ void OverworldHudDraw()
                 break;
             }
             case MQ_LostRelative:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Lost @RELATIVE",
                         {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(g_player.nRelativesFound))},
                         g_strBuffer, sizeof(g_strBuffer))) {
@@ -152,7 +152,7 @@ void OverworldHudDraw()
 #endif
                 break;
             case MQ_LostCity:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Lost City", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Lost City");
                 }
@@ -161,7 +161,7 @@ void OverworldHudDraw()
 #endif
                 break;
             case MQ_MontalbansHideout:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Marquis Montalban's Hideout", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Marquis Montalban's Hideout");
                 }
@@ -221,7 +221,7 @@ void OverworldHudDraw()
             tooltipX = x;
             tooltipY = s_hudTooltipY;
             if (villain >= V_Mendoza) {
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 const auto evilName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
                     ? Utf8FormatName::TryCreate(g_evilNames[villain - V_Mendoza]) : std::nullopt;
                 if (!evilName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@EVILNAME",
@@ -232,7 +232,7 @@ void OverworldHudDraw()
                 g_textFormatter.SetText("@EVILNAME", g_evilNames[villain - V_Mendoza]);
 #endif
             } else if (villain >= V_Chatterly) {
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 const auto criminalName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
                     ? Utf8FormatName::TryCreate(g_criminalNames[villain - V_Chatterly]) : std::nullopt;
                 if (!criminalName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
@@ -248,7 +248,7 @@ void OverworldHudDraw()
                                         g_criminalNames[villain - V_Chatterly]);
 #endif
             } else {
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 const auto topPirateName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
                     ? Utf8FormatName::TryCreate(g_topPirateNames[villain]) : std::nullopt;
                 if (!topPirateName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@TOP10",
@@ -276,7 +276,7 @@ void OverworldHudDraw()
     }
     int widest = 0;
     g_hudTextSize = 75;
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
             {Utf8FormatArgument::Number(g_player.stock[GT_Gold])}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM", g_player.stock[GT_Gold]);
@@ -289,7 +289,7 @@ void OverworldHudDraw()
         widest = width;
     }
     g_hudTextSize = 50;
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM months",
             {Utf8FormatArgument::Number(foodMonths)}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM months", foodMonths);
@@ -302,7 +302,7 @@ void OverworldHudDraw()
         widest = width;
     }
     g_hudTextSize = 50;
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM crew",
             {Utf8FormatArgument::Number(g_player.crew)}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM crew", g_player.crew);
@@ -339,7 +339,7 @@ void OverworldHudDraw()
         windHeading = g_windFromHeading + ANGLE_HALF_TURN;
     }
     DrawHudModel(&g_windArrow, compassX, compassY, (float)(windSpeed / 2 + 10), HeadingToDegrees(windHeading));
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM knots",
             {Utf8FormatArgument::Number(windSpeed)}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM knots", windSpeed);
@@ -351,7 +351,7 @@ void OverworldHudDraw()
     DrawHudText(NULL, g_strBuffer, compassX, compassY + g_hudHeight / 20, 50, 0xffffffff, HUD_ALIGN_CENTRED, -1,
                 0);
 
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
             {Utf8FormatArgument::Number(g_player.stock[GT_Gold])}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM", g_player.stock[GT_Gold]);
@@ -361,7 +361,7 @@ void OverworldHudDraw()
 #endif
     g_hudTextSize = 75;
     DrawHudText(NULL, g_strBuffer, frameX + 100, frameY + 66, 75, 0xffffffff, HUD_ALIGN_LEFT, -1, 0);
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM months",
             {Utf8FormatArgument::Number(foodMonths)}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM months", foodMonths);
@@ -383,7 +383,7 @@ void OverworldHudDraw()
         }
         DrawHudModel(&g_moraleIcons[moodIcon], frameX + 88, frameY + 124, 24.0f, 0.0f);
     }
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM crew",
             {Utf8FormatArgument::Number(g_player.crew)}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM crew", g_player.crew);
@@ -397,7 +397,7 @@ void OverworldHudDraw()
     int fameY = g_hudHeight - g_hudHeight / 3;
     g_strBuffer[0] = '\0';
     g_hudTextSize = 100;
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
             {Utf8FormatArgument::Number(GetFamePoints())}, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("@NUM", GetFamePoints());
@@ -407,7 +407,7 @@ void OverworldHudDraw()
 #endif
     DrawHudText(NULL, g_strBuffer, g_hudWidth / 13, fameY, g_hudTextSize, s_hudFameColour,
                 HUD_ALIGN_CENTRED, -1, 0);
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Fame", g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("Fame");
     }
@@ -467,7 +467,7 @@ void OverworldHudDraw()
 #endif
     int ticks = g_elapsedGameTicks;
     int year = g_elapsedYears + g_eraStartYear;
-    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
     if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@MONTH @NUM, @NUM",
             {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ticks / TICKS_PER_MONTH % 12)),
              Utf8FormatArgument::Number(GetDayOfMonth(ticks)),

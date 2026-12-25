@@ -266,7 +266,7 @@ void ShowHallOfChampions()
         // Widescreen: the 4:3 backdrop centred with black bars; vanilla's fills a 4:3 screen.
         PillarboxFrame();
 #endif
-        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
         if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "The Hall Of Champions!", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("The Hall Of Champions!");
         }
@@ -276,7 +276,7 @@ void ShowHallOfChampions()
         g_hudTextSize = 100;
         DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 2, 12, 100, s_hallTextColour, HUD_ALIGN_CENTRED, -1, 0);
         if (names[0].text.Length() == 0) {
-            #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
             if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
                     "There are currently no champions.\nWill you be the first?", g_strBuffer, sizeof(g_strBuffer))) {
                 g_textFormatter.SetText("There are currently no champions.\nWill you be the first?");
@@ -300,7 +300,7 @@ void ShowHallOfChampions()
                 if (names[place].text.Length() == 0) {
                     continue;
                 }
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 const auto championName = g_textFormatter.m_language == LANGUAGE_RUSSIAN
                     ? Utf8FormatName::TryCreate(names[place]) : std::nullopt;
                 if (!championName || !TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
@@ -317,7 +317,7 @@ void ShowHallOfChampions()
                 int x = g_hudWidth / 20;
                 int y = g_hudHeight / 4 - 46;
                 AddClickRegion(HALL_HEADING_NAME, x, y, x + g_hudWidth / 3 - 40, y + g_hudHeight * 3 / 4 + 8);
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "(@DIFFICULTY)",
                         {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(records[place].difficulty))},
                         g_strBuffer, sizeof(g_strBuffer))) {
@@ -333,7 +333,7 @@ void ShowHallOfChampions()
                 for (int column = 0; column < HALL_COLUMN_COUNT; ++column) {
                     switch (column) {
                     case HALL_COLUMN_FAME:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
                                 {Utf8FormatArgument::Number(records[place].fame)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NUM", records[place].fame);
@@ -343,7 +343,7 @@ void ShowHallOfChampions()
 #endif
                         break;
                     case HALL_COLUMN_WEALTH:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
                                 {Utf8FormatArgument::Number(records[place].wealthPoints)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NUM", records[place].wealthPoints);
@@ -353,7 +353,7 @@ void ShowHallOfChampions()
 #endif
                         break;
                     case HALL_COLUMN_RANK:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
                                 {Utf8FormatArgument::Number(records[place].rankPoints)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NUM", records[place].rankPoints);
@@ -363,7 +363,7 @@ void ShowHallOfChampions()
 #endif
                         break;
                     case HALL_COLUMN_PIRATES:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
                                 {Utf8FormatArgument::Number(records[place].piratesDefeated)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NUM", records[place].piratesDefeated);
@@ -373,7 +373,7 @@ void ShowHallOfChampions()
 #endif
                         break;
                     case HALL_COLUMN_TREASURES:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
                                 {Utf8FormatArgument::Number(records[place].treasuresFound)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NUM", records[place].treasuresFound);
@@ -383,7 +383,7 @@ void ShowHallOfChampions()
 #endif
                         break;
                     case HALL_COLUMN_ROMANCE:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@NUM",
                                 {Utf8FormatArgument::Number(records[place].romancePoints)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NUM", records[place].romancePoints);
@@ -393,7 +393,7 @@ void ShowHallOfChampions()
 #endif
                         break;
                     case HALL_COLUMN_CAREER:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@QUAYLE",
                                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(records[place].retirementJob))},
                                 g_strBuffer, sizeof(g_strBuffer))) {
@@ -405,7 +405,7 @@ void ShowHallOfChampions()
                         TruncateTextToWidth(g_hudWidth / 6, NULL);
                         break;
                     case HALL_HEADING_DIFFICULTY:
-                        #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@DIFFICULTY",
                                 {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(records[place].difficulty))},
                                 g_strBuffer, sizeof(g_strBuffer))) {
@@ -459,7 +459,7 @@ void ShowHallOfChampions()
             hover = lastHover;
             switch (hover) {
             case HALL_COLUMN_FAME:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Total\nScore", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Total\nScore");
                 }
@@ -468,7 +468,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_COLUMN_WEALTH:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Gold\nPlundered", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Gold\nPlundered");
                 }
@@ -477,7 +477,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_COLUMN_RANK:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Rank\nGained", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Rank\nGained");
                 }
@@ -486,7 +486,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_COLUMN_PIRATES:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Pirates\nRetired", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Pirates\nRetired");
                 }
@@ -495,7 +495,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_COLUMN_TREASURES:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Treasures\nFound", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Treasures\nFound");
                 }
@@ -504,7 +504,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_COLUMN_ROMANCE:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Romances\nAcquired", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Romances\nAcquired");
                 }
@@ -513,7 +513,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_COLUMN_CAREER:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Career\nEntered", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Career\nEntered");
                 }
@@ -522,7 +522,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_HEADING_NAME:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Name &\nDifficulty", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Name &\nDifficulty");
                 }
@@ -531,7 +531,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_HEADING_DIFFICULTY:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Difficulty", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Difficulty");
                 }
@@ -540,7 +540,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_REGION_EXIT:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Exit", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Exit");
                 }
@@ -549,7 +549,7 @@ void ShowHallOfChampions()
 #endif
                 break;
             case HALL_REGION_CLEAR:
-                #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                 if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Clear Entries", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Clear Entries");
                 }
@@ -603,7 +603,7 @@ void ShowHallOfChampions()
         }
         if (input == INPUT_KEY_REGION + HALL_REGION_CLEAR) {
             PlayMenuSound(MNS_ButtonClick);
-            #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
             if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
                     "This will clear all Hall Of Champions entries. Are you sure?\n Yes\n No\n",
                     g_strBuffer, sizeof(g_strBuffer))) {
