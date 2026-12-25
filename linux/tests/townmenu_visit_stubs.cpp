@@ -6,7 +6,9 @@
 #include <cstring>
 
 #include "audio/AudioControl.h"
+#include "core/AssetIndex.h"
 #include "core/StringTable.h"
+#include "core/Thread.h"
 #include "game/CityEconomy.h"
 #include "game/CrewAllocation.h"
 #include "game/EventLog.h"
@@ -57,6 +59,19 @@ bool g_bIndianRelations = false;
 bool g_bPirateHavenRelations = false;
 bool g_bEnemyMerchantsRefuse = false;
 NiTArray<StringTable*>* g_openStringTables = nullptr;
+
+char g_bCanadian = 0;
+bool g_bTalkLikeAPirateDay = false;
+TlsSlot g_threadSlot;
+Mutex g_fileMutex;
+
+// TextFormat.cpp and StringTable.cpp are linked as production code; keep their
+// external asset/thread services at the native-test boundary.
+AssetIndex* MountAssetIndex(const char*, const char*) { return nullptr; }
+bool AssetExists(const char*) { return false; }
+DWORD Thread::Wait(HANDLE handle, DWORD milliseconds) {
+    return WaitForSingleObject(handle, milliseconds);
+}
 
 namespace TownMenuVisitTest {
 static std::vector<CapturedCard> s_cards;
