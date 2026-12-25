@@ -11,6 +11,7 @@
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
+#include "input/Input.h"
 #include "sailing/ShipNavigation.h"
 #include "sailing/WorldClock.h"
 #include "town/TownMenu.h"
@@ -199,5 +200,7 @@ void PassTime(int ticks) { (void)ticks; }
 void UpdateTownListener() {}
 void VisitTavern(int cityIndex) { (void)cityIndex; TownMenuVisitTest::RecordTavernVisit(); }
 void SpeakToLeader(int cityIndex) { (void)cityIndex; TownMenuVisitTest::RecordLeaderVisit(); }
+PadTownMenuScope::PadTownMenuScope() {}
+PadTownMenuScope::~PadTownMenuScope() {}
 bool IsLastInputGamepad() { return false; }
 int ApproachTown(int cityIndex) { (void)cityIndex; return 1; }
