@@ -62,7 +62,11 @@
 // GF_InTownScene before it comes here, and g_hudHeight / 24 is even at some window sizes).
 static inline void FadeIntoTownScene(int disabledOptions, int cityIndex)
 {
-#ifdef PIRATES_MODERN
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    (void)disabledOptions;
+    (void)cityIndex;
+    TownMenuVisitTestFadeIntoTownScene();
+#elif defined(PIRATES_MODERN)
     if (CanStartSceneFade()) {
         ArmSceneFade();
         unsigned int inTownScene = g_gameFlags & GF_InTownScene;
@@ -76,7 +80,9 @@ static inline void FadeIntoTownScene(int disabledOptions, int cityIndex)
 // Coming out of a scene, after its last frame and before it is torn down: that frame fades out over the card.
 static inline void FadeOutOfTownScene()
 {
-#ifdef PIRATES_MODERN
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    TownMenuVisitTestFadeOutOfTownScene();
+#elif defined(PIRATES_MODERN)
     CaptureSceneFade();
 #endif
 }
@@ -794,7 +800,11 @@ bool VisitTown(int cityIndex)
     StopSailingSounds();
     StartTownSounds(false);
 #endif
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    struct TestWaitCursor { void Restore() {} } wait;
+#else
     WaitCursor wait;
+#endif
 #ifdef PIRATES_MODERN
     char townUtf8Staging[sizeof(g_strBuffer)] = {};
     auto setTownUtf8Tokens = [&](const char* source, std::initializer_list<Utf8FormatArgument> arguments) {
@@ -838,8 +848,16 @@ restock:
     // The day's offers and the shop's stock.
     g_curUpgradeOffered = (town.daughterBeauty + cityIndex) % s_townUpgradeKinds;
     disabledOptions = 0;
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    g_curSpecialItemOffered = TownMenuVisitTestRand() % SPECIAL_ITEM_COUNT;
+#else
     g_curSpecialItemOffered = rand() % SPECIAL_ITEM_COUNT;
+#endif
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    if (TownMenuVisitTestRand() % s_townJewelryOfferChance == 0 && g_player.specialItems[IT_Jewelry] == 0) {
+#else
     if (rand() % s_townJewelryOfferChance == 0 && g_player.specialItems[IT_Jewelry] == 0) {
+#endif
         g_curSpecialItemOffered = IT_Jewelry;
     }
     g_tavernRecruitResult = (g_curRecruitableMen >= TAVERN_MIN_RECRUITS) - 1;
@@ -922,7 +940,11 @@ restock:
                 g_curCityStock[GT_Gold] = rand() % 100 + 50;
                 g_curCityStock[GT_Food] = rand() % 10 + 5;
             }
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+            if (TownMenuVisitTestRand() % s_townAnnoyingCaptainChance <= g_difficulty + 2 &&
+#else
             if (rand() % s_townAnnoyingCaptainChance <= g_difficulty + 2 &&
+#endif
                 g_player.stock[GT_Gold] > s_townAnnoyingCaptainMinGold && cityIndex < MAJOR_CITY_COUNT) {
                 stats.flags = (eCityFlags)(stats.flags | CF_HasAnnoyingCaptainInTavern);
             }
@@ -946,7 +968,11 @@ stocked:
     }
     g_gameFlags |= GF_PassingTime;
     g_pendingScreenFlash = s_townCardAnchor;
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
     PassTime(s_townTimePassingMs);
+#else
+    PassTime(s_townTimePassingMs);
+#endif
     g_gameFlags &= ~GF_PassingTime;
     wait.Restore();
 
@@ -1102,7 +1128,11 @@ townTextFailure:
 townTextReady:
         if (g_pendingScreenFlash != 0.0f) {
             PushScreenState(g_screenId | s_townScreenCleared);
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+            TownMenuVisitTestRenderFrame();
+#else
             RenderFrame(false, g_pendingScreenFlash, NULL);
+#endif
             PopScreenState();
         }
 #ifdef PIRATES_MODERN
@@ -1335,7 +1365,11 @@ townTextReady:
                 // A crew with no heart left deserts in part as the ship sails.
                 if (GetCrewHappiness() == 0 && g_player.crew > s_townMutinyMinCrew) {
                     int quarter = g_player.crew / 4;
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+                    int deserters = (quarter > 0 ? TownMenuVisitTestRand() % quarter : 0) + s_townMinDeserters;
+#else
                     int deserters = (quarter > 0 ? rand() % quarter : 0) + s_townMinDeserters;
+#endif
                     if (g_player.specialists & SP_Quartermaster) {
                         deserters /= 2;
                     }
