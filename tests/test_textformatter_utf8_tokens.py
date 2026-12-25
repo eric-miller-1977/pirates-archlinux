@@ -640,6 +640,7 @@ def build_package2_groupb_russian_ini_test():
             f"    formatter.m_variables.Add(&{variable});",
         ])
 
+    expected_parts.extend(["2026", "Ж"])
     name_tokens = [
         ("CITYNAME", "TTK_PERSON", "Санто-Доминго", "NG_FEMALE"),
         ("PCNAME", "TTK_MALE", "Капитан", "NG_MALE"),
@@ -663,8 +664,6 @@ def build_package2_groupb_russian_ini_test():
         "    formatter.m_variables.Add(&number);",
         "    formatter.m_variables.Add(&character);",
     ])
-    expected_parts.extend(["2026", "Ж"])
-
     source = (
         "@NATIONALITY|@RANK|@RANKBONUS|@HEALTH|@QUAYLE|@BEAUTY|@RELATIVE|"
         "@ORDINAL|@DIFFICULTY|@MONTH|@NUM|@CHAR|@CITYNAME|@PCNAME|@TOP10|@EVILNAME|@NPCNAME"
@@ -687,7 +686,7 @@ def build_package2_groupb_russian_ini_test():
         "        {" + ", ".join(args) + "}, &output);",
         '    Check(formatted, "Package 2 Group B production formatter accepts actual Russian text.ini tokens");',
         f"    Check(Bytes(output) == {cpp_utf8('|'.join(expected_parts))},",
-        '          "Package 2 Group B expands actual CP1251 text.ini list values and NameRecord token kinds");',
+        '          "Package 2 Group B expands actual Russian text.ini list values and NameRecord token kinds");',
         "}",
     ])
     return "\n".join(lines) + "\n"
@@ -814,7 +813,7 @@ class TextFormatterUtf8TokenTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("ok: formatter looks up the legacy CP1251 hash", result.stdout)
         self.assertIn("ok: translation reorders", result.stdout)
-        self.assertIn("ok: Package 2 Group B expands actual CP1251 text.ini list values", result.stdout)
+        self.assertIn("ok: Package 2 Group B expands actual Russian text.ini list values", result.stdout)
 
     def test_production_typed_utf8_token_formatter_cp1252(self):
         result = subprocess.run(
