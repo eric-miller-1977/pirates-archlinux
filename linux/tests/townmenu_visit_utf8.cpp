@@ -6,6 +6,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "core/TextFormat.h"
@@ -23,6 +24,26 @@ namespace {
 
 void Require(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
+}
+
+std::string NormalizeWrappedText(std::string_view text) {
+    std::string normalized;
+    normalized.reserve(text.size());
+    bool pendingSpace = false;
+    for (unsigned char byte : text) {
+        if (byte == ' ' || byte == '\t' || byte == '\n' || byte == '\r' || byte == '\f' || byte == '\v') {
+            pendingSpace = !normalized.empty();
+            continue;
+        }
+        if (pendingSpace) normalized.push_back(' ');
+        normalized.push_back(static_cast<char>(byte));
+        pendingSpace = false;
+    }
+    return normalized;
+}
+
+bool ContainsWrappedText(std::string_view text, std::string_view fragment) {
+    return NormalizeWrappedText(text).find(NormalizeWrappedText(fragment)) != std::string::npos;
 }
 
 void SetName(NameRecord& record, const char* legacyText, int gender, int plural) {
@@ -361,9 +382,9 @@ void TestRecruitNotification() {
     RunLeave({TOWN_OPTION_STATUS + 1, 1});
     const auto cards = WaitCards();
     Require(cards.size() >= 2, "recruit notification should show a second waiting card");
-    Require(cards[1]->text.find("group of") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "group of"),
             "recruit notification's first fragment is missing");
-    Require(cards[1]->text.find("Let's sign them up.") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "Let's sign them up."),
             "recruit notification's append fragment is missing");
     Require(Utf8Text::IsValid(cards[1]->text), "recruit notification must be valid UTF-8");
 }
@@ -379,9 +400,9 @@ void TestGovernorNotification() {
     RunLeave({TOWN_OPTION_STATUS + 1, 1});
     const auto cards = WaitCards();
     Require(cards.size() >= 2, "governor notification should show a second waiting card");
-    Require(cards[1]->text.find("governor requests") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "governor requests"),
             "governor notification's formatted first fragment is missing");
-    Require(cards[1]->text.find("tell him I'm coming.") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "tell him I'm coming."),
             "governor notification's append fragment is missing");
     Require(Utf8Text::IsValid(cards[1]->text), "governor notification must be valid UTF-8");
 }
@@ -396,9 +417,9 @@ void TestMerchantNotification() {
     RunLeave({TOWN_OPTION_STATUS + 1, 1});
     const auto cards = WaitCards();
     Require(cards.size() >= 2, "merchant notification should show a second waiting card");
-    Require(cards[1]->text.find("merchant will offer a good price") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "merchant will offer a good price"),
             "merchant notification's first fragment is missing");
-    Require(cards[1]->text.find("Let's sell them then.") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "Let's sell them then."),
             "merchant notification's append fragment is missing");
     Require(Utf8Text::IsValid(cards[1]->text), "merchant notification must be valid UTF-8");
 }
@@ -435,13 +456,13 @@ void TestMutinyNotification(bool singular) {
 
     const auto cards = WaitCards();
     Require(cards.size() >= 2, "mutiny notification must show a second waiting card");
-    Require(cards[1]->text.find("mutinous after 7 months") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "mutinous after 7 months"),
             "mutiny notification must format the months at sea");
     if (singular) {
-        Require(cards[1]->text.find("1 crewman has deserted") != std::string::npos,
+        Require(ContainsWrappedText(cards[1]->text, "1 crewman has deserted"),
                 "singular mutiny wording is wrong");
     } else {
-        Require(cards[1]->text.find(std::to_string(expectedDeserters) + " crewmen have deserted") != std::string::npos,
+        Require(ContainsWrappedText(cards[1]->text, std::to_string(expectedDeserters) + " crewmen have deserted"),
                 "multiple-deserter mutiny wording is wrong");
     }
     Require(g_player.crew == 100 - expectedDeserters,
@@ -468,9 +489,9 @@ void TestNotificationFailureFallsBack() {
     RunLeave({TOWN_OPTION_STATUS + 1, 1});
     const auto cards = WaitCards();
     Require(cards.size() >= 2, "failed UTF-8 name conversion must fall back rather than leave town");
-    Require(cards[1]->text.find("governor requests") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "governor requests"),
             "legacy fallback must show the complete governor notification");
-    Require(cards[1]->text.find("tell him I'm coming.") != std::string::npos,
+    Require(ContainsWrappedText(cards[1]->text, "tell him I'm coming."),
             "legacy fallback must include the notification's appended choice fragment");
     Require(!Utf8Text::IsValid(cards[1]->text),
             "legacy fallback must preserve the undefined CP1251 byte instead of publishing UTF-8");
