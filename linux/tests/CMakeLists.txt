@@ -74,6 +74,7 @@ add_executable(townmenu_visit_utf8_check
   ${ROOT}/src/core/StringTable.cpp
   ${ROOT}/src/core/TextWrap.cpp)
 target_include_directories(townmenu_visit_utf8_check PRIVATE
+  ${CMAKE_CURRENT_LIST_DIR}
   ${ROOT}/src
   ${CMAKE_BINARY_DIR}/generated
   ${GAMEBRYO_INCLUDE_DIRS}
