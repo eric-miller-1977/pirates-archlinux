@@ -9,6 +9,7 @@
 
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
+#include "core/StringTable.h"
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
 #include "game/CrewAllocation.h"
@@ -62,6 +63,10 @@ void InitializeFormatter() {
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     g_textFormatter.m_tokenPrefix = '@';
     g_textFormatter.m_stringTable = nullptr;
+    StringTable closedTable;
+    Utf8Text missing;
+    Require(!closedTable.LookupUtf8(0x12345678, &missing),
+            "production StringTable must reject lookups when no catalogue is open");
 }
 
 void ResetWorld() {
