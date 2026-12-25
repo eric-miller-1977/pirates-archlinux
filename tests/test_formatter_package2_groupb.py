@@ -209,6 +209,25 @@ def compile_and_run_harness() -> None:
             )
 
 
+def assert_preprocessor_conditionals_balanced(test: unittest.TestCase, path: str, source: str) -> None:
+    stack: list[tuple[int, str]] = []
+    for line_number, line in enumerate(source.splitlines(), start=1):
+        directive = line.lstrip()
+        if re.match(r"#\\s*(?:if|ifdef|ifndef)\\b", directive):
+            stack.append((line_number, directive))
+        elif re.match(r"#\\s*(?:else|elif)\\b", directive):
+            test.assertTrue(stack, f"{path}:{line_number} has {directive.strip()} without an open conditional")
+        elif re.match(r"#\\s*endif\\b", directive):
+            test.assertTrue(stack, f"{path}:{line_number} has #endif without an open conditional")
+            stack.pop()
+
+    test.assertFalse(
+        stack,
+        f"{path} has unterminated preprocessor conditionals opened at "
+        + ", ".join(f"line {line}: {directive.strip()}" for line, directive in stack),
+    )
+
+
 def assert_modern_guarded(test: unittest.TestCase, path: str, source: str) -> None:
     # Track nested preprocessor branches and prove every adapter call is inside
     # a positive PIRATES_MODERN branch, never its #else.
@@ -260,6 +279,11 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
         statement = 'g_textFormatter.SetText("Marquis Montalban");'
         self.assertEqual(source.count(statement), 1)
         self.assertNotIn('TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Marquis Montalban"', source)
+
+    def test_preprocessor_conditionals_are_balanced(self):
+        for path, source in self.sources.items():
+            with self.subTest(path=path):
+                assert_preprocessor_conditionals_balanced(self, path, source)
 
     def test_all_adapter_calls_are_modern_guarded(self):
         for path, source in self.sources.items():
@@ -313,6 +337,14 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
 
     def test_retirement_screen_long_narratives_fallback_from_the_start(self):
         source = self.sources["src/ui/RetirementScreen.cpp"]
+        self.assertEqual(source.count("s_retirePromotionText"), 5)  # declaration plus four formatter uses
+        self.assertEqual(source.count("s_retirePromotionBonus"), 5)
+        self.assertEqual(
+            source.count('"In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "'),
+            1,
+        )
+        self.assertEqual(source.count('"(@RANKBONUS in @NATIONALITY ports)\\n"'), 1)
+
         promotion_start = source.index("bool promotionTextUtf8")
         redress = source.index("RedressTownScenePlayer(*city, -1);", promotion_start)
         utf8_suffix = source.index("if (promotionTextUtf8)", redress)
@@ -321,23 +353,25 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
         self.assertIn("TryFormatUtf8TokensToBuffer", promotion)
         self.assertIn("TryAppendUtf8TokensToBuffer", promotion)
         self.assertIn("if (!promotionTextUtf8)", promotion)
-        self.assertIn('g_textFormatter.SetText("In recognition of your service', promotion)
-        self.assertIn('g_textFormatter.AppendText("(@RANKBONUS', promotion)
+        self.assertIn("g_textFormatter.SetText(s_retirePromotionText", promotion)
+        self.assertIn("g_textFormatter.AppendText(s_retirePromotionBonus", promotion)
         self.assertLess(promotion_start, redress)
         self.assertLess(redress, utf8_suffix)
         first_format_fallback = source.index("if (!promotionTextUtf8)", promotion_start)
         self.assertLess(first_format_fallback, redress)
         first_fallback_set = source.index(
-            'g_textFormatter.SetText("In recognition of your service',
+            "g_textFormatter.SetText(s_retirePromotionText",
             first_format_fallback,
         )
         self.assertLess(first_fallback_set, redress)
 
         legacy_set = source.index(
-            'g_textFormatter.SetText("In recognition of your service', promotion_start
+            "g_textFormatter.SetText(s_retirePromotionText", promotion_start
         )
         legacy_redress = source.index("RedressTownScenePlayer(*city, -1);", legacy_set)
-        legacy_suffix = source.index('g_textFormatter.AppendText("(@RANKBONUS', legacy_redress)
+        legacy_suffix = source.index(
+            "g_textFormatter.AppendText(s_retirePromotionBonus", legacy_redress
+        )
         self.assertLess(legacy_set, legacy_redress)
         self.assertLess(legacy_redress, legacy_suffix)
 
