@@ -146,7 +146,9 @@ bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
     return ReadUtf8TextAssetWithDiagnostics(path, output, nullptr);
 }
 
-// Only formatter/UI presentation is stubbed. Lifecycle wrappers and game/save code are production-linked.
+#ifndef PIRATES_TOWNMENU_REAL_FORMATTER
+// The existing lifecycle test keeps its formatter UI stubs. The VisitTown
+// harness defines PIRATES_TOWNMENU_REAL_FORMATTER and links TextFormat.cpp.
 TextFormatter::TextFormatter() {
     m_language = LANGUAGE_ENGLISH_US;
     m_stringTable = nullptr;
@@ -197,6 +199,8 @@ char* TextFormatter::AppendTextArgs(const char* format, ...) {
     }
     return g_strBuffer;
 }
+#endif  // PIRATES_TOWNMENU_REAL_FORMATTER
+
 void ParseNameRecord(const String* line, NameRecord* name) {
     if (line && name) name->text = line->m_chars;
 }
@@ -209,7 +213,9 @@ void ResetInputLogTime(double) {}
 void ShowTransientPopupMessage() {}
 int ShowMessageBox(int, int, const char*, unsigned int, unsigned int, MessageBoxSceneFn,
                    MessageBoxFrameFn, int, bool, bool) { return 0; }
+#ifndef PIRATES_TOWNMENU_REAL_WORDWRAP
 int WordWrap(int, int) { return 0; }
+#endif
 void InitializeMinDistFromCoastMap() {}
 void QueuePlaySound2D(int, int, int, int, Sound2D**, float, int) {}
 ShipWake::~ShipWake() {}
