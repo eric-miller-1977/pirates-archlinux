@@ -89,7 +89,7 @@ static const int s_retirePromotionTitleAnimation = 0x42e;
 static const char* const s_retirePromotionText =
     "In recognition of your service to the @NATIONALITY crown, I am pleased to promote you to "
     "the rank of @RANK, Congratulations! ";
-static const char* const s_retirePromotionBonus = "(@RANKBONUS in @NATIONALITY ports)\\n";
+static const char* const s_retirePromotionBonus = "(@RANKBONUS in @NATIONALITY ports)\n";
 static const int s_retireTreasurePerPlace = 1000;
 
 void ShowRetirementScreen()
