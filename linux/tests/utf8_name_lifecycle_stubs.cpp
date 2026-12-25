@@ -1,5 +1,10 @@
 #include "utf8_name_lifecycle_support.h"
 
+#if defined(PIRATES_TOWNMENU_REAL_FORMATTER)
+#include <fstream>
+#include <iterator>
+#endif
+
 using namespace LifecycleTest;
 
 // Minimal globals needed by the retained production function sections.
@@ -110,12 +115,33 @@ DWORD FileStream::Write(const void* source, DWORD count) {
 
 // Asset/text streams are external byte-source boundaries; the Modern Russian reader uses the fixture callback.
 int AssetStream::OpenWide(const wchar_t*, eFileMode, eFileFlags, int) { return FR_OpenFailed; }
-int AssetStream::Open(const char*, eFileMode, eFileFlags, int) { return FR_OpenFailed; }
+int AssetStream::Open(const char* path, eFileMode mode, eFileFlags, int) {
+#if defined(PIRATES_TOWNMENU_REAL_FORMATTER) && defined(PIRATES_TEST_SOURCE_DIR)
+    if (path == nullptr) return FR_OpenFailed;
+    const std::string fullPath = std::string(PIRATES_TEST_SOURCE_DIR) + "/" + path;
+    std::ifstream input(fullPath, std::ios::binary);
+    if (!input) return FR_OpenFailed;
+
+    const std::string bytes((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    disk.assign(bytes.begin(), bytes.end());
+    filePosition = 0;
+    m_mode = mode;
+    m_handle = reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(1));
+    m_length = static_cast<DWORD>(disk.size());
+    m_path = path;
+    return FR_Ok;
+#else
+    (void)path;
+    (void)mode;
+    return FR_OpenFailed;
+#endif
+}
 int AssetStream::Close() { return FileStream::Close(); }
 DWORD AssetStream::GetLength() { return m_length; }
 bool AssetStream::IsOpen() { return FileStream::IsOpen(); }
 DWORD AssetStream::Seek(LONG d, DWORD m) { return FileStream::Seek(d, m); }
 DWORD AssetStream::Read(void* p, DWORD n) { return FileStream::Read(p, n); }
+#ifndef PIRATES_TOWNMENU_REAL_FORMATTER
 TextFileStream::~TextFileStream() {}
 int TextFileStream::Close() { return AssetStream::Close(); }
 DWORD TextFileStream::GetLength() { return 0; }
@@ -134,6 +160,7 @@ bool TextFileStream::ReadCharNarrow(char*) { return false; }
 bool TextFileStream::ReadChar(char*) { return false; }
 bool TextFileStream::ReadWideChar(wchar_t*) { return false; }
 void TextFileStream::UnreadChar(char) {}
+#endif  // PIRATES_TOWNMENU_REAL_FORMATTER
 
 // The asset reader's disk/archive boundary; production UTF-8 validation and table parsing remain active.
 bool ReadUtf8TextAssetWithDiagnostics(const char* path, Utf8Text& output, const char** failureStage) {

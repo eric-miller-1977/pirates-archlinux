@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <fstream>
+#include <string>
 
 #include "audio/AudioControl.h"
 #include "core/AssetIndex.h"
@@ -68,7 +70,17 @@ Mutex g_fileMutex;
 // TextFormat.cpp and StringTable.cpp are linked as production code; keep their
 // external asset/thread services at the native-test boundary.
 AssetIndex* MountAssetIndex(const char*, const char*) { return nullptr; }
-bool AssetExists(const char*) { return false; }
+bool AssetExists(const char* path) {
+#if defined(PIRATES_TEST_SOURCE_DIR)
+    if (path == nullptr) return false;
+    const std::string fullPath = std::string(PIRATES_TEST_SOURCE_DIR) + "/" + path;
+    std::ifstream input(fullPath, std::ios::binary);
+    return input.good();
+#else
+    (void)path;
+    return false;
+#endif
+}
 TlsSlot::~TlsSlot() {
     if (m_index != TLS_OUT_OF_INDEXES) TlsFree(m_index);
 }

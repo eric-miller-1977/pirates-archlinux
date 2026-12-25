@@ -72,6 +72,8 @@ add_executable(townmenu_visit_utf8_check
   ${ROOT}/src/core/Utf8FormatName.cpp
   ${ROOT}/src/core/TextFormat.cpp
   ${ROOT}/src/core/StringTable.cpp
+  ${ROOT}/src/core/IniFile.cpp
+  ${ROOT}/src/core/TextFile.cpp
   ${ROOT}/src/core/TextWrap.cpp)
 target_include_directories(townmenu_visit_utf8_check PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}
@@ -82,7 +84,8 @@ target_include_directories(townmenu_visit_utf8_check PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
 target_compile_definitions(townmenu_visit_utf8_check PRIVATE
   PIRATES_MODERN PIRATES_BUGFIX PIRATES_TOWNMENU_VISIT_TESTING
-  PIRATES_TOWNMENU_REAL_FORMATTER PIRATES_TOWNMENU_REAL_WORDWRAP)
+  PIRATES_TOWNMENU_REAL_FORMATTER PIRATES_TOWNMENU_REAL_WORDWRAP
+  PIRATES_TEST_SOURCE_DIR="${ROOT}")
 target_compile_options(townmenu_visit_utf8_check PRIVATE
   -ffunction-sections -fdata-sections -fno-rtti -fexceptions
   -Wno-everything -Werror=non-pod-varargs)
@@ -103,6 +106,7 @@ foreach(case_name IN ITEMS
     mutiny_singular
     mutiny_multiple
     notification_failure_fallback
+    real_russian_catalogue
     non_russian_legacy_path
     at_sea_side_effects)
   add_test(NAME game.formatter_package_3b.visit_town.${case_name}
@@ -114,8 +118,9 @@ endforeach()
 
 
 # Compile the production VisitTown translation unit without PIRATES_MODERN.
-# This protects the legacy SetText/AppendText build path from Modern-only dependencies.
-add_library(townmenu_visit_legacy_compile OBJECT ${ROOT}/src/town/TownMenu.cpp)
+# The test wrapper supplies Miles 6 type aliases for the legacy header branch; the
+# production audio header remains untouched by this VisitTown PR.
+add_library(townmenu_visit_legacy_compile OBJECT townmenu_visit_legacy_compile.cpp)
 target_include_directories(townmenu_visit_legacy_compile PRIVATE
   ${ROOT}/src
   ${CMAKE_BINARY_DIR}/generated

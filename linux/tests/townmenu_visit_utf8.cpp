@@ -497,6 +497,35 @@ void TestNotificationFailureFallsBack() {
             "legacy fallback must preserve the undefined CP1251 byte instead of publishing UTF-8");
 }
 
+void TestRealRussianCatalogueTownDescription() {
+    ResetWorld();
+    Require(g_textFormatter.LoadTokens("localization/ru/text.ini"),
+            "production TextFormatter must load the checked-in Russian text.ini");
+
+    String cataloguePath;
+    cataloguePath = "localization/ru/strings.tsv";
+    StringTable* catalogue = new StringTable;
+    Require(catalogue->Open(&cataloguePath, false, true) == STE_OK,
+            "production StringTable must load the checked-in Russian strings.tsv");
+    g_textFormatter.m_stringTable = catalogue;
+    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+
+    SetTown(CT_EnglishCity, NAT_English);
+    g_cityStats[0].wealthLevel = 80;
+    RunLeave();
+
+    const std::string& card = FirstWaitCard().text;
+    Require(Utf8Text::IsValid(card), "catalogue-translated town description must be valid UTF-8");
+    Require(ContainsWrappedText(card, "Порт"),
+            "catalogue translation must resolve the real CITYNAME typed argument");
+    Require(ContainsWrappedText(card, "Англии"),
+            "catalogue translation must use the real NATIONALITY/CITYTYPE token values");
+    Require(ContainsWrappedText(card, "Здесь кипит жизнь."),
+            "VisitTown must use the real Russian strings.tsv translation for its dynamic wealth description");
+    Require(!ContainsWrappedText(card, "bustling with activity"),
+            "catalogue integration must not silently fall back to the English source description");
+}
+
 void TestNonRussianLegacyPath() {
     ResetWorld();
     g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
@@ -536,6 +565,7 @@ int main(int argc, char** argv) {
         else if (name == "mutiny_singular") TestMutinyNotification(true);
         else if (name == "mutiny_multiple") TestMutinyNotification(false);
         else if (name == "notification_failure_fallback") TestNotificationFailureFallsBack();
+        else if (name == "real_russian_catalogue") TestRealRussianCatalogueTownDescription();
         else if (name == "non_russian_legacy_path") TestNonRussianLegacyPath();
         else if (name == "at_sea_side_effects") TestAtSeaSideEffectsAndControlFlow();
         else throw std::runtime_error("unknown VisitTown test scenario");
