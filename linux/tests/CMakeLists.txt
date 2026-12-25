@@ -113,6 +113,21 @@ foreach(case_name IN ITEMS
 endforeach()
 
 
+# Compile the production VisitTown translation unit without PIRATES_MODERN.
+# This protects the legacy SetText/AppendText build path from Modern-only dependencies.
+add_library(townmenu_visit_legacy_compile OBJECT ${ROOT}/src/town/TownMenu.cpp)
+target_include_directories(townmenu_visit_legacy_compile PRIVATE
+  ${ROOT}/src
+  ${CMAKE_BINARY_DIR}/generated
+  ${GAMEBRYO_INCLUDE_DIRS}
+  ${CMAKE_CURRENT_LIST_DIR}/../miles/include
+  ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
+target_compile_definitions(townmenu_visit_legacy_compile PRIVATE PIRATES_BUGFIX)
+target_compile_options(townmenu_visit_legacy_compile PRIVATE
+  -fno-rtti -fexceptions -Wno-everything -Werror=non-pod-varargs)
+target_link_libraries(townmenu_visit_legacy_compile PRIVATE win_compat)
+
+
 # Strict UTF-8 parsing and Unicode-aware Pedia title helpers.
 add_executable(pedia_utf8_check pedia_utf8.cpp ${ROOT}/src/core/Utf8.cpp ${ROOT}/src/core/Utf8Text.cpp)
 target_include_directories(pedia_utf8_check PRIVATE ${ROOT}/src)
