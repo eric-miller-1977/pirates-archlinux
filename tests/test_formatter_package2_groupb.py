@@ -287,6 +287,9 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
         start = source.index("static bool TryFormatRetirementTextUtf8")
         end = source.index("\n#endif\n\nvoid FormatRetirementText", start)
         utf8_chain = source[start:end]
+        legacy_start = source.index("void FormatRetirementText(", end)
+        legacy_end = source.index("\nString GetDaughterIconPath", legacy_start)
+        legacy_chain = source[legacy_start:legacy_end]
 
         self.assertEqual(len(ADAPTER.findall(utf8_chain)), 23)  # 19 source operations plus 4 separator appends
         self.assertNotIn("g_textFormatter.SetText", utf8_chain)
@@ -296,16 +299,40 @@ class FormatterPackage2GroupBTests(unittest.TestCase):
         self.assertIn("TryAppendUtf8TokensToBuffer", utf8_chain)
         self.assertIn("if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && TryFormatRetirementTextUtf8(record))", source)
 
+        templates_start = source.index("static const char* const s_retirementTextTemplates[]")
+        templates_end = source.index("\n};", templates_start)
+        templates = source[templates_start:templates_end]
+        self.assertEqual(source.count("s_retirementTextTemplates[]"), 1)
+        self.assertIn("s_retirementTextTemplates[RETIREMENT_TEXT_OPENING]", utf8_chain)
+        self.assertIn("s_retirementTextTemplates[RETIREMENT_TEXT_OPENING]", legacy_chain)
+        self.assertEqual(source.count('"You retire at the age of @NUM in @HEALTH health. "'), 1)
+        self.assertEqual(source.count('"Your promotion to @NATIONALITY @RANK gains you little respect. "'), 1)
+        self.assertIn("RETIREMENT_TEXT_WEALTH_LOW", templates)
+        self.assertIn("RETIREMENT_TEXT_RELATIVES_SOME", templates)
+        self.assertIn("RETIREMENT_TEXT_ORDINAL_8_PLUS", templates)
+
     def test_retirement_screen_long_narratives_fallback_from_the_start(self):
         source = self.sources["src/ui/RetirementScreen.cpp"]
         promotion_start = source.index("bool promotionTextUtf8")
-        promotion_end = source.index("#endif", promotion_start)
+        redress = source.index("RedressTownScenePlayer(*city, -1);", promotion_start)
+        utf8_suffix = source.index("if (promotionTextUtf8)", redress)
+        promotion_end = source.index("PlayTownSceneAnimation", utf8_suffix)
         promotion = source[promotion_start:promotion_end]
         self.assertIn("TryFormatUtf8TokensToBuffer", promotion)
         self.assertIn("TryAppendUtf8TokensToBuffer", promotion)
         self.assertIn("if (!promotionTextUtf8)", promotion)
         self.assertIn('g_textFormatter.SetText("In recognition of your service', promotion)
         self.assertIn('g_textFormatter.AppendText("(@RANKBONUS', promotion)
+        self.assertLess(promotion_start, redress)
+        self.assertLess(redress, utf8_suffix)
+
+        legacy_set = source.index(
+            'g_textFormatter.SetText("In recognition of your service', promotion_start
+        )
+        legacy_redress = source.index("RedressTownScenePlayer(*city, -1);", legacy_set)
+        legacy_suffix = source.index('g_textFormatter.AppendText("(@RANKBONUS', legacy_redress)
+        self.assertLess(legacy_set, legacy_redress)
+        self.assertLess(legacy_redress, legacy_suffix)
 
         speech_start = source.index("bool montalbanSpeechUtf8")
         speech_end = source.index("#endif", speech_start)
