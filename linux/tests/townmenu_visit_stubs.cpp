@@ -63,8 +63,6 @@ static std::vector<std::string> s_events;
 static std::vector<int> s_choices;
 static std::size_t s_choiceIndex = 0;
 static int s_crewHappiness = 2;
-static int s_randomValue = 0;
-static std::string s_failedAppend;
 static int s_merchantVisits = 0;
 static int s_shipwrightVisits = 0;
 static int s_statusVisits = 0;
@@ -82,8 +80,6 @@ void Reset() {
     s_choices.clear();
     s_choiceIndex = 0;
     s_crewHappiness = 2;
-    s_randomValue = 0;
-    s_failedAppend.clear();
     s_merchantVisits = s_shipwrightVisits = s_statusVisits = 0;
     s_leaderVisits = s_tavernVisits = 0;
     s_waterDetail = 3;
@@ -98,8 +94,6 @@ void SetChoices(const std::vector<int>& choices) {
     s_choiceIndex = 0;
 }
 void SetCrewHappiness(int value) { s_crewHappiness = value; }
-void SetRandomValue(int value) { s_randomValue = value; }
-void FailAppend(const std::string& fragment) { s_failedAppend = fragment; }
 const std::vector<CapturedCard>& Cards() { return s_cards; }
 const std::vector<std::string>& Events() { return s_events; }
 int MerchantVisits() { return s_merchantVisits; }
@@ -112,11 +106,8 @@ bool LandscapeAttached() { return s_landscapeAttached; }
 unsigned int StreamingInterval() { return s_streamingInterval; }
 int CrewAtAllocation() { return s_crewAtAllocation; }
 int AllocationCalls() { return s_allocationCalls; }
-bool ShouldFailAppend(const char* source);
 void Event(const char* value);
 int CrewHappiness() { return s_crewHappiness; }
-int RandomValue() { return s_randomValue; }
-bool FailAppend(const char* source) { return ShouldFailAppend(source); }
 void SetWaterDetail(int detail) { s_waterDetail = detail; }
 void SetStreamingInterval(unsigned int interval) { s_streamingInterval = interval; }
 void DetachLandscape() { s_landscapeAttached = false; }
@@ -131,10 +122,6 @@ void RecordTavernVisit() { ++s_tavernVisits; Event("tavern"); }
 int NextChoice() {
     if (s_choiceIndex < s_choices.size()) return s_choices[s_choiceIndex++];
     return TOWN_OPTION_STATUS + 1;
-}
-bool ShouldFailAppend(const char* source) {
-    return !s_failedAppend.empty() && source != nullptr &&
-           std::string(source).find(s_failedAppend) != std::string::npos;
 }
 void Capture(int timeout, int disabled, int city, int highlighted) {
     s_cards.push_back({timeout, disabled, city, highlighted, g_strBuffer});
@@ -176,12 +163,6 @@ void TownMenuVisitTestVisitShipwright(int cityIndex) {
     TownMenuVisitTest::RecordShipwrightVisit();
 }
 bool TownMenuVisitTestDivideLoot() { return false; }
-bool TownMenuVisitTestFailAppend(const char* source) {
-    return TownMenuVisitTest::FailAppend(source);
-}
-int TownMenuVisitTestRand() {
-    return TownMenuVisitTest::RandomValue();
-}
 void TownMenuVisitTestRenderFrame() {}
 void TownMenuVisitTestFadeIntoTownScene() {}
 void TownMenuVisitTestFadeOutOfTownScene() {}
