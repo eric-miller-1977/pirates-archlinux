@@ -102,7 +102,8 @@ foreach(case_name IN ITEMS
     merchant_notification
     mutiny_singular
     mutiny_multiple
-    failure_atomicity
+    notification_failure_fallback
+    non_russian_legacy_path
     at_sea_side_effects)
   add_test(NAME game.formatter_package_3b.visit_town.${case_name}
     COMMAND townmenu_visit_utf8_check ${case_name})
