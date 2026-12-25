@@ -130,8 +130,6 @@ void ResetWorld() {
     std::memset(g_screenStack, 0, sizeof(g_screenStack));
     g_bQuitting = 0;
     g_bWeddingMusicPlaying = 0;
-    g_bMusicPlaying = 0;
-    g_bMusic2Playing = 0;
 
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     g_textFormatter.m_stringTable = nullptr;
