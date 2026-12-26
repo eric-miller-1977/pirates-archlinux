@@ -33,6 +33,7 @@
 #include "town/TownMenu.h"
 #include "town/Tavern.h"
 #include "town/TownGossip.h"
+#include "town/TownUtf8Chain.h"
 #include "town/TownLeaders.h"
 #include "ui/MapScreen.h"
 #include "ui/MessageBox.h"
@@ -118,6 +119,68 @@ static const int s_governorLetterCostPerFavor = 250;
 static const int s_governorLetterMaxCost = 5000;
 static const int s_governorPardonCostPerDisfavor = 1000;
 static const int s_governorFavorForLetter = 3;  // the letter is given unasked
+#ifdef PIRATES_MODERN
+static const char s_governorLetterBaseText[] =
+    "I am pleased to offer a Letter of Marque which authorizes you to plunder and sink the ships "
+    "of our enemies!";
+static const char s_governorLetterPardonText[] =
+    " A discreet payment of @NUM gold pieces will allow us to forgive your previous "
+    "offenses against the @NATIONALITY crown.\n 'That seems reasonable.'\n 'I'll pass.'\n";
+static const char s_governorLetterPurchaseText[] =
+    " The cost of this valuable document is a mere @NUM gold pieces.\n 'That seems "
+    "reasonable.'\n 'I'll pass.'";
+
+static void BuildLetterOfMarqueText(TownUtf8Chain& text, short favor, int* cost, int nation) {
+    text.SetLiteral(s_governorLetterBaseText,
+                    [] { g_textFormatter.SetText(s_governorLetterBaseText); });
+    if (favor < 0) {
+        *cost = favor * -s_governorPardonCostPerDisfavor;
+        const int pardonCost = *cost;
+        text.AppendTokens(s_governorLetterPardonText,
+                          {TownUtf8Chain::Argument::Number(pardonCost),
+                           TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(nation))},
+                          [pardonCost, nation] {
+                              g_textFormatter.AppendText(s_governorLetterPardonText, pardonCost, nation);
+                          });
+    } else {
+        *cost -= favor * s_governorLetterCostPerFavor;
+        if (*cost < 0) {
+            *cost = 0;
+        } else if (*cost > s_governorLetterMaxCost) {
+            *cost = s_governorLetterMaxCost;
+        }
+        if (*cost != 0) {
+            const int purchaseCost = *cost;
+            text.AppendTokens(s_governorLetterPurchaseText,
+                              {TownUtf8Chain::Argument::Number(purchaseCost)},
+                              [purchaseCost] {
+                                  g_textFormatter.AppendText(s_governorLetterPurchaseText, purchaseCost);
+                              });
+        }
+        // This was an explicit raw buffer append in the legacy chain, even at zero cost.
+        text.AppendLiteral("\n", [] { strcat(g_strBuffer, "\n"); });
+    }
+}
+#ifdef PIRATES_GOVERNOR_LETTER_TESTING
+int GovernorTestFormatLetterOfMarque(int initialCost, short favor, int nation, bool* utf8Published,
+                                         bool forceUtf8Failure) {
+    int cost = initialCost;
+    TownUtf8Chain text;
+    const char savedTokenPrefix = g_textFormatter.m_tokenPrefix;
+    if (forceUtf8Failure) {
+        g_textFormatter.m_tokenPrefix = 'I';
+    }
+    BuildLetterOfMarqueText(text, favor, &cost, nation);
+    g_textFormatter.m_tokenPrefix = savedTokenPrefix;
+    const bool published = text.Publish();
+    WordWrap(48, 0);
+    if (utf8Published != nullptr) {
+        *utf8Published = published;
+    }
+    return cost;
+}
+#endif
+#endif
 static const int s_governorAcresPerFavor = 50;
 // Above these the governor's hopes for the player's promotion are less vague (standing is negative until then).
 static const int s_promotionSomedayBelow = -5;
@@ -565,9 +628,14 @@ void SpeakToLeader(int cityIndex)
         if (g_difficulty == DIF_Apprentice) {
             cost = 0;
         }
+        short favor = g_player.favorWithNations[stats.nation];
+#ifdef PIRATES_MODERN
+        TownUtf8Chain text;
+        BuildLetterOfMarqueText(text, favor, &cost, static_cast<int>(stats.nation));
+        text.Publish();
+#else
         g_textFormatter.SetText("I am pleased to offer a Letter of Marque which authorizes you to plunder and sink the ships "
                           "of our enemies!");
-        short favor = g_player.favorWithNations[stats.nation];
         if (favor < 0) {
             cost = favor * -s_governorPardonCostPerDisfavor;
             g_textFormatter.AppendText(" A discreet payment of @NUM gold pieces will allow us to forgive your previous "
@@ -587,6 +655,7 @@ void SpeakToLeader(int cityIndex)
             }
             strcat(g_strBuffer, "\n");
         }
+#endif
         if (cost != 0) {
             PlayTownSceneAnimation(GOVERNOR_ANIM_AT_PEACE);
         } else {

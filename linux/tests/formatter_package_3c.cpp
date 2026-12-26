@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/TextWrap.h"
+#include "core/TextFormat.h"
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
 #include "game/Challenge.h"
@@ -20,6 +21,9 @@
 #include "town/TownGossip.h"
 #include "town/TownLeaders.h"
 #include "town/TownUtf8Chain.h"
+
+int GovernorTestFormatLetterOfMarque(int initialCost, short favor, int nation, bool* utf8Published,
+                                         bool forceUtf8Failure);
 
 namespace {
 void Require(bool condition, const std::string& message) {
@@ -766,9 +770,175 @@ void TestPirateRefusal(const char* scenario) {
             "L4/L5 refusal must not invent a cooldown mutation");
 }
 
+const char kLetterOfMarqueBase[] =
+    "I am pleased to offer a Letter of Marque which authorizes you to plunder and sink the ships "
+    "of our enemies!";
+const char kLetterOfMarquePardon[] =
+    " A discreet payment of @NUM gold pieces will allow us to forgive your previous "
+    "offenses against the @NATIONALITY crown.\n 'That seems reasonable.'\n 'I'll pass.'\n";
+const char kLetterOfMarquePurchase[] =
+    " The cost of this valuable document is a mere @NUM gold pieces.\n 'That seems "
+    "reasonable.'\n 'I'll pass.'";
+
+void RequireLetterFormatStateUnchanged(int gold, short promotion, short favor, int logCount) {
+    Require(g_player.stock[GT_Gold] == gold, "letter text formatting must not change player gold");
+    Require(g_player.promotions[NAT_English] == promotion,
+            "letter text formatting must not change the player's promotion");
+    Require(g_player.favorWithNations[NAT_English] == favor,
+            "letter text formatting must not change national favor");
+    Require(Package3C::AddedLogEvents() == logCount,
+            "letter text formatting must not append a gameplay event");
+}
+
+void TestGovernorLetterNegativeFavor() {
+    ResetWorld();
+    g_player.stock[GT_Gold] = 12345;
+    g_player.promotions[NAT_English] = 2;
+    g_player.favorWithNations[NAT_English] = -2;
+    const int beforeGold = g_player.stock[GT_Gold];
+    const short beforePromotion = g_player.promotions[NAT_English];
+    const short beforeFavor = g_player.favorWithNations[NAT_English];
+    const int beforeLogs = Package3C::AddedLogEvents();
+
+    bool utf8Published = false;
+    const int cost = GovernorTestFormatLetterOfMarque(250, -2, NAT_English, &utf8Published, false);
+    Require(utf8Published, "negative-favor Letter of Marque must publish the staged Russian UTF-8 chain");
+    Require(cost == 2000, "negative favor must replace the offer cost with 1000 gold per disfavor point");
+
+    const std::string expected =
+        FormatExpectedLiteral(kLetterOfMarqueBase) +
+        FormatExpected(kLetterOfMarquePardon,
+                       {Utf8FormatArgument::Number(2000),
+                        Utf8FormatArgument::ListIndex(static_cast<std::size_t>(NAT_English))});
+    Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
+            "negative-favor C05 output must match the complete typed chain after production WordWrap(48, 0)");
+    Require(std::string(g_strBuffer).find("Небольшая сумма") != std::string::npos &&
+            std::string(g_strBuffer).find("английской короны") != std::string::npos,
+            "O30 must use the real Russian dynamic translation and the English-nationality list entry");
+    Require(std::string(g_strBuffer).find("Звучит разумно.") != std::string::npos &&
+            std::string(g_strBuffer).find("Посмею отказаться.") != std::string::npos,
+            "O30 must preserve both translated choice lines and their order");
+    RequireLetterFormatStateUnchanged(beforeGold, beforePromotion, beforeFavor, beforeLogs);
+}
+
+void TestGovernorLetterPositiveFavor() {
+    ResetWorld();
+    g_player.stock[GT_Gold] = 12345;
+    g_player.promotions[NAT_English] = 2;
+    g_player.favorWithNations[NAT_English] = 1;
+    const int beforeGold = g_player.stock[GT_Gold];
+    const short beforePromotion = g_player.promotions[NAT_English];
+    const short beforeFavor = g_player.favorWithNations[NAT_English];
+    const int beforeLogs = Package3C::AddedLogEvents();
+
+    bool utf8Published = false;
+    const int cost = GovernorTestFormatLetterOfMarque(1000, 1, NAT_English, &utf8Published, false);
+    Require(utf8Published, "positive-favor Letter of Marque must publish the staged Russian UTF-8 chain");
+    Require(cost == 750, "positive favor must subtract 250 gold per favor point from the initial cost");
+
+    const std::string expected =
+        FormatExpectedLiteral(kLetterOfMarqueBase) +
+        FormatExpected(kLetterOfMarquePurchase, {Utf8FormatArgument::Number(750)}) + "\n";
+    Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
+            "positive-favor C05 output must include O31 and the raw trailing newline before production wrapping");
+    Require(std::string(g_strBuffer).find("The cost of this valuable document is a mere 750 gold pieces.") !=
+                std::string::npos,
+            "O31 must retain its exact source wording and Number substitution");
+    Require(std::string(g_strBuffer).find("'That seems reasonable.'") != std::string::npos &&
+            std::string(g_strBuffer).find("'I'll pass.'") != std::string::npos,
+            "O31 must preserve both choices in their original order");
+    RequireLetterFormatStateUnchanged(beforeGold, beforePromotion, beforeFavor, beforeLogs);
+}
+
+void TestGovernorLetterZeroCost() {
+    ResetWorld();
+    bool utf8Published = false;
+    const int cost = GovernorTestFormatLetterOfMarque(250, 1, NAT_English, &utf8Published, false);
+    Require(utf8Published, "zero-cost Letter of Marque must still publish the staged chain");
+    Require(cost == 0, "one favor point must reduce a 250-gold offer to zero");
+    const std::string expected = FormatExpectedLiteral(kLetterOfMarqueBase) + "\n";
+    Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
+            "zero-cost C05 output must omit O31 but retain the raw trailing newline");
+    Require(std::string(g_strBuffer).find("valuable document") == std::string::npos,
+            "zero cost must continue to suppress the purchase sentence");
+}
+
+void TestGovernorLetterCostClamp() {
+    ResetWorld();
+    bool utf8Published = false;
+    const int cost = GovernorTestFormatLetterOfMarque(9000, 0, NAT_English, &utf8Published, false);
+    Require(utf8Published, "clamped Letter of Marque must publish the staged chain");
+    Require(cost == 5000, "positive-favor branch must clamp the offer cost to 5000 gold");
+    const std::string expected =
+        FormatExpectedLiteral(kLetterOfMarqueBase) +
+        FormatExpected(kLetterOfMarquePurchase, {Utf8FormatArgument::Number(5000)}) + "\n";
+    Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
+            "clamped offer text must show the clamped Number value and preserve the trailing newline");
+}
+
+void TestGovernorLetterNonRussianLegacyPath() {
+    ResetWorld();
+    g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
+
+    g_strBuffer[0] = '\0';
+    g_textFormatter.SetText(kLetterOfMarqueBase);
+    g_textFormatter.AppendText(kLetterOfMarquePurchase, 750);
+    std::strcat(g_strBuffer, "\n");
+    WordWrap(48, 0);
+    const std::string expectedLegacy(g_strBuffer);
+
+    g_strBuffer[0] = '\0';
+    bool utf8Published = true;
+    const int cost = GovernorTestFormatLetterOfMarque(1000, 1, NAT_English, &utf8Published, false);
+    Require(cost == 750, "non-Russian legacy path must preserve the positive-favor cost");
+    Require(!utf8Published, "non-Russian text must use the existing legacy formatter path");
+    Require(Package3CUtf8FallbackLogCount() == 0,
+            "non-Russian legacy formatting must not report a UTF-8 staging failure");
+    Require(std::string(g_strBuffer) == expectedLegacy,
+            "non-Russian chain must replay the original SetText/AppendText/newline/WordWrap sequence");
+}
+
+void TestGovernorLetterWholeLegacyFallback() {
+    ResetWorld();
+    g_player.stock[GT_Gold] = 23456;
+    g_player.promotions[NAT_English] = 3;
+    g_player.favorWithNations[NAT_English] = 1;
+    const int beforeGold = g_player.stock[GT_Gold];
+    const short beforePromotion = g_player.promotions[NAT_English];
+    const short beforeFavor = g_player.favorWithNations[NAT_English];
+    const int beforeLogs = Package3C::AddedLogEvents();
+
+    // Force FormatUtf8Literal to reject O29, then restore the normal token
+    // prefix before Publish replays the complete legacy formatter sequence.
+
+    g_strBuffer[0] = '\0';
+    g_textFormatter.SetText(kLetterOfMarqueBase);
+    g_textFormatter.AppendText(kLetterOfMarquePurchase, 750);
+    std::strcat(g_strBuffer, "\n");
+    WordWrap(48, 0);
+    const std::string expectedLegacy(g_strBuffer);
+
+    g_strBuffer[0] = '\0';
+    bool utf8Published = true;
+    const int cost = GovernorTestFormatLetterOfMarque(1000, 1, NAT_English, &utf8Published, true);
+    Require(cost == 750, "legacy replay must not change the calculated positive-favor cost");
+    Require(!utf8Published, "the injected UTF-8 formatting failure must force complete legacy replay");
+    Require(Package3CUtf8FallbackLogCount() == 1,
+            "a failed C05 UTF-8 chain must report exactly one atomic fallback");
+    Require(std::string(g_strBuffer) == expectedLegacy,
+            "C05 fallback must replay base SetText, O31 AppendText, raw newline, and WordWrap exactly once");
+    RequireLetterFormatStateUnchanged(beforeGold, beforePromotion, beforeFavor, beforeLogs);
+}
+
 void Run(const std::string& name) {
     if (name == "typed_catalogue_keys") return TestTypedCatalogueKeys();
     if (name == "chain_whole_fallback") return TestTownUtf8ChainWholeFallback();
+    if (name == "governor_letter_negative_favor") return TestGovernorLetterNegativeFavor();
+    if (name == "governor_letter_positive_favor") return TestGovernorLetterPositiveFavor();
+    if (name == "governor_letter_zero_cost") return TestGovernorLetterZeroCost();
+    if (name == "governor_letter_cost_clamp") return TestGovernorLetterCostClamp();
+    if (name == "governor_letter_whole_legacy_fallback") return TestGovernorLetterWholeLegacyFallback();
+    if (name == "governor_letter_non_russian_legacy_path") return TestGovernorLetterNonRussianLegacyPath();
     if (name == "gossip_villain_a") return TestNearbyVillainBranchA();
     if (name == "gossip_villain_b") return TestNearbyVillainBranchB();
     if (name == "gossip_no_match_buffer") return TestNearbyVillainNoMatchLeavesBuffer();

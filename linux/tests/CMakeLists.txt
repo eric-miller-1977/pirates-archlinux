@@ -275,8 +275,8 @@ foreach(case_name IN ITEMS
 endforeach()
 
 
-# Production-linked UTF-8 formatter coverage for the real TownLeaders and
-# TownGossip translation units. Scene/render TUs stay outside this target:
+# Production-linked UTF-8 formatter coverage for the real TownLeaders,
+# TownGossip, and Governor translation units. Scene/render TUs stay outside:
 # only the narrow Package 3C scene, MessageBox, audio and mission seams are stubbed.
 add_executable(formatter_package_3c_check
   formatter_package_3c.cpp
@@ -286,6 +286,7 @@ add_executable(formatter_package_3c_check
   utf8_name_lifecycle_stubs.cpp
   ${ROOT}/src/town/TownLeaders.cpp
   ${ROOT}/src/town/TownGossip.cpp
+  ${ROOT}/src/town/Governor.cpp
   ${ROOT}/src/core/FileStream.cpp
   ${ROOT}/src/core/IniFile.cpp
   ${ROOT}/src/core/TextFile.cpp
@@ -307,7 +308,7 @@ target_include_directories(formatter_package_3c_check PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
 target_compile_definitions(formatter_package_3c_check PRIVATE
   PIRATES_MODERN PIRATES_BUGFIX PIRATES_FORMATTER_PACKAGE_3A_TEST
-  PIRATES_FORMATTER_PACKAGE_3C_TEST PIRATES_LEGACY_CODEPAGE=1251
+  PIRATES_FORMATTER_PACKAGE_3C_TEST PIRATES_GOVERNOR_LETTER_TESTING PIRATES_LEGACY_CODEPAGE=1251
   PIRATES_PACKAGE3A_RU_TEXT_INI=\"${ROOT}/localization/ru/text.ini\"
   PIRATES_PACKAGE3A_RU_STRINGS_TSV=\"${ROOT}/localization/ru/strings.tsv\")
 target_compile_options(formatter_package_3c_check PRIVATE
@@ -340,6 +341,22 @@ foreach(case_name IN ITEMS
     COMMAND formatter_package_3c_check ${case_name})
   set_tests_properties(game.formatter_package_3c.${case_name} PROPERTIES
     LABELS "linux;unit;utf8;formatter;package3c"
+    TIMEOUT 60)
+endforeach()
+
+# Package 3E-A: run the real Governor.cpp Letter of Marque chain with the
+# production UTF-8 formatter and the repository's Russian localization files.
+foreach(case_name IN ITEMS
+    governor_letter_negative_favor
+    governor_letter_positive_favor
+    governor_letter_zero_cost
+    governor_letter_cost_clamp
+    governor_letter_whole_legacy_fallback
+    governor_letter_non_russian_legacy_path)
+  add_test(NAME game.formatter_package_3e.${case_name}
+    COMMAND formatter_package_3c_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e"
     TIMEOUT 60)
 endforeach()
 
