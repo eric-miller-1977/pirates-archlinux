@@ -179,6 +179,10 @@ void TestTownUtf8ChainWholeFallback() {
     wrongKind.AppendLiteral(" + legacy-second-fragment",
                             [] { g_textFormatter.AppendText(" + legacy-second-fragment"); });
     Require(!wrongKind.Publish(), "wrong-kind chain must use the legacy fallback");
+    Require(Package3CUtf8FallbackLogCount() == 1,
+            "a failed Russian UTF-8 chain must emit one diagnostic before legacy replay");
+    Require(std::string(Package3CLastUtf8FallbackLog()).find("@NUM") != std::string::npos,
+            "the fallback diagnostic must identify the source fragment that failed");
     Require(std::string(g_strBuffer) == "legacy-first-fragment + legacy-second-fragment",
             "fallback did not replay the complete SetText/AppendText chain from its first SetText");
 

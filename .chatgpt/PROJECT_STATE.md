@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-26  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
-**Platform:** Linux / Arch Linux only  
+**Primary runtime and CI platform:** Linux / Arch Linux; preserve the cl 13.10 / x86 matching-oracle compile path  
 **Current implementation base after PR #134:** db945a6713508994d1a7ddaccb57c8e2bacd58e5; original Package 3C audit baseline remains e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7
 
@@ -10,11 +10,11 @@
 
 Implement the user-authorized Formatter Package 3C consumer migration on a feature branch, preserving legacy behavior and avoiding unrelated gameplay, graphics, global string, save-format or asset changes.
 
-The current active task is **Formatter Package 3C implementation** on `feat/formatter-package3c-townleaders-towngossip`. The user explicitly supplied the implementation task. The feature branch is based on upstream main after PR #134 (`db945a6`); the accepted analytical baseline remains `e5c2cc6`. The implementation contains the full 58 + 10 source operations, a chain adapter, production-linked CTest target and directly related documentation. Local build was not available; Linux/Arch CI validation is pending. The six historical formatter-core gaps retain their recorded per-consumer dispositions. Russian refusal translations remain outside this task; no catalogue rows are added and the current English-source fallback remains unchanged.
+The current active task is **Formatter Package 3C implementation** on `feat/formatter-package3c-townleaders-towngossip`. The user explicitly supplied the implementation task. The feature branch is based on upstream main after PR #134 (`db945a6`); the accepted analytical baseline remains `e5c2cc6`. The implementation contains the full 58 + 10 source operations, a chain adapter, production-linked CTest target and directly related documentation. The adapter's C++11/17 surface is gated by `PIRATES_MODERN`; matching builds retain direct legacy calls and a C++03-compatible helper stub. The new header is registered in `pirates.vcxproj`. Local matching-compiler execution is unavailable; Linux/Arch CI validation is pending. The six historical formatter-core gaps retain their recorded per-consumer dispositions. Russian refusal translations remain outside this task; no catalogue rows are added and the current English-source fallback remains unchanged.
 
 ## PR and branch workflow
 
-PR #134 is merged into upstream `main`; the current implementation feature branch is `feat/formatter-package3c-townleaders-towngossip` in the user's fork. The Package 3C source, tests and docs are to be delivered together in one upstream PR. Do not commit directly to main or merge that PR. Refresh the live branch SHA before every update.
+PR #134 is merged into upstream `main`; the current implementation feature branch is `feat/formatter-package3c-townleaders-towngossip` in the user's fork. The Package 3C source, tests and docs are delivered together in upstream PR #135, currently open from `feat/formatter-package3c-townleaders-towngossip`. Do not commit directly to main or merge that PR until Linux/Arch CI and review are green. Refresh the live branch SHA before every update.
 
 ## Formatter Package 3 status
 
@@ -31,7 +31,7 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 | 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Accepted read-only audit | Not implemented |
 | Separately scoped residuals | 2 | Read-only UTF-8 candidate dispositions accepted; not implemented | — |
 
-Package 3C implementation scope contains 68 operations and is implemented on the feature branch with all operations represented in production code and fallback callbacks. Native test/build status remains pending CI; PR review and merge are not complete.
+Package 3C implementation scope contains 68 operations and is implemented on the feature branch with all operations represented by modern typed calls, atomic legacy callbacks and matching direct legacy calls. Native test/build status remains pending CI; PR review and merge are not complete.
 
 **Consolidated Package 3 analysis:** [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md) reconciles the full 325-operation inventory, the 55 merged operations and all 270 remaining analytical dispositions. It records shared migration invariants, test evidence/limits, and the remaining owner decisions. It is a read-only closeout; no implementation or new tests are authorized by it.
 
@@ -119,6 +119,6 @@ Before implementation:
 4. The Package 3 inventory, shared helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies are reconciled in [the consolidated closeout](../docs/formatter-analytical-closure.md).
 5. Use the six-gap dispositions in `docs/formatter-core-six-gap-disposition.md`; per-consumer buffer publication/fallback and API selection are required, while global parity/hook/legacy-characterization work is deferred to its explicit gates.
 6. Russian translations for the nine shared refusal literals are outside this UTF-8 migration; no catalogue rows are added and the current English fallback remains.
-7. Implementation authorization is task-scoped: Package 3C is explicitly authorized and is on a feature branch with PR/CI validation pending. This does not authorize implementation of Package 3D/3E/3F or separate residuals. Keep the Package 3C PR unmerged until review and required Linux/Arch checks are green.
+7. Implementation authorization is task-scoped: Package 3C is explicitly authorized and is on a feature branch with PR/CI validation pending. This does not authorize implementation of Package 3D/3E/3F or separate residuals. Keep the Package 3C PR unmerged until review and required Linux/Arch checks are green. `CLAUDE.md` retains the matching-oracle description; `STYLE.md` now explicitly requires C++03 compatibility outside `PIRATES_MODERN`.
 
 No audit acceptance independently authorizes work outside the explicit Package 3C task.

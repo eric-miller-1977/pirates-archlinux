@@ -2,6 +2,10 @@
 
 #include <cstddef>
 #include <cstring>
+
+#include "core/TextWrap.h"
+
+#ifdef PIRATES_MODERN
 #include <functional>
 #include <initializer_list>
 #include <optional>
@@ -9,24 +13,21 @@
 #include <utility>
 #include <vector>
 
+#include "core/Remarks.h"
 #include "core/TextFormat.h"
-#include "core/TextWrap.h"
-#include "game/GameGlobals.h"
-
-#ifdef PIRATES_MODERN
 #include "core/Utf8FormatBuffer.h"
 #include "core/Utf8FormatName.h"
+#include "game/GameGlobals.h"
 #endif
 
-// A small, town-only adapter for composing one logical formatter chain. The
-// legacy calls are captured as text-only callbacks. If any UTF-8 conversion,
-// token lookup, append or wrap fails, Publish() replays those callbacks from
-// the chain's first SetText. Gameplay mutations, RNG and scene transitions
-// remain in the caller and are never captured or replayed here.
+// Modern builds stage a complete typed UTF-8 chain and keep text-only legacy
+// callbacks for an atomic fallback. The matching build keeps the original
+// formatter calls at their source locations and uses this class only for the
+// existing WordWrap/Publish boundaries.
+#ifdef PIRATES_MODERN
 class TownUtf8Chain {
 public:
     struct Argument {
-#ifdef PIRATES_MODERN
         std::optional<Utf8FormatArgument> value;
 
         static Argument Number(int number) {
@@ -41,79 +42,53 @@ public:
         static Argument Name(const NameRecord& record) {
             return {Utf8FormatName::TryCreate(record)};
         }
-#else
-        static Argument Number(int) { return {}; }
-        static Argument Character(char32_t) { return {}; }
-        static Argument ListIndex(std::size_t) { return {}; }
-        static Argument Name(const NameRecord&) { return {}; }
-#endif
     };
 
     TownUtf8Chain() {
-#ifdef PIRATES_MODERN
         m_utf8Enabled = g_textFormatter.m_language == LANGUAGE_RUSSIAN;
-#endif
         m_staging[0] = '\0';
     }
 
     template <class LegacyCall>
     void SetLiteral(const char* source, LegacyCall legacyCall) {
-        StartSet(std::function<void()>(legacyCall));
-#ifdef PIRATES_MODERN
+        StartSet(std::function<void()>(std::move(legacyCall)));
         if (CanStage()) {
             Utf8Text formatted;
             if (!g_textFormatter.FormatUtf8Literal(source, &formatted) ||
                 !CopyUtf8TextToBuffer(formatted, m_staging, sizeof(m_staging))) {
-                m_failed = true;
+                Fail(source);
             }
         }
-#else
-        (void)source;
-#endif
     }
 
     template <class LegacyCall>
     void SetTokens(const char* source, std::initializer_list<Argument> arguments,
                    LegacyCall legacyCall) {
-        StartSet(std::function<void()>(legacyCall));
-#ifdef PIRATES_MODERN
+        StartSet(std::function<void()>(std::move(legacyCall)));
         if (CanStage()) {
             Format(source, arguments, false);
         }
-#else
-        (void)source;
-        (void)arguments;
-#endif
     }
 
     template <class LegacyCall>
     void AppendLiteral(const char* source, LegacyCall legacyCall) {
-        StartAppend(std::function<void()>(legacyCall));
-#ifdef PIRATES_MODERN
+        StartAppend(std::function<void()>(std::move(legacyCall)));
         if (CanStage()) {
             Utf8Text formatted;
             if (!g_textFormatter.FormatUtf8Literal(source, &formatted) ||
                 !AppendUtf8TextToBuffer(formatted, m_staging, sizeof(m_staging))) {
-                m_failed = true;
+                Fail(source);
             }
         }
-#else
-        (void)source;
-#endif
     }
 
     template <class LegacyCall>
     void AppendTokens(const char* source, std::initializer_list<Argument> arguments,
                       LegacyCall legacyCall) {
-        StartAppend(std::function<void()>(legacyCall));
-#ifdef PIRATES_MODERN
+        StartAppend(std::function<void()>(std::move(legacyCall)));
         if (CanStage()) {
             Format(source, arguments, true);
         }
-#else
-        (void)source;
-        (void)arguments;
-#endif
     }
 
     // WordWrap is part of the text chain. It is run against the private staged
@@ -121,12 +96,11 @@ public:
     // the same wrap operation is replayed at its original place in the chain.
     void Wrap(int width, int indent) {
         StartAppend([width, indent] { WordWrap(width, indent); });
-#ifdef PIRATES_MODERN
         if (CanStage()) {
             char previous[sizeof(g_strBuffer)];
             std::memcpy(previous, g_strBuffer, sizeof(previous));
             if (!CopyStagingToGlobal()) {
-                m_failed = true;
+                Fail("<WordWrap input>");
             } else {
                 const int lines = WordWrap(width, indent);
                 std::size_t length = 0;
@@ -135,23 +109,28 @@ public:
                 if (lines < 0 || length == sizeof(g_strBuffer) ||
                     !Utf8Text::TryCreate(std::string_view(g_strBuffer, length), wrapped) ||
                     !CopyUtf8TextToBuffer(wrapped, m_staging, sizeof(m_staging))) {
-                    m_failed = true;
+                    Fail("<WordWrap output>");
                 }
             }
             std::memcpy(g_strBuffer, previous, sizeof(previous));
         }
-#endif
     }
 
-    // Returns true only when the complete UTF-8 chain was published. A false
-    // return means the complete legacy chain was replayed instead.
+    // A false return means the legacy formatter path was used: either because
+    // UTF-8 staging failed here or because the caller is not using Russian.
     bool Publish() {
         if (!m_initialized) return false;
-#ifdef PIRATES_MODERN
-        if (m_utf8Enabled && !m_failed && CopyStagingToGlobal()) {
-            return true;
+        if (m_utf8Enabled) {
+            if (!m_failed && CopyStagingToGlobal()) {
+                return true;
+            }
+            if (!m_failed) {
+                m_failureSource = "<publish buffer>";
+            }
+            OutputRemarkStringF(
+                "TownUtf8Chain: UTF-8 formatting failed for '%s'; replaying the complete legacy formatter chain.\n",
+                m_failureSource != nullptr ? m_failureSource : "<unknown source>");
         }
-#endif
         for (const std::function<void()>& operation : m_legacyOperations) {
             operation();
         }
@@ -159,18 +138,25 @@ public:
     }
 
 private:
+    void Fail(const char* source) {
+        m_failed = true;
+        if (m_failureSource == nullptr) {
+            m_failureSource = source;
+        }
+    }
+
     void StartSet(std::function<void()> legacyCall) {
         m_legacyOperations.clear();
         m_legacyOperations.emplace_back(std::move(legacyCall));
         m_initialized = true;
         m_failed = false;
+        m_failureSource = nullptr;
         m_staging[0] = '\0';
     }
 
     void StartAppend(std::function<void()> legacyCall) {
         if (!m_initialized) {
             m_initialized = true;
-#ifdef PIRATES_MODERN
             if (m_utf8Enabled) {
                 std::size_t length = 0;
                 while (length < sizeof(g_strBuffer) && g_strBuffer[length] != '\0') ++length;
@@ -178,15 +164,13 @@ private:
                 if (length == sizeof(g_strBuffer) ||
                     !Utf8Text::TryCreate(std::string_view(g_strBuffer, length), prefix) ||
                     !CopyUtf8TextToBuffer(prefix, m_staging, sizeof(m_staging))) {
-                    m_failed = true;
+                    Fail("<existing g_strBuffer prefix>");
                 }
             }
-#endif
         }
         m_legacyOperations.emplace_back(std::move(legacyCall));
     }
 
-#ifdef PIRATES_MODERN
     bool CanStage() const {
         return m_utf8Enabled && !m_failed && m_initialized;
     }
@@ -205,27 +189,39 @@ private:
         values.reserve(arguments.size());
         for (const Argument& argument : arguments) {
             if (!argument.value.has_value()) {
-                m_failed = true;
+                Fail(source);
                 return;
             }
             values.push_back(*argument.value);
         }
         Utf8Text formatted;
         if (!g_textFormatter.FormatUtf8(source, values, &formatted)) {
-            m_failed = true;
+            Fail(source);
             return;
         }
         const bool copied = append
             ? AppendUtf8TextToBuffer(formatted, m_staging, sizeof(m_staging))
             : CopyUtf8TextToBuffer(formatted, m_staging, sizeof(m_staging));
-        if (!copied) m_failed = true;
+        if (!copied) Fail(source);
     }
 
     bool m_utf8Enabled = false;
-#endif
-
     bool m_failed = false;
     bool m_initialized = false;
+    const char* m_failureSource = nullptr;
     char m_staging[sizeof(g_strBuffer)] = {};
     std::vector<std::function<void()>> m_legacyOperations;
 };
+#else
+class TownUtf8Chain {
+public:
+    __forceinline void Wrap(int width, int indent) {
+        WordWrap(width, indent);
+    }
+
+    __forceinline bool Publish() {
+        // SetText/AppendText have already run in their original source order.
+        return false;
+    }
+};
+#endif

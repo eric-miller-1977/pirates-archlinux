@@ -49,7 +49,9 @@ In addition, `python tools/gate/strict.py <file>` reports no `high` or `medium` 
 
 A bug is reproduced as the original has it. A fix sits beside it under `PIRATES_BUGFIX`; new behaviour (widescreen,
 options, features) goes under `PIRATES_MODERN`. The modern build defines both; the matching build and the gate
-never do, so the faithful code is always what they see.
+never do, so the faithful code is always what they see. Keep syntax and standard-library dependencies outside
+`PIRATES_MODERN` compatible with the matching compiler (cl 13.10, C++03): modern-only lambdas, `std::optional`,
+`std::string_view` and similar facilities need a faithful matching branch.
 
 ```cpp
 #ifdef PIRATES_BUGFIX

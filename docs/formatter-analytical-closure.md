@@ -2,7 +2,7 @@
 
 **Status:** consolidated analysis; Package 3C implementation is on a feature branch, with PR review and Linux/Arch validation pending  
 **Repository:** `knightofflamingsword-beep/pirates-archlinux`  
-**Platform:** Linux / Arch Linux only  
+**Primary runtime and CI platform:** Linux / Arch Linux. Preserve the cl 13.10 / x86 matching-oracle compile path as a C++03-compatible non-`PIRATES_MODERN` branch.  
 **Current source baseline used by the Package 3 audits:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Original Package 3 inventory baseline:** `d25baaae555ede05294f90f3c19cca7d2d2b918a`  
 **Resources submodule baseline used by the font/text audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -16,7 +16,7 @@ The Package 3 source inventory and all subsequent Package 3 analysis are now rec
 - 202 raw operations outside Package 3C remain in the source inventory. They are classified across accepted read-only packages and two separately scoped residual candidates.
 - Package 3D–3F and the two residuals have not been implemented.
 - The two residuals are technically suitable UTF-8 candidates. Russian translation coverage for shared refusal literals is deferred outside the UTF-8 migration; current English-source fallback remains unchanged.
-- The overall analytical exit gate remains open. No implementation assignment or code change is authorized by this report.
+- The overall Package 3 analytical exit gate remains open for Package 3D–3F and the two residuals. Package 3C implementation was explicitly authorized as a separate task; this closeout does not authorize implementation beyond that scope.
 
 The six historical formatter-core compatibility gaps have individual dispositions in [the gap-disposition report](formatter-core-six-gap-disposition.md). They are not one blanket blocker: buffer publication is mandatory per consumer, literal API selection is constrained, and several global characterization suites are deferred until language expansion or legacy-path retirement.
 
@@ -43,14 +43,14 @@ The remaining raw count is `325 - 55 = 270`. This is an inventory count, not a r
 
 ### Package 3C — TownLeaders and TownGossip
 
-The 58 TownLeaders operations and 10 TownGossip operations have accepted read-only audits and are now implemented together on one feature branch. The original source-fragment counts are preserved: TownLeaders 36 Set + 22 Append; TownGossip 6 Set + 4 Append. Every source operation has an independent typed-formatter call and a corresponding legacy text-only fallback callback. No gameplay mutation, RNG or scene transition is captured for replay.
+The 58 TownLeaders operations and 10 TownGossip operations have accepted read-only audits and are now implemented together on one feature branch. The original source-fragment counts are preserved: TownLeaders 36 Set + 22 Append; TownGossip 6 Set + 4 Append. Every source operation has an independent typed-formatter call and a corresponding legacy text-only fallback callback. Under `PIRATES_MODERN`, failed staging logs the source fragment and replays the complete legacy chain. Under the matching configuration, each site compiles to its direct original `SetText`/`AppendText` call; the `ListNearbyColonies` helper signature also retains its original parameter list. No lambda, `std::function`, `std::optional`, `std::string_view` or `std::vector` dependency leaks into that branch. No gameplay mutation, RNG or scene transition is captured for replay.
 
 The cross-cutting follow-up resolved the previously open token and producer checks:
 
 - `@TOP10`: TownGossip, TownMenu::VisitTown and Tavern independently produce rival-pirate indices in `[1, TOP_PIRATE_COUNT)`, i.e. 1–9, for ordinary stock-game state. Quest consumers do not enforce the lower bound themselves; the conclusion relies on valid producer-created state. Malformed or externally edited records remain outside this proven contract.
 - `@UPGRADE` and `@UPGRADED`: both Russian lists have eight semantically aligned values for zero-based upgrade indices 0–7. TownGossip and Shipwright pass the same index to both tokens. `VillainQuests.cpp` is an additional `@UPGRADE` consumer. The reciprocal `Link` metadata in `text.ini` is not read or validated by `TextFormatter::LoadTokens()`; ordered value rows are the actual pairing contract.
 - Test boundary: the new `formatter_package_3c_check` target compiles real `TownLeaders.cpp`, `TownGossip.cpp`, the production formatter/StringTable/UTF-8/name/wrapping stack, and real Russian resources. Narrow scene/audio/MessageBox/gameplay seams are supplied by test support. `TownScene.cpp` and `PirateCaptainEncounter.cpp` are excluded; L4–L6 use a non-null fake `SceneModel` with deterministic null `GetAnimation()` for the pre-MessageBox duration read.
-- The target registers 18 native scenarios (including the accepted L1–L7 matrix, TownGossip branches, all eight upgrade/effect pairs and leader side-effect cases), plus separate static 87-key catalogue and 68-operation source-scope CTest contracts.
+- The target registers 18 native scenarios (including the accepted L1–L7 matrix, TownGossip branches, all eight upgrade/effect pairs and leader side-effect cases), plus separate static 87-key catalogue and 68-operation source-scope CTest contracts. The latter checks both the modern replay callbacks and matching direct legacy calls. The matching branch is statically checked for the absence of modern-only C++11/17 facilities; the cl 13.10 compiler itself is not available in Linux CI and is not claimed as executed.
 
 The accepted 87-key TownGossip catalogue audit found 86 entries preserving source placeholder order and one benign reorder, `306D04D1`. The `D17701D0` branch-B control preserves source order. The FEMALE `CITYNAME` index 1 is the starting/observed city; MALE `CITYNAME` index 2 is the destination. Static catalogue-contract validation remains distinct from runtime formatter placeholder handling.
 

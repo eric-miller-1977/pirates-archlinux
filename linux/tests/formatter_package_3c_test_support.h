@@ -39,6 +39,9 @@ int RandomCalls();
 int LastPirateSceneCaptain();
 } // namespace Package3C
 
+int Package3CUtf8FallbackLogCount();
+const char* Package3CLastUtf8FallbackLog();
+
 int Package3CCaptureMessageBox(int x, int y, const char* image, unsigned int disabledOptions,
                                unsigned int timeoutMs, MessageBoxSceneFn drawScene,
                                MessageBoxFrameFn onFrame, int defaultOption, bool playMusic, bool noEscape);

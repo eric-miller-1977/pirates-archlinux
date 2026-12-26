@@ -135,11 +135,11 @@ The real \`TownScene.cpp\` and \`PirateCaptainEncounter.cpp\` renderer/scene tra
 
 ### Native CTest coverage
 
-The target registers 18 native scenarios:
+The target registers 18 native scenarios. The real consumer source keeps the typed UTF-8 implementation behind `PIRATES_MODERN`; the non-modern matching-oracle path retains direct legacy `SetText`/`AppendText` calls at the original call sites. The shared `TownUtf8Chain` header exposes only `WordWrap` and a no-op `Publish` in that configuration, so `std::function`, `std::optional`, `std::string_view` and `std::vector` are not required by the matching compile.
 
 | Group | CTest case(s) | Contract |
 |---|---|---|
-| Shared formatter | \`typed_catalogue_keys\`, \`chain_whole_fallback\` | 306D04D1 distinct-argument reorder, D17701D0 order control, invalid indices/wrong numeric kinds, output/buffer atomicity, whole-chain legacy replay including overflow |
+| Shared formatter | \`typed_catalogue_keys\`, \`chain_whole_fallback\` | 306D04D1 distinct-argument reorder, D17701D0 order control, invalid indices/wrong numeric kinds, output/buffer atomicity, source-identifying fallback diagnostic, whole-chain legacy replay including overflow |
 | TownGossip villain | \`gossip_villain_a\`, \`gossip_villain_b\`, \`gossip_no_match_buffer\` | Both producer branches, argument order, exact log/update side effects, prefix preservation and return-zero buffer invariants |
 | TownGossip goods | \`gossip_goods_prices\` | Four goods, local and remote market wording, literal price 1 versus indexed number greater than 1, and preservation of the 0x01 currency control byte in all 32 catalogue rows |
 | TownGossip upgrade | \`gossip_upgrade_set_append\` | All eight UPGRADE/UPGRADED pairs, SetText/AppendText composition, candidate global mutation, return-zero path |
@@ -152,7 +152,7 @@ The target registers 18 native scenarios:
 
 The two Python contracts are separate from runtime formatter behavior:
 - \`game.formatter_package_3c.catalogue_contract\` reconstructs and validates the 87 exact keys, duplicate/missing/unexpected family rows, token kinds/indices, placeholder multisets/order, the one allowed 306D04D1 reorder, D17701D0 order-preserving control, and eight UPGRADE/UPGRADED enum/value mappings.
-- \`game.formatter_package_3c.source_scope_contract\` asserts 58 + 10 chain operations and one legacy fallback callback per original operation.
+- \`game.formatter_package_3c.source_scope_contract\` asserts 58 + 10 chain operations and one modern replay callback and one matching direct legacy call per original operation.
 
 ### Commands
 

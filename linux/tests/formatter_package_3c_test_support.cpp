@@ -1,6 +1,8 @@
 #include "formatter_package_3c_test_support.h"
 
 #include <algorithm>
+#include <cstdarg>
+#include <cstdio>
 #include <cstdlib>
 #include <deque>
 #include <map>
@@ -23,6 +25,8 @@
 #include "ui/MapScreen.h"
 
 namespace {
+int s_utf8FallbackLogCount = 0;
+std::string s_lastUtf8FallbackLog;
 std::vector<Package3C::MessageBoxEvent> s_messages;
 std::deque<int> s_choices;
 std::deque<int> s_randomValues;
@@ -91,6 +95,8 @@ SceneModelPtr g_spPirateCaptain;
 
 namespace Package3C {
 void Reset() {
+    s_utf8FallbackLogCount = 0;
+    s_lastUtf8FallbackLog.clear();
     s_messages.clear();
     s_choices.clear();
     s_randomValues.clear();
@@ -293,6 +299,24 @@ int AddLogEvent(char eventType, int arg1, int arg2, int arg3) {
     return s_logEvents;
 }
 eNation PickNationAtWarWith(int) { return NAT_Spanish; }
+
+void OutputRemarkStringF(const char* format, ...) {
+    ++s_utf8FallbackLogCount;
+    char buffer[1024] = {};
+    va_list arguments;
+    va_start(arguments, format);
+    std::vsnprintf(buffer, sizeof(buffer), format, arguments);
+    va_end(arguments);
+    s_lastUtf8FallbackLog = buffer;
+}
+
+int Package3CUtf8FallbackLogCount() {
+    return s_utf8FallbackLogCount;
+}
+
+const char* Package3CLastUtf8FallbackLog() {
+    return s_lastUtf8FallbackLog.c_str();
+}
 
 extern "C" int rand(void) noexcept {
     ++s_randomCalls;

@@ -24,15 +24,18 @@ def main() -> int:
         legacy_fallbacks = LEGACY.findall(source)
         if len(operations) != expected:
             raise AssertionError(f"{path}: {len(operations)} chain operations; expected {expected}")
-        if len(legacy_fallbacks) != expected:
+        # Modern uses the captured callbacks for atomic fallback; the matching
+        # configuration keeps a direct legacy call in its #else branch.
+        if len(legacy_fallbacks) != expected * 2:
             raise AssertionError(
-                f"{path}: {len(legacy_fallbacks)} source-backed legacy fallback calls; expected {expected}"
+                f"{path}: {len(legacy_fallbacks)} legacy calls across modern callbacks "
+                f"and matching branches; expected {expected * 2}"
             )
         setters = sum(name.startswith("Set") for name in operations)
         appenders = len(operations) - setters
         print(
             f"{path.relative_to(ROOT)}: {len(operations)} operations "
-            f"({setters} Set, {appenders} Append), all with legacy fallback"
+            f"({setters} Set, {appenders} Append), modern replay + matching direct legacy path"
         )
 
     helper = (ROOT / "src" / "town" / "TownUtf8Chain.h").read_text(encoding="utf-8")
@@ -40,7 +43,37 @@ def main() -> int:
                      "CopyUtf8TextToBuffer", "WordWrap(width, indent)"):
         if required not in helper:
             raise AssertionError(f"TownUtf8Chain is missing required production boundary: {required}")
-    print("Package 3C source-scope guard passed: all 68 audited operations are represented.")
+
+    # The matching-oracle branch must remain parseable by its pre-C++11 compiler.
+    matching_branch = helper.split("#else\nclass TownUtf8Chain", 1)[1]
+    forbidden_matching_facilities = (
+        "std::function", "std::optional", "std::initializer_list",
+        "std::string_view", "std::vector",
+    )
+    for facility in forbidden_matching_facilities:
+        if facility in matching_branch:
+            raise AssertionError(
+                f"TownUtf8Chain matching branch unexpectedly depends on {facility}"
+            )
+
+    modern_header = helper.split("#endif", 1)[0]
+    for include in ("<functional>", "<initializer_list>", "<optional>",
+                    "<string_view>", "<utility>", "<vector>"):
+        if include not in modern_header:
+            raise AssertionError(
+                f"TownUtf8Chain modern-only dependency {include} is not gated by PIRATES_MODERN"
+            )
+
+    for path in COUNTS:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        for line_number, line in enumerate(lines, 1):
+            if OPERATION.search(line):
+                previous = lines[line_number - 2] if line_number > 1 else ""
+                if not re.match(r"\s*#\s*ifdef\s+PIRATES_MODERN\b", previous):
+                    raise AssertionError(
+                        f"{path}:{line_number}: typed chain operation is not immediately gated by PIRATES_MODERN"
+                    )
+    print("Package 3C source-scope guard passed: all 68 operations have both build paths.")
     return 0
 
 

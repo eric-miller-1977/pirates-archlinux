@@ -162,3 +162,12 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Added distinct static catalogue/source-scope CTest contracts: 87 catalogue keys, 86 ordered, 306D04D1 benign reorder, D17701D0 order-preserving; exact upgrade list alignment; 68 source operations with legacy replay callbacks.
 - Updated migration ledger, Package 3 inventory, testing baseline, project state, session log, next steps, roadmap and audit index. No translations or unrelated resources are changed.
 - Build/CTest not yet executed locally; CI validation pending. Do not report the task as complete until Linux/Arch build and relevant native tests pass. Do not merge the PR.
+
+
+### Package 3C review follow-up
+
+- Preserved the original no-cooldown explanation for PirateHunter/HavenPlunder refusals: only an accepted raid consumes the haven's cooldown.
+- Removed the duplicated `ListNearbyColonies` comment.
+- Added a source-identifying remark when a Russian UTF-8 chain falls back to the complete legacy sequence; non-Russian legacy selection remains silent.
+- Kept the matching oracle supported: `TownUtf8Chain.h` gates C++11/17 facilities and modern-only chain calls behind `PIRATES_MODERN`; non-modern `ListNearbyColonies` retains its original signature and direct legacy formatter calls remain in source order. Registered the new header in `pirates.vcxproj`. `CLAUDE.md` already describes the matching oracle; `STYLE.md` now explicitly requires C++03 compatibility outside `PIRATES_MODERN`.
+- Matching compiler execution is not available in the Linux/Arch CI job; a static source contract checks that chain operations are immediately guarded and the matching helper branch is free of modern-only language/library facilities. This is not a substitute for actually running cl 13.10. Linux CI must still pass before merge.

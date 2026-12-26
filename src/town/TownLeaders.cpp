@@ -114,9 +114,10 @@ static __forceinline void PlayLeaderMusic(int track)
 
 // The nearest colony of each colonial nation within reach that has a port, each listed with the line for its nation
 // (evenLine for Spain and France, oddLine for England and Holland). Returns how many went into cities.
-// The nearest colony of each colonial nation within reach that has a port, each listed with the line for its nation
-// (evenLine for Spain and France, oddLine for England and Holland). Returns how many went into cities.
-static __forceinline int ListNearbyColonies(int cityIndex, int* cities, TownUtf8Chain& text,
+static __forceinline int ListNearbyColonies(int cityIndex, int* cities,
+#ifdef PIRATES_MODERN
+                                            TownUtf8Chain& text,
+#endif
                                             const char* evenLine, const char* oddLine)
 {
     int count = 0;
@@ -128,11 +129,19 @@ static __forceinline int ListNearbyColonies(int cityIndex, int* cities, TownUtf8
             cities[count++] = city;
             const NameRecord cityName = g_cityNames[city];
             if (nation & 1) {
+                #ifdef PIRATES_MODERN
                 text.AppendTokens(oddLine, {TownUtf8Chain::Argument::Name(cityName)},
                                   [=] { g_textFormatter.AppendText(oddLine, cityName); });
+                #else
+                g_textFormatter.AppendText(oddLine, cityName);
+                #endif
             } else {
+                #ifdef PIRATES_MODERN
                 text.AppendTokens(evenLine, {TownUtf8Chain::Argument::Name(cityName)},
                                   [=] { g_textFormatter.AppendText(evenLine, cityName); });
+                #else
+                g_textFormatter.AppendText(evenLine, cityName);
+                #endif
             }
         }
     }
@@ -171,40 +180,78 @@ void SpeakToPirateCaptain(int cityIndex)
     BeginPirateCaptainScene(cityIndex, captain - 1);
     if (captain == -1) {
         if (g_cityStats[cityIndex].flags & CF_Cooldown) {
+            #ifdef PIRATES_MODERN
             text.SetLiteral("'Since you were last here the men have set out to sea seeking plunder. They should "
                             "return in a few months.'\n",
                             [] { g_textFormatter.SetText("'Since you were last here the men have set out to sea seeking plunder. They should "
                                                          "return in a few months.'\n"); });
+            #else
+            g_textFormatter.SetText("'Since you were last here the men have set out to sea seeking plunder. They should "
+                                                         "return in a few months.'\n");
+            #endif
             PirateCaptainSays(text);
 #ifdef PIRATES_MODERN
         } else if (g_bPirateHavenRelations && g_player.favorWithNations[NAT_Pirate] < HAVEN_RAID_FAVOR) {
+            // The raid is offered only to a friend of the pirates. The refusal
+            // leaves the haven's month unused, as a declined offer does:
+            // only an accepted raid sets the cooldown.
             if (g_player.favorWithNations[NAT_Pirate] < HAVEN_HOSTILE_FAVOR_BELOW) {
+                #ifdef PIRATES_MODERN
                 text.SetLiteral(g_textPirateHunter, [] { g_textFormatter.SetText(g_textPirateHunter); });
+                #else
+                g_textFormatter.SetText(g_textPirateHunter);
+                #endif
             } else {
+                #ifdef PIRATES_MODERN
                 text.SetLiteral(g_textHavenPlunder, [] { g_textFormatter.SetText(g_textHavenPlunder); });
+                #else
+                g_textFormatter.SetText(g_textHavenPlunder);
+                #endif
             }
             PirateCaptainSays(text);
 #endif
         } else {
+            #ifdef PIRATES_MODERN
             text.SetLiteral("My men have gambled away their last golden doubloons. It is time to take to the seas to "
                             "plunder and pillage! ",
                             [] { g_textFormatter.SetText("My men have gambled away their last golden doubloons. It is time to take to the seas to "
                                                          "plunder and pillage! "); });
+            #else
+            g_textFormatter.SetText("My men have gambled away their last golden doubloons. It is time to take to the seas to "
+                                                         "plunder and pillage! ");
+            #endif
+            #ifdef PIRATES_MODERN
             text.AppendLiteral("Which city is most weakly defended?\n",
                                [] { g_textFormatter.AppendText("Which city is most weakly defended?\n"); });
+            #else
+            g_textFormatter.AppendText("Which city is most weakly defended?\n");
+            #endif
             int cities[s_leaderColonyChoices];
+            #ifdef PIRATES_MODERN
             int count = ListNearbyColonies(cityIndex, cities, text, " @CITYNAME has very few soldiers.\n",
                                            " @CITYNAME needs plundering.\n");
+#else
+            int count = ListNearbyColonies(cityIndex, cities, " @CITYNAME has very few soldiers.\n",
+                                           " @CITYNAME needs plundering.\n");
+#endif
             if (count != 0) {
+                #ifdef PIRATES_MODERN
                 text.AppendLiteral(" The time is not right, captain.\n",
                                    [] { g_textFormatter.AppendText(" The time is not right, captain.\n"); });
+                #else
+                g_textFormatter.AppendText(" The time is not right, captain.\n");
+                #endif
                 int choice = PirateCaptainSays(text);
                 if (choice != MBR_CANCELLED && choice < count) {
                     int mission = SpawnDeliveryMission(cityIndex, cities[choice], ST_Sloop,
                                                        (eNation)g_cityStats[cityIndex].nation, MT_PiratesAttackTown);
                     g_cities[cityIndex].escortOrAttackMission = mission;
+                    #ifdef PIRATES_MODERN
                     text.SetLiteral("Very well, plunder awaits!\n",
                                     [] { g_textFormatter.SetText("Very well, plunder awaits!\n"); });
+                    #else
+                    g_textFormatter.SetText("Very well, plunder awaits!\n");
+                    #endif
                     text.Publish();
                     ShowPirateCaptainBox();
                     ShowShipRouteOnMap("", g_missions[mission].ship, SRK_None);
@@ -221,26 +268,44 @@ void SpeakToPirateCaptain(int cityIndex)
     }
     if (g_topPirates[captain].ordinal > g_topPirates[0].ordinal) {
         const int ordinal = g_topPirates[0].ordinal;
+        #ifdef PIRATES_MODERN
         text.SetTokens("I understand you are now the @ORDINAL ranked pirate in the Caribbean. Well, I am not "
                        "impressed.",
                        {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(ordinal))},
                        [=] { g_textFormatter.SetText("I understand you are now the @ORDINAL ranked pirate in the Caribbean. Well, I am not "
                                                      "impressed.", ordinal); });
+        #else
+        g_textFormatter.SetText("I understand you are now the @ORDINAL ranked pirate in the Caribbean. Well, I am not "
+                                                     "impressed.", ordinal);
+        #endif
     } else {
         const NameRecord pirateName = g_topPirateNames[captain];
         const int ordinal = g_topPirates[captain].ordinal;
+        #ifdef PIRATES_MODERN
         text.SetTokens("I am @TOP10, the @ORDINAL ranked pirate in the Caribbean, and you are not!",
                        {TownUtf8Chain::Argument::Name(pirateName),
                         TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(ordinal))},
                        [=] { g_textFormatter.SetText("I am @TOP10, the @ORDINAL ranked pirate in the Caribbean, and you are not!",
                                                      pirateName, ordinal); });
+        #else
+        g_textFormatter.SetText("I am @TOP10, the @ORDINAL ranked pirate in the Caribbean, and you are not!",
+                                                     pirateName, ordinal);
+        #endif
     }
     if (g_topPirates[captain].flags & TPF_PlayerGotTreasure) {
+        #ifdef PIRATES_MODERN
         text.SetLiteral("You'll soon regret stealing my buried treasure.",
                         [] { g_textFormatter.SetText("You'll soon regret stealing my buried treasure."); });
+        #else
+        g_textFormatter.SetText("You'll soon regret stealing my buried treasure.");
+        #endif
     }
+    #ifdef PIRATES_MODERN
     text.AppendLiteral(" Now go away you little pile of dog poop or I'll give you the Black Spot.\n",
                        [] { g_textFormatter.AppendText(" Now go away you little pile of dog poop or I'll give you the Black Spot.\n"); });
+    #else
+    g_textFormatter.AppendText(" Now go away you little pile of dog poop or I'll give you the Black Spot.\n");
+    #endif
     PirateCaptainSays(text);
     StopLeaderMusic();
     EndPirateCaptainScene();
@@ -269,16 +334,29 @@ void SpeakToMayor(int cityIndex)
         if (governorCity != -1 && g_cityStats[governorCity].wealthLevel < s_mayorGovernorMaxWealth) {
             const NameRecord destination = g_cityNames[governorCity];
             const NameRecord playerName = g_playerName;
+            #ifdef PIRATES_MODERN
             text.SetTokens("'I have been appointed as the new governor of @CITYNAME. ", 
                            {TownUtf8Chain::Argument::Name(destination)},
                            [=] { g_textFormatter.SetText("'I have been appointed as the new governor of @CITYNAME. ", destination); });
+            #else
+            g_textFormatter.SetText("'I have been appointed as the new governor of @CITYNAME. ", destination);
+            #endif
+            #ifdef PIRATES_MODERN
             text.AppendLiteral("I have big plans for economic growth. ",
                                [] { g_textFormatter.AppendText("I have big plans for economic growth. "); });
+            #else
+            g_textFormatter.AppendText("I have big plans for economic growth. ");
+            #endif
+            #ifdef PIRATES_MODERN
             text.AppendTokens("@PCNAME, I assume you will protect my ship from harm as I travel to assume my new "
                               "duties.'\n",
                               {TownUtf8Chain::Argument::Name(playerName)},
                               [=] { g_textFormatter.AppendText("@PCNAME, I assume you will protect my ship from harm as I travel to assume my new "
                                                                "duties.'\n", playerName); });
+            #else
+            g_textFormatter.AppendText("@PCNAME, I assume you will protect my ship from harm as I travel to assume my new "
+                                                               "duties.'\n", playerName);
+            #endif
             text.Wrap(48, 0);
             text.Publish();
             g_leaderSceneAnimation = LEADER_ANIM_MAYOR_BRAG;
@@ -297,17 +375,32 @@ void SpeakToMayor(int cityIndex)
             EndLeaderScene();
             return;
         }
+        #ifdef PIRATES_MODERN
         text.SetLiteral("Our farmers have developed a disease-resistant variety of sugar cane, which we gladly share "
                         "with our fellow colonists.\n",
                         [] { g_textFormatter.SetText("Our farmers have developed a disease-resistant variety of sugar cane, which we gladly share "
                                                      "with our fellow colonists.\n"); });
+        #else
+        g_textFormatter.SetText("Our farmers have developed a disease-resistant variety of sugar cane, which we gladly share "
+                                                     "with our fellow colonists.\n");
+        #endif
         int cities[s_leaderColonyChoices];
+        #ifdef PIRATES_MODERN
         int count = ListNearbyColonies(cityIndex, cities, text,
                                        " @CITYNAME could use these plants.\n",
                                        " @CITYNAME could benefit from your discovery.\n");
+#else
+        int count = ListNearbyColonies(cityIndex, cities,
+                                       " @CITYNAME could use these plants.\n",
+                                       " @CITYNAME could benefit from your discovery.\n");
+#endif
         if (count != 0) {
+            #ifdef PIRATES_MODERN
             text.AppendLiteral(" I care little for agriculture.\n",
                                [] { g_textFormatter.AppendText(" I care little for agriculture.\n"); });
+            #else
+            g_textFormatter.AppendText(" I care little for agriculture.\n");
+            #endif
             text.Wrap(48, 0);
             text.Publish();
             g_leaderSceneAnimation = LEADER_ANIM_MAYOR_BRAG;
@@ -318,9 +411,13 @@ void SpeakToMayor(int cityIndex)
                     SpawnDeliveryMission(cityIndex, city, ST_Pinnace, PickNationAtWarWith(g_cityStats[city].nation),
                                          MT_DeliverSeedlings);
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("We will send them at once, @PCNAME.\n",
                                {TownUtf8Chain::Argument::Name(playerName)},
                                [=] { g_textFormatter.SetText("We will send them at once, @PCNAME.\n", playerName); });
+                #else
+                g_textFormatter.SetText("We will send them at once, @PCNAME.\n", playerName);
+                #endif
                 text.Publish();
                 ShowLeaderBox(g_hudWidth / 12, g_hudHeight / 24);
             }
@@ -331,8 +428,12 @@ void SpeakToMayor(int cityIndex)
         EndLeaderScene();
         return;
     }
+    #ifdef PIRATES_MODERN
     text.SetLiteral("'So you have returned? Things here are much the same as last time you visited.'",
                     [] { g_textFormatter.SetText("'So you have returned? Things here are much the same as last time you visited.'"); });
+    #else
+    g_textFormatter.SetText("'So you have returned? Things here are much the same as last time you visited.'");
+    #endif
     text.Wrap(32, 0);
     text.Publish();
     g_leaderSceneAnimation = LEADER_ANIM_MAYOR_BRAG;
@@ -346,8 +447,12 @@ void SpeakToMayor(int cityIndex)
 static void ShowAbbotNothingNew()
 {
     TownUtf8Chain text;
+    #ifdef PIRATES_MODERN
     text.SetLiteral("'Back so soon? Not much has happened since your last visit.'",
                     [] { g_textFormatter.SetText("'Back so soon? Not much has happened since your last visit.'"); });
+    #else
+    g_textFormatter.SetText("'Back so soon? Not much has happened since your last visit.'");
+    #endif
     text.Wrap(32, 0);
     text.Publish();
     g_leaderSceneAnimation = LEADER_ANIM_TRADER_GENERIC;
@@ -364,8 +469,12 @@ void SpeakToAbbot(int cityIndex)
     g_bMusicPlaying = 0;
     g_bMusic2Playing = 0;
     if (g_cityStats[cityIndex].flags & CF_Cooldown) {
+        #ifdef PIRATES_MODERN
         text.SetLiteral("'Back so soon? Not much has happened since your last visit.'",
                         [] { g_textFormatter.SetText("'Back so soon? Not much has happened since your last visit.'"); });
+        #else
+        g_textFormatter.SetText("'Back so soon? Not much has happened since your last visit.'");
+        #endif
         text.Wrap(32, 0);
         text.Publish();
         g_leaderSceneAnimation = LEADER_ANIM_TRADER_GENERIC;
@@ -377,7 +486,11 @@ void SpeakToAbbot(int cityIndex)
         // any visit.
         g_cityStats[cityIndex].flags = (eCityFlags)(g_cityStats[cityIndex].flags | CF_Cooldown);
         const char* refusal = g_textAbbotNoHelp;
+        #ifdef PIRATES_MODERN
         text.SetLiteral(refusal, [=] { g_textFormatter.SetText(refusal); });
+        #else
+        g_textFormatter.SetText(refusal);
+        #endif
         text.Wrap(48, 0);
         text.Publish();
         g_leaderSceneAnimation = LEADER_ANIM_TRADER_GENERIC;
@@ -415,18 +528,36 @@ void SpeakToAbbot(int cityIndex)
 #else
             if (g_player.favorWithNations[g_cityStats[city].nation] >= s_priceOnHeadFavorBelow) {
 #endif
+                #ifdef PIRATES_MODERN
                 text.SetLiteral("A ship carrying refugees from Europe has arrived at our mission. ",
                                 [] { g_textFormatter.SetText("A ship carrying refugees from Europe has arrived at our mission. "); });
+                #else
+                g_textFormatter.SetText("A ship carrying refugees from Europe has arrived at our mission. ");
+                #endif
+                #ifdef PIRATES_MODERN
                 text.AppendLiteral("These hard-working immigrants seek a home in the New World, can you help "
                                    "them?\n",
                                    [] { g_textFormatter.AppendText("These hard-working immigrants seek a home in the New World, can you help "
                                                                    "them?\n"); });
+                #else
+                g_textFormatter.AppendText("These hard-working immigrants seek a home in the New World, can you help "
+                                                                   "them?\n");
+                #endif
                 int cities[s_leaderColonyChoices];
+                #ifdef PIRATES_MODERN
                 int count = ListNearbyColonies(cityIndex, cities, text, " I will deliver them to @CITYNAME.\n",
                                                " I will escort them to @CITYNAME.\n");
+#else
+                int count = ListNearbyColonies(cityIndex, cities, " I will deliver them to @CITYNAME.\n",
+                                               " I will escort them to @CITYNAME.\n");
+#endif
                 if (count != 0) {
+                    #ifdef PIRATES_MODERN
                     text.AppendLiteral(" Their problems do not concern me.\n",
                                        [] { g_textFormatter.AppendText(" Their problems do not concern me.\n"); });
+                    #else
+                    g_textFormatter.AppendText(" Their problems do not concern me.\n");
+                    #endif
                     text.Wrap(32, 0);
                     text.Publish();
                     g_leaderSceneAnimation = LEADER_ANIM_TRADER_GENERIC;
@@ -442,9 +573,13 @@ void SpeakToAbbot(int cityIndex)
                         g_ships[ship].nation = g_cityStats[target].nation;
                         g_ships[ship].flags = (eShipFlags)(g_ships[ship].flags | SF_FollowingPlayer);
                         const NameRecord playerName = g_playerName;
+                        #ifdef PIRATES_MODERN
                         text.SetTokens("Godspeed, good captain @PCNAME.\n",
                                        {TownUtf8Chain::Argument::Name(playerName)},
                                        [=] { g_textFormatter.SetText("Godspeed, good captain @PCNAME.\n", playerName); });
+                        #else
+                        g_textFormatter.SetText("Godspeed, good captain @PCNAME.\n", playerName);
+                        #endif
                         text.Publish();
                         ShowLeaderBox(g_hudWidth / 16, g_hudHeight / 8);
                     }
@@ -466,21 +601,36 @@ void SpeakToAbbot(int cityIndex)
             }
             const int nation = g_cityStats[city].nation;
             const NameRecord destination = g_cityNames[city];
+            #ifdef PIRATES_MODERN
             text.SetTokens("'I see that the @NATIONALITY have put a price on your head, yet I sense that you are a "
                            "basically good person. ",
                            {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(nation))},
                            [=] { g_textFormatter.SetText("'I see that the @NATIONALITY have put a price on your head, yet I sense that you are a "
                                                         "basically good person. ", nation); });
+            #else
+            g_textFormatter.SetText("'I see that the @NATIONALITY have put a price on your head, yet I sense that you are a "
+                                                        "basically good person. ", nation);
+            #endif
+            #ifdef PIRATES_MODERN
             text.AppendTokens("If you wish I will send Brother Paolo to my friend, the Governor of @CITYNAME, and he "
                               "will grant you amnesty upon my recommendation.'\n",
                               {TownUtf8Chain::Argument::Name(destination)},
                               [=] { g_textFormatter.AppendText("If you wish I will send Brother Paolo to my friend, the Governor of @CITYNAME, and he "
                                                                "will grant you amnesty upon my recommendation.'\n", destination); });
+            #else
+            g_textFormatter.AppendText("If you wish I will send Brother Paolo to my friend, the Governor of @CITYNAME, and he "
+                                                               "will grant you amnesty upon my recommendation.'\n", destination);
+            #endif
             text.Wrap(44, 0);
+            #ifdef PIRATES_MODERN
             text.AppendTokens(" I will escort Brother Paolo personally.\n No, I despise the @NATIONALITY.\n",
                               {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(nation))},
                               [=] { g_textFormatter.AppendText(" I will escort Brother Paolo personally.\n No, I despise the @NATIONALITY.\n",
                                                                nation); });
+            #else
+            g_textFormatter.AppendText(" I will escort Brother Paolo personally.\n No, I despise the @NATIONALITY.\n",
+                                                               nation);
+            #endif
             text.Publish();
             g_leaderSceneAnimation = LEADER_ANIM_ABBOT_AMNESTY;
             PlayLeaderMusic(S2D_Carib_Monk_Amnesty);
@@ -491,16 +641,24 @@ void SpeakToAbbot(int cityIndex)
                 g_ships[ship].flags = (eShipFlags)(g_ships[ship].flags | SF_FollowingPlayer);
                 ShowShipRouteOnMap("", ship, SRK_None);
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("Godspeed, good captain @PCNAME.\n",
                                {TownUtf8Chain::Argument::Name(playerName)},
                                [=] { g_textFormatter.SetText("Godspeed, good captain @PCNAME.\n", playerName); });
+                #else
+                g_textFormatter.SetText("Godspeed, good captain @PCNAME.\n", playerName);
+                #endif
                 text.Publish();
                 ShowLeaderBox(g_hudWidth / 16, g_hudHeight / 8);
             } else {
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("As you wish captain @PCNAME.\n",
                                {TownUtf8Chain::Argument::Name(playerName)},
                                [=] { g_textFormatter.SetText("As you wish captain @PCNAME.\n", playerName); });
+                #else
+                g_textFormatter.SetText("As you wish captain @PCNAME.\n", playerName);
+                #endif
                 text.Publish();
                 ShowLeaderBox(g_hudWidth / 16, g_hudHeight / 12);
             }
@@ -540,7 +698,11 @@ void SpeakToIndianChief(int cityIndex)
             }
             if (refusal != NULL) {
                 g_cityStats[cityIndex].flags = (eCityFlags)(g_cityStats[cityIndex].flags | CF_Cooldown);
+                #ifdef PIRATES_MODERN
                 text.SetLiteral(refusal, [=] { g_textFormatter.SetText(refusal); });
+                #else
+                g_textFormatter.SetText(refusal);
+                #endif
                 text.Wrap(32, 0);
                 text.Publish();
                 StopLeaderMusic();
@@ -552,18 +714,36 @@ void SpeakToIndianChief(int cityIndex)
         }
 #endif
         g_cityStats[cityIndex].flags = (eCityFlags)(g_cityStats[cityIndex].flags | CF_Cooldown);
+        #ifdef PIRATES_MODERN
         text.SetLiteral("Our warriors grow tired of the presence of the European colonists. Our war canoe is "
                         "prepared.",
                         [] { g_textFormatter.SetText("Our warriors grow tired of the presence of the European colonists. Our war canoe is "
                                                      "prepared."); });
+        #else
+        g_textFormatter.SetText("Our warriors grow tired of the presence of the European colonists. Our war canoe is "
+                                                     "prepared.");
+        #endif
+        #ifdef PIRATES_MODERN
         text.AppendLiteral("Which city is weak and ripe for destruction?\n",
                            [] { g_textFormatter.AppendText("Which city is weak and ripe for destruction?\n"); });
+        #else
+        g_textFormatter.AppendText("Which city is weak and ripe for destruction?\n");
+        #endif
         int cities[s_leaderColonyChoices];
+        #ifdef PIRATES_MODERN
         int count = ListNearbyColonies(cityIndex, cities, text, " @CITYNAME is corrupt and weak.\n",
                                        " @CITYNAME is weak and corrupt.\n");
+#else
+        int count = ListNearbyColonies(cityIndex, cities, " @CITYNAME is corrupt and weak.\n",
+                                       " @CITYNAME is weak and corrupt.\n");
+#endif
         if (count != 0) {
+            #ifdef PIRATES_MODERN
             text.AppendLiteral(" The time is not yet right, chief.\n",
                                [] { g_textFormatter.AppendText(" The time is not yet right, chief.\n"); });
+            #else
+            g_textFormatter.AppendText(" The time is not yet right, chief.\n");
+            #endif
             text.Wrap(48, 0);
             text.Publish();
             PlayLeaderMusic(S2D_Carib_Chief_WeRaid);
@@ -573,16 +753,24 @@ void SpeakToIndianChief(int cityIndex)
                 g_cities[cityIndex].escortOrAttackMission =
                     SpawnDeliveryMission(cityIndex, cities[choice], ST_WarCanoe, NAT_Pirate, MT_IndiansAttackTown);
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("We will crush the weaklings, @PCNAME.\n",
                                {TownUtf8Chain::Argument::Name(playerName)},
                                [=] { g_textFormatter.SetText("We will crush the weaklings, @PCNAME.\n", playerName); });
+                #else
+                g_textFormatter.SetText("We will crush the weaklings, @PCNAME.\n", playerName);
+                #endif
                 text.Publish();
                 ShowLeaderBox(g_hudWidth / 16, g_hudHeight / 16);
             }
         }
     } else {
+        #ifdef PIRATES_MODERN
         text.SetLiteral("'Your face looks very familiar. Our war canoe is presently under repair.'",
                         [] { g_textFormatter.SetText("'Your face looks very familiar. Our war canoe is presently under repair.'"); });
+        #else
+        g_textFormatter.SetText("'Your face looks very familiar. Our war canoe is presently under repair.'");
+        #endif
         text.Wrap(32, 0);
         text.Publish();
         StopLeaderMusic();
@@ -640,15 +828,25 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
                        ((g_mapQuests[MQ_LostCity].flags & MAP_QUEST_MISSING_PIECES) ||
                         g_mapQuests[MQ_LostCity].xPosLo == 0)) {
                 const int lostCity = g_player.nLostCitiesFound;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("'I almost forgot, a recent visitor told wondrous tales of the fabled Lost City of "
                                "the @LOSTCITY. ",
                                {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(lostCity))},
                                [=] { g_textFormatter.SetText("'I almost forgot, a recent visitor told wondrous tales of the fabled Lost City of "
                                                             "the @LOSTCITY. ", lostCity); });
+                #else
+                g_textFormatter.SetText("'I almost forgot, a recent visitor told wondrous tales of the fabled Lost City of "
+                                                            "the @LOSTCITY. ", lostCity);
+                #endif
+                #ifdef PIRATES_MODERN
                 text.AppendLiteral("I was able to make some quick notes - I will trust these to you for "
                                    "safekeeping.'\n",
                                    [] { g_textFormatter.AppendText("I was able to make some quick notes - I will trust these to you for "
                                                                    "safekeeping.'\n"); });
+                #else
+                g_textFormatter.AppendText("I was able to make some quick notes - I will trust these to you for "
+                                                                   "safekeeping.'\n");
+                #endif
                 text.Wrap(48, 0);
                 text.Publish();
                 ShowDaughterBox(g_hudWidth / 8, s_daughterTopY, MESSAGE_BOX_NO_TIMEOUT);
@@ -684,6 +882,7 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
             for (;;) {
                 const int rank = (unsigned char)g_player.promotions[nation];
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("My, @RANK @PCNAME you are such a charming rogue. Perhaps you could use one of "
                                "these items...\n ",
                                {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(rank)),
@@ -691,17 +890,30 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
                                [=] { g_textFormatter.SetText("My, @RANK @PCNAME you are such a charming rogue. Perhaps you could use one of "
                                                             "these items...\n ",
                                                             (unsigned char)rank, playerName); });
+                #else
+                g_textFormatter.SetText("My, @RANK @PCNAME you are such a charming rogue. Perhaps you could use one of "
+                                                            "these items...\n ",
+                                                            (unsigned char)rank, playerName);
+                #endif
                 for (int i = 0; i <= ClampDaughterItemIndex(scoreLevel); ++i) {
                     if (g_player.specialItems[items[i]] == 0) {
                         const int offeredItem = items[i];
+                        #ifdef PIRATES_MODERN
                         text.AppendTokens("@PROP1.\n ",
                                           {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(offeredItem))},
                                           [=] { g_textFormatter.AppendText("@PROP1.\n ", offeredItem); });
+                        #else
+                        g_textFormatter.AppendText("@PROP1.\n ", offeredItem);
+                        #endif
                     } else {
                         const int offeredItem = items[i];
+                        #ifdef PIRATES_MODERN
                         text.AppendTokens("@PROP2.\n ",
                                           {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(offeredItem))},
                                           [=] { g_textFormatter.AppendText("@PROP2.\n ", offeredItem); });
+                        #else
+                        g_textFormatter.AppendText("@PROP2.\n ", offeredItem);
+                        #endif
                     }
                 }
                 text.Wrap(52, 0);
@@ -715,18 +927,30 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
                 }
                 item = items[choice];
                 if (g_player.specialItems[item] == 0) {
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("The @PROP1, apparently @PROP3.",
                                    {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(item)),
                                     TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(item))},
                                    [=] { g_textFormatter.SetText("The @PROP1, apparently @PROP3.", item, item); });
+                    #else
+                    g_textFormatter.SetText("The @PROP1, apparently @PROP3.", item, item);
+                    #endif
                 } else {
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("The @PROP2, apparently @PROP3.",
                                    {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(item)),
                                     TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(item))},
                                    [=] { g_textFormatter.SetText("The @PROP2, apparently @PROP3.", item, item); });
+                    #else
+                    g_textFormatter.SetText("The @PROP2, apparently @PROP3.", item, item);
+                    #endif
                 }
+                #ifdef PIRATES_MODERN
                 text.AppendLiteral("\n I'll take it.\n What else have you got?\n",
                                    [] { g_textFormatter.AppendText("\n I'll take it.\n What else have you got?\n"); });
+                #else
+                g_textFormatter.AppendText("\n I'll take it.\n What else have you got?\n");
+                #endif
                 SetMessagePicture(item + g_player.specialItems[item] * SPECIAL_ITEM_COUNT + PIC_ITEM, s_leaderPictureNoFlag);
                 text.Wrap(48, 0);
                 text.Publish();
@@ -741,8 +965,12 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
             AddLogEvent(LE_PlayerGotItem, item, level, 0);
             g_topPirates[0].uniqueItems++;
             g_player.specialItems[item] = level + 1;
+            #ifdef PIRATES_MODERN
             text.SetLiteral("Please come back soon, I look forward to hearing more of your daring adventures.\n",
                             [] { g_textFormatter.SetText("Please come back soon, I look forward to hearing more of your daring adventures.\n"); });
+            #else
+            g_textFormatter.SetText("Please come back soon, I look forward to hearing more of your daring adventures.\n");
+            #endif
             PlayTownSceneAnimation(DAUGHTER_ANIM_FAREWELL);
             text.Wrap(48, 0);
             text.Publish();
@@ -764,13 +992,22 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
                 reward = g_missions[mission].reward;
                 const int rank = (unsigned char)g_player.promotions[nation];
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("My, @RANK @PCNAME you are such a charming rogue. ",
                                {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(rank)),
                                 TownUtf8Chain::Argument::Name(playerName)},
                                [=] { g_textFormatter.SetText("My, @RANK @PCNAME you are such a charming rogue. ",
                                                             (unsigned char)rank, playerName); });
+                #else
+                g_textFormatter.SetText("My, @RANK @PCNAME you are such a charming rogue. ",
+                                                            (unsigned char)rank, playerName);
+                #endif
+                #ifdef PIRATES_MODERN
                 text.AppendLiteral("I believe I mentioned this to you earlier...\n",
                                    [] { g_textFormatter.AppendText("I believe I mentioned this to you earlier...\n"); });
+                #else
+                g_textFormatter.AppendText("I believe I mentioned this to you earlier...\n");
+                #endif
             } else {
                 int city;
                 do {
@@ -820,13 +1057,22 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
                 g_villainQuests[quest].flags = VQF_LastLocationKnown;
                 const int rank = (unsigned char)g_player.promotions[nation];
                 const NameRecord playerName = g_playerName;
+                #ifdef PIRATES_MODERN
                 text.SetTokens("My, @RANK @PCNAME you are such a charming rogue. ",
                                {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(rank)),
                                 TownUtf8Chain::Argument::Name(playerName)},
                                [=] { g_textFormatter.SetText("My, @RANK @PCNAME you are such a charming rogue. ",
                                                             (unsigned char)rank, playerName); });
+                #else
+                g_textFormatter.SetText("My, @RANK @PCNAME you are such a charming rogue. ",
+                                                            (unsigned char)rank, playerName);
+                #endif
+                #ifdef PIRATES_MODERN
                 text.AppendLiteral("I have information that may interest you...\n",
                                    [] { g_textFormatter.AppendText("I have information that may interest you...\n"); });
+                #else
+                g_textFormatter.AppendText("I have information that may interest you...\n");
+                #endif
             }
             text.Wrap(52, 0);
             text.Publish();
@@ -835,54 +1081,88 @@ int ReceiveGiftFromDaughter(int cityIndex, int scoreLevel)
             char letter = (char)(mission % s_criminalLetterCount + 'A');
             switch (reward / s_criminalRewardUnit) {
                 case 1:
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("A 1000 gold reward is offered for a certain Mr. @CHAR. Chatterley who is wanted "
                                    "by the crown for indecency. ",
                                    {TownUtf8Chain::Argument::Character(static_cast<unsigned char>(letter))},
                                    [=] { g_textFormatter.SetText("A 1000 gold reward is offered for a certain Mr. @CHAR. Chatterley who is wanted "
                                                                 "by the crown for indecency. ", letter); });
+                    #else
+                    g_textFormatter.SetText("A 1000 gold reward is offered for a certain Mr. @CHAR. Chatterley who is wanted "
+                                                                "by the crown for indecency. ", letter);
+                    #endif
                     reward = 1000;
                     break;
                 case 2:
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("A 2000 gold reward is offered for a certain Mr. @CHAR. Farthingsworth who is "
                                    "wanted by the crown for embezzlement. ",
                                    {TownUtf8Chain::Argument::Character(static_cast<unsigned char>(letter))},
                                    [=] { g_textFormatter.SetText("A 2000 gold reward is offered for a certain Mr. @CHAR. Farthingsworth who is "
                                                                 "wanted by the crown for embezzlement. ", letter); });
+                    #else
+                    g_textFormatter.SetText("A 2000 gold reward is offered for a certain Mr. @CHAR. Farthingsworth who is "
+                                                                "wanted by the crown for embezzlement. ", letter);
+                    #endif
                     reward = 2000;
                     break;
                 case 3:
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("A 3000 gold reward is offered for a certain Mr. @CHAR. Connery who is wanted by "
                                    "the crown for espionage. ",
                                    {TownUtf8Chain::Argument::Character(static_cast<unsigned char>(letter))},
                                    [=] { g_textFormatter.SetText("A 3000 gold reward is offered for a certain Mr. @CHAR. Connery who is wanted by "
                                                                 "the crown for espionage. ", letter); });
+                    #else
+                    g_textFormatter.SetText("A 3000 gold reward is offered for a certain Mr. @CHAR. Connery who is wanted by "
+                                                                "the crown for espionage. ", letter);
+                    #endif
                     reward = 3000;
                     break;
                 case 4:
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("A 4000 gold reward is offered for a certain Mr. @CHAR. Shawshank who is wanted "
                                    "by the crown for blackmail. ",
                                    {TownUtf8Chain::Argument::Character(static_cast<unsigned char>(letter))},
                                    [=] { g_textFormatter.SetText("A 4000 gold reward is offered for a certain Mr. @CHAR. Shawshank who is wanted "
                                                                 "by the crown for blackmail. ", letter); });
+                    #else
+                    g_textFormatter.SetText("A 4000 gold reward is offered for a certain Mr. @CHAR. Shawshank who is wanted "
+                                                                "by the crown for blackmail. ", letter);
+                    #endif
                     reward = 4000;
                     break;
                 default:
+                    #ifdef PIRATES_MODERN
                     text.SetTokens("A 5000 gold reward is offered for a certain Mr. @CHAR. Faulkes who is wanted by "
                                    "the crown for treason. ",
                                    {TownUtf8Chain::Argument::Character(static_cast<unsigned char>(letter))},
                                    [=] { g_textFormatter.SetText("A 5000 gold reward is offered for a certain Mr. @CHAR. Faulkes who is wanted by "
                                                                 "the crown for treason. ", letter); });
+                    #else
+                    g_textFormatter.SetText("A 5000 gold reward is offered for a certain Mr. @CHAR. Faulkes who is wanted by "
+                                                                "the crown for treason. ", letter);
+                    #endif
                     reward = 5000;
                     break;
             }
             const NameRecord hideoutName = g_cityNames[g_missions[mission].city];
+            #ifdef PIRATES_MODERN
             text.AppendTokens("I have reason to believe he is hiding in the city of @CITYNAME, the tavernkeeper "
                               "there will assist you.\n",
                               {TownUtf8Chain::Argument::Name(hideoutName)},
                               [=] { g_textFormatter.AppendText("I have reason to believe he is hiding in the city of @CITYNAME, the tavernkeeper "
                                                                "there will assist you.\n", hideoutName); });
+            #else
+            g_textFormatter.AppendText("I have reason to believe he is hiding in the city of @CITYNAME, the tavernkeeper "
+                                                               "there will assist you.\n", hideoutName);
+            #endif
+            #ifdef PIRATES_MODERN
             text.AppendLiteral(" Excellent, I'll note that in my log.\n",
                                [] { g_textFormatter.AppendText(" Excellent, I'll note that in my log.\n"); });
+            #else
+            g_textFormatter.AppendText(" Excellent, I'll note that in my log.\n");
+            #endif
             text.Publish();
             g_missions[mission].reward = reward;
             PlayTownSceneAnimation(DAUGHTER_ANIM_REWARD_INFO);
