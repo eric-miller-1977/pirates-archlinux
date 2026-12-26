@@ -312,6 +312,15 @@ def validate() -> None:
             f"missing={sorted(expected_goods - actual_goods)}"
         )
 
+    missing_currency_mark = sorted(
+        key for key in expected_goods if "\\x01" not in by_hash[key]["translation"]
+    )
+    if missing_currency_mark:
+        fail(
+            "goods translations dropped the required currency control byte 0x01: "
+            f"{missing_currency_mark}"
+        )
+
     expected_upgrade_set = {
         entry.hash for entry in expected if entry.family == "UpgradeSet"
     }

@@ -141,7 +141,7 @@ The target registers 18 native scenarios:
 |---|---|---|
 | Shared formatter | \`typed_catalogue_keys\`, \`chain_whole_fallback\` | 306D04D1 distinct-argument reorder, D17701D0 order control, invalid indices/wrong numeric kinds, output/buffer atomicity, whole-chain legacy replay including overflow |
 | TownGossip villain | \`gossip_villain_a\`, \`gossip_villain_b\`, \`gossip_no_match_buffer\` | Both producer branches, argument order, exact log/update side effects, prefix preservation and return-zero buffer invariants |
-| TownGossip goods | \`gossip_goods_prices\` | Four goods, local and remote market wording, literal price 1 versus indexed number greater than 1 |
+| TownGossip goods | \`gossip_goods_prices\` | Four goods, local and remote market wording, literal price 1 versus indexed number greater than 1, and preservation of the 0x01 currency control byte in all 32 catalogue rows |
 | TownGossip upgrade | \`gossip_upgrade_set_append\` | All eight UPGRADE/UPGRADED pairs, SetText/AppendText composition, candidate global mutation, return-zero path |
 | TownGossip daughter | \`gossip_daughter_branches\` | Dynamic/current-city introduced and not-introduced paths, overwrite semantics and the audited synthetic unreachable state |
 | TownLeaders L1–L3 | \`L1_indian_no_help\`, \`L2_indian_no_risk\`, \`L3_indian_cruel\` | Indian chief refusal variants, exact WordWrap(32,0), cooldown, no mission/RNG |

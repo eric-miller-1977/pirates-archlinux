@@ -327,6 +327,8 @@ void TestGoodsPricesAndIndices() {
                     "goods gossip must resolve the exact ITEM index");
             Require(result.find("Купец платит " + std::to_string(price)) != std::string::npos,
                     "goods gossip must distinguish literal price 1 from a Number placeholder");
+            Require(result.find('\x01') != std::string::npos,
+                    "local goods translation must preserve the currency control byte 0x01");
             Require(Package3C::RandomCalls() == 1,
                     "local goods branch must consume exactly its original branch-selection random value");
             Require(result.find("@ITEM") == std::string::npos && result.find("@NUM") == std::string::npos,
@@ -357,6 +359,8 @@ void TestGoodsPricesAndIndices() {
                     "remote goods gossip must resolve the exact ITEM index");
             Require(result.find("дают " + std::to_string(price)) != std::string::npos,
                     "remote goods gossip must distinguish literal price 1 from a Number placeholder");
+            Require(result.find('\x01') != std::string::npos,
+                    "remote goods translation must preserve the currency control byte 0x01");
             Require(Package3C::RandomCalls() == 1,
                     "remote goods branch must consume exactly its original branch-selection random value");
         }
