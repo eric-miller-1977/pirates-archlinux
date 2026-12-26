@@ -589,7 +589,7 @@ void TestMayorGovernorDelivery() {
             std::to_string(expected.size()) + ")='" + EscapeDiagnosticText(expected) +
             "' actual(" + std::to_string(actual.size()) + ")='" + EscapeDiagnosticText(actual) + "'");
     }
-    Require(Package3C::Messages()[0].text.find("MAYOR_DESTINATION") != std::string::npos,
+    Require(Package3C::Messages()[0].text.find("MAYORDESTINATION") != std::string::npos,
             "mayor message must resolve the new governor destination city");
     Require(Package3C::Messages()[0].text.find("Иван") != std::string::npos,
             "mayor message must resolve the player's NameRecord");
