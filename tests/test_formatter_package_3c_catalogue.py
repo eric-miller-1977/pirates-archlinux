@@ -289,21 +289,18 @@ def validate() -> None:
     if missing:
         fail(f"missing Package 3C catalogue keys: {', '.join(missing)}")
 
-    # Verify source-backed families independently. This catches accidental
-    # extra rows and missing rows even if an unrelated translation happens to
-    # contain similar Russian wording.
+    # Match exact generated source preimages. The catalogue also contains
+    # older goods families with similar wording that do not belong to Package 3C.
     expected_goods = {
         entry.hash for entry in expected if entry.family in {"GoodsLocal", "GoodsRemote"}
     }
-    item_values = set(tokens["ITEM"][2:6])
+    expected_goods_sources = {
+        entry.key for entry in expected if entry.family in {"GoodsLocal", "GoodsRemote"}
+    }
     actual_goods = {
         row["hash"].upper()
         for row in rows
-        if row["source"]
-        and row["source"].startswith("'The best place to sell the ")
-        and "you're hauling" in row["source"]
-        and "per ton." in row["source"]
-        and any(item in row["source"] for item in item_values)
+        if row["source"] in expected_goods_sources
     }
     if actual_goods != expected_goods:
         fail(

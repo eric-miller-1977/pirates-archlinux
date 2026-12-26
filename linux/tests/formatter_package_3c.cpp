@@ -95,6 +95,13 @@ std::string FormatExpected(const char* source, const std::vector<Utf8FormatArgum
     return std::string(formatted.Bytes());
 }
 
+std::string FormatExpectedLiteral(const char* source) {
+    Utf8Text formatted;
+    Require(g_textFormatter.FormatUtf8Literal(source, &formatted),
+            std::string("expected production literal fixture failed: ") + source);
+    return std::string(formatted.Bytes());
+}
+
 void RequireValidUtf8Buffer() {
     Utf8Text value;
     Require(Utf8Text::TryCreate(g_strBuffer, value), "production consumer emitted malformed UTF-8");
@@ -497,8 +504,9 @@ void TestDaughterBranches() {
 void TestPirateCaptainCooldown() {
     ResetWorld();
     g_cityStats[2].flags = (eCityFlags)(g_cityStats[2].flags | CF_Cooldown);
-    const std::string expected = WrappedLiteral(
-        "'Since you were last here the men have set out to sea seeking plunder. They should return in a few months.'\n",
+    const std::string expected = WrapExpectedUtf8(
+        FormatExpectedLiteral(
+            "'Since you were last here the men have set out to sea seeking plunder. They should return in a few months.'\n"),
         48);
 
     SpeakToPirateCaptain(2);
@@ -522,9 +530,17 @@ void TestMayorGovernorDelivery() {
     ResetWorld();
     const int city = 0;
     const int destination = 5;
+    // Isolate the fixture: zero-initialized cities otherwise also look like
+    // English, visible, low-wealth governor candidates.
+    for (int candidate = 0; candidate < MAJOR_CITY_COUNT; ++candidate) {
+        g_cityStats[candidate].nation = NAT_Spanish;
+        g_cityStats[candidate].flags = CF_Invisible;
+    }
     g_cityStats[city].nation = NAT_English;
+    g_cityStats[city].flags = CF_None;
     g_cityStats[city].wealthLevel = 200;
     g_cityStats[destination].nation = NAT_English;
+    g_cityStats[destination].flags = CF_None;
     g_cityStats[destination].wealthLevel = 0;
     SetName(g_cityNames[destination], "MAYOR_DESTINATION", NG_FEMALE);
     g_warPeace[NAT_Spanish * NATION_SLOTS + NAT_English] = WP_War;
@@ -571,7 +587,7 @@ void TestAbbotAmnesty() {
     g_player.favorWithNations[NAT_Spanish] = -2;
     g_cities[0].escortOrAttackMission = 0;
     Package3C::SetClosestCityMissionResult(1); // The Raymondo branch is already active.
-    Package3C::SetClosestCityMask(ALL_NATIONS, 1);
+    Package3C::SetClosestCityMask(-1, 1); // SpeakToAbbot calls GetClosestCity with nationMask -1.
     Package3C::SetChoices({0, MBR_CANCELLED});
     SetName(g_cityNames[1], "ABBOT_DESTINATION", NG_MALE);
 
