@@ -313,7 +313,7 @@ target_compile_definitions(formatter_package_3c_check PRIVATE
 target_compile_options(formatter_package_3c_check PRIVATE
   -ffunction-sections -fdata-sections -fno-rtti -fexceptions
   -Wno-everything -Werror=non-pod-varargs)
-target_link_options(formatter_package_3c_check PRIVATE -Wl,--gc-sections)
+target_link_options(formatter_package_3c_check PRIVATE -Wl,--gc-sections -Wl,--wrap=PiratesRand)
 target_link_libraries(formatter_package_3c_check PRIVATE
   win_compat winshim SDL3::SDL3 pthread dl)
 

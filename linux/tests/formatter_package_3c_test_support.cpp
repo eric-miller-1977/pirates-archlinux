@@ -24,6 +24,10 @@
 #include "town/TownScene.h"
 #include "ui/MapScreen.h"
 
+// The headless harness does not link Gamebryo's NiMain library. SceneModel's
+// inline NiRefObject reference counting still needs its shared object counter.
+unsigned int NiRefObject::ms_uiObjects = 0;
+
 namespace {
 int s_utf8FallbackLogCount = 0;
 std::string s_lastUtf8FallbackLog;
@@ -318,7 +322,7 @@ const char* Package3CLastUtf8FallbackLog() {
     return s_lastUtf8FallbackLog.c_str();
 }
 
-extern "C" int rand(void) {
+extern "C" int __wrap_PiratesRand(void) {
     ++s_randomCalls;
     if (s_randomValues.empty()) {
         return 0;
