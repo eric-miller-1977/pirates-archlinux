@@ -562,7 +562,8 @@ void TestMayorGovernorDelivery() {
     g_cityStats[destination].nation = NAT_English;
     g_cityStats[destination].flags = CF_None;
     g_cityStats[destination].wealthLevel = 0;
-    SetName(g_cityNames[destination], "MAYOR_DESTINATION", NG_FEMALE);
+    // WordWrap intentionally changes underscores to spaces; keep the marker alphanumeric.
+    SetName(g_cityNames[destination], "MAYORDESTINATION", NG_FEMALE);
     g_warPeace[NAT_Spanish * NATION_SLOTS + NAT_English] = WP_War;
     Package3C::SetRandomSequence({NAT_Spanish});
 
@@ -595,9 +596,12 @@ void TestMayorGovernorDelivery() {
     Require(Package3C::SpawnedDeliveryMissions() == 1 &&
             Package3C::LastSpawnedMissionType() == MT_DeliverNewGovernor,
             "mayor path must create the original delivery mission after the MessageBox");
-    Require(g_cities[city].escortOrAttackMission > 0,
+    const int deliveryMission = g_cities[city].escortOrAttackMission;
+    Require(deliveryMission > 0,
             "mayor path must retain the delivery mission index in the source city");
-    Require((g_ships[g_missions[g_cities[city].escortOrAttackMission].ship].flags & SF_FollowingPlayer) != 0,
+    Require(g_missions[deliveryMission].city == destination,
+            "mayor path must send the new governor to the selected destination city");
+    Require((g_ships[g_missions[deliveryMission].ship].flags & SF_FollowingPlayer) != 0,
             "mayor delivery ship must keep the original following-player flag");
     Require(Package3C::LeaderSceneBegins() == 1 && Package3C::LeaderSceneEnds() == 1,
             "mayor path must balance Begin/End leader scene helpers");
