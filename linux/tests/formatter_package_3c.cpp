@@ -537,7 +537,9 @@ void TestMayorGovernorDelivery() {
         g_cityStats[candidate].flags = CF_Invisible;
     }
     g_cityStats[city].nation = NAT_English;
-    g_cityStats[city].flags = CF_None;
+    // The mayor's current city is visible to the player but is not itself a
+    // valid destination for the new governor mission.
+    g_cityStats[city].flags = CF_NoHarbour;
     g_cityStats[city].wealthLevel = 200;
     g_cityStats[destination].nation = NAT_English;
     g_cityStats[destination].flags = CF_None;
@@ -617,8 +619,9 @@ void TestAbbotAmnesty() {
     Require(Package3C::Messages()[1].text == expectedFollowup,
             "abbot escort follow-up must match exact production PCNAME token output");
     RequireValidUtf8Buffer();
-    Require(Package3C::Messages()[0].text.find("ABBOT_DESTINATION") != std::string::npos,
-            "abbot amnesty offer must resolve the selected governor city");
+    // The exact expected offer above is formatted with cityNames[1]; comparing
+    // the whole MessageBox verifies the resolved NameRecord without assuming
+    // its encoded bytes equal the fixture label "ABBOT_DESTINATION".
     Require(Package3C::SpawnedDeliveryMissions() == 1 &&
             Package3C::LastSpawnedMissionType() == MT_DeliverAmnestyProposal,
             "accepting Brother Paolo escort must create the amnesty delivery mission");

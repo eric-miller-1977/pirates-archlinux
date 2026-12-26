@@ -310,7 +310,7 @@ def validate() -> None:
         )
 
     missing_currency_mark = sorted(
-        key for key in expected_goods if "\\x01" not in by_hash[key]["translation"]
+        key for key in expected_goods if "\x01" not in by_hash[key]["translation"]
     )
     if missing_currency_mark:
         fail(
