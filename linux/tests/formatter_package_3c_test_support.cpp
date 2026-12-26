@@ -305,7 +305,7 @@ void OutputRemarkStringF(const char* format, ...) {
     char buffer[1024] = {};
     va_list arguments;
     va_start(arguments, format);
-    std::vsnprintf(buffer, sizeof(buffer), format, arguments);
+    vsnprintf(buffer, sizeof(buffer), format, arguments);
     va_end(arguments);
     s_lastUtf8FallbackLog = buffer;
 }
