@@ -102,6 +102,24 @@ std::string FormatExpectedLiteral(const char* source) {
     return std::string(formatted.Bytes());
 }
 
+std::string EscapeDiagnosticText(const std::string& text) {
+    static const char hex[] = "0123456789ABCDEF";
+    std::string result;
+    for (unsigned char byte : text) {
+        if (byte == '\\n') result += "\\\\n";
+        else if (byte == '\\r') result += "\\\\r";
+        else if (byte == '\\t') result += "\\\\t";
+        else if (byte < 0x20 || byte == 0x7F) {
+            result += "\\\\x";
+            result += hex[byte >> 4];
+            result += hex[byte & 0x0F];
+        } else {
+            result.push_back(static_cast<char>(byte));
+        }
+    }
+    return result;
+}
+
 void RequireValidUtf8Buffer() {
     Utf8Text value;
     Require(Utf8Text::TryCreate(g_strBuffer, value), "production consumer emitted malformed UTF-8");
@@ -563,8 +581,13 @@ void TestMayorGovernorDelivery() {
 
     SpeakToMayor(city);
     Require(Package3C::Messages().size() == 1, "mayor governor delivery should show one introductory MessageBox");
-    Require(Package3C::Messages()[0].text == expected,
-            "mayor MessageBox text must match exact production UTF-8 output after WordWrap(48, 0)");
+    const std::string& actual = Package3C::Messages()[0].text;
+    if (actual != expected) {
+        throw std::runtime_error(
+            "mayor MessageBox differs from exact production UTF-8 output after WordWrap(48, 0); expected(" +
+            std::to_string(expected.size()) + ")='" + EscapeDiagnosticText(expected) +
+            "' actual(" + std::to_string(actual.size()) + ")='" + EscapeDiagnosticText(actual) + "'");
+    }
     Require(Package3C::Messages()[0].text.find("MAYOR_DESTINATION") != std::string::npos,
             "mayor message must resolve the new governor destination city");
     Require(Package3C::Messages()[0].text.find("Иван") != std::string::npos,
