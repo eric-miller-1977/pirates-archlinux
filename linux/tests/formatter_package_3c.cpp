@@ -576,8 +576,8 @@ void TestMayorGovernorDelivery() {
     const std::string last = FormatExpected(
         "@PCNAME, I assume you will protect my ship from harm as I travel to assume my new duties.'\n",
         {*playerName});
-    const std::string expected = WrapExpectedUtf8(
-        first + "I have big plans for economic growth. " + last, 48);
+    const std::string middle = FormatExpectedLiteral("I have big plans for economic growth. ");
+    const std::string expected = WrapExpectedUtf8(first + middle + last, 48);
 
     SpeakToMayor(city);
     Require(Package3C::Messages().size() == 1, "mayor governor delivery should show one introductory MessageBox");
