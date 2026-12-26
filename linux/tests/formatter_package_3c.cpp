@@ -346,7 +346,7 @@ void TestGoodsPricesAndIndices() {
             for (int city = 0; city < MAJOR_CITY_COUNT; ++city) {
                 g_cityStats[city].flags = CF_Invisible;
             }
-            g_cityStats[1].flags = 0;
+            g_cityStats[1].flags = CF_None;
             g_cityStats[1].nation = NAT_English;
             SetName(g_cityNames[1], "REMOTE_GOODS_CITY", NG_FEMALE);
             g_player.stock[good] = 50;
@@ -388,8 +388,8 @@ void TestUpgradeSetAppendComposition() {
         for (int city = 0; city < MAJOR_CITY_COUNT; ++city) {
             g_cityStats[city].flags = CF_Invisible;
         }
-        g_cityStats[0].flags = 0;
-        g_cityStats[targetCity].flags = 0;
+        g_cityStats[0].flags = CF_None;
+        g_cityStats[targetCity].flags = CF_None;
         g_cities[targetCity].daughterBeauty = 0;
         g_ships[0].upgrades = 0;
         SetName(g_cityNames[targetCity], "UPGRADE_DESTINATION_" + std::to_string(upgradeIndex), NG_FEMALE);
@@ -417,8 +417,8 @@ void TestUpgradeSetAppendComposition() {
     for (int city = 0; city < MAJOR_CITY_COUNT; ++city) {
         if (city != 5) g_cityStats[city].flags = CF_Invisible;
     }
-    g_cityStats[0].flags = 0;
-    g_cityStats[5].flags = 0;
+    g_cityStats[0].flags = CF_None;
+    g_cityStats[5].flags = CF_None;
     g_cities[5].daughterBeauty = 2;
     g_ships[0].upgrades = 1 << 7;
     std::strcpy(g_strBuffer, "BUFFER_MUST_STAY");
@@ -439,8 +439,8 @@ void TestDaughterBranches() {
     for (int city = 0; city < MAJOR_CITY_COUNT; ++city) {
         if (city != 1) g_cityStats[city].flags = CF_Invisible;
     }
-    g_cityStats[0].flags = 0;
-    g_cityStats[1].flags = 0;
+    g_cityStats[0].flags = CF_None;
+    g_cityStats[1].flags = CF_None;
     g_cities[1].daughterBeauty = DB_Beautiful;
     g_cities[1].romanceProgress = RP_None;
     SetName(g_cityNames[1], "DAUGHTER_CITY_DYNAMIC", NG_FEMALE);
@@ -457,8 +457,8 @@ void TestDaughterBranches() {
     for (int city = 0; city < MAJOR_CITY_COUNT; ++city) {
         if (city != 1) g_cityStats[city].flags = CF_Invisible;
     }
-    g_cityStats[0].flags = 0;
-    g_cityStats[1].flags = 0;
+    g_cityStats[0].flags = CF_None;
+    g_cityStats[1].flags = CF_None;
     g_cities[1].daughterBeauty = DB_Beautiful;
     g_cities[1].romanceProgress = -1;
     SetName(g_cityNames[1], "INTRODUCED_DAUGHTER_CITY", NG_MALE);
@@ -637,7 +637,7 @@ void TestIndianChiefRefusalCooldown(int artifact, int indianFavor, const char* r
     ResetWorld();
     g_bIndianRelations = true;
     g_cities[0].escortOrAttackMission = 0;
-    g_cityStats[0].flags = 0;
+    g_cityStats[0].flags = CF_None;
     g_player.specialItems[IT_IndianArtifact] = static_cast<unsigned char>(artifact);
     g_player.favorWithNations[NAT_Indian] = indianFavor;
     const std::string expected = WrappedLiteral(refusal, 32);

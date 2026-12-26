@@ -318,7 +318,7 @@ const char* Package3CLastUtf8FallbackLog() {
     return s_lastUtf8FallbackLog.c_str();
 }
 
-extern "C" int rand(void) noexcept {
+extern "C" int rand(void) {
     ++s_randomCalls;
     if (s_randomValues.empty()) {
         return 0;
