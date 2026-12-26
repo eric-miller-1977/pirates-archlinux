@@ -1,25 +1,20 @@
 # Project state
 
-**Last updated:** 2026-12-25  
+**Last updated:** 2026-12-26  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
 **Platform:** Linux / Arch Linux only  
-**Main baseline used by current formatter migration records:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
+**Current implementation base after PR #134:** db945a6713508994d1a7ddaccb57c8e2bacd58e5; original Package 3C audit baseline remains e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7
 
 ## Current objective and phase
 
-Complete the UTF-8 text / formatter migration analysis while preserving legacy behavior and avoiding unrelated gameplay, graphics, global string, save-format or asset changes.
+Implement the user-authorized Formatter Package 3C consumer migration on a feature branch, preserving legacy behavior and avoiding unrelated gameplay, graphics, global string, save-format or asset changes.
 
-The active focus is **preparing the next UTF-8 implementation stage**. Package 3 source audits and residual dispositions are recorded in [the analytical closeout](../docs/formatter-analytical-closure.md). The six historical formatter-core gaps now have individual dispositions in [the gap-disposition report](../docs/formatter-core-six-gap-disposition.md): per-consumer buffer publication and correct literal-API selection are mandatory; broader parity/hook/legacy-characterization suites are deferred to the relevant language-expansion or legacy-retirement gates. Russian refusal translations are outside this migration; no rows are added and the current English fallback remains unchanged. The code-implementation gate remains closed until the owner explicitly accepts the consolidated analysis and authorizes implementation.
+The current active task is **Formatter Package 3C implementation** on `feat/formatter-package3c-townleaders-towngossip`. The user explicitly supplied the implementation task. The feature branch is based on upstream main after PR #134 (`db945a6`); the accepted analytical baseline remains `e5c2cc6`. The implementation contains the full 58 + 10 source operations, a chain adapter, production-linked CTest target and directly related documentation. Local build was not available; Linux/Arch CI validation is pending. The six historical formatter-core gaps retain their recorded per-consumer dispositions. Russian refusal translations remain outside this task; no catalogue rows are added and the current English-source fallback remains unchanged.
 
-## Active documentation PR
+## PR and branch workflow
 
-PR #134: [formatter migration documentation and audit workspace](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/134).
-
-- Branch: docs/formatter-migration-status-131-133.
-- The PR is the single active documentation PR for this workstream.
-- Verify the live head SHA before each update; do not hardcode an old head as current.
-- Do not merge without the owner's direction.
+PR #134 is merged into upstream `main`; the current implementation feature branch is `feat/formatter-package3c-townleaders-towngossip` in the user's fork. The Package 3C source, tests and docs are to be delivered together in one upstream PR. Do not commit directly to main or merge that PR. Refresh the live branch SHA before every update.
 
 ## Formatter Package 3 status
 
@@ -29,14 +24,14 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 |---|---:|---|---|
 | 3A — TradeScreen + Shipwright labels/prompts | 35 | Completed | Merged, PR #133 |
 | 3B — TownMenu::VisitTown | 20 | Completed | Merged, PR #131 |
-| 3C — TownLeaders | 58 | Accepted | Not implemented |
-| 3C — TownGossip | 10 | Accepted | Not implemented |
+| 3C — TownLeaders | 58 | Accepted | Implemented on feature branch; CI pending |
+| 3C — TownGossip | 10 | Accepted | Implemented on feature branch; CI pending |
 | 3D — Tavern | 84 | Accepted read-only audit; B1 resolved for unmodified stock-game path; edited/modded record contract unknown | Not implemented |
 | 3E — Governor | 83 | Accepted read-only audit; shared B1 resolved for stock-game reachability; side-effecting helper ownership still constrains implementation | Not implemented |
 | 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Accepted read-only audit | Not implemented |
 | Separately scoped residuals | 2 | Read-only UTF-8 candidate dispositions accepted; not implemented | — |
 
-Package 3C analytical scope is closed for TownLeaders and TownGossip (68 operations total), but the overall Package 3 gate remains open.
+Package 3C implementation scope contains 68 operations and is implemented on the feature branch with all operations represented in production code and fallback callbacks. Native test/build status remains pending CI; PR review and merge are not complete.
 
 **Consolidated Package 3 analysis:** [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md) reconciles the full 325-operation inventory, the 55 merged operations and all 270 remaining analytical dispositions. It records shared migration invariants, test evidence/limits, and the remaining owner decisions. It is a read-only closeout; no implementation or new tests are authorized by it.
 
@@ -88,8 +83,8 @@ See [session-derived audit record](audits/formatter-package-3c-townleaders.md).
 
 - 58 operations, groups TL-A 17 / TL-B 21 / TL-C 20.
 - Four literal-only calls at lines 173, 175, 322 and 452 are included via FormatUtf8Literal.
-- All 58 are candidates; no four-call deferred split.
-- Accepted analytically; no implementation started.
+- All 58 operations are migrated; no four-call deferred split. The chain adapter stages complete outputs and retains one complete legacy replay callback per original operation.
+- Production-linked L1–L7 tests compile the real TU; scene helper stubs and the required non-null fake captain model are in place. CI validation remains pending.
 
 ### Accepted Package 3C cross-cutting dependency audit
 
@@ -97,7 +92,7 @@ See [accepted cross-cutting record](audits/formatter-package-3c-cross-cutting.md
 
 - Nine refusal literals are mapped across TownLeaders, TownMenu::VisitMerchant, Shipwright and Tavern. The Spanish heretic fallback is a separate literal path.
 - Token producer/consumer contracts, formatter fallback behavior, WordWrap and MessageBox boundaries, and proposed L1–L7 / M1–M5 / W1 scenarios are recorded.
-- This is a cross-cutting dependency/test map, not a new operation inventory. The accepted TownLeaders (58) and TownGossip (10) audits remain closed and unimplemented.
+- This is a cross-cutting dependency/test map, not a new operation inventory. Its L1–L7 matrix is now represented by production-linked native test cases on the Package 3C feature branch; workflow results remain pending.
 - The producer-specific `@TOP10` checks are resolved: TownGossip, TownMenu::VisitTown and Tavern independently constrain rival-pirate indices to `[1, TOP_PIRATE_COUNT)` (1..9); see [the focused source audit](../docs/formatter-package-3c-top10-bounds-audit.md). The `@UPGRADE` / `@UPGRADED` semantic alignment is also confirmed for indices `[0,8)`: enum bit positions match both Russian lists. The review additionally found `VillainQuests.cpp` as an `@UPGRADE` consumer and confirmed that reciprocal `Link` metadata is not enforced by `LoadTokens()`; see [the focused alignment report](../docs/formatter-package-3c-upgrade-token-alignment-audit.md). The TownLeaders scene-helper linkage decision is resolved: the formatter target should use narrow TownScene / PirateCaptainEncounter stubs and a non-null fake captain SceneModel for L4/L5; see [the focused harness audit](../docs/formatter-package-3c-scene-helper-harness-audit.md). The Shipwright refusal harness design is now specified: a separate target compiles `Shipwright.cpp` with Headless=false, but tests an extracted production refusal helper through a test-only wrapper rather than constructing the full Shipwright scene; see [the focused harness audit](../docs/formatter-package-3c-shipwright-refusal-harness-audit.md). The helper extraction and target are not implemented or built. Russian refusal translations are deferred outside this UTF-8 migration; the English-source fallback remains unchanged.
 - No scenario is claimed as an executed test. Overall Package 3 analysis remains open; no implementation is authorized.
 

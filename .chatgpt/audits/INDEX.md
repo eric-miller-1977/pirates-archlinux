@@ -134,8 +134,16 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 - Exact ordered-sequence census: 86 preserve source order; the only benign reorder is 306D04D1.
 - D17701D0 is an order-preserving branch-B control. Its FEMALE CITYNAME index 1 is the starting/observed city; MALE CITYNAME index 2 is the destination.
 - Placeholder resolution is indexed. Runtime acceptance of duplicated/omitted valid indices differs from static catalogue-contract validation.
-- The native test target and test seam are proposed, not implemented.
+- The production-linked `formatter_package_3c_check` target now compiles the real TownGossip.cpp and formatter/text stack with real RU resources. It registers branch-A/B, return-zero buffer, goods, all eight upgrade pairs, daughter, invalid argument and whole-chain fallback cases. Static catalogue/source-scope tests are separate CTest entries. CI validation is pending.
 - Detailed source report is the canonical record linked above.
+
+### Package 3C implementation status — 2026-12-26
+
+- Current implementation base: \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`; original accepted audit baseline remains \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`.
+- One coherent feature branch contains 58 TownLeaders + 10 TownGossip operation migrations, a reusable town-only chain adapter, the production-linked CTest target and the static catalogue/source-scope contracts.
+- The 87-key validator explicitly checks 86 preserved placeholder orders, 306D04D1 as the sole allowed reorder, D17701D0 as order-preserving, duplicate/missing/unexpected family keys, index/kind domains and the eight ordered upgrade/effect values.
+- No catalogue translation, font, asset, save/P64X, global String/WideString semantic or unrelated consumer change is included.
+- No local build or CTest execution is claimed. Linux/Arch build and native CTest results are pending the feature PR's workflow; do not state completion until these checks pass.
 
 ## E. Audit maintenance and correction policy
 

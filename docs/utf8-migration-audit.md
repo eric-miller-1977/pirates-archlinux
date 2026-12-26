@@ -1,8 +1,8 @@
 # UTF-8 Migration Audit
 
 **Status:** living migration record; current implementation status and next work packages are maintained in §20  
-**Last updated:** 2026-12-25  
-**Current main at this update:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
+**Last updated:** 2026-12-26  
+**Current implementation base:** `db945a6713508994d1a7ddaccb57c8e2bacd58e5` (PR #134 merged; Package 3C feature branch is based here)  
 **Historical source-audit baseline:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -2486,3 +2486,35 @@ The six historical formatter-core compatibility gaps now have individual disposi
 A reusable global legacy/new parity suite, broad hook and legacy-parser characterization, and an invalid CP1251 0x98 __VAR fixture are deferred to the gates stated in the focused report. This does not close the wider UTF-8 foundation work in String/WideString, file import, fonts/layout/rendering or persistence.
 
 Russian translation updates for the nine shared refusal literals are outside the UTF-8 migration. No catalogue entries are added by this workstream; preserve the current English-source fallback. A separate localization task may revisit wording and coverage after the technical migration. No source/tests/build/runtime checks were performed for this documentation update.
+
+
+## 25. Formatter Package 3C implementation — 2026-12-26
+
+**Implementation base:** \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\` (upstream \`main\` after PR #134).  
+**Audited source baseline:** \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`.  
+**Scope:** TownLeaders (58) + TownGossip (10), Linux / Arch only.
+
+The single Package 3C implementation branch migrates all **68/68** accepted operations through \`TownUtf8Chain\`. All 58 TownLeaders operations and all 10 TownGossip operations remain separate source lookups; the four specifically audited ASCII refusal literals use \`FormatUtf8Literal\`, and all other literal-only operations in scope are also retained as candidates. Each staged chain captures a complete legacy text-only replay. Gameplay changes, scene transitions, mission creation and RNG stay outside replay callbacks.
+
+The native \`formatter_package_3c_check\` target compiles the real \`TownLeaders.cpp\`, \`TownGossip.cpp\`, production formatter/StringTable/UTF-8/name/wrapping sources, and the repository's real Russian \`text.ini\` and \`strings.tsv\`. Narrow scene/audio/MessageBox/gameplay seams are supplied by test support. \`TownScene.cpp\` and \`PirateCaptainEncounter.cpp\` are deliberately not linked. The fake pirate-captain model and deterministic null \`GetAnimation()\` satisfy the pre-MessageBox duration read in L4/L5/L6; no renderer, camera, scene animation or visual parity is claimed.
+
+The test matrix contains:
+- L1–L3: Indian-chief refusals NoHelp / NoRisk / Cruel, with cooldown and no mission/RNG mutation assertions.
+- L4–L5: PirateHunter / HavenPlunder replies, with exact wrapped English-source fallback, no invented cooldown and non-null captain model at MessageBox entry.
+- L6: active-captain treasure-grudge control; the no-captain refusal branch must not run.
+- L7: AbbotNoHelp refusal, with cooldown and no mission creation.
+- Additional leader controls for pirate-captain cooldown, mayor governor-delivery, and Abbot amnesty.
+- TownGossip branch A/B, return-zero buffer invariants, goods/item/price paths, all eight upgrade/effect pairs, daughter branches, typed resolver failures and whole-chain fallback.
+- Static catalogue-contract and source-scope checks, separate from runtime resolver behavior.
+
+The static Russian catalogue contract reconstructs 87 keys from real ordered token values and the legacy signed-CP1251 hash. It asserts 86 source-order-preserving rows, the sole permitted benign reorder \`306D04D1\`, and the order-preserving \`D17701D0\` control. It validates both the value rows and the exact eShipUpgrades index/bit order. No translation or resource file is changed.
+
+**Validation status:** source and test changes are prepared in the feature branch. Local checkout/build was unavailable in the execution environment; the following Linux/Arch checks are required from CI and remain pending until their workflow results are inspected:
+
+\`\`\`sh
+./build.sh
+cmake --build build/linux --target formatter_package_3c_check
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3c\\.'
+\`\`\`
+
+Do not describe the implementation as validated until the new native target, both Python contract tests, \`./build.sh\`, and the relevant native CTest suite have actually passed. Any skipped or unavailable step must be reported separately. The PR is intentionally unmerged; no direct commit is made to \`main\`.

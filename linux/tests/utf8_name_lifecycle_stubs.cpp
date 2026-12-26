@@ -10,6 +10,9 @@
 #ifdef PIRATES_FORMATTER_PACKAGE_3A_TEST
 #include "formatter_package_3a_test_support.h"
 #endif
+#ifdef PIRATES_FORMATTER_PACKAGE_3C_TEST
+#include "formatter_package_3c_test_support.h"
+#endif
 
 using namespace LifecycleTest;
 
@@ -200,6 +203,11 @@ bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
     return ReadUtf8TextAssetWithDiagnostics(path, output, nullptr);
 }
 
+#ifdef PIRATES_FORMATTER_PACKAGE_3C_TEST
+int Package3CCaptureMessageBox(int, int, const char*, unsigned int, unsigned int,
+                               MessageBoxSceneFn, MessageBoxFrameFn, int, bool, bool);
+#endif
+
 // Only formatter/UI presentation is stubbed. Lifecycle wrappers and game/save code are production-linked.
 #if !defined(PIRATES_FORMATTER_PACKAGE_3A_TEST) && !defined(PIRATES_TOWNMENU_REAL_FORMATTER)
 TextFormatter::TextFormatter() {
@@ -264,15 +272,29 @@ void ParseNameRecord(const String* line, NameRecord* name) {
 bool DoesPathExist(const char* path) { return fileExists; }
 String GetUserGameDirectory() { return String(); }
 #endif
+#ifdef PIRATES_FORMATTER_PACKAGE_3C_TEST
+int GetClosestCity(int x, int y, int nationMask, int maxDistance, int unwantedFlags) {
+    return Package3CGetClosestCity(x, y, nationMask, maxDistance, unwantedFlags);
+}
+#else
 int GetClosestCity(int, int, int, int, int) { return 0; }
+#endif
 void ResetInputLogTime(double) {}
 void ShowTransientPopupMessage() {}
-int ShowMessageBox(int, int, const char*, unsigned int, unsigned int, MessageBoxSceneFn,
-                   MessageBoxFrameFn, int, bool, bool) {
-#ifdef PIRATES_FORMATTER_PACKAGE_3A_TEST
+int ShowMessageBox(int x, int y, const char* image, unsigned int disabledOptions,
+                   unsigned int timeoutMs, MessageBoxSceneFn drawScene,
+                   MessageBoxFrameFn onFrame, int defaultOption, bool playMusic, bool noEscape) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3C_TEST
+    return Package3CCaptureMessageBox(x, y, image, disabledOptions, timeoutMs, drawScene,
+                                      onFrame, defaultOption, playMusic, noEscape);
+#elif defined(PIRATES_FORMATTER_PACKAGE_3A_TEST)
+    (void)x; (void)y; (void)image; (void)disabledOptions; (void)timeoutMs;
+    (void)drawScene; (void)onFrame; (void)defaultOption; (void)playMusic; (void)noEscape;
     ++g_package3ATestMessageBoxCount;
     return 1;
 #else
+    (void)x; (void)y; (void)image; (void)disabledOptions; (void)timeoutMs;
+    (void)drawScene; (void)onFrame; (void)defaultOption; (void)playMusic; (void)noEscape;
     return 0;
 #endif
 }

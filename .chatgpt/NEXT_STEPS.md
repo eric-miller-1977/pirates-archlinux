@@ -1,8 +1,15 @@
 # Next steps
 
-**Current phase: read-only analysis only. Do not start implementation.**
+**Current phase: Package 3C implementation on a feature branch; Linux/Arch validation pending.**
 
 Before starting a task, read PROJECT_STATE.md and audits/INDEX.md. Revalidate the current source baseline and relevant PR head. Reuse accepted Package 3C findings; do not reopen them without a concrete source change or unresolved dependency.
+
+## 0. Formatter Package 3C — implementation in progress
+
+The 68-operation TownLeaders + TownGossip migration is implemented on \`feat/formatter-package3c-townleaders-towngossip\`, based on upstream main after PR #134. The single PR contains the production changes, \`formatter_package_3c_check\`, static catalogue/source-scope contracts and related documentation.
+
+Pending exit gate: run \`./build.sh\`, build the new native target and execute \`ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3c\\.'\` on Linux/Arch. Report every result and skip. Keep the PR unmerged. Do not claim completion until the required build and CTest checks are green.
+
 
 ## 1. Package 3D — Tavern (84 operations): audit accepted; B1 closed for stock-game reachability
 
@@ -43,6 +50,6 @@ The six historical formatter-core gaps now have individual dispositions in [docs
 
 Russian translations for the nine shared refusal literals are not part of the UTF-8 migration. Do not add catalogue rows in these formatter tasks; preserve the current English-source fallback. Translation can be reviewed separately after the technical migration.
 
-Package 3C–3F and the two residual groups still need their production-linked tests implemented, built and run with their implementation PRs. These test designs are not evidence of executed tests.
+Package 3D–3F and the two residual groups still need their production-linked tests implemented, built and run with their implementation PRs. Package 3C now has a production-linked target and test matrix on its implementation branch; CI execution is pending and must be recorded before completion.
 
-**Implementation gate:** no implementation assignment, source edit or code PR until the owner explicitly accepts the consolidated analysis and authorizes the implementation phase.
+**Implementation guardrail:** Package 3C is explicitly authorized by the user's implementation task and is proceeding on a feature branch. Do not extend this authorization to Package 3D/3E/3F or separate residuals. Do not commit directly to main or merge the Package 3C PR.

@@ -147,3 +147,14 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Clarified that Russian translation of the nine shared refusal literals is outside the UTF-8 migration. No RU catalogue entries are added; the current English-source fallback remains unchanged. Translation review is a separate future localization task, not a technical migration dependency.
 - Reconciled the compatibility audit, analytical closeout, roadmap, Shipwright refusal audit, project state, next steps, decision ledger and audit index. No production source, tests, CMake, resources or configuration were changed.
 - No build, CTest, game run or visual verification was performed. PR #134 remains documentation-only and unmerged; the project owner must still explicitly authorize implementation.
+
+
+## 2026-12-26 — Formatter Package 3C implementation
+
+- User supplied the complete implementation task for TownLeaders (58) + TownGossip (10) on the feature branch based on upstream main after PR #134, \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`.
+- Migrated all 68 formatter operations through \`TownUtf8Chain\`. Each source SetText/AppendText lookup remains independent; each has a corresponding full-chain legacy callback. WordWrap, intermediate publish points, output ownership and side-effect boundaries were retained.
+- Added production-linked \`formatter_package_3c_check\`: actual TownLeaders.cpp and TownGossip.cpp, production formatter/StringTable/UTF-8/Name/WordWrap stack, real RU token and static catalogue data, narrow scene/audio/MessageBox/gameplay stubs. TownScene.cpp and PirateCaptainEncounter.cpp remain out of target; the fake captain SceneModel and deterministic GetAnimation stub satisfy the pre-MessageBox duration read.
+- Added L1–L7 scenarios per the accepted cross-cutting audit (three Indian refusals, PirateHunter, HavenPlunder, active-captain treasure-grudge control, AbbotNoHelp), plus additional leader paths and TownGossip branch/return/buffer/RNG/upgrade/goods/daughter checks.
+- Added static 87-key catalogue contract and source-scope contract as distinct CTest entries. The static contract explicitly checks 306D04D1 as the sole allowed reorder, D17701D0 as order-preserving, token index domains and exact eight-entry UPGRADE/UPGRADED alignment.
+- Updated the UTF-8 migration ledger, Package 3 inventory addendum, testing baseline, project state, next steps, roadmap, audit index and session/work logs. No Russian translation, asset, font, save/P64X, String/WideString semantic or unrelated consumer change is part of the task.
+- Validation is not yet claimed: no local checkout/Arch build was available in the execution environment. The feature PR's Linux/Arch workflow must run \`./build.sh\`, the new CTest target, and the relevant native CTest suite. Any workflow skips must be reported separately. PR remains unmerged.

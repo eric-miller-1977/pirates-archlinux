@@ -1,6 +1,6 @@
 # Formatter migration — consolidated analytical closeout
 
-**Status:** consolidated read-only analysis for owner review; implementation gate remains closed  
+**Status:** consolidated analysis; Package 3C implementation is on a feature branch, with PR review and Linux/Arch validation pending  
 **Repository:** `knightofflamingsword-beep/pirates-archlinux`  
 **Platform:** Linux / Arch Linux only  
 **Current source baseline used by the Package 3 audits:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
@@ -12,8 +12,9 @@
 The Package 3 source inventory and all subsequent Package 3 analysis are now reconciled. Each of the 325 raw formatter operations has an implementation status or an accepted read-only disposition. That accounting does **not** mean every remaining call must be migrated.
 
 - 55 operations have been migrated and merged in PRs #131 and #133.
-- 270 raw operations remain in the source inventory. They are classified across accepted read-only packages and two separately scoped residual candidates.
-- Package 3C–3F and the two residuals have not been implemented.
+- Package 3C adds a further 68 operations on the feature branch `feat/formatter-package3c-townleaders-towngossip`; the branch is based on upstream main `db945a6713508994d1a7ddaccb57c8e2bacd58e5`. PR review and Linux/Arch validation remain pending.
+- 202 raw operations outside Package 3C remain in the source inventory. They are classified across accepted read-only packages and two separately scoped residual candidates.
+- Package 3D–3F and the two residuals have not been implemented.
 - The two residuals are technically suitable UTF-8 candidates. Russian translation coverage for shared refusal literals is deferred outside the UTF-8 migration; current English-source fallback remains unchanged.
 - The overall analytical exit gate remains open. No implementation assignment or code change is authorized by this report.
 
@@ -27,7 +28,7 @@ The original inventory enumerates 325 direct `g_textFormatter.SetText` / `Append
 |---|---|---:|---|---|
 | 3A | TradeScreen + Shipwright labels/prompts | 35 | Completed | Merged, PR #133 |
 | 3B | TownMenu::VisitTown | 20 | Completed | Merged, PR #131 |
-| 3C | TownLeaders (58) + TownGossip (10) | 68 | Accepted read-only audits and cross-cutting analysis | Not implemented |
+| 3C | TownLeaders (58) + TownGossip (10) | 68 | Accepted audits; complete implementation and tests on feature branch | PR/CI pending |
 | 3D | Tavern narrative state machines | 84 | Accepted read-only audit; B1 closed for ordinary stock-game reachability | Not implemented |
 | 3E | Governor dialogue | 83 | Accepted read-only audit; B1 stock path resolved; B14 and side-effect constraints recorded | Not implemented |
 | 3F | VisitMerchant (3), DivideLoot (20), TradeScreen prize-ship panel (10) | 33 | Accepted read-only audit | Not implemented |
@@ -42,13 +43,14 @@ The remaining raw count is `325 - 55 = 270`. This is an inventory count, not a r
 
 ### Package 3C — TownLeaders and TownGossip
 
-The 58 TownLeaders operations and 10 TownGossip operations have accepted read-only audits. Both remain unimplemented.
+The 58 TownLeaders operations and 10 TownGossip operations have accepted read-only audits and are now implemented together on one feature branch. The original source-fragment counts are preserved: TownLeaders 36 Set + 22 Append; TownGossip 6 Set + 4 Append. Every source operation has an independent typed-formatter call and a corresponding legacy text-only fallback callback. No gameplay mutation, RNG or scene transition is captured for replay.
 
 The cross-cutting follow-up resolved the previously open token and producer checks:
 
 - `@TOP10`: TownGossip, TownMenu::VisitTown and Tavern independently produce rival-pirate indices in `[1, TOP_PIRATE_COUNT)`, i.e. 1–9, for ordinary stock-game state. Quest consumers do not enforce the lower bound themselves; the conclusion relies on valid producer-created state. Malformed or externally edited records remain outside this proven contract.
 - `@UPGRADE` and `@UPGRADED`: both Russian lists have eight semantically aligned values for zero-based upgrade indices 0–7. TownGossip and Shipwright pass the same index to both tokens. `VillainQuests.cpp` is an additional `@UPGRADE` consumer. The reciprocal `Link` metadata in `text.ini` is not read or validated by `TextFormatter::LoadTokens()`; ordered value rows are the actual pairing contract.
-- Test boundary: compile real `TownLeaders.cpp` with narrow scene stubs rather than the full scene translation units. L4/L5 require a non-null test `SceneModel` because `PirateCaptainSays()` reads animation duration before showing the MessageBox. This test design is not implemented.
+- Test boundary: the new `formatter_package_3c_check` target compiles real `TownLeaders.cpp`, `TownGossip.cpp`, the production formatter/StringTable/UTF-8/name/wrapping stack, and real Russian resources. Narrow scene/audio/MessageBox/gameplay seams are supplied by test support. `TownScene.cpp` and `PirateCaptainEncounter.cpp` are excluded; L4–L6 use a non-null fake `SceneModel` with deterministic null `GetAnimation()` for the pre-MessageBox duration read.
+- The target registers 18 native scenarios (including the accepted L1–L7 matrix, TownGossip branches, all eight upgrade/effect pairs and leader side-effect cases), plus separate static 87-key catalogue and 68-operation source-scope CTest contracts.
 
 The accepted 87-key TownGossip catalogue audit found 86 entries preserving source placeholder order and one benign reorder, `306D04D1`. The `D17701D0` branch-B control preserves source order. The FEMALE `CITYNAME` index 1 is the starting/observed city; MALE `CITYNAME` index 2 is the destination. Static catalogue-contract validation remains distinct from runtime formatter placeholder handling.
 
@@ -134,16 +136,19 @@ The globals are shared with TownMenu::VisitMerchant and Tavern consumers. Russia
 - IntroScene Package 4A exercises six captions through production shared caption/formatter helpers; it does not compile the complete engine-heavy `IntroScene.cpp`.
 - PR-level CI records for #131, #132 and #133 are documented in `docs/testing-baseline.md`; do not report skipped post-merge jobs as executed successes.
 
+### Implemented on the Package 3C feature branch; validation pending
+
+- Package 3C production-linked TownLeaders/TownGossip target and L1–L7/TownGossip cases are implemented and registered. The static catalogue and source-scope checks are separate CTest entries. No local build or CTest execution is claimed; the upstream PR's Linux/Arch workflow must validate them.
+
 ### Proposed but not implemented
 
-- Package 3C TownGossip and TownLeaders production-linked test designs and their narrow scene stubs.
 - Package 3D Tavern 37-scenario matrix.
 - Package 3E Governor G3E-01–G3E-35 matrix.
 - Package 3F exceptional-dialogue tests.
 - TradeScreen fleet-full HUD draw capture.
 - Separate Headless=false Shipwright refusal-helper target and scenarios.
 
-No new build, CTest, formatter parity test, game run or visual parity check has been performed during this analysis. All proposed scenarios above remain proposals, not evidence of passing behavior.
+No local `./build.sh`, Package 3C target build or CTest execution has been performed in this execution environment. The feature branch's Linux/Arch workflow must run the full build and the `^game\.formatter_package_3c\.` CTest filter; skipped checks must be reported separately. A registered test is not evidence that it passed. No game run or visual parity check is claimed.
 
 ### Formatter-core compatibility gap dispositions
 
@@ -166,6 +171,6 @@ No translation text or catalogue row is added in this workstream. The current En
 
 **Reconciled:** the 325-operation source inventory, the 55 merged operations, the 270 remaining raw operations and their package/residual dispositions. Shared caller chains, buffer ownership, token domains, major side-effect constraints and test-harness boundaries are recorded in the linked package reports.
 
-**Still open:** implementation/build proof for the proposed Package 3C–3F and residual test harnesses; and the project owner's explicit acceptance of the consolidated analysis and implementation sequence. The six formatter-core questions now have documented dispositions; they do not all block incremental Russian consumer migrations.
+**Still open:** PR review and Linux/Arch build/CTest proof for the implemented Package 3C branch; implementation/build proof for Package 3D–3F and residual test harnesses; and owner review for those separately scoped tasks. The Package 3C implementation was explicitly authorized by the user's implementation task; that authorization does not extend to other packages. The six formatter-core questions now have documented dispositions; they do not all block incremental Russian consumer migrations.
 
-**Decision:** Package 3C–3F and the two residual messages are ready for owner review as read-only analysis. This closeout does **not** authorize implementation. No code/test edits should start until the owner explicitly accepts the remaining decisions and authorizes the implementation phase.
+**Decision:** Package 3C is implemented on a feature branch and awaits one coherent upstream PR review plus CI validation; it must not be merged until the required checks pass and the owner directs merge. Package 3D–3F and the two residuals remain read-only analysis and are not authorized by the Package 3C task.

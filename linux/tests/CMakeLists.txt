@@ -273,3 +273,84 @@ foreach(case_name IN ITEMS
     LABELS "linux;unit;utf8;formatter;package3a"
     TIMEOUT 60)
 endforeach()
+
+
+# Production-linked UTF-8 formatter coverage for the real TownLeaders and
+# TownGossip translation units. Scene/render TUs stay outside this target:
+# only the narrow Package 3C scene, MessageBox, audio and mission seams are stubbed.
+add_executable(formatter_package_3c_check
+  formatter_package_3c.cpp
+  formatter_package_3c_test_support.cpp
+  formatter_package_3a_test_support.cpp
+  utf8_name_lifecycle_support.cpp
+  utf8_name_lifecycle_stubs.cpp
+  ${ROOT}/src/town/TownLeaders.cpp
+  ${ROOT}/src/town/TownGossip.cpp
+  ${ROOT}/src/core/FileStream.cpp
+  ${ROOT}/src/core/IniFile.cpp
+  ${ROOT}/src/core/TextFile.cpp
+  ${ROOT}/src/core/String.cpp
+  ${ROOT}/src/core/Utf8.cpp
+  ${ROOT}/src/core/Utf8Text.cpp
+  ${ROOT}/src/core/TextFormat.cpp
+  ${ROOT}/src/core/StringTable.cpp
+  ${ROOT}/src/core/Utf8FormatName.cpp
+  ${ROOT}/src/core/TextWrap.cpp
+  ${ROOT}/src/game/GameState.cpp
+  ${ROOT}/src/game/CrewAllocation.cpp)
+target_include_directories(formatter_package_3c_check PRIVATE
+  ${ROOT}/src
+  ${CMAKE_BINARY_DIR}/generated
+  ${GAMEBRYO_INCLUDE_DIRS}
+  ${CMAKE_CURRENT_LIST_DIR}
+  ${CMAKE_CURRENT_LIST_DIR}/../miles/include
+  ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
+target_compile_definitions(formatter_package_3c_check PRIVATE
+  PIRATES_MODERN PIRATES_BUGFIX PIRATES_FORMATTER_PACKAGE_3A_TEST
+  PIRATES_FORMATTER_PACKAGE_3C_TEST PIRATES_LEGACY_CODEPAGE=1251
+  PIRATES_PACKAGE3A_RU_TEXT_INI=\"${ROOT}/localization/ru/text.ini\"
+  PIRATES_PACKAGE3A_RU_STRINGS_TSV=\"${ROOT}/localization/ru/strings.tsv\")
+target_compile_options(formatter_package_3c_check PRIVATE
+  -ffunction-sections -fdata-sections -fno-rtti -fexceptions
+  -Wno-everything -Werror=non-pod-varargs)
+target_link_options(formatter_package_3c_check PRIVATE -Wl,--gc-sections)
+target_link_libraries(formatter_package_3c_check PRIVATE
+  win_compat winshim SDL3::SDL3 pthread dl)
+
+foreach(case_name IN ITEMS
+    typed_catalogue_keys
+    chain_whole_fallback
+    gossip_villain_a
+    gossip_villain_b
+    gossip_no_match_buffer
+    gossip_goods_prices
+    gossip_upgrade_set_append
+    gossip_daughter_branches
+    L1_indian_no_help
+    L2_indian_no_risk
+    L3_indian_cruel
+    L4_pirate_hunter_refusal
+    L5_haven_plunder_refusal
+    L6_active_pirate_captain_control
+    L7_abbot_no_help
+    pirate_captain_cooldown
+    mayor_governor_delivery
+    abbot_amnesty)
+  add_test(NAME game.formatter_package_3c.${case_name}
+    COMMAND formatter_package_3c_check ${case_name})
+  set_tests_properties(game.formatter_package_3c.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3c"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3c.catalogue_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3c_catalogue.py)
+set_tests_properties(game.formatter_package_3c.catalogue_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3c;catalogue"
+  TIMEOUT 60)
+
+add_test(NAME game.formatter_package_3c.source_scope_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3c_source_contract.py)
+set_tests_properties(game.formatter_package_3c.source_scope_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3c;catalogue"
+  TIMEOUT 60)

@@ -58,11 +58,11 @@ The provisional order follows the accepted Package 3 inventory. Once the owner a
 
 ### Stage 3C — TownLeaders + TownGossip
 
-- TownLeaders: 58 operations; accepted read-only audit.
-- TownGossip: 10 operations; accepted read-only audit.
-- Combined inventory: 68 operations; both audits accepted, no implementation started.
+- TownLeaders: 58 operations; all operations migrated through the town-only typed UTF-8 chain adapter.
+- TownGossip: 10 operations; all operations migrated with independent typed lookups and preserved helper return/buffer semantics.
+- Combined inventory: 68 operations; one coherent implementation PR with production-linked native CTest and static catalogue/source-scope contracts. Linux/Arch CI validation pending.
 
-Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). The accepted audit and shared test boundary are inputs to a future implementation plan, not permission to begin implementation. Package 3C must remain blocked until all project-wide analytical exit criteria are met and the owner explicitly approves implementation. When authorized, keep it as one coherent change; TownLeaders internal TL-A / TL-B / TL-C steps are implementation stages, not separate PRs.
+Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). The user explicitly authorized this implementation task. The source, native tests and directly related docs are delivered as one PR; TownLeaders TL-A / TL-B / TL-C remain internal coverage groupings, not separate PRs. The target compiles the real two production TUs with narrow scene/UI/gameplay seams; TownScene and PirateCaptainEncounter renderers remain outside the test. Do not declare the stage complete until the Linux/Arch build and Package 3C CTest suite pass.
 
 ### Stage 3D — Tavern
 
@@ -110,7 +110,7 @@ For each approved coherent migration group:
 
 ## 6. Explicit project guardrail
 
-**No implementation starts merely because this roadmap exists.** The read-only Package 3 audit work is complete and summarized in [the analytical closeout](formatter-analytical-closure.md). The next step is owner review of that report and explicit authorization of the implementation phase. Refusal translations are deferred, and the six formatter-core gaps now have documented dispositions in the gap-disposition report. Implementation assignments or source/test edits may begin only after the owner accepts the consolidated analysis and authorizes the implementation phase.
+**Implementation authorization is task-scoped.** Package 3C is authorized and implemented on a feature branch; this does not authorize implementation of Package 3D/3E/3F or residual groups. Refusal translations remain deferred; preserve the English-source fallback. The six formatter-core gaps retain their individual dispositions. Keep the PR unmerged until review and required Linux/Arch checks are green.
 
 ## 7. Related records
 

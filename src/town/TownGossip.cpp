@@ -6,6 +6,7 @@
 
 #include "audio/GameAudio.h"
 #include "core/TextFormat.h"
+#include "town/TownUtf8Chain.h"
 #include "game/CityQueries.h"
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
@@ -110,6 +111,7 @@ int GetRoughDistanceBetweenShips(int shipIndex1, int shipIndex2)
 
 int CommentAboutNearbyVillainQuests(int cityIndex)
 {
+    TownUtf8Chain text;
     int missionIndex = GetClosestCityMission(cityIndex, BMT_VillainRoaming, MT_Any);
     if (missionIndex <= 0) {
         return 0;
@@ -142,8 +144,15 @@ int CommentAboutNearbyVillainQuests(int cityIndex)
             name = &g_topPirateNames[villain];
             format = "The evil @TOP10 is on his way to @CITYNAME, he set sail from @CITYNAME @NUM days ago.\n";
         }
-        g_textFormatter.AppendText(format, *name, g_cityNames[cityIndex],
-                        g_cityNames[villainShip.startingCity], daysAgo);
+        const NameRecord villainName = *name;
+        const NameRecord observedCity = g_cityNames[cityIndex];
+        const NameRecord originCity = g_cityNames[villainShip.startingCity];
+        text.AppendTokens(format,
+                          {TownUtf8Chain::Argument::Name(villainName),
+                           TownUtf8Chain::Argument::Name(observedCity),
+                           TownUtf8Chain::Argument::Name(originCity),
+                           TownUtf8Chain::Argument::Number(daysAgo)},
+                          [=] { g_textFormatter.AppendText(format, villainName, observedCity, originCity, daysAgo); });
         loggedCity = villainShip.startingCity;
     } else {
         if (villainShip.startingCity != cityIndex) {
@@ -166,11 +175,20 @@ int CommentAboutNearbyVillainQuests(int cityIndex)
             format = "The evil @TOP10 was seen in @CITYNAME, but set sail @NUM days ago in the direction of "
                      "@CITYNAME.\n";
         }
-        g_textFormatter.AppendText(format, *name, g_cityNames[cityIndex], daysAgo,
-                        g_cityNames[villainShip.destinationCity]);
+        const NameRecord villainName = *name;
+        const NameRecord observedCity = g_cityNames[cityIndex];
+        const NameRecord destinationCity = g_cityNames[villainShip.destinationCity];
+        text.AppendTokens(format,
+                          {TownUtf8Chain::Argument::Name(villainName),
+                           TownUtf8Chain::Argument::Name(observedCity),
+                           TownUtf8Chain::Argument::Number(daysAgo),
+                           TownUtf8Chain::Argument::Name(destinationCity)},
+                          [=] { g_textFormatter.AppendText(format, villainName, observedCity, daysAgo, destinationCity); });
         loggedCity = villainShip.destinationCity;
     }
-    g_textFormatter.AppendText(" Hmmmm, I'll note that in my log.\n");
+    text.AppendLiteral(" Hmmmm, I'll note that in my log.\n",
+                       [] { g_textFormatter.AppendText(" Hmmmm, I'll note that in my log.\n"); });
+    text.Publish();
     int questIndex = g_missions[missionIndex].villainQuestIndex;
     AddLogEvent(LE_VillainSeenInCity, loggedCity, g_villainQuests[questIndex].villain, 0);
     if (questIndex > 0) {
@@ -187,6 +205,7 @@ static int GossipUpgradeOfferedIn(int cityIndex)
 
 int CommentAboutDaughterOrUpgradeOrGoods(int cityIndex)
 {
+    TownUtf8Chain text;
     int good = -1;
     int bestCity = -1;
     switch (rand() % 3) {
@@ -243,7 +262,14 @@ int CommentAboutDaughterOrUpgradeOrGoods(int cityIndex)
                         break;
                 }
             }
-            g_textFormatter.SetText(format, good, g_cityNames[bestCity], g_cities[bestCity].goodPrices[good]);
+            const NameRecord cityName = g_cityNames[bestCity];
+            const int price = g_cities[bestCity].goodPrices[good];
+            text.SetTokens(format,
+                           {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(good)),
+                            TownUtf8Chain::Argument::Name(cityName),
+                            TownUtf8Chain::Argument::Number(price)},
+                           [=] { g_textFormatter.SetText(format, good, cityName, price); });
+            text.Publish();
             return 1;
         }
         case 1: {
@@ -264,9 +290,17 @@ int CommentAboutDaughterOrUpgradeOrGoods(int cityIndex)
             if (bestCity == -1) {
                 break;
             }
-            g_textFormatter.SetText("'The shipwright in @CITYNAME can upgrade your ship with @UPGRADE if you like. ",
-                         g_cityNames[bestCity], GossipUpgradeOfferedIn(bestCity));
-            g_textFormatter.AppendText("Your ship will @UPGRADED.'\n", GossipUpgradeOfferedIn(bestCity));
+            const NameRecord cityName = g_cityNames[bestCity];
+            const int upgrade = GossipUpgradeOfferedIn(bestCity);
+            text.SetTokens("'The shipwright in @CITYNAME can upgrade your ship with @UPGRADE if you like. ",
+                           {TownUtf8Chain::Argument::Name(cityName),
+                            TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(upgrade))},
+                           [=] { g_textFormatter.SetText("'The shipwright in @CITYNAME can upgrade your ship with @UPGRADE if you like. ",
+                                                        cityName, upgrade); });
+            text.AppendTokens("Your ship will @UPGRADED.'\n",
+                              {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(upgrade))},
+                              [=] { g_textFormatter.AppendText("Your ship will @UPGRADED.'\n", upgrade); });
+            text.Publish();
             return 1;
         }
         case 2: {
@@ -287,21 +321,35 @@ int CommentAboutDaughterOrUpgradeOrGoods(int cityIndex)
             }
             if (g_cities[bestCity].romanceProgress != RP_None) {
                 if (bestCity == cityIndex) {
-                    g_textFormatter.SetText("'I hear you've been introduced to the governor's daughter. Ain't she a real beauty!'");
+                    text.SetLiteral("'I hear you've been introduced to the governor's daughter. Ain't she a real beauty!'",
+                                    [] { g_textFormatter.SetText("'I hear you've been introduced to the governor's daughter. Ain't she a real beauty!'"); });
+                    text.Publish();
                     return 1;
                 }
-                g_textFormatter.SetText("'I hear you've been introduced to the governor of @CITYNAME's daughter? Ain't she a real "
-                             "beauty!'",
-                             g_cityNames[bestCity]);
+                const NameRecord cityName = g_cityNames[bestCity];
+                text.SetTokens("'I hear you've been introduced to the governor of @CITYNAME's daughter? Ain't she a real "
+                               "beauty!'",
+                               {TownUtf8Chain::Argument::Name(cityName)},
+                               [=] { g_textFormatter.SetText("'I hear you've been introduced to the governor of @CITYNAME's daughter? Ain't she a real "
+                                                            "beauty!'",
+                                                            cityName); });
+                text.Publish();
                 return 1;
             }
             if (bestCity == cityIndex) {
-                g_textFormatter.SetText("'Have you been introduced to the governor's daughter? They say she's a real beauty.'");
+                text.SetLiteral("'Have you been introduced to the governor's daughter? They say she's a real beauty.'",
+                                [] { g_textFormatter.SetText("'Have you been introduced to the governor's daughter? They say she's a real beauty.'"); });
+                text.Publish();
                 return 1;
             }
-            g_textFormatter.SetText("'Have you been introduced to the governor of @CITYNAME's daughter? They say she's a real "
-                         "beauty.'",
-                         g_cityNames[bestCity]);
+            const NameRecord cityName = g_cityNames[bestCity];
+            text.SetTokens("'Have you been introduced to the governor of @CITYNAME's daughter? They say she's a real "
+                           "beauty.'",
+                           {TownUtf8Chain::Argument::Name(cityName)},
+                           [=] { g_textFormatter.SetText("'Have you been introduced to the governor of @CITYNAME's daughter? They say she's a real "
+                                                        "beauty.'",
+                                                        cityName); });
+            text.Publish();
             return 1;
         }
     }

@@ -11,7 +11,7 @@
 > |---|---|---|---|---:|
 > | 3A | TradeScreen + Shipwright labels/prompts | **Complete** | #133 | 35 |
 > | 3B | TownMenu::VisitTown (town-card + notifications) | **Complete** | #131 | 20 |
-> | 3C | TownLeaders + TownGossip helpers | Read-only audit accepted; not implemented | — | 68 |
+> | 3C | TownLeaders + TownGossip helpers | **Implementation prepared in one feature PR; CI validation pending** | Feature PR | 68 |
 > | 3D | Tavern narrative state machines | Read-only audit accepted; B1 closed for unmodified stock-game reachability; edited/modded record contract unknown; not implemented | — | 84 |
 > | 3E | Governor dialogue | Read-only audit accepted; implementation not authorized | — | 83 |
 > | 3F | VisitMerchant + DivideLoot + TradeScreen prize-ship panel | Read-only audit accepted; not implemented | — | 33 |
@@ -816,3 +816,21 @@ Tests must compile and execute production formatter and consumer code. Source gr
 Package 3 contains **325 raw formatter operations**: **200 SetText** and **125 AppendText**. The principal migration risks are complete chain ownership, branch-dependent formats, correct list/name/character typing, dialogue choice semantics, and legacy output-buffer side effects.
 
 This audit implements nothing and does not approve isolated AppendText migration. Package 3 work should begin only after Package 2 integration and after unresolved dynamic producers and caller-owned chains are resolved.
+
+## 12. Formatter Package 3C implementation addendum — 2026-12-26
+
+The implementation follows the accepted 68-operation scope at the current post-PR-#134 base \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`; the original analytical evidence above remains pinned to its stated historical baselines.
+
+| Production source | Accepted operation count | Chain adapter operations | Legacy replay operations |
+|---|---:|---:|---:|
+| \`src/town/TownLeaders.cpp\` | 58 | 58 | 58 |
+| \`src/town/TownGossip.cpp\` | 10 | 10 | 10 |
+| **Total** | **68** | **68** | **68** |
+
+All source calls are retained as independent typed-formatter operations. No fragments are concatenated before translation. \`TownUtf8Chain\` stages each complete chain including the caller's WordWrap boundary; any formatting/conversion/capacity failure falls back to the full legacy SetText/AppendText chain. RNG, mission creation, scene transitions, state mutation and message choices are not part of fallback callbacks.
+
+Production-linked tests are registered in \`linux/tests/CMakeLists.txt\` as \`formatter_package_3c_check\`. The target compiles the actual two production TUs and real formatter/StringTable/UTF-8/name/wrapping sources with real Russian \`text.ini\` and \`strings.tsv\`; only narrow scene, audio, MessageBox, city-query and mission boundaries are stubbed. The real TownScene/PirateCaptainEncounter renderer TUs are excluded. Static catalogue and source-scope checks are separate CTest entries.
+
+The implementation does not modify the Russian catalogue, fonts, assets, save/P64X formats, global String/WideString semantics, formatter core design, Tavern, Governor, VisitMerchant or DivideLoot.
+
+**Validation is pending:** no local \`./build.sh\` or CTest execution is claimed. The PR's Linux/Arch workflow must run the full build and the Package 3C native test filter before the completion gate is declared green. No merge is performed by this task.

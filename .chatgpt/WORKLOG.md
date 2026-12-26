@@ -152,3 +152,13 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Per-consumer buffer publication and full-chain fallback remain mandatory. Literal-path rule: FormatUtf8Literal only for ASCII/no-@; FormatUtf8(source, {}, output) for non-ASCII source. Reusable global parity, broad OnTextFormatted/legacy-quirk characterization and CP1251 0x98 __VAR fixture are deferred to their stated gates.
 - UTF-8 work excludes translation updates for the nine shared refusal literals. No catalogue rows added; preserve the current English-source fallback. Review localization separately after technical migration.
 - Docs-only update. No source/test/CMake/asset changes and no build/CTest/runtime verification. PR #134 remains open and unmerged; implementation still requires explicit owner approval.
+
+
+## 2026-12-26 — Formatter Package 3C implementation
+
+- Implemented all accepted TownLeaders (58) and TownGossip (10) operations on \`feat/formatter-package3c-townleaders-towngossip\`, based on upstream \`main\` after PR #134 (\`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`).
+- Added \`TownUtf8Chain\` with typed UTF-8 fragment formatting, chain-owned wrapping, atomic publication and complete legacy callback replay. RNG, mission creation and gameplay/scene side effects are outside replay.
+- Added native \`formatter_package_3c_check\` with real production TownLeaders/TownGossip and formatter/text stack, Russian resources, narrow headless scene/UI/gameplay stubs, L1–L7 plus TownGossip branch cases.
+- Added distinct static catalogue/source-scope CTest contracts: 87 catalogue keys, 86 ordered, 306D04D1 benign reorder, D17701D0 order-preserving; exact upgrade list alignment; 68 source operations with legacy replay callbacks.
+- Updated migration ledger, Package 3 inventory, testing baseline, project state, session log, next steps, roadmap and audit index. No translations or unrelated resources are changed.
+- Build/CTest not yet executed locally; CI validation pending. Do not report the task as complete until Linux/Arch build and relevant native tests pass. Do not merge the PR.
