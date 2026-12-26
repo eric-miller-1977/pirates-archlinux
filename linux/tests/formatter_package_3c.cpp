@@ -16,6 +16,7 @@
 #include "game/CityQueries.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
+#include "scene/PirateCaptainEncounter.h"
 #include "town/TownGossip.h"
 #include "town/TownLeaders.h"
 #include "town/TownUtf8Chain.h"

@@ -119,6 +119,6 @@ Before implementation:
 4. The Package 3 inventory, shared helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies are reconciled in [the consolidated closeout](../docs/formatter-analytical-closure.md).
 5. Use the six-gap dispositions in `docs/formatter-core-six-gap-disposition.md`; per-consumer buffer publication/fallback and API selection are required, while global parity/hook/legacy-characterization work is deferred to its explicit gates.
 6. Russian translations for the nine shared refusal literals are outside this UTF-8 migration; no catalogue rows are added and the current English fallback remains.
-7. Explicitly accept the consolidated analysis and authorize implementation before any source/test work starts.
+7. Implementation authorization is task-scoped: Package 3C is explicitly authorized and is on a feature branch with PR/CI validation pending. This does not authorize implementation of Package 3D/3E/3F or separate residuals. Keep the Package 3C PR unmerged until review and required Linux/Arch checks are green.
 
-No current audit acceptance independently authorizes implementation.
+No audit acceptance independently authorizes work outside the explicit Package 3C task.
