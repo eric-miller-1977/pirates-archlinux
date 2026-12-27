@@ -861,8 +861,8 @@ void TestGovernorLetterZeroCost() {
     const std::string expected = FormatExpectedLiteral(kLetterOfMarqueBase) + "\n";
     Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
             "zero-cost C05 output must omit O31 but retain the raw trailing newline");
-    Require(std::string(g_strBuffer).find("valuable document") == std::string::npos,
-            "zero cost must continue to suppress the purchase sentence");
+    Require(std::string(g_strBuffer).find("замечательного документа") == std::string::npos,
+            "zero cost must continue to suppress the Russian O31 purchase sentence");
 }
 
 void TestGovernorLetterCostClamp() {
