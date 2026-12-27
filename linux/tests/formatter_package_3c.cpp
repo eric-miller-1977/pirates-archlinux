@@ -841,9 +841,10 @@ void TestGovernorLetterPositiveFavor() {
         FormatExpected(kLetterOfMarquePurchase, {Utf8FormatArgument::Number(750)}) + "\n";
     Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
             "positive-favor C05 output must include O31 and the raw trailing newline before production wrapping");
-    const std::string positiveText(g_strBuffer);
-    Require(positiveText.find("The cost of this valuable") != std::string::npos &&
-            positiveText.find("document is a mere 750 gold pieces.") != std::string::npos,
+    std::string positiveText(g_strBuffer);
+    positiveText.erase(std::remove(positiveText.begin(), positiveText.end(), '\n'), positiveText.end());
+    Require(positiveText.find("The cost of this valuable document is a mere 750 gold pieces.") !=
+                std::string::npos,
             "O31 must retain its exact source wording and Number substitution across production wrapping");
     Require(std::string(g_strBuffer).find("'That seems reasonable.'") != std::string::npos &&
             std::string(g_strBuffer).find("'I'll pass.'") != std::string::npos,
