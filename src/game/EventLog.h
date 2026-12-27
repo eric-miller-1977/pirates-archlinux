@@ -15,7 +15,9 @@ enum eLogbookImportance
 
 void DrawHudTextRight(const char* text, int x, int y, int colour, FFont* font);
 int AddLogEvent(char eventType, int arg1, int arg2, int arg3);
+class TavernUtf8Chain;
 void DescribeLogEvent(int eventIndex);
+void DescribeLogEvent(int eventIndex, TavernUtf8Chain* textChain);
 void FormatLogbookEntry(int arg1, int eventIndex, int arg2, int arg3, int* pImportance);
 void ShowLogbookPage(int backdrop, const char* backgroundImage, int showTypes, int unhideTypes, int x);
 // Sets the flags of the g_oldEventLog entry with the key (kind, location), or adds one in the first free slot (kind

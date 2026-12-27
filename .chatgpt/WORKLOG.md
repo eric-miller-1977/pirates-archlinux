@@ -171,3 +171,65 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Added a source-identifying remark when a Russian UTF-8 chain falls back to the complete legacy sequence; non-Russian legacy selection remains silent.
 - Kept the matching oracle supported: `TownUtf8Chain.h` gates C++11/17 facilities and modern-only chain calls behind `PIRATES_MODERN`; non-modern `ListNearbyColonies` retains its original signature and direct legacy formatter calls remain in source order. Registered the new header in `pirates.vcxproj`. `CLAUDE.md` already describes the matching oracle; `STYLE.md` now explicitly requires C++03 compatibility outside `PIRATES_MODERN`.
 - Matching compiler execution is not available in the Linux/Arch CI job; a static source contract checks that chain operations are immediately guarded and the matching helper branch is free of modern-only language/library facilities. This is not a substitute for actually running cl 13.10. Linux CI must still pass before merge.
+
+
+## 2026-12-26 — Formatter Package 3D Tavern implementation (initial)
+
+- Confirmed upstream PR #135 (Package 3C) was merged at `ff830672b1e2988d59877897e33fae28cdc47935`. Safely synchronized the user's fork `main` by merging upstream `main` through fork PR #3 (merge commit `ec15e0279dabf8720ac09e6dfc79330aa77548ab`); no force push and no fork-only history was dropped.
+- Created `feat/formatter-package3d-tavern` from the synchronized fork `main`.
+- Added `TavernUtf8Chain.h` with C++03-facing direct legacy overloads and a `PIRATES_MODERN` typed adapter. Token kinds/indices are validated; direct player/city/player-fleet names prefer the authoritative UTF-8 name store and preserve gender/plural metadata.
+- Extended `TownUtf8Chain` with vector token arguments, `WordWrapToThreeLines` staging/replay and explicit reset after publication.
+- Migrated all 84 original Tavern formatter operations: 55 `SetText` + 29 `AppendText`; no direct legacy formatter calls remain in `VisitTavern`. Two additional raw newline appends now use `AppendRawLiteral`: typed staging in Modern and original raw `strcat` in Matching, without invoking formatter hooks. 17 `WordWrap` and seven `WordWrapToThreeLines` sites publish at their original boundaries.
+- Added optional text-sink overloads for `DescribeLogEvent` (73 text fragments), `DescribeNearbyDeliveryMission` (9 branches) and `CreateRaymondoQuest` (1 Set + 4 Append). The helper operations that mutate event/mission/ship/quest/RNG state remain in their one-shot producer calls, not fallback callbacks. `CommentAboutDaughterOrUpgradeOrGoods` preserves the original one-or-two short-circuit calls and its independent output ownership.
+- Added `tests/test_formatter_package_3d_source_contract.py` and registered `game.formatter_package_3d.source_contract`; registered `TavernUtf8Chain.h` in `pirates.vcxproj`. Updated the testing baseline, roadmap, project state and next steps.
+- The accepted 37-scenario production-linked Tavern runtime matrix remains unimplemented; the static source contract is supplementary. Current-head Python/tool/localization/catalogue CI passed; Linux build/native CTest are pending. No local build, runtime or visual execution is claimed.
+
+
+> Historical snapshot: this entry records the original 14-scenario Package 3D state; it was superseded by the 2026-12-27 review follow-up below.\n\n## 2026-12-26 — Formatter Package 3D Tavern: production-linked tests green
+
+- Fixed wrapped-text assertions to normalize layout whitespace while preserving semantic phrase checks; fixed the English intro expectation to retain the legacy city-name path and the farewell assertion to use the Tavern UI capture seam.
+- Expanded the production-linked native target to compile and execute the real `Tavern.cpp`, real formatter/WordWrap/EventLog/Missions code and RU resources through narrow headless seams. Added actual scene-level checks for leave, hostile pirate-haven refusal, four intro variants, five bartender city remarks, bartender captain refusal and barmaid apology.
+- Registered 14 focused Package 3D native scenarios plus the static source contract. CI #777 at code/test commit `5376e21d373841d26494d94367f7b275d1e9c3b1` passed Python/tool, localization, Russian catalogue, Linux/Arch build, 88/88 native CTest tests and package build.
+- Review check: PR #136 has no current issue comments, inline review threads or submitted reviews. It remains Draft while its body/docs record the exact coverage limits.
+- The full 37-category audit matrix is not complete: villain/quest/reward/daughter, all barmaid rumour/retry, traveller/recruit/map/item/news/family branches, gameplay-state snapshots, broad RNG parity and visual sign-off remain outside current tests. Do not claim these as covered; do not fabricate the stock-unreachable edited DeliveryMission fixture.
+
+## 2026-12-27 — Formatter Package 3D review follow-up
+
+- Reconciled the active testing baseline and project-state docs with the **35 production-linked Package 3D CTest scenarios**, plus the separate static source-contract test. `docs/testing-baseline.md` now maps every accepted 3D-01…3D-37 audit category to current evidence and remaining limits.
+- CMake names and runner dispatch are verified one-to-one. The matrix includes all stock-reachable delivery types, A–Z criminal initials, 12 villain-kind/travel-state combinations, daughter/prison and captain outcomes, traveler map/item/news/family choices, all barmaid rumor categories and recruit bands.
+- CI #777 remains historical evidence for the old 14-scenario snapshot. CI #824/#828 passed Linux build but had three failing CTest fixture expectations. Historical note: those expectations were revised on a later head; CI #834 is no longer current. See the 2026-12-27 #837–#839 follow-up below for the actual latest validation state.
+- Remaining limitations: complete quest/reward permutations, exhaustive gossip-helper content, all rumour retry orders, full state/RNG parity and in-game visual sign-off are not claimed.
+
+
+## 2026-12-27 — CI #837 production compile fix and PR hygiene
+
+- Confirmed CI #837: Python/tool, localization and Russian catalogue steps passed; Linux build failed at \`Tavern.cpp:1143\` with \`expected 'while' in do/while loop\`. Follow-on scope diagnostics affected \`questToShow\`, \`waitedForKey\` and the final close brace. CTest/package build were skipped.
+- Removed the extra close brace before \`text.PublishAndReset()\`, keeping publication inside the do-body and the loop close at \`while (g_strBuffer[0] == '\\0')\`.
+- Extended the Python source contract with lexical brace-depth validation at the publication point, ignoring strings and comments, so it checks actual nesting rather than simple token presence.
+- Reconciled current status docs to mark #777 historical and #837 failed; the corrected squashed head needs a new complete CI. Do not claim CTest or package success until those jobs execute.
+- PR #136 remains Draft with no formal review submissions, requested reviewers or inline threads. A human review is still required.
+- Consolidated the 348-commit feature history into one commit relative to merge-base \`ff830672\`, preserving the existing 26-file PR change set plus this fix. Only the feature branch ref is rewritten; main branches are untouched.
+
+
+## 2026-12-27 — CI #838 source-contract regex fix
+
+- Python/tool tests failed only while importing `test_formatter_package_3d_source_contract.py`: the newly added final regex expected a doubled backslash for the C++ `'\\0'` literal. The brace-depth check had passed.
+- Replaced the regex with a direct assertion against compacted source: `text.PublishAndReset(); } while (g_strBuffer[0] == '\\0');`.
+- CI #838 did not execute localization/catalogue, Linux/Arch build, CTest or package build. A fresh complete run on the amended squashed commit is still required.
+
+
+## 2026-12-27 — CI #839 CTest fixture fixes
+
+- CI #839 passed Python/tool, localization, Russian catalogue validation and Linux/Arch build. Native CTest reported **106/109 passed**; package build was skipped.
+- Fixed the gossip-helper matrix fixture to clear `g_talkedToInTavern` before each subcase so previous iterations do not suppress a new bartender visit.
+- Fixed traveler fixture mission slots to use the real free-slot sentinel `BMT_Invalid = -1` rather than zero-filled records. Updated the `AddVillainQuest` seam to initialize the returned `VillainQuest` fields just as the real helper does.
+- Updated the Top Pirate docked-report expectation from English `holed up` to the actual existing Russian catalogue wording `удерживают`; no localization rows changed.
+- All three fixes are confined to tests/test support. A fresh complete CI on the amended single squash commit must pass CTest and package build before merge.
+
+
+## 2026-12-27 — CI #841 isolate traveler family-offer mismatch
+
+- CI #841 on `2ba385d` passed Python/tool, localization, Russian catalogue and Linux/Arch build; native CTest was **108/109**, with only `traveler_family_offer_accept` failing. Package build was skipped.
+- The source `'\\x01'` literal contains one backslash and is valid C++; the double-escape diagnosis was incorrect. The single compound assertion masked which condition was false.
+- Updated the CTest to report the presence of the fixed price, byte 0x01 and `Tell me more` independently, with control bytes escaped in any captured-offer failure output.
+- PR #136 remains Draft and still requires a clean latest-head full CI and formal human review.

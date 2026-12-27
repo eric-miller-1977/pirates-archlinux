@@ -3,6 +3,8 @@
 
 #include "game/GameTypes.h"
 
+class TavernUtf8Chain;
+
 // The missions (g_missions) and the delivery missions the gossip tells of (g_deliveryMissions). Slot 0 of either is
 // never used: an index of 0 means none. A free mission slot has basicType BMT_Invalid. MISSION_COUNT and
 // DELIVERY_MISSION_COUNT are in game/GameTypes.h.
@@ -15,6 +17,7 @@ int CreateMendozaQuest(int cityIndex);
 // The quest for Raymondo, who knows where a lost relative is: starts it unless it is on already. The news is in
 // g_strBuffer; returns Raymondo's ship, or -1 when every relative is found.
 int CreateRaymondoQuest();
+int CreateRaymondoQuest(TavernUtf8Chain* textChain);
 // The quest for Montalban: starts it unless it is on already. The news is in g_strBuffer ("our family" when a
 // relative tells it); returns Montalban's ship, or -1 when he is beaten or his hideout's map is whole.
 int GiveMontalbanMission(int bGivenByFamilyMember);
@@ -22,6 +25,8 @@ int GiveMontalbanMission(int bGivenByFamilyMember);
 // missionTypeFilter's type (-1: any), sending out its ship when it has none yet. Returns the delivery mission's
 // index, or 0 when there is none.
 int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTypeFilter);
+int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTypeFilter,
+                                  TavernUtf8Chain* textChain);
 // Appends what the mission's ship is doing ("Delivering ultimatum", the villain's name, ...).
 void AppendShipMissionDescription(int missionIndex);
 // Takes a free slot for a new mission and gives it to the ship (shipIndex > 0); returns its index, or -1 when all

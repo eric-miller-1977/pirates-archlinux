@@ -34,12 +34,26 @@
 #include "scene/TownInterior.h"
 #include "terrain/LandscapeConfig.h"
 #include "town/TownGossip.h"
+#include "town/TavernUtf8Chain.h"
 #include "town/TownLeaders.h"
 #include "town/TownMenu.h"
 #include "town/TownScene.h"
 #include "ui/MapScreen.h"
 #include "ui/MessageBox.h"
 #include "ui/StatusScreen.h"
+
+#ifdef PIRATES_TAVERN_UTF8_TEST
+void TavernScenePopScreen();
+void TavernSceneFlushInput();
+#endif
+
+static void FlushTavernInput() {
+#ifdef PIRATES_TAVERN_UTF8_TEST
+    TavernSceneFlushInput();
+#else
+    FlushInput();
+#endif
+}
 
 // The tavern's conversations (TownSceneAnimation's numbering: the hundreds are the person, the units the step),
 // named after their event codes in the .kfm files. Each conversation ends with the player's idle beside the person.
@@ -147,7 +161,6 @@ static const int s_tavernFamilyNewsPrice = 1000;
 static const int s_tavernNewsMapZoom = 6;
 // With less gold than this the traveler is less likely to offer a map.
 static const int s_tavernMapOfferPoorGold = 1000;
-static const int s_tavernLostRelatives = 4;
 static const int s_tavernNewsTries = 100;
 // The bartender's remarks on the town: its wealth below the first is poor; above the second plus up to the spread
 // rich.
@@ -200,7 +213,11 @@ static SceneModel* DuelSceneModel()
 static void TavernPopScreen()
 {
     PopScreenState();
+#ifdef PIRATES_TAVERN_UTF8_TEST
+    TavernScenePopScreen();
+#else
     g_pLandscapeManager->m_framesSinceStreaming = s_tavernStreamAtOnce;
+#endif
 }
 
 static void StopDialogSounds()
@@ -229,6 +246,7 @@ static eVillainKind VillainKind(int villain)
 
 void VisitTavern(int cityIndex)
 {
+    TavernUtf8Chain text;
     int nation = g_cityStats[g_lastCityVisited].nation % 4;
     int musicNation = nation;
     if (g_cityStats[g_lastCityVisited].flags & CF_SpecialStranger) {
@@ -248,8 +266,8 @@ void VisitTavern(int cityIndex)
         g_player.favorWithNations[NAT_Pirate] < HAVEN_HOSTILE_FAVOR_BELOW) {
         PlayTownSceneAnimation(animation);
         SetTavernLighting(TAVERN_LIGHTS_ROOM);
-        g_textFormatter.SetText(g_textPirateHunter);
-        WordWrap(48, 0);
+        text.SetText(g_textPirateHunter);
+        text.Wrap(48, 0);
         ShowTavernBox(g_hudWidth / 16, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
         EndTownScene();
         g_clickRegionCount = 0;
@@ -289,9 +307,9 @@ void VisitTavern(int cityIndex)
             eventIndex = g_logEventCount - 2;
         }
         if (eventIndex == -1) {
-            g_textFormatter.SetText("A motley collection of @CITYNAME's finest have gathered at the tavern this "
-                                    "evening.",
-                                    g_cityNames[cityIndex]);
+            text.SetText("A motley collection of @CITYNAME's finest have gathered at the tavern this "
+                          "evening.",
+                          g_cityNames[cityIndex]);
         } else {
             const char* format;
             int language = g_textFormatter.m_language;
@@ -312,21 +330,21 @@ void VisitTavern(int cityIndex)
                 format = "A motley collection of @CITYNAME's finest have gathered at the tavern this evening to "
                          "discuss the latest happenings - apparently:\n";
             }
-            g_textFormatter.SetText(format, g_cityNames[cityIndex]);
-            DescribeLogEvent(eventIndex);
+            text.SetText(format, g_cityNames[cityIndex]);
+            DescribeLogEvent(eventIndex, &text);
             if (g_textFormatter.m_language >= LANGUAGE_ENGLISH_US &&
                 g_textFormatter.m_language <= LANGUAGE_ENGLISH_LAST) {
-                strcat(g_strBuffer, "! ");
+                text.AppendRawLiteral("! ");
             }
         }
         if ((g_talkedToInTavern & (TP_Bartender | TP_Barmaid | TP_MysteriousTraveler)) ==
                 (TP_Bartender | TP_Barmaid | TP_MysteriousTraveler) &&
             g_curRecruitableMen == 0) {
-            g_textFormatter.AppendText(" Your inquiries here are completed.\n");
+            text.AppendText(" Your inquiries here are completed.\n");
         } else {
-            g_textFormatter.AppendText(" Who would you like to talk to?\n");
+            text.AppendText(" Who would you like to talk to?\n");
         }
-        WordWrap(56, 0);
+        text.Wrap(56, 0);
         command = ChooseTavernPerson(command);
         g_clickRegionCount = 0;
         if (g_gameFlags & GF_DebugMode) {
@@ -341,26 +359,27 @@ void VisitTavern(int cityIndex)
                 PlayTownSceneAnimation(TAVERN_ANIM_BARTENDER_GOSSIP);
                 SetTavernLighting(TAVERN_LIGHTS_BARTENDER);
                 if (g_cityStats[cityIndex].flags & CF_HasAnnoyingCaptainInTavern) {
-                    g_textFormatter.SetText("'Shhh, can't talk now. The captain of the guard'll lock me up for loose "
+                    text.SetText("'Shhh, can't talk now. The captain of the guard'll lock me up for loose "
                                             "talk.'\n");
-                    WordWrap(40, 0);
+                    text.Wrap(40, 0);
                     PlayTownSceneAnimation(TAVERN_ANIM_BARTENDER_SECRET_POINT);
                     ShowTavernBox(g_hudWidth / 6, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
                     StopDialogSounds();
                 } else {
                     g_talkedToInTavern |= TP_Bartender;
-                    g_textFormatter.SetText("The bartender motions you over, ");
+                    text.SetText("The bartender motions you over, ");
                     int deliveryShip = 0;
                     int delivery;
                     if (rand() % 3 != 0 ||
-                        (delivery = DescribeNearbyDeliveryMission(cityIndex, s_tavernNearbyDistance, -1)) <= 0 ||
+                        (delivery = DescribeNearbyDeliveryMission(cityIndex, s_tavernNearbyDistance, -1, &text)) <= 0 ||
                         (deliveryShip = g_deliveryMissions[delivery].ship) == 0) {
                         if (CommentAboutDaughterOrUpgradeOrGoods(cityIndex) ||
                             CommentAboutDaughterOrUpgradeOrGoods(cityIndex)) {
+                            text.Reset();
                             if (rand() % 2) {
                                 PlayTownSceneAnimation(TAVERN_ANIM_BARTENDER_SECRET);
                             }
-                            strcat(g_strBuffer, "\n");
+                            text.AppendRawLiteral("\n");
                         } else {
                             const CityStats& stats = g_cityStats[cityIndex];
                             const char* remark;
@@ -379,7 +398,7 @@ void VisitTavern(int cityIndex)
                                 remark = "'This town is bustin' at the seams. An indian attack might run off some of "
                                          "the riff-raff.'\n";
                             }
-                            g_textFormatter.AppendText(remark);
+                            text.AppendText(remark);
                         }
                     }
                     bool tellGossip = true;
@@ -399,12 +418,12 @@ void VisitTavern(int cityIndex)
                             int villain = g_villainQuests[g_missions[mission].villainQuestIndex].villain;
                             switch (VillainKind(villain)) {
                                 case VILLAIN_KIND_EVIL:
-                                    g_textFormatter.SetText("The bartender motions you over, 'The @EVILNAME is hiding "
+                                    text.SetText("The bartender motions you over, 'The @EVILNAME is hiding "
                                                             "in the back. If you wish, I will take you to him.'\n",
                                                             g_evilNames[villain - V_Mendoza]);
                                     break;
                                 case VILLAIN_KIND_CRIMINAL:
-                                    g_textFormatter.SetText("The bartender motions you over, 'The @NPCADJECTIVE "
+                                    text.SetText("The bartender motions you over, 'The @NPCADJECTIVE "
                                                             "@CHAR. @NPCNAME is hiding in the back. If you wish, I "
                                                             "will take you to him.'\n",
                                                             villain - V_Chatterly,
@@ -412,89 +431,89 @@ void VisitTavern(int cityIndex)
                                                             g_criminalNames[villain - V_Chatterly]);
                                     break;
                                 default:
-                                    g_textFormatter.SetText("The bartender motions you over, 'The @TOP10 is hiding in "
+                                    text.SetText("The bartender motions you over, 'The @TOP10 is hiding in "
                                                             "the back. If you wish, I will take you to him.'\n",
                                                             g_topPirateNames[villain]);
                                     break;
                             }
-                            g_textFormatter.AppendText(" Yes, he must answer to me.\n No, the time is not right.\n");
+                            text.AppendText(" Yes, he must answer to me.\n No, the time is not right.\n");
                             SetMessagePicture(g_villainQuests[g_missions[mission].villainQuestIndex].villain +
                                                   PIC_VILLAIN,
                                               s_tavernPictureNoFlag);
-                            WordWrap(48, 0);
+                            text.Wrap(48, 0);
                             if (ShowTavernBox(g_hudWidth / 5, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT) ==
                                 TAVERN_CHOICE_CONFRONT_VILLAIN) {
                                 StopDialogSounds();
                                 DuelOptions options;
                                 options.city = cityIndex;
-                                g_textFormatter.SetText("'You have found me at last Mr. @PCNAME, but you will regret "
+                                text.SetText("'You have found me at last Mr. @PCNAME, but you will regret "
                                                         "crossing swords with me! En Garde!'\n",
                                                         g_playerName);
-                                WordWrapToThreeLines(48);
+                                text.WrapToThreeLines(48);
                                 options.text0 = g_strBuffer;
-                                g_textFormatter.SetText("'Guards, take this pathetic creature and escort him to the "
+                                text.SetText("'Guards, take this pathetic creature and escort him to the "
                                                         "prison. ");
-                                g_textFormatter.AppendText("Perhaps he will think twice before challenging a master "
+                                text.AppendText("Perhaps he will think twice before challenging a master "
                                                            "swordsman such as myself!'\n");
-                                WordWrapToThreeLines(48);
+                                text.WrapToThreeLines(48);
                                 options.text2 = g_strBuffer;
                                 switch (g_missions[mission].detailedType) {
                                     case MT_ApprehendCriminal: {
-                                        g_textFormatter.SetText("'You are a master swordsman, sir. ");
-                                        g_textFormatter.AppendText("I will return to face justice in @CITYNAME. ",
+                                        text.SetText("'You are a master swordsman, sir. ");
+                                        text.AppendText("I will return to face justice in @CITYNAME. ",
                                                                    g_cityNames[g_missions[mission].issuingCity]);
                                         int item = rand() % SPECIAL_ITEM_COUNT;
                                         if (g_player.specialItems[IT_Jewelry] == 0 && rand() % 3 == 0) {
                                             item = IT_Jewelry;
                                         }
                                         if (g_player.specialItems[item] < IL_Advanced) {
-                                            g_textFormatter.AppendText("You have certainly earned your reward. (@NUM "
+                                            text.AppendText("You have certainly earned your reward. (@NUM "
                                                                        "\x01)",
                                                                        g_missions[mission].reward);
                                             if (g_player.specialItems[item] == 0) {
-                                                g_textFormatter.AppendText(" But perhaps a gift of @RAREPROP1 will "
+                                                text.AppendText(" But perhaps a gift of @RAREPROP1 will "
                                                                            "encourage you to overlook the overblown "
                                                                            "charges against me.'\n",
                                                                            item);
                                             } else {
-                                                g_textFormatter.AppendText(" But perhaps a gift of @RAREPROP2 will "
+                                                text.AppendText(" But perhaps a gift of @RAREPROP2 will "
                                                                            "encourage you to overlook the overblown "
                                                                            "charges against me.'\n",
                                                                            item);
                                             }
-                                            g_textFormatter.AppendText(" No, you must stand trial.\n Excellent, I'll "
+                                            text.AppendText(" No, you must stand trial.\n Excellent, I'll "
                                                                        "take it.\n");
                                         } else {
-                                            g_textFormatter.AppendText("You have certainly earned your reward.' (@NUM "
+                                            text.AppendText("You have certainly earned your reward.' (@NUM "
                                                                        "\x01)",
                                                                        g_missions[mission].reward);
-                                            strcat(g_strBuffer, "\n");
+                                            text.AppendRawLiteral("\n");
                                         }
-                                        WordWrapToThreeLines(72);
+                                        text.WrapToThreeLines(72);
                                         options.text1 = g_strBuffer;
                                         options.bribeItem = item;
                                         options.villain = MT_ApprehendCriminal;
                                         break;
                                     }
                                     case MT_DefeatRaymondo:
-                                        g_textFormatter.SetText("'You are a master swordsman, sir. I will reveal to "
+                                        text.SetText("'You are a master swordsman, sir. I will reveal to "
                                                                 "you the truth that you seek. ");
-                                        g_textFormatter.AppendText("Your @RELATIVE is held captive in a remote "
+                                        text.AppendText("Your @RELATIVE is held captive in a remote "
                                                                    "location. ",
                                                                    g_player.nRelativesFound);
-                                        g_textFormatter.AppendText("This map should help you in your quest to restore "
+                                        text.AppendText("This map should help you in your quest to restore "
                                                                    "your family.'\n");
-                                        WordWrapToThreeLines(48);
+                                        text.WrapToThreeLines(48);
                                         options.text1 = g_strBuffer;
                                         options.villain = MT_DefeatRaymondo;
                                         break;
                                     case MT_DefeatMontalban:
-                                        g_textFormatter.SetText("The evil Marquis leaps out of the window and "
+                                        text.SetText("The evil Marquis leaps out of the window and "
                                                                 "disappears. ");
-                                        g_textFormatter.AppendText("Among the papers in his room is a fragment of a "
+                                        text.AppendText("Among the papers in his room is a fragment of a "
                                                                    "map showing the location of his secret hideout, "
                                                                    "deep in indian territory.");
-                                        WordWrapToThreeLines(48);
+                                        text.WrapToThreeLines(48);
                                         options.text1 = g_strBuffer;
                                         options.villain = MT_DefeatMontalban;
                                         break;
@@ -508,19 +527,20 @@ void VisitTavern(int cityIndex)
                                 if (questIndex > 0) {
                                     int villainHere = g_villainQuests[questIndex].villain;
                                     if (villainHere >= V_Mendoza) {
-                                        g_textFormatter.SetText("@EVILNAME", g_evilNames[villainHere - V_Mendoza]);
+                                        text.SetText("@EVILNAME", g_evilNames[villainHere - V_Mendoza]);
                                     } else if (villainHere >= V_Chatterly) {
-                                        g_textFormatter.SetText("Mr. @CHAR. @NPCNAME",
+                                        text.SetText("Mr. @CHAR. @NPCNAME",
                                                                 (char)(mission % CRIMINAL_LETTER_COUNT + 'A'),
                                                                 g_criminalNames[villainHere - V_Chatterly]);
                                         opponentLevel = DUEL_MILITARY_LEVEL;
                                     } else {
-                                        g_textFormatter.SetText("@TOP10", g_topPirateNames[villainHere]);
+                                        text.SetText("@TOP10", g_topPirateNames[villainHere]);
                                     }
                                     opponent = (eVillain)g_villainQuests[g_missions[mission].villainQuestIndex].villain;
                                 } else {
-                                    g_textFormatter.SetText("Mendoza");
+                                    text.SetText("Mendoza");
                                 }
+                                text.PublishAndReset();
                                 DuelOutcome result;
                                 DuelOutcome outcome = *Duel(DST_Tavern, &result, -1, 4, -1, opponentLevel,
                                                             g_cityStats[cityIndex].nation, opponent, -1,
@@ -550,17 +570,17 @@ void VisitTavern(int cityIndex)
                                     }
                                     if (g_missions[mission].detailedType == MT_DefeatMendoza) {
                                         int daughterCity = g_missions[mission].city;
-                                        g_textFormatter.SetText("The governor's daughter is held hostage in a back "
+                                        text.SetText("The governor's daughter is held hostage in a back "
                                                                 "room. ");
-                                        g_textFormatter.AppendText(
+                                        text.AppendText(
                                             "'Oh dear @RANK @PCNAME, I dreamt every night that you would come to "
                                             "rescue me! ",
                                             (unsigned char)g_player.promotions[g_cityStats[daughterCity].nation],
                                             g_playerName);
-                                        g_textFormatter.AppendText("Let us return to my father in @CITYNAME and speak "
+                                        text.AppendText("Let us return to my father in @CITYNAME and speak "
                                                                    "of our future together.'\n",
                                                                    g_cityNames[daughterCity]);
-                                        WordWrapToThreeLines(32);
+                                        text.WrapToThreeLines(32);
                                         QueueStopAllMusic(0.0f);
                                         StopTownAmbience(s_tavernAmbienceStopAtOnce);
                                         StopDialogSounds();
@@ -584,9 +604,9 @@ void VisitTavern(int cityIndex)
                                     return;
                                 }
                                 g_player.morale--;
-                                g_textFormatter.SetText("You are arrested and locked away in the @CITYNAME prison.\n",
+                                text.SetText("You are arrested and locked away in the @CITYNAME prison.\n",
                                                         g_cityNames[cityIndex]);
-                                WordWrapToThreeLines(32);
+                                text.WrapToThreeLines(32);
                                 TavernPopScreen();
                                 EndTownScene();
                                 StopTavernSounds(true, false);
@@ -613,14 +633,14 @@ void VisitTavern(int cityIndex)
                                                       TICKS_PER_MONTH + 2;
                                     switch (VillainKind(villain)) {
                                         case VILLAIN_KIND_EVIL:
-                                            g_textFormatter.SetText("The bartender motions you over, 'The evil "
+                                            text.SetText("The bartender motions you over, 'The evil "
                                                                     "@EVILNAME is on his way here, he set sail from "
                                                                     "@CITYNAME @NUM days ago.'\n",
                                                                     g_evilNames[villain - V_Mendoza],
                                                                     g_cityNames[s.startingCity], daysAgo);
                                             break;
                                         case VILLAIN_KIND_CRIMINAL:
-                                            g_textFormatter.SetText("The bartender motions you over, 'The evil "
+                                            text.SetText("The bartender motions you over, 'The evil "
                                                                     "@NPCADJECTIVE @CHAR. @NPCNAME is on his way "
                                                                     "here, he set sail from @CITYNAME @NUM days "
                                                                     "ago.'\n",
@@ -630,15 +650,15 @@ void VisitTavern(int cityIndex)
                                                                     g_cityNames[s.startingCity], daysAgo);
                                             break;
                                         default:
-                                            g_textFormatter.SetText("The bartender motions you over, 'The evil @TOP10 "
+                                            text.SetText("The bartender motions you over, 'The evil @TOP10 "
                                                                     "is on his way here, he set sail from @CITYNAME "
                                                                     "@NUM days ago.'\n",
                                                                     g_topPirateNames[villain],
                                                                     g_cityNames[s.startingCity], daysAgo);
                                             break;
                                     }
-                                    g_textFormatter.AppendText(" I see. I'll note that in my log.\n");
-                                    WordWrap(48, 0);
+                                    text.AppendText(" I see. I'll note that in my log.\n");
+                                    text.Wrap(48, 0);
                                     SetMessagePicture(g_villainQuests[g_missions[mission].villainQuestIndex].villain +
                                                           PIC_VILLAIN,
                                                       s_tavernPictureNoFlag);
@@ -660,14 +680,14 @@ void VisitTavern(int cityIndex)
                                                       TICKS_PER_MONTH + 2;
                                     switch (VillainKind(villain)) {
                                         case VILLAIN_KIND_EVIL:
-                                            g_textFormatter.SetText("The bartender motions you over, 'The evil "
+                                            text.SetText("The bartender motions you over, 'The evil "
                                                                     "@EVILNAME was seen in town, but set sail @NUM "
                                                                     "days ago in the direction of @CITYNAME.'\n",
                                                                     g_evilNames[villain - V_Mendoza], daysAgo,
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                         case VILLAIN_KIND_CRIMINAL:
-                                            g_textFormatter.SetText("The bartender motions you over, 'The evil "
+                                            text.SetText("The bartender motions you over, 'The evil "
                                                                     "@NPCADJECTIVE @NPCNAME was seen in town, but set "
                                                                     "sail @NUM days ago in the direction of "
                                                                     "@CITYNAME.'\n",
@@ -676,15 +696,15 @@ void VisitTavern(int cityIndex)
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                         default:
-                                            g_textFormatter.SetText("The bartender motions you over, 'The evil @TOP10 "
+                                            text.SetText("The bartender motions you over, 'The evil @TOP10 "
                                                                     "was seen in town, but set sail @NUM days ago in "
                                                                     "the direction of @CITYNAME.'\n",
                                                                     g_topPirateNames[villain], daysAgo,
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                     }
-                                    g_textFormatter.AppendText(" Hmmmm, I'll note that in my log.\n");
-                                    WordWrap(48, 0);
+                                    text.AppendText(" Hmmmm, I'll note that in my log.\n");
+                                    text.Wrap(48, 0);
                                     SetMessagePicture(g_villainQuests[g_missions[mission].villainQuestIndex].villain +
                                                           PIC_VILLAIN,
                                                       s_tavernPictureNoFlag);
@@ -709,7 +729,7 @@ void VisitTavern(int cityIndex)
                                 if (!(s.flags & SF_Docked)) {
                                     switch (VillainKind(villain)) {
                                         case VILLAIN_KIND_EVIL:
-                                            g_textFormatter.SetText("The bartender scratches his head, 'The evil "
+                                            text.SetText("The bartender scratches his head, 'The evil "
                                                                     "@EVILNAME? Last I heard he had left @CITYNAME "
                                                                     "and was headed in the direction of @CITYNAME.'\n",
                                                                     g_evilNames[villain - V_Mendoza],
@@ -717,7 +737,7 @@ void VisitTavern(int cityIndex)
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                         case VILLAIN_KIND_CRIMINAL:
-                                            g_textFormatter.SetText("The bartender scratches his head, 'The evil "
+                                            text.SetText("The bartender scratches his head, 'The evil "
                                                                     "@NPCADJECTIVE @NPCNAME? Last I heard he had left "
                                                                     "@CITYNAME and was headed in the direction of "
                                                                     "@CITYNAME.'\n",
@@ -727,7 +747,7 @@ void VisitTavern(int cityIndex)
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                         default:
-                                            g_textFormatter.SetText("The bartender scratches his head, 'The evil "
+                                            text.SetText("The bartender scratches his head, 'The evil "
                                                                     "@TOP10? Last I heard he had left @CITYNAME and "
                                                                     "was headed in the direction of @CITYNAME.'\n",
                                                                     g_topPirateNames[villain],
@@ -738,14 +758,14 @@ void VisitTavern(int cityIndex)
                                 } else {
                                     switch (VillainKind(villain)) {
                                         case VILLAIN_KIND_EVIL:
-                                            g_textFormatter.SetText("The bartender scratches his head, 'The evil "
+                                            text.SetText("The bartender scratches his head, 'The evil "
                                                                     "@EVILNAME? Last I heard he was holed up in "
                                                                     "@CITYNAME.'\n",
                                                                     g_evilNames[villain - V_Mendoza],
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                         case VILLAIN_KIND_CRIMINAL:
-                                            g_textFormatter.SetText("The bartender scratches his head, 'The evil "
+                                            text.SetText("The bartender scratches his head, 'The evil "
                                                                     "@NPCADJECTIVE @NPCNAME? Last I heard he was "
                                                                     "holed up in @CITYNAME.'\n",
                                                                     villain - V_Chatterly,
@@ -753,7 +773,7 @@ void VisitTavern(int cityIndex)
                                                                     g_cityNames[s.destinationCity]);
                                             break;
                                         default:
-                                            g_textFormatter.SetText("The bartender scratches his head, 'The evil "
+                                            text.SetText("The bartender scratches his head, 'The evil "
                                                                     "@TOP10? Last I heard he was holed up in "
                                                                     "@CITYNAME.'\n",
                                                                     g_topPirateNames[villain],
@@ -761,8 +781,8 @@ void VisitTavern(int cityIndex)
                                             break;
                                     }
                                 }
-                                g_textFormatter.AppendText(" Well, I'll note that in my log.\n");
-                                WordWrap(48, 0);
+                                text.AppendText(" Well, I'll note that in my log.\n");
+                                text.Wrap(48, 0);
                                 SetMessagePicture(g_villainQuests[g_missions[mission].villainQuestIndex].villain +
                                                       PIC_VILLAIN,
                                                   s_tavernPictureNoFlag);
@@ -785,7 +805,7 @@ void VisitTavern(int cityIndex)
                         }
                     }
                     g_pendingScreenFlash = s_tavernFlashWhenBoxCloses;
-                    WordWrap(48, 0);
+                    text.Wrap(48, 0);
                     ShowTavernBox(g_hudWidth / 6, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
                     StopDialogSounds();
                     if (deliveryShip > 0) {
@@ -819,10 +839,10 @@ void VisitTavern(int cityIndex)
             CityStats& stats = g_cityStats[cityIndex];
             if (stats.flags & CF_HasAnnoyingCaptainInTavern) {
                 PlayTownSceneAnimation(TAVERN_ANIM_CAPTAIN_GREET);
-                g_textFormatter.SetText("The barmaid is annoyed by the pushy captain of the guard. 'Buzz off you "
+                text.SetText("The barmaid is annoyed by the pushy captain of the guard. 'Buzz off you "
                                         "young whippersnapper or I'll run you through,' he threatens. You reply...\n");
-                g_textFormatter.AppendText(" Pardon my insolence, sir.\n I'll teach you some manners, knave!\n");
-                WordWrap(48, 0);
+                text.AppendText(" Pardon my insolence, sir.\n I'll teach you some manners, knave!\n");
+                text.Wrap(48, 0);
                 if (ShowTavernBox(g_hudWidth / 6, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT) ==
                     TAVERN_CHOICE_CHALLENGE_CAPTAIN) {
                     StopDialogSounds();
@@ -836,7 +856,8 @@ void VisitTavern(int cityIndex)
                     TavernPopScreen();
                     StopTavernSounds(true, false);
                     PopCamera();
-                    g_textFormatter.SetText("Annoying Captain");
+                    text.SetText("Annoying Captain");
+                    text.PublishAndReset();
                     DuelOptions options;
                     options.city = cityIndex;
                     DuelOutcome result;
@@ -858,10 +879,10 @@ void VisitTavern(int cityIndex)
                     }
                     stats.flags = stats.flags & ~CF_HasAnnoyingCaptainInTavern;
                     PlayTownSceneAnimation(TAVERN_ANIM_BARMAID_ADMIRATION);
-                    g_textFormatter.SetText("'My, but you're a bold one. That quick sword of yours will come in handy "
+                    text.SetText("'My, but you're a bold one. That quick sword of yours will come in handy "
                                             "around these parts. Looks like more men are looking to join your "
                                             "crew.'\n");
-                    WordWrap(48, 0);
+                    text.Wrap(48, 0);
                     ShowTavernBox(g_hudWidth / 6, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
                     StopDialogSounds();
                     g_cities[cityIndex].baseRecruitableMen += s_tavernCaptainRecruits;
@@ -883,18 +904,18 @@ void VisitTavern(int cityIndex)
                             case BARMAID_RUMOUR_PROMOTION:
                                 if (stats.flags & CF_PromotedThisVisit) {
                                     if ((char)g_player.promotions[stats.nation] == R_LetterOfMarque) {
-                                        g_textFormatter.SetText("The barmaid eyes you warmly, 'Congratulations "
+                                        text.SetText("The barmaid eyes you warmly, 'Congratulations "
                                                                 "@PCNAME, I hear you've been given an @NATIONALITY "
                                                                 "Letter of Marque. ",
                                                                 g_playerName, stats.nation);
-                                        g_textFormatter.AppendText("I expect you'll be dripping in gold the next time "
+                                        text.AppendText("I expect you'll be dripping in gold the next time "
                                                                    "you visit this tavern.'\n");
                                     } else {
-                                        g_textFormatter.SetText("The barmaid eyes you warmly, 'Congratulations "
+                                        text.SetText("The barmaid eyes you warmly, 'Congratulations "
                                                                 "@PCNAME, I hear you've been promoted to @RANK.'\n",
                                                                 g_playerName,
                                                                 (unsigned char)g_player.promotions[stats.nation]);
-                                        g_textFormatter.AppendText("'Well, shucks', you reply modestly.\n");
+                                        text.AppendText("'Well, shucks', you reply modestly.\n");
                                         SetMessagePicture((unsigned char)g_player.promotions[stats.nation] + PIC_RANK,
                                                           s_tavernPictureNoFlag);
                                     }
@@ -920,11 +941,11 @@ void VisitTavern(int cityIndex)
                                     g_talkedToInTavern |= TP_Barmaid;
                                     GetShipName(shipToShow);
                                     int specialist = shipToShow % SPECIALIST_COUNT;
-                                    g_textFormatter.SetText("'It's rumored that there's a skilled @SPEC on board the "
+                                    text.SetText("'It's rumored that there's a skilled @SPEC on board the "
                                                             "'@SHIPNAME'. ",
                                                             specialist, g_sTmpShipName);
                                     Ship& s = g_ships[shipToShow];
-                                    g_textFormatter.AppendText(" I believe she's @ANATIONALITY @SHIPTYPE bound for "
+                                    text.AppendText(" I believe she's @ANATIONALITY @SHIPTYPE bound for "
                                                                "@CITYNAME', the barmaid whispers.\n",
                                                                s.nation, s.type, g_cityNames[s.destinationCity]);
                                     s.flags = s.flags | (SF_HasSpecialist | SF_Rumoured | SF_TippedOff);
@@ -936,11 +957,11 @@ void VisitTavern(int cityIndex)
                             }
                             case BARMAID_RUMOUR_NOTORIETY:
                                 if (g_player.topPirateOrdinalNoticed > g_topPirates[0].ordinal) {
-                                    g_textFormatter.SetText("The barmaid notices you immediately, 'I tremble with "
+                                    text.SetText("The barmaid notices you immediately, 'I tremble with "
                                                             "apprehension @PCNAME. It's said you're now the @ORDINAL "
                                                             "most notorious pirate on the entire Spanish Main.'\n",
                                                             g_playerName, g_topPirates[0].ordinal);
-                                    g_textFormatter.AppendText("'Fear not, madam', you reply graciously.\n");
+                                    text.AppendText("'Fear not, madam', you reply graciously.\n");
                                     g_player.topPirateOrdinalNoticed = g_topPirates[0].ordinal;
                                     SetMessagePicture(PIC_NOTORIETY, s_tavernPictureNoFlag);
                                     PlayTownSceneAnimation(TAVERN_ANIM_BARMAID_ADMIRATION);
@@ -951,7 +972,7 @@ void VisitTavern(int cityIndex)
                                     g_eventLog[g_logEventCount - 1].type != LE_SpanishTreasureFleetGoingToCity &&
                                     GetRoughDistanceBetweenCities(cityIndex, g_treasureShipCity) <
                                         s_tavernNearbyDistance) {
-                                    g_textFormatter.SetText("'It's rumored that the Spanish Treasure Fleet is headed "
+                                    text.SetText("'It's rumored that the Spanish Treasure Fleet is headed "
                                                             "for @CITYNAME with a fortune in gold bullion!'\n Indeed! "
                                                             "I'll note that in my log.\n",
                                                             g_cityNames[g_treasureShipCity]);
@@ -1032,12 +1053,12 @@ void VisitTavern(int cityIndex)
                                     g_villainQuests[quest].specialMove = move;
                                     UpdateVillainQuestInfo(quest);
                                     GetShipName(pirateShip);
-                                    g_textFormatter.SetText("@TOP10, (the @ORDINAL most notorious pirate in the "
+                                    text.SetText("@TOP10, (the @ORDINAL most notorious pirate in the "
                                                             "Caribbean), sails out of the pirate haven '@CITYNAME' "
                                                             "near the city of @CITYNAME. ",
                                                             g_topPirateNames[pirate], tp.ordinal,
                                                             g_cityNames[tp.baseCity], g_cityNames[nearCity]);
-                                    g_textFormatter.AppendText("He's known to carry over @NUM gold doubloons!\n",
+                                    text.AppendText("He's known to carry over @NUM gold doubloons!\n",
                                                                g_ships[pirateShip].stock.normal.gold / 100 * 100);
                                     g_cityStats[tp.baseCity].flags =
                                         g_cityStats[tp.baseCity].flags | CF_DetailsKnown | CF_LocationKnown;
@@ -1064,7 +1085,7 @@ void VisitTavern(int cityIndex)
                                         }
                                     }
                                     if (leastFavor != 0) {
-                                        g_textFormatter.SetText("'It's rumored the @NATIONALITY have put a price on "
+                                        text.SetText("'It's rumored the @NATIONALITY have put a price on "
                                                                 "your head of @NUM,000 gold pieces', the barmaid "
                                                                 "whispers.\n",
                                                                 bountyNation, -leastFavor);
@@ -1075,7 +1096,7 @@ void VisitTavern(int cityIndex)
                                 break;
                             case BARMAID_RUMOUR_QUIET:
                                 if (rand() % 5 == 0) {
-                                    g_textFormatter.SetText("It's pretty quiet around here, sweetie.\n");
+                                    text.SetText("It's pretty quiet around here, sweetie.\n");
                                     g_talkedToInTavern |= TP_Barmaid;
                                 }
                                 break;
@@ -1103,11 +1124,11 @@ void VisitTavern(int cityIndex)
                                         gold = s_tavernRumouredShipMinGold;
                                     }
                                     s.stock.normal.gold = gold;
-                                    g_textFormatter.SetText("'It's rumored that the '@SHIPNAME' bound for @CITYNAME "
+                                    text.SetText("'It's rumored that the '@SHIPNAME' bound for @CITYNAME "
                                                             "is carrying over @NUM in gold!",
                                                             g_sTmpShipName, g_cityNames[s.destinationCity],
                                                             gold / 100 * 100);
-                                    g_textFormatter.AppendText(" I believe she's @ANATIONALITY @SHIPTYPE', the "
+                                    text.AppendText(" I believe she's @ANATIONALITY @SHIPTYPE', the "
                                                                "barmaid whispers.\n",
                                                                s.nation, s.type);
                                     s.flags = s.flags | (SF_Rumoured | SF_TippedOff);
@@ -1118,9 +1139,10 @@ void VisitTavern(int cityIndex)
                                 break;
                             }
                         }
+                        text.PublishAndReset();
                     } while (g_strBuffer[0] == '\0');
                 }
-                WordWrap(52, 0);
+                text.Wrap(52, 0);
                 if (g_strBuffer[0] != '\0') {
                     ShowTavernBox(g_hudWidth / 5, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
                     StopDialogSounds();
@@ -1128,17 +1150,18 @@ void VisitTavern(int cityIndex)
                 if (shipToShow >= 0) {
                     GetShipName(shipToShow);
                     const Ship& s = g_ships[shipToShow];
-                    g_textFormatter.SetText("@NATIONALITY @SHIPTYPE headed for @CITYNAME", s.nation, s.type,
-                                            g_cityNames[s.destinationCity]);
+                    text.SetText("@NATIONALITY @SHIPTYPE headed for @CITYNAME", s.nation, s.type,
+                                 g_cityNames[s.destinationCity]);
+                    text.PublishAndReset();
                     ShowShipRouteOnMap(g_strBuffer, shipToShow, SRK_ShipName);
                     waitedForKey = true;
-                    FlushInput();
+                    FlushTavernInput();
                     g_talkedToInTavern |= TP_Barmaid;
                 }
                 if (questToShow != 0) {
                     ShowVillainQuestSummary(questToShow);
                     waitedForKey = true;
-                    FlushInput();
+                    FlushTavernInput();
                     g_talkedToInTavern |= TP_Barmaid;
                 }
                 animation = TAVERN_ANIM_AFTER_BARMAID;
@@ -1159,31 +1182,31 @@ void VisitTavern(int cityIndex)
                 int men = g_curRecruitableMen;
                 switch (g_cityStats[cityIndex].wealthLevel / s_tavernWealthPerBand) {
                     case 0:
-                        g_textFormatter.SetText("Times are tough in @CITYNAME. A hardy band of @NUM men offers to "
+                        text.SetText("Times are tough in @CITYNAME. A hardy band of @NUM men offers to "
                                                 "join your current crew of @NUM.\n Welcome aboard mates!\n Sorry "
                                                 "lads, we're full.\n",
                                                 g_cityNames[cityIndex], men, g_player.crew);
                         break;
                     case 1:
-                        g_textFormatter.SetText("Jobs are scarce in @CITYNAME. An experienced band of @NUM men offers "
+                        text.SetText("Jobs are scarce in @CITYNAME. An experienced band of @NUM men offers "
                                                 "to join your current crew of @NUM.\n Welcome aboard mates!\n Sorry "
                                                 "lads, we're full.\n",
                                                 g_cityNames[cityIndex], men, g_player.crew);
                         break;
                     case 2:
-                        g_textFormatter.SetText("The locals are mostly content, yet a eager band of @NUM men offers "
+                        text.SetText("The locals are mostly content, yet a eager band of @NUM men offers "
                                                 "to join your current crew of @NUM.\n Welcome aboard mates!\n Sorry "
                                                 "lads, we're full.\n",
                                                 men, g_player.crew);
                         break;
                     default:
-                        g_textFormatter.SetText("Despite the booming economy, an adventurous band of @NUM men offers "
+                        text.SetText("Despite the booming economy, an adventurous band of @NUM men offers "
                                                 "to join your current crew of @NUM.\n Welcome aboard mates!\n Sorry "
                                                 "lads, we're full.\n",
                                                 men, g_player.crew);
                         break;
                 }
-                WordWrap(56, 0);
+                text.Wrap(56, 0);
                 PlayTownSceneAnimation(TAVERN_ANIM_RECRUITS_GREET);
                 StopDialogSounds();
                 QueuePlaySound2D(S2D_Tavern_Tav_CrewGreet, -1, -1, -1, &g_tavernRecruitsSpeech, -1.0f, -1);
@@ -1237,17 +1260,17 @@ void VisitTavern(int cityIndex)
                             g_mapQuests[MQ_BuriedTreasure].xPosLo = 0;
                             goto travelerOffers;
                         }
-                        g_textFormatter.SetText("A mysterious traveler offers to sell you part of a secret map "
+                        text.SetText("A mysterious traveler offers to sell you part of a secret map "
                                                 "showing the location of the pirate @TOP10's buried treasure for @NUM "
                                                 "\x01.\n I'll take it.\n No, thanks.\n",
                                                 g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate], mapPrice);
                     } else {
-                        g_textFormatter.SetText("A mysterious traveler offers to sell you an additional part of a "
+                        text.SetText("A mysterious traveler offers to sell you an additional part of a "
                                                 "secret map showing the location of @TOP10's buried treasure for @NUM "
                                                 "\x01.\n I'll take it.\n No, thanks.\n",
                                                 g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate], mapPrice);
                     }
-                    WordWrap(56, 0);
+                    text.Wrap(56, 0);
                     PlayTownSceneAnimation(TAVERN_ANIM_TRAVELER_OFFER_MAP);
                     SetTavernLighting(TAVERN_LIGHTS_TRAVELER);
                     if (ShowTavernBox(g_hudWidth / 16, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT) == TAVERN_CHOICE_BUY) {
@@ -1280,7 +1303,7 @@ void VisitTavern(int cityIndex)
                         int raymondoMission = GetClosestCityMission(-1, BMT_VillainRoaming, MT_DefeatRaymondo);
                         if (rand() % 3 == 0 && raymondoMission <= 0 &&
                             g_player.stock[GT_Gold] >= s_tavernFamilyNewsPrice &&
-                            g_player.nRelativesFound < s_tavernLostRelatives &&
+                            g_player.nRelativesFound < RELATIVE_LIST_COUNT &&
                             (g_mapQuests[MQ_LostRelative].xPosLo == 0 ||
                              (g_mapQuests[MQ_LostRelative].flags & MAP_QUEST_MISSING_PIECES))) {
                             goto travelerFamily;
@@ -1299,22 +1322,22 @@ void VisitTavern(int cityIndex)
                         int cost = price * s_tavernBetterItemPriceFactor;
                         if (g_player.specialItems[item] == 0) {
                             cost = price;
-                            g_textFormatter.SetText("A mysterious traveler offers to sell you @APROP1. '@PCNAME, "
+                            text.SetText("A mysterious traveler offers to sell you @APROP1. '@PCNAME, "
                                                     "@PROP3 and can be yours for only @NUM gold pieces.' ",
                                                     item, g_playerName, item, cost);
                         } else {
-                            g_textFormatter.SetText("A mysterious traveler offers to sell you @APROP2. '@PCNAME, "
+                            text.SetText("A mysterious traveler offers to sell you @APROP2. '@PCNAME, "
                                                     "@PROP3 and can be yours for only @NUM gold pieces.' ",
                                                     item, g_playerName, item, cost);
                         }
                         if (g_player.stock[GT_Gold] < cost) {
-                            g_textFormatter.AppendText("Unfortunately you only have @NUM gold pieces.\n",
+                            text.AppendText("Unfortunately you only have @NUM gold pieces.\n",
                                                        g_player.stock[GT_Gold]);
                         } else {
-                            g_textFormatter.AppendText("(You currently have @NUM \x01.)\n", g_player.stock[GT_Gold]);
-                            g_textFormatter.AppendText(" I'll take it.\n That's too much for me.\n");
+                            text.AppendText("(You currently have @NUM \x01.)\n", g_player.stock[GT_Gold]);
+                            text.AppendText(" I'll take it.\n That's too much for me.\n");
                         }
-                        WordWrap(48, 0);
+                        text.Wrap(48, 0);
                         SetMessagePicture(item + g_player.specialItems[item] * SPECIAL_ITEM_COUNT + PIC_ITEM,
                                           s_tavernPictureNoFlag);
                         PlayTownSceneAnimation(TAVERN_ANIM_TRAVELER_OFFER_ITEM);
@@ -1341,10 +1364,10 @@ void VisitTavern(int cityIndex)
                             break;
                         }
                     }
-                    g_textFormatter.SetText("A mysterious traveler offers to share with you information from his "
+                    text.SetText("A mysterious traveler offers to share with you information from his "
                                             "recent visit to @CITYNAME.\n Sure, tell me more.\n Not interested.\n",
                                             g_cityNames[newsCity]);
-                    WordWrap(56, 0);
+                    text.Wrap(56, 0);
                     PlayTownSceneAnimation(TAVERN_ANIM_TRAVELER_OFFER_SECRET);
                     if (ShowTavernBox(g_hudWidth / 16, 8, MESSAGE_BOX_NO_TIMEOUT) == TAVERN_CHOICE_HEAR_NEWS) {
                         StopDialogSounds();
@@ -1361,9 +1384,9 @@ void VisitTavern(int cityIndex)
                     goto travelerAnimate;
                 }
                 travelerFamily: {
-                    g_textFormatter.SetText("I have heard amazing news of your family which I will reveal to you for "
+                    text.SetText("I have heard amazing news of your family which I will reveal to you for "
                                             "1000 \x01.\n Tell me more.\n I'm not interested.\n");
-                    WordWrap(56, 0);
+                    text.Wrap(56, 0);
                     PlayTownSceneAnimation(TAVERN_ANIM_TRAVELER_OFFER_SECRET);
                     if (ShowTavernBox(g_hudWidth / 16, 8, MESSAGE_BOX_NO_TIMEOUT) != TAVERN_CHOICE_HEAR_NEWS) {
                         StopDialogSounds();
@@ -1372,8 +1395,8 @@ void VisitTavern(int cityIndex)
                         goto travelerAnimate;
                     }
                     StopDialogSounds();
-                    int raymondoShip = CreateRaymondoQuest();
-                    WordWrap(56, 0);
+                    int raymondoShip = CreateRaymondoQuest(&text);
+                    text.Wrap(56, 0);
                     SetMessagePicture(g_player.nRelativesFound + PIC_RELATIVE, s_tavernPictureNoFlag);
                     ShowTavernBox(g_hudWidth / 5, 8, MESSAGE_BOX_NO_TIMEOUT);
                     PlayTownSceneAnimation(TAVERN_ANIM_TRAVELER_BUY_SECRET);
@@ -1409,7 +1432,8 @@ void VisitTavern(int cityIndex)
             g_clickRegionCount = 0;
             PlayTownSceneAnimation(TOWN_ANIM_NONE);
             PlayTownSceneAnimation(animation);
-            g_textFormatter.SetText("'Good day, lads.'\n");
+            text.SetText("'Good day, lads.'\n");
+            text.PublishAndReset();
             ShowTavernBox(g_hudWidth / 3, g_hudHeight / 12, s_tavernLeaveMs);
             StopDialogSounds();
 #ifdef PIRATES_MODERN

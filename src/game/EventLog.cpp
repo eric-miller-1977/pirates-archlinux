@@ -14,6 +14,7 @@
 #include "render/HudDraw.h"
 #include "render/InterfaceTexture.h"
 #include "ui/FFont.h"
+#include "town/TavernUtf8Chain.h"
 
 // Set in LogEntry::type on an entry the logbook does not show (yet).
 static const int LOG_ENTRY_HIDDEN = 0x80;
@@ -73,147 +74,153 @@ int AddLogEvent(char eventType, int arg1, int arg2, int arg3)
     return index;
 }
 
-void DescribeLogEvent(int eventIndex)
+void DescribeLogEvent(int eventIndex) {
+    DescribeLogEvent(eventIndex, NULL);
+}
+
+void DescribeLogEvent(int eventIndex, TavernUtf8Chain* textChain)
 {
+
     int arg2 = g_eventLog[eventIndex].arg2;
     int arg3 = g_eventLog[eventIndex].arg3;
     int arg1 = g_eventLog[eventIndex].arg1;
     if (LogLinesAreDashed()) {
-        strcat(g_strBuffer, "- ");
+        if (textChain != NULL) textChain->AppendRawLiteral("- ");
+        else strcat(g_strBuffer, "- ");
     }
     switch (g_eventLog[eventIndex].type) {
     case LE_ImmigrantsFlockingToCity:
-        g_textFormatter.AppendText("immigrants are flocking to @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "immigrants are flocking to @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_MalariaStruckCity:
-        g_textFormatter.AppendText("malaria's struck in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "malaria's struck in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_NewGovernorOutcome:
         if (arg2 == -1) {
-            g_textFormatter.AppendText("you intercepted the new Governor of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you intercepted the new Governor of @CITYNAME", g_cityNames[arg1]);
         } else {
-            g_textFormatter.AppendText("there's a new Governor in @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "there's a new Governor in @CITYNAME", g_cityNames[arg1]);
         }
         break;
     case LE_PiratesAttackedCity:
-        g_textFormatter.AppendText("pirates attacked @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "pirates attacked @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_NationCapturedCity:
-        g_textFormatter.AppendText("@NATION has captured the city of @CITYNAME", arg1, g_cityNames[arg2]);
+        TavernTextSink::AppendText(textChain, "@NATION has captured the city of @CITYNAME", arg1, g_cityNames[arg2]);
         break;
     case LE_HealthySugarCrop:
-        g_textFormatter.AppendText("there's a healthy sugar crop in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "there's a healthy sugar crop in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_IndiansAttackedCity:
-        g_textFormatter.AppendText("indians attacked @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "indians attacked @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_ReinforcementsArrive:
-        g_textFormatter.AppendText("reinforcements arrive in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "reinforcements arrive in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_GoldDiscoveredInCity:
-        g_textFormatter.AppendText("gold's been discovered in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "gold's been discovered in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_BountyOnPlayerInCity:
-        g_textFormatter.AppendText("there's a price on your head in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "there's a price on your head in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_PirateHunterFromCity:
-        g_textFormatter.AppendText("a pirate hunter sails from @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "a pirate hunter sails from @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_WarDeclared:
         if (arg2 != 0) {
-            g_textFormatter.AppendText("you delivered an ultimatum to the @NATIONALITY", arg1 >> 4);
+            TavernTextSink::AppendText(textChain, "you delivered an ultimatum to the @NATIONALITY", arg1 >> 4);
         } else {
-            g_textFormatter.AppendText("@NATION is at war with @NATION", arg1 & 0xf, arg1 >> 4);
+            TavernTextSink::AppendText(textChain, "@NATION is at war with @NATION", arg1 & 0xf, arg1 >> 4);
         }
         break;
     case LE_TruceDeclared:
-        g_textFormatter.AppendText("@NATION is no longer at war with @NATION", arg1 & 0xf, arg1 >> 4);
+        TavernTextSink::AppendText(textChain, "@NATION is no longer at war with @NATION", arg1 & 0xf, arg1 >> 4);
         break;
     case LE_PeaceTreatySigned:
         if (arg2 != 0) {
-            g_textFormatter.AppendText("you delivered a peace treaty to the @NATIONALITY", arg1 >> 4);
+            TavernTextSink::AppendText(textChain, "you delivered a peace treaty to the @NATIONALITY", arg1 >> 4);
         } else {
-            g_textFormatter.AppendText("@NATION and @NATION have signed a Peace Treaty", arg1 & 0xf, arg1 >> 4);
+            TavernTextSink::AppendText(textChain, "@NATION and @NATION have signed a Peace Treaty", arg1 & 0xf, arg1 >> 4);
         }
         break;
     case LE_PeaceTreatyCanceled:
-        g_textFormatter.AppendText("@NATION and @NATION have canceled their Peace Treaty", arg1 & 0xf, arg1 >> 4);
+        TavernTextSink::AppendText(textChain, "@NATION and @NATION have canceled their Peace Treaty", arg1 & 0xf, arg1 >> 4);
         break;
     case LE_NationOfferingPirateAmnesty:
-        g_textFormatter.AppendText("@NATION is offering Pirate Amnesty", arg1 & 0xf);
+        TavernTextSink::AppendText(textChain, "@NATION is offering Pirate Amnesty", arg1 & 0xf);
         break;
     case LE_NationCapturedSettlement:
-        g_textFormatter.AppendText("@NATION has captured the settlement of @CITYNAME", arg1, g_cityNames[arg2]);
+        TavernTextSink::AppendText(textChain, "@NATION has captured the settlement of @CITYNAME", arg1, g_cityNames[arg2]);
         break;
     case LE_PlayerAttackedShip:
-        g_textFormatter.AppendText("you attacked @ANATIONALITY @SHIPTYPE", arg1 >> 8, arg1 & 0xff);
+        TavernTextSink::AppendText(textChain, "you attacked @ANATIONALITY @SHIPTYPE", arg1 >> 8, arg1 & 0xff);
         break;
     case LE_PlayerCapturedShip:
         switch (arg3) {
         case MT_PiratesAttackTown:
-            g_textFormatter.AppendText("you captured a band of Pirate raiders");
+            TavernTextSink::AppendText(textChain, "you captured a band of Pirate raiders");
             break;
         case MT_NationAttacksTown:
-            g_textFormatter.AppendText("you intercepted @ANATIONALITY invasion force", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you intercepted @ANATIONALITY invasion force", arg1 >> 8);
             break;
         case MT_IndiansAttackTown:
-            g_textFormatter.AppendText("you captured an Indian war party");
+            TavernTextSink::AppendText(textChain, "you captured an Indian war party");
             break;
         case MT_DeliverTreasure:
-            g_textFormatter.AppendText("you captured @ANATIONALITY treasure ship", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you captured @ANATIONALITY treasure ship", arg1 >> 8);
             break;
         case MT_DeliverMilitaryPayroll:
-            g_textFormatter.AppendText("you captured @ANATIONALITY payroll courier", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you captured @ANATIONALITY payroll courier", arg1 >> 8);
             break;
         case MT_DeliverGrain:
-            g_textFormatter.AppendText("you captured @ANATIONALITY grain transport", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you captured @ANATIONALITY grain transport", arg1 >> 8);
             break;
         default:
-            g_textFormatter.AppendText("you captured @ANATIONALITY @SHIPTYPE", arg1 >> 8, arg1 & 0xff);
+            TavernTextSink::AppendText(textChain, "you captured @ANATIONALITY @SHIPTYPE", arg1 >> 8, arg1 & 0xff);
             break;
         }
         break;
     case LE_PlayerSunkShip:
         switch (arg3) {
         case MT_PiratesAttackTown:
-            g_textFormatter.AppendText("you intercepted some Pirate raiders");
+            TavernTextSink::AppendText(textChain, "you intercepted some Pirate raiders");
             break;
         case MT_NationAttacksTown:
-            g_textFormatter.AppendText("you intercepted @ANATIONALITY invasion force", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you intercepted @ANATIONALITY invasion force", arg1 >> 8);
             break;
         case MT_IndiansAttackTown:
-            g_textFormatter.AppendText("you intercepted an Indian war party");
+            TavernTextSink::AppendText(textChain, "you intercepted an Indian war party");
             break;
         case MT_DeliverTreasure:
-            g_textFormatter.AppendText("you sank @ANATIONALITY treasure ship", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you sank @ANATIONALITY treasure ship", arg1 >> 8);
             break;
         case MT_DeliverMilitaryPayroll:
-            g_textFormatter.AppendText("you sank @ANATIONALITY payroll courier", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you sank @ANATIONALITY payroll courier", arg1 >> 8);
             break;
         case MT_DeliverGrain:
-            g_textFormatter.AppendText("you sank @ANATIONALITY grain transport", arg1 >> 8);
+            TavernTextSink::AppendText(textChain, "you sank @ANATIONALITY grain transport", arg1 >> 8);
             break;
         default:
-            g_textFormatter.AppendText("you sank @ANATIONALITY @SHIPTYPE", arg1 >> 8, arg1 & 0xff);
+            TavernTextSink::AppendText(textChain, "you sank @ANATIONALITY @SHIPTYPE", arg1 >> 8, arg1 & 0xff);
             break;
         }
         break;
     case LE_PlayerVisitedCity:
         switch (g_cityStats[arg1].type) {
         case CT_PirateHaven:
-            g_textFormatter.AppendText("you visited the haven of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you visited the haven of @CITYNAME", g_cityNames[arg1]);
             break;
         case CT_IndianVillage:
-            g_textFormatter.AppendText("you visited the village of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you visited the village of @CITYNAME", g_cityNames[arg1]);
             break;
         case CT_JesuitMission:
-            g_textFormatter.AppendText("you visited the mission of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you visited the mission of @CITYNAME", g_cityNames[arg1]);
             break;
         case CT_Settlement:
-            g_textFormatter.AppendText("you visited the settlement of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you visited the settlement of @CITYNAME", g_cityNames[arg1]);
             break;
         default:
-            g_textFormatter.AppendText("you visited the town of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you visited the town of @CITYNAME", g_cityNames[arg1]);
             break;
         }
         break;
@@ -221,128 +228,129 @@ void DescribeLogEvent(int eventIndex)
         int rank = arg1 & 0xf;
         int nation = arg1 >> 4;
         if (rank > 1) {
-            g_textFormatter.AppendText("you were promoted to @NATIONALITY @RANK", nation, rank);
+            TavernTextSink::AppendText(textChain, "you were promoted to @NATIONALITY @RANK", nation, rank);
         } else {
-            g_textFormatter.AppendText("you received @ANATIONALITY Letter of Marque", nation);
+            TavernTextSink::AppendText(textChain, "you received @ANATIONALITY Letter of Marque", nation);
         }
         break;
     }
     case LE_PlayerGotItem:
         if (arg2 == 0) {
-            g_textFormatter.AppendText("you acquired @APROP1", arg1);
+            TavernTextSink::AppendText(textChain, "you acquired @APROP1", arg1);
         } else if (arg2 == 1) {
-            g_textFormatter.AppendText("you acquired @APROP2", arg1);
+            TavernTextSink::AppendText(textChain, "you acquired @APROP2", arg1);
         }
         break;
     case LE_PlayerGotSpecialist:
-        g_textFormatter.AppendText("you recruited a skilled @SPEC", arg1);
+        TavernTextSink::AppendText(textChain, "you recruited a skilled @SPEC", arg1);
         break;
     case LE_PlayerCapturedVillain:
         switch (arg1) {
         case MT_ApprehendCriminal:
-            g_textFormatter.AppendText("you captured a wanted criminal in @CITYNAME", g_cityNames[arg2]);
+            TavernTextSink::AppendText(textChain, "you captured a wanted criminal in @CITYNAME", g_cityNames[arg2]);
             break;
         case MT_DefeatRaymondo:
-            g_textFormatter.AppendText("you captured the evil Baron Raymondo");
+            TavernTextSink::AppendText(textChain, "you captured the evil Baron Raymondo");
             break;
         case MT_DefeatMendoza:
-            g_textFormatter.AppendText("you captured the evil Colonel Mendoza");
+            TavernTextSink::AppendText(textChain, "you captured the evil Colonel Mendoza");
             break;
         case MT_DefeatMontalban:
-            g_textFormatter.AppendText("you captured the Marquis de la Montalban");
+            TavernTextSink::AppendText(textChain, "you captured the Marquis de la Montalban");
             break;
         }
         break;
     case LE_PlayerMetDaughter:
-        g_textFormatter.AppendText("you met the Governor of @CITYNAME's daughter", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "you met the Governor of @CITYNAME's daughter", g_cityNames[arg1]);
         break;
     case LE_PlayerDueledSuitor:
-        g_textFormatter.AppendText("you dueled a jealous suitor in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "you dueled a jealous suitor in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_PlayerRescuedDaughter:
-        g_textFormatter.AppendText("you rescued the governor of @CITYNAME's daughter", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "you rescued the governor of @CITYNAME's daughter", g_cityNames[arg1]);
         break;
     case LE_PlayerMarried:
-        g_textFormatter.AppendText("you married the governor of @CITYNAME's @BEAUTY daughter", g_cityNames[arg1],
+        TavernTextSink::AppendText(textChain, "you married the governor of @CITYNAME's @BEAUTY daughter", g_cityNames[arg1],
                         g_cities[arg1].daughterBeauty & 3);
         break;
     case LE_PlayerFoundTreasure:
-        g_textFormatter.AppendText("you found @TOP10's treasure worth @NUM gold!", g_topPirateNames[arg1], arg2);
+        TavernTextSink::AppendText(textChain, "you found @TOP10's treasure worth @NUM gold!", g_topPirateNames[arg1], arg2);
         break;
     case LE_PlayerRescuedRelative:
-        g_textFormatter.AppendText("you rescued your @RELATIVE", arg1);
+        TavernTextSink::AppendText(textChain, "you rescued your @RELATIVE", arg1);
         break;
     case LE_PlayerFoundLostCity:
-        g_textFormatter.AppendText("you found a great lost treasure!");
+        TavernTextSink::AppendText(textChain, "you found a great lost treasure!");
         break;
     case LE_PlayerCapturedTown:
         if (arg2 == -1) {
-            g_textFormatter.AppendText("you sacked the town of @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you sacked the town of @CITYNAME", g_cityNames[arg1]);
         } else {
-            g_textFormatter.AppendText("you installed @ANATIONALITY governor in @CITYNAME", arg2,
+            TavernTextSink::AppendText(textChain, "you installed @ANATIONALITY governor in @CITYNAME", arg2,
                             g_cityNames[arg1]);
         }
         break;
     case LE_PlayerDefeatedTopPirate:
-        g_textFormatter.AppendText("you defeated the notorious pirate @TOP10", g_topPirateNames[arg1]);
+        TavernTextSink::AppendText(textChain, "you defeated the notorious pirate @TOP10", g_topPirateNames[arg1]);
         break;
     case LE_PlayerMaroonedOrImprisoned:
         if (arg1 == -1) {
-            g_textFormatter.AppendText("you were marooned on an island");
+            TavernTextSink::AppendText(textChain, "you were marooned on an island");
         } else {
-            g_textFormatter.AppendText("you were imprisoned in @CITYNAME", g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "you were imprisoned in @CITYNAME", g_cityNames[arg1]);
         }
         break;
     case LE_PlayerDefeatedEvilCaptain:
-        g_textFormatter.AppendText("you defeated an evil captain");
+        TavernTextSink::AppendText(textChain, "you defeated an evil captain");
         break;
     case LE_PlayerDefeatedMontalban:
-        g_textFormatter.AppendText("you vanquished the Marquis Montalban");
+        TavernTextSink::AppendText(textChain, "you vanquished the Marquis Montalban");
         break;
     case LE_SpanishTreasureFleetGoingToCity:
-        g_textFormatter.AppendText("the Spanish Treasure fleet is headed for @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "the Spanish Treasure fleet is headed for @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_SilverTrainInCity:
-        g_textFormatter.AppendText("the Silver train is in @CITYNAME", g_cityNames[arg1]);
+        TavernTextSink::AppendText(textChain, "the Silver train is in @CITYNAME", g_cityNames[arg1]);
         break;
     case LE_SmugglerGoingToCity:
-        g_textFormatter.AppendText("@ANATIONALITY smuggler is headed for @CITYNAME", arg1, g_cityNames[arg2]);
+        TavernTextSink::AppendText(textChain, "@ANATIONALITY smuggler is headed for @CITYNAME", arg1, g_cityNames[arg2]);
         break;
     case LE_TopPirateBasedInCity: {
         const CityStats& base = g_cityStats[g_topPirates[arg1].baseCity];
         int nearCity = GetClosestCity(base.xPosLo, base.yPosLo, NM_All, ANY_DISTANCE,
                                       CF_Unreachable);
-        g_textFormatter.AppendText("@TOP10 sails out of @CITYNAME near @CITYNAME", g_topPirateNames[arg1],
+        TavernTextSink::AppendText(textChain, "@TOP10 sails out of @CITYNAME near @CITYNAME", g_topPirateNames[arg1],
                         g_cityNames[g_topPirates[arg1].baseCity], g_cityNames[nearCity]);
         break;
     }
     case LE_VillainSeenInCity:
         if (arg2 >= MT_DefeatRaymondo) {
-            g_textFormatter.AppendText("@EVILNAME was seen in @CITYNAME", g_evilNames[arg2 - MT_DefeatRaymondo],
+            TavernTextSink::AppendText(textChain, "@EVILNAME was seen in @CITYNAME", g_evilNames[arg2 - MT_DefeatRaymondo],
                             g_cityNames[arg1]);
         } else if (arg2 >= MT_ApprehendCriminal) {
             if (arg3 != 0) {
-                g_textFormatter.AppendText("Mr. @CHAR. @NPCNAME was seen in @CITYNAME", arg3,
+                TavernTextSink::AppendText(textChain, "Mr. @CHAR. @NPCNAME was seen in @CITYNAME", arg3,
                                 g_criminalNames[arg2 - MT_ApprehendCriminal], g_cityNames[arg1]);
             } else {
-                g_textFormatter.AppendText("Mr. @NPCNAME was seen in @CITYNAME",
+                TavernTextSink::AppendText(textChain, "Mr. @NPCNAME was seen in @CITYNAME",
                                 g_criminalNames[arg2 - MT_ApprehendCriminal], g_cityNames[arg1]);
             }
         } else {
-            g_textFormatter.AppendText("@TOP10 was seen in @CITYNAME", g_topPirateNames[arg2], g_cityNames[arg1]);
+            TavernTextSink::AppendText(textChain, "@TOP10 was seen in @CITYNAME", g_topPirateNames[arg2], g_cityNames[arg1]);
         }
         break;
     case LE_BountyOfferedForCharacter:
         if (arg1 == BOUNTY_PRIVATEER_ANNOYS_GOVERNOR) {
-            g_textFormatter.AppendText("Gov. of @CITYNAME annoyed by @NATIONALITY privateer", g_cityNames[arg2],
+            TavernTextSink::AppendText(textChain, "Gov. of @CITYNAME annoyed by @NATIONALITY privateer", g_cityNames[arg2],
                             (arg3 >> 8) & 0xff);
         } else if (arg1 == MT_ApprehendCriminal) {
-            g_textFormatter.AppendText("a wanted criminal is hiding in @CITYNAME", g_cityNames[arg2]);
+            TavernTextSink::AppendText(textChain, "a wanted criminal is hiding in @CITYNAME", g_cityNames[arg2]);
         }
         break;
     }
     if (LogLinesAreDashed()) {
-        strcat(g_strBuffer, "\n");
+        if (textChain != NULL) textChain->AppendRawLiteral("\n");
+        else strcat(g_strBuffer, "\n");
     }
 }
 

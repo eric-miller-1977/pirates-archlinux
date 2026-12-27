@@ -22,13 +22,14 @@
 #include "quest/VillainQuests.h"
 #include "sailing/SailingLoop.h"
 #include "scene/MaroonAndPrison.h"
+#include "town/TavernUtf8Chain.h"
 
 // A villain sails from a Spanish port; after this many draws of other nations' cities any port will do.
 static const int s_missionHomePortTries = 1000;
-static const int s_missionRelativeCount = 4;
 static const int s_missionCriminalLetters = 26;
 // Farther than any two places on the map (its width in hi units).
 static const int s_missionFarDistance = MAP_WIDTH * HI_PER_LO;
+
 
 // The villains' ships.
 static const int s_mendozaGold = 2000;
@@ -151,9 +152,13 @@ int CreateMendozaQuest(int cityIndex)
     return shipIndex;
 }
 
-int CreateRaymondoQuest()
+int CreateRaymondoQuest() {
+    return CreateRaymondoQuest(NULL);
+}
+
+int CreateRaymondoQuest(TavernUtf8Chain* textChain)
 {
-    if (g_player.nRelativesFound >= s_missionRelativeCount) {
+    if (g_player.nRelativesFound >= RELATIVE_LIST_COUNT) {
         return -1;
     }
     int shipIndex;
@@ -174,20 +179,20 @@ int CreateRaymondoQuest()
         g_ships[shipIndex].stock.normal.luxuries = s_raymondoLuxuries;
         RemoveExcessLuxuriesFoodAndCannon(shipIndex);
     }
-    g_textFormatter.SetText("I believe you have @ARELATIVE who has been missing for many years. ",
+    TavernTextSink::SetText(textChain, "I believe you have @ARELATIVE who has been missing for many years. ",
                       g_player.nRelativesFound);
-    g_textFormatter.AppendText("The Evil Spaniard: Baron Raymondo, has information which will be of great value to "
+    TavernTextSink::AppendText(textChain, "The Evil Spaniard: Baron Raymondo, has information which will be of great value to "
                          "you. ");
     const Ship& villainShip = g_ships[shipIndex];
     if (!(villainShip.flags & SF_Docked)) {
         GetShipName(shipIndex);
-        g_textFormatter.AppendText("At the moment he is traveling to @CITYNAME on the fast galleon '@SHIPNAME'.\n",
+        TavernTextSink::AppendText(textChain, "At the moment he is traveling to @CITYNAME on the fast galleon '@SHIPNAME'.\n",
                              g_cityNames[villainShip.destinationCity], g_sTmpShipName);
     } else {
-        g_textFormatter.AppendText("At the moment he is hiding in the city of @CITYNAME.\n",
+        TavernTextSink::AppendText(textChain, "At the moment he is hiding in the city of @CITYNAME.\n",
                              g_cityNames[villainShip.destinationCity]);
     }
-    g_textFormatter.AppendText(" I'll note that in my log.\n");
+    TavernTextSink::AppendText(textChain, " I'll note that in my log.\n");
     AddLogEvent(LE_VillainSeenInCity, villainShip.destinationCity, V_Raymondo, 0);
     UpdateVillainQuestInfo(g_missions[missionIndex].villainQuestIndex);
     return shipIndex;
@@ -246,7 +251,12 @@ int GiveMontalbanMission(int bGivenByFamilyMember)
     return shipIndex;
 }
 
-int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTypeFilter)
+int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTypeFilter) {
+    return DescribeNearbyDeliveryMission(cityIndex, maxDistance, missionTypeFilter, NULL);
+}
+
+int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTypeFilter,
+                                  TavernUtf8Chain* textChain)
 {
     int nearest = 0;
     for (int i = 1; i < DELIVERY_MISSION_COUNT; ++i) {
@@ -269,13 +279,13 @@ int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTyp
     const CityStats& targetStats = g_cityStats[target];
     switch (delivery.type) {
         case MT_DeliverMedicineMan:
-            g_textFormatter.AppendText("'I've heard that some people in the @NATIONALITY city of @CITYNAME have come down "
+            TavernTextSink::AppendText(textChain, "'I've heard that some people in the @NATIONALITY city of @CITYNAME have come down "
                                  "with a mysterious illness. I understand the indians are quite familiar with these "
                                  "local diseases.'\n",
                                  targetStats.nation, g_cityNames[target]);
             break;
         case MT_DeliverSeedlings:
-            g_textFormatter.AppendText("'I've heard that the sugar crop in the @NATIONALITY city of @CITYNAME is "
+            TavernTextSink::AppendText(textChain, "'I've heard that the sugar crop in the @NATIONALITY city of @CITYNAME is "
                                  "especially healthy.'\n",
                                  targetStats.nation, g_cityNames[target]);
             break;
@@ -288,7 +298,7 @@ int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTyp
                                    MT_DeliverImmigrants);
             }
             GetShipName(delivery.ship);
-            g_textFormatter.AppendText("'I've heard that a large group of immigrants from @NATION is traveling to "
+            TavernTextSink::AppendText(textChain, "'I've heard that a large group of immigrants from @NATION is traveling to "
                                  "@CITYNAME aboard the ship '@SHIPNAME'.'\n",
                                  targetStats.nation, g_cityNames[target], g_sTmpShipName);
             break;
@@ -300,7 +310,7 @@ int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTyp
                 LaunchDeliveryShip(delivery, target, start, ST_Pinnace, MT_DeliverAmnestyProposal);
             }
             GetShipName(delivery.ship);
-            g_textFormatter.AppendText("'I've heard that a Jesuit Priest is traveling to @CITYNAME aboard the ship "
+            TavernTextSink::AppendText(textChain, "'I've heard that a Jesuit Priest is traveling to @CITYNAME aboard the ship "
                                  "'@SHIPNAME' to persuade the governor to declare amnesty for pirates.'\n",
                                  g_cityNames[target], g_sTmpShipName);
             break;
@@ -313,7 +323,7 @@ int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTyp
                                    MT_DeliverTroops);
             }
             GetShipName(delivery.ship);
-            g_textFormatter.AppendText("'I've heard that a fresh battalion of soldiers from @NATION is headed for "
+            TavernTextSink::AppendText(textChain, "'I've heard that a fresh battalion of soldiers from @NATION is headed for "
                                  "@CITYNAME aboard the ship '@SHIPNAME'.'\n",
                                  targetStats.nation, g_cityNames[target], g_sTmpShipName);
             break;
@@ -323,20 +333,20 @@ int DescribeNearbyDeliveryMission(int cityIndex, int maxDistance, int missionTyp
                                              ANY_DISTANCE, CT_Settlement, CF_Invisible | CF_Inland);
                 LaunchDeliveryShip(delivery, target, start, ST_Sloop, MT_DeliverNewGovernor);
             }
-            g_textFormatter.AppendText("'I've heard they're expecting a new governor in @NATIONALITY city of @CITYNAME. "
+            TavernTextSink::AppendText(textChain, "'I've heard they're expecting a new governor in @NATIONALITY city of @CITYNAME. "
                                  "He's the mayor of one of the local settlements I believe.'\n",
                                  targetStats.nation, g_cityNames[target]);
             break;
         case MT_NationAttacksTown:
-            g_textFormatter.AppendText("'I've heard the @NATIONALITY plan to capture the city of @CITYNAME.'\n",
+            TavernTextSink::AppendText(textChain, "'I've heard the @NATIONALITY plan to capture the city of @CITYNAME.'\n",
                                  delivery.ship, g_cityNames[target]);
             break;
         case MT_PiratesAttackTown:
-            g_textFormatter.AppendText("'I've heard the @NATIONALITY city of @CITYNAME is bracing for a pirate attack.'\n",
+            TavernTextSink::AppendText(textChain, "'I've heard the @NATIONALITY city of @CITYNAME is bracing for a pirate attack.'\n",
                                  targetStats.nation, g_cityNames[target]);
             break;
         case MT_IndiansAttackTown:
-            g_textFormatter.AppendText("'I've heard the @NATIONALITY city of @CITYNAME is fearing an indian attack.'\n",
+            TavernTextSink::AppendText(textChain, "'I've heard the @NATIONALITY city of @CITYNAME is fearing an indian attack.'\n",
                                  targetStats.nation, g_cityNames[target]);
             break;
     }

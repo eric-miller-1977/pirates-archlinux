@@ -158,3 +158,63 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Added static 87-key catalogue contract and source-scope contract as distinct CTest entries. The static contract explicitly checks 306D04D1 as the sole allowed reorder, D17701D0 as order-preserving, token index domains and exact eight-entry UPGRADE/UPGRADED alignment.
 - Updated the UTF-8 migration ledger, Package 3 inventory addendum, testing baseline, project state, next steps, roadmap, audit index and session/work logs. No Russian translation, asset, font, save/P64X, String/WideString semantic or unrelated consumer change is part of the task.
 - Validation is not yet claimed: no local checkout/Arch build was available in the execution environment. The feature PR's Linux/Arch workflow must run \`./build.sh\`, the new CTest target, and the relevant native CTest suite. Any workflow skips must be reported separately. PR remains unmerged.
+
+
+## 2026-12-26 — Formatter Package 3D Tavern implementation (initial)
+
+- User authorized implementation after upstream PR #135 merged. Upstream main is `ff830672b1e2988d59877897e33fae28cdc47935`.
+- Followed the fork workflow: merged upstream main into `0bsidiank1llrr-prog/pirates-archlinux` main through fork PR #3 (ordinary merge `ec15e0279dabf8720ac09e6dfc79330aa77548ab`); retained fork-only history, no force push. Created `feat/formatter-package3d-tavern`.
+- Added a typed `TavernUtf8Chain` adapter and vector-token/wrap-to-three-lines/reset support in `TownUtf8Chain`.
+- Migrated 84/84 original formatter calls (55 SetText + 29 AppendText); no direct legacy formatter calls remain in `VisitTavern`. Added two `AppendRawLiteral` newline operations (typed staging in Modern, raw `strcat` in Matching), 17 regular-wrap boundaries and seven three-line-wrap boundaries.
+- Added optional chain sinks to EventLog (73 fragments), delivery gossip (9 branches) and Raymondo (1 Set + 4 Append). Producer side effects stay outside fallback callbacks; the gossip helper preserves its original one-or-two short-circuit calls and independent buffer ownership.
+- Registered the Python source contract in CTest and the new header in `pirates.vcxproj`; updated project/test planning records.
+- Runtime coverage limitation: the accepted 37-scenario production-linked Tavern matrix is still proposed and not implemented. No local build, CTest, runtime or visual check is claimed. Current-head Python/tool/localization/catalogue CI passed; Linux build and native CTest are still pending. Do not merge until the Linux build and CTest are green and review/runtime-validation gap is dispositioned.
+
+
+> Historical snapshot: this records the initial 14-scenario validation state; the 2026-12-27 review follow-up below supersedes the current scenario count.\n\n## 2026-12-26 — Formatter Package 3D Tavern focused runtime validation
+
+- The Package 3D branch now has 14 focused production-linked CTest scenarios in addition to the static source contract. The target executes real `Tavern.cpp`, TextFormatter, WordWrap, EventLog/Missions, the UTF-8 name store and real RU resources with narrow headless UI/scene seams.
+- CI #777 passed Python/tool, localization, Russian catalogue, Linux/Arch build, 88/88 native CTest tests (including all 14 Package 3D scenarios) and package build. Validated code/test commit: `5376e21d373841d26494d94367f7b275d1e9c3b1`.
+- No open PR #136 issue comments, inline review threads or submitted reviews were found. PR remains Draft while the implementation/tests and coverage limitations are documented for review.
+- The audit's complete 37-category matrix is still only partially covered. Full villain/quest/traveler/recruit/item/news/family flows, gameplay-state snapshots, broad RNG parity and visual sign-off remain outstanding; the 14 passing tests must not be described as exhaustive parity.
+
+## 2026-12-27 — PR #136 review follow-up
+
+- The current target registers 35 production-linked CTest scenarios plus the static source-contract test; the source runner and CMake registration have been cross-checked. The testing baseline now maps 3D-01…3D-37 with explicit covered/partial/deferred dispositions.
+- CI #777 only validated the initial 14-scenario snapshot. Historical note: CI #777 validated the initial 14-scenario snapshot; subsequent CI #824/#828 exposed fixture expectation issues that were fixed. This is not the current validation result; see the 2026-12-27 #837–#839 entries below.
+- PR remains Draft. The complete 37-category matrix, broad game-state/RNG parity and in-game visual sign-off remain incomplete.
+
+
+## 2026-12-27 — CI #837 compile blocker and correction
+
+- CI #837 confirmed the extra closing brace in \`src/town/Tavern.cpp\` closed the barmaid-rumour \`do\` body before \`text.PublishAndReset()\`. The compiler emitted \`expected 'while' in do/while loop\`, followed by scope errors for \`questToShow\` and \`waitedForKey\` and an extraneous closing brace.
+- Python/tool tests, localization tests and Russian catalogue validation passed on the #837 head. Linux build failed; native CTest and package build were skipped and must not be reported as passed.
+- Corrective source change removes the premature brace and places \`PublishAndReset()\` inside the do-body before the matching \`while\`; the outer scope close is retained.
+- Strengthened \`test_formatter_package_3d_source_contract.py\` to lexically count braces at the publication point, ignoring comments and quoted literals, and assert the do/publish/while sequence. This guards against a future syntactically misplaced publication call.
+- Current PR review state: Draft, no requested reviewers, no formal review submissions and no inline review threads. Preserve Draft until a human reviewer is requested and the full latest-head CI is green.
+- The PR's 348 intermediate commits are being collapsed into one commit relative to merge-base \`ff830672\`, preserving the 26-file final diff. The branch rewrite is confined to the feature branch; fork main/upstream main are unchanged.
+
+
+## 2026-12-27 — CI #838 source-contract correction
+
+- CI #838 failed before Linux build in the Python source-contract import. The brace-depth assertion passed; the final regex assertion was over-escaped and expected two source backslashes rather than the single backslash in C++ `'\\0'`.
+- Replaced that regex with an exact check against the whitespace-normalized `PublishAndReset(); } while (g_strBuffer[0] == '\\0');` source sequence. Combined with the lexical brace-depth assertion, this verifies both placement inside the do-body and the correct loop close.
+- Amended the single squash commit rather than adding a second visible PR commit. Full latest-head CI remains required; CI #838 skipped localization, Linux build, CTest and package build after the Python failure.
+
+
+## 2026-12-27 — CI #839 native CTest triage
+
+- CI #839 on squashed head `8effa20`: Python/tool, localization, Russian catalogue and Linux/Arch build passed. Native CTest finished **106/109**; package build was skipped.
+- `bartender_gossip_helper_short_circuit_matrix`: later subcases inherited `TP_Bartender` from the previous subcase. Each subcase now explicitly starts a fresh tavern visit by clearing `g_talkedToInTavern`.
+- `traveler_family_offer_accept`: the fixture zeroed `g_missions`, but the production free-slot sentinel is `BMT_Invalid == -1`. It now marks every unused slot as invalid and `ship == -1`. The `AddVillainQuest` test seam now fills the returned `VillainQuest` record (type, target ship, mission, villain and active flag), matching the production contract.
+- `bartender_villain_travel_matrix`: Top Pirate / Henry Morgan uses the Russian catalogue phrase `удерживают`; the previous assertion incorrectly expected the English-source fallback `holed up`. The corrected expectation follows the actual existing catalogue row; no catalogue translation is edited.
+- The three corrections are test-fixture/expectation-only. Production game behaviour, migration code and localization assets are unchanged. Latest full CI on the amended single-commit squash remains a merge gate.
+
+
+## 2026-12-27 — CI #841 family-offer assertion diagnostics
+
+- CI #841 on `2ba385d`: Python/tool, localization, Russian catalogue and Linux/Arch build passed. CTest finished **108/109**; only `traveler_family_offer_accept` failed and package build was skipped.
+- Rechecked the source literal `'\\x01'`: it contains one backslash and is a valid C++ hexadecimal escape for byte 0x01. The earlier diagnosis that it was double-escaped was incorrect.
+- CI's generic assertion did not identify whether the fixed price, currency control byte or accept-choice phrase was absent. Replaced it with individual boolean checks and a diagnostic dump that escapes control bytes in the captured offer.
+- The other two CI #839 failures (gossip helper and villain travel) pass on #841.
+- Fresh full CI is required; PR #136 remains Draft, with no formal review submission or inline thread.

@@ -20,11 +20,16 @@ bool OutputSoundRemarksF(int level, const char* format, ...);
 
 // Whether the audio system is up; a remark when it is not. Inline at every call in the original.
 __forceinline bool CheckAudioManager() {
+#ifdef PIRATES_TAVERN_UTF8_TEST
+    // The headless Tavern integration target stubs scene audio at its boundary.
+    return false;
+#else
     if (!GetAudioSystem().IsInitialised()) {
         OutputSoundRemarksF(RL_Info, "The audio manager has not been properly initialized yet", 0);
         return false;
     }
     return true;
+#endif
 }
 
 // Plays the named sound (a text key's "PlaySound,<name>") at the object's position.
@@ -52,10 +57,15 @@ void QueueStopSound3D(Sound3D** handle, int script, float fadeTime);
 // Inline at most of their callers in the original.
 inline void QueuePlayMusic(int script, bool loop, float fadeTime, bool fullFadeOut, int volume, int pan, int pitch,
                            Sound2D** handle, int variant) {
+#ifdef PIRATES_TAVERN_UTF8_TEST
+    (void)script; (void)loop; (void)fadeTime; (void)fullFadeOut;
+    (void)volume; (void)pan; (void)pitch; (void)handle; (void)variant;
+#else
     if (!CheckAudioManager()) {
         return;
     }
     g_audioManager.PlayMusic(true, script, volume, pan, pitch, loop, fadeTime, fullFadeOut, handle, variant);
+#endif
 }
 // QueuePlayMusic unless music is playing; the scenes post it every frame.
 inline void QueuePlayMusicIfIdle(int script, bool loop, float fadeTime, bool fullFadeOut, int volume, int pan,

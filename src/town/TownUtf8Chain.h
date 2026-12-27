@@ -71,6 +71,14 @@ public:
     }
 
     template <class LegacyCall>
+    void SetTokenVector(const char* source, const std::vector<Argument>& arguments, LegacyCall legacyCall) {
+        StartSet(std::function<void()>(std::move(legacyCall)));
+        if (CanStage()) {
+            Format(source, arguments, false);
+        }
+    }
+
+    template <class LegacyCall>
     void AppendLiteral(const char* source, LegacyCall legacyCall) {
         StartAppend(std::function<void()>(std::move(legacyCall)));
         if (CanStage()) {
@@ -85,6 +93,14 @@ public:
     template <class LegacyCall>
     void AppendTokens(const char* source, std::initializer_list<Argument> arguments,
                       LegacyCall legacyCall) {
+        StartAppend(std::function<void()>(std::move(legacyCall)));
+        if (CanStage()) {
+            Format(source, arguments, true);
+        }
+    }
+
+    template <class LegacyCall>
+    void AppendTokenVector(const char* source, const std::vector<Argument>& arguments, LegacyCall legacyCall) {
         StartAppend(std::function<void()>(std::move(legacyCall)));
         if (CanStage()) {
             Format(source, arguments, true);
@@ -116,6 +132,29 @@ public:
         }
     }
 
+    // The three-line wrapper is also a mutating operation on the same staged value.
+    void WrapToThreeLines(int width) {
+        StartAppend([width] { WordWrapToThreeLines(width); });
+        if (CanStage()) {
+            char previous[sizeof(g_strBuffer)];
+            std::memcpy(previous, g_strBuffer, sizeof(previous));
+            if (!CopyStagingToGlobal()) {
+                Fail("<WordWrapToThreeLines input>");
+            } else {
+                const int lines = WordWrapToThreeLines(width);
+                std::size_t length = 0;
+                while (length < sizeof(g_strBuffer) && g_strBuffer[length] != '\0') ++length;
+                Utf8Text wrapped;
+                if (lines < 0 || length == sizeof(g_strBuffer) ||
+                    !Utf8Text::TryCreate(std::string_view(g_strBuffer, length), wrapped) ||
+                    !CopyUtf8TextToBuffer(wrapped, m_staging, sizeof(m_staging))) {
+                    Fail("<WordWrapToThreeLines output>");
+                }
+            }
+            std::memcpy(g_strBuffer, previous, sizeof(previous));
+        }
+    }
+
     // A false return means the legacy formatter path was used: either because
     // UTF-8 staging failed here or because the caller is not using Russian.
     bool Publish() {
@@ -135,6 +174,14 @@ public:
             operation();
         }
         return false;
+    }
+
+    void Reset() {
+        m_legacyOperations.clear();
+        m_initialized = false;
+        m_failed = false;
+        m_failureSource = nullptr;
+        m_staging[0] = '\0';
     }
 
 private:
@@ -185,6 +232,11 @@ private:
     }
 
     void Format(const char* source, std::initializer_list<Argument> arguments, bool append) {
+        const std::vector<Argument> values(arguments);
+        Format(source, values, append);
+    }
+
+    void Format(const char* source, const std::vector<Argument>& arguments, bool append) {
         std::vector<Utf8FormatArgument> values;
         values.reserve(arguments.size());
         for (const Argument& argument : arguments) {

@@ -858,6 +858,14 @@ typedef char _check_size_ShipType[sizeof(ShipType) == 68 ? 1 : -1];
 
 enum {
     TOP_PIRATE_COUNT = 10,  // g_topPirates; [1] .. [9] are the rival pirates
+    NATION_ADJECTIVE_LIST_COUNT = NAT_Pirate + 1,
+    NPC_ADJECTIVE_LIST_COUNT = V_Faulkes - V_Chatterly + 1,
+    BEAUTY_LIST_COUNT = DB_Beautiful + 1,
+    MONTH_LIST_COUNT = MON_December + 1,
+    ORDINAL_LIST_COUNT = 12,  // text.ini ordinal table
+    RANK_LIST_COUNT = R_Duke + 1,
+    RELATIVE_LIST_COUNT = 4,
+    SHIP_UPGRADE_LIST_COUNT = 8,  // linked UPGRADE/UPGRADED text lists
 };
 
 struct TopPirate

@@ -61,7 +61,9 @@ TlsSlot::~TlsSlot() {
 
 AssetIndex* MountAssetIndex(const char*, const char*) { return NULL; }
 bool AssetExists(const char* path) { return DoesPathExist(path); }
+#ifndef PIRATES_TAVERN_UTF8_TEST
 bool MoveUtf8PlayerShipName(int, int) { return false; }
+#endif
 
 // The headless consumer target never constructs or owns an engine model. This
 // test-only key function emits SceneModel's vtable without pulling in the renderer.

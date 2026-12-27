@@ -630,6 +630,7 @@
     <ClInclude Include="src\town\TownGossip.h" />
     <ClInclude Include="src\town\TownLeaders.h" />
     <ClInclude Include="src\town\TownUtf8Chain.h" />
+    <ClInclude Include="src\town\TavernUtf8Chain.h" />
     <ClInclude Include="src\town\TownMenu.h" />
     <ClInclude Include="src\town\TownScene.h" />
     <ClInclude Include="src\town\TradeScreen.h" />
