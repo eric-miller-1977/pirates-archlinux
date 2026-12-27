@@ -1217,7 +1217,19 @@ if constexpr (!FormatterPackage3A::Headless) {
     }
 }
     if (g_player.nShips == FLEET_SIZE && !m_prizeOffered) {
+#ifdef PIRATES_MODERN
+        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && g_bTalkLikeAPirateDay) {
+            // FormatUtf8Literal deliberately skips OnTextFormatted. Keep the legacy
+            // route on Pirate Day so a missing catalogue entry still gets its word substitutions.
+            g_textFormatter.SetText("Your fleet is full.");
+            FormatterPackage3A::Record("Your fleet is full.", true, false, g_strBuffer);
+        } else {
+            TryPackage3ASetLiteral("Your fleet is full.",
+                [&] { g_textFormatter.SetText("Your fleet is full."); });
+        }
+#else
         g_textFormatter.SetText("Your fleet is full.");
+#endif
         g_hudTextSize = 100;
         MeasureTextScaled(NULL, g_strBuffer);
         DrawHudText(NULL, g_strBuffer, g_hudWidth * 4 / 13 + g_hudWidth / 32,

@@ -254,6 +254,12 @@ target_link_libraries(formatter_package_3a_check PRIVATE
 foreach(case_name IN ITEMS
     trade_merchant_draw
     trade_loot_draw
+    trade_fleet_full_warning_russian
+    trade_fleet_full_warning_nonfull
+    trade_fleet_full_warning_prize_offered
+    trade_fleet_full_warning_merchant
+    trade_fleet_full_warning_non_russian
+    trade_fleet_full_warning_pirate_day
     trade_tooltips
     shipwright_standard
     shipwright_owned_upgrade

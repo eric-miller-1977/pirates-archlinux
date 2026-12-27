@@ -15,7 +15,20 @@
 #include "core/Utf8Text.h"
 #include "game/GameGlobals.h"
 #include "input/Input.h"
+#include "render/HudDraw.h"
 #include "town/TradeScreen.h"
+
+struct Package3AHudTextCall {
+    std::string text;
+    int x;
+    int y;
+    int size;
+    unsigned int colour;
+    int alignment;
+    int arg1;
+    int arg2;
+};
+const std::vector<Package3AHudTextCall>& Package3AHudTextCalls();
 #include "town/Shipwright.h"
 
 namespace {
@@ -474,6 +487,162 @@ void Utf8WrapTruncate() {
     Require(Utf8Text::TryCreate(g_strBuffer, shortened), "TruncateTextToWidth corrupted UTF-8");
 }
 
+const char kFleetFullSource[] = "Your fleet is full.";
+const char kFleetFullRussian[] = "Во флоте нет места для новых кораблей.";
+
+void PrepareFullFleet() {
+    g_player.nShips = FLEET_SIZE;
+    for (int i = 0; i < FLEET_SIZE; ++i) g_ships[i].type = ST_Sloop;
+    g_hudWidth = 1024;
+    g_hudHeight = 768;
+}
+
+void PrepareLootStock(int* stock, int* prices) {
+    memset(stock, 0, sizeof(int) * GOOD_TYPE_COUNT);
+    memset(prices, 0, sizeof(int) * GOOD_TYPE_COUNT);
+    stock[GT_Gold] = 1450;
+    for (int good = GT_Food; good <= GT_Cannons; ++good) stock[good] = 2 + good;
+}
+
+int CountHudTextCalls(const char* text) {
+    int count = 0;
+    for (const Package3AHudTextCall& call : Package3AHudTextCalls())
+        if (call.text == text) ++count;
+    return count;
+}
+
+const Package3AHudTextCall* FindHudTextCall(const char* text) {
+    for (const Package3AHudTextCall& call : Package3AHudTextCalls())
+        if (call.text == text) return &call;
+    return NULL;
+}
+
+void RequireFleetFullWarningNotDrawn() {
+    Require(CountHudTextCalls(kFleetFullSource) == 0 &&
+                CountHudTextCalls(kFleetFullRussian) == 0,
+            "fleet-full warning must not be drawn for this screen state");
+    Require(Package3AFindLast(kFleetFullSource) == NULL,
+            "fleet-full warning formatter must not run for this screen state");
+}
+
+void TradeFleetFullWarningRussian() {
+    Setup();
+    PrepareFullFleet();
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+    screen.Draw();
+
+    const Package3AEvent* event = Package3AFindLast(kFleetFullSource);
+    Require(event != NULL && event->formatted && event->utf8Formatted,
+            "Russian fleet-full warning must use the existing UTF-8 literal path");
+    Require(event->text == kFleetFullRussian && std::string(g_strBuffer) == kFleetFullRussian,
+            "fleet-full warning must publish the exact Russian catalogue translation to g_strBuffer");
+    Require(g_hudTextSize == 100, "fleet-full warning must retain HUD text size 100");
+    Require(CountHudTextCalls(kFleetFullRussian) == 1,
+            "fleet-full warning must issue exactly one HUD draw call");
+    const Package3AHudTextCall* draw = FindHudTextCall(kFleetFullRussian);
+    Require(draw != NULL && draw->x == 347 && draw->y == 548,
+            "fleet-full warning HUD position must remain unchanged");
+    Require(draw->size == 100 && draw->colour == 0xffffffffu &&
+                draw->alignment == HUD_ALIGN_CENTRED && draw->arg1 == -1 && draw->arg2 == 0,
+            "fleet-full warning HUD size, colour, alignment and draw flags must remain unchanged");
+}
+
+void TradeFleetFullWarningNonFullFleet() {
+    Setup();
+    PrepareFullFleet();
+    --g_player.nShips;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+    screen.Draw();
+    RequireFleetFullWarningNotDrawn();
+}
+
+void TradeFleetFullWarningPrizeOffered() {
+    Setup();
+    PrepareFullFleet();
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, FLEET_SIZE - 1);
+    screen.Draw();
+    RequireFleetFullWarningNotDrawn();
+}
+
+void TradeFleetFullWarningMerchantMode() {
+    Setup();
+    PrepareFullFleet();
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    FillMerchant(stock, prices);
+    TradeScreen screen(false, 0, TM_Merchant, stock, prices, TRADE_NO_PRIZE);
+    screen.Draw();
+    RequireFleetFullWarningNotDrawn();
+}
+
+void TradeFleetFullWarningNonRussianLegacy() {
+    Setup();
+    PrepareFullFleet();
+    g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
+    g_textFormatter.m_stringTable = NULL;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+    screen.Draw();
+
+    Require(std::string(g_strBuffer) == kFleetFullSource,
+            "non-Russian fleet-full warning must retain the legacy English text");
+    Require(Package3AFindLast(kFleetFullSource) == NULL,
+            "non-Russian fleet-full warning must not claim UTF-8 formatting");
+    Require(CountHudTextCalls(kFleetFullSource) == 1,
+            "non-Russian fleet-full warning must still be drawn exactly once");
+}
+
+void TradeFleetFullWarningPirateDay() {
+    // Preserve the legacy OnTextFormatted pipeline when Pirate Day is active.
+    Setup();
+    PrepareFullFleet();
+    g_bTalkLikeAPirateDay = true;
+    g_textFormatter.SetText(kFleetFullSource);
+    const std::string expectedTranslated = g_strBuffer;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    {
+        TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+        screen.Draw();
+    }
+    const Package3AEvent* translated = Package3AFindLast(kFleetFullSource);
+    Require(translated != NULL && translated->formatted && !translated->utf8Formatted,
+            "Russian Pirate Day must record the legacy formatter route");
+    Require(std::string(g_strBuffer) == expectedTranslated &&
+                CountHudTextCalls(expectedTranslated.c_str()) == 1,
+            "Russian Pirate Day with a catalogue row must preserve the exact legacy OnTextFormatted result");
+
+    // A catalogue miss must still allow legacy Pirate Day source-text substitutions.
+    Setup();
+    PrepareFullFleet();
+    const unsigned int fleetFullHash = 0xE4D7E39Cu;
+    Require(g_textFormatter.m_stringTable != NULL, "Russian catalogue fixture must be loaded");
+    g_textFormatter.m_stringTable->m_utf8Translations.erase(fleetFullHash);
+    g_textFormatter.m_stringTable->m_translations.erase(fleetFullHash);
+    g_bTalkLikeAPirateDay = true;
+    g_textFormatter.SetText(kFleetFullSource);
+    const std::string expectedFallback = g_strBuffer;
+    Require(expectedFallback == "Yer fleet be full.",
+            "legacy Pirate Day fallback for a missing catalogue row must retain word substitutions");
+    PrepareLootStock(stock, prices);
+    {
+        TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+        screen.Draw();
+    }
+    const Package3AEvent* fallback = Package3AFindLast(kFleetFullSource);
+    Require(fallback != NULL && fallback->formatted && !fallback->utf8Formatted,
+            "missing-row Pirate Day warning must be recorded as a legacy-formatted result");
+    Require(std::string(g_strBuffer) == expectedFallback &&
+                CountHudTextCalls(expectedFallback.c_str()) == 1,
+            "missing-row Pirate Day warning must publish and draw the legacy pirate-formatted source");
+}
+
 void LegacyPath() {
     Setup();
     g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
@@ -496,6 +665,12 @@ int main(int argc, char** argv) {
         const std::string name = argv[1];
         if (name == "trade_merchant_draw") TradeDrawMerchant();
         else if (name == "trade_loot_draw") TradeDrawLoot();
+        else if (name == "trade_fleet_full_warning_russian") TradeFleetFullWarningRussian();
+        else if (name == "trade_fleet_full_warning_nonfull") TradeFleetFullWarningNonFullFleet();
+        else if (name == "trade_fleet_full_warning_prize_offered") TradeFleetFullWarningPrizeOffered();
+        else if (name == "trade_fleet_full_warning_merchant") TradeFleetFullWarningMerchantMode();
+        else if (name == "trade_fleet_full_warning_non_russian") TradeFleetFullWarningNonRussianLegacy();
+        else if (name == "trade_fleet_full_warning_pirate_day") TradeFleetFullWarningPirateDay();
         else if (name == "trade_tooltips") TradeTooltips();
         else if (name == "shipwright_standard") ShipwrightStandard();
         else if (name == "shipwright_owned_upgrade") ShipwrightOwnedUpgrade();

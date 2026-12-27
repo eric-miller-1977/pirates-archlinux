@@ -36,8 +36,20 @@
 #include "ui/MessageBox.h"
 
 
+struct Package3AHudTextCall {
+    std::string text;
+    int x;
+    int y;
+    int size;
+    unsigned int colour;
+    int alignment;
+    int arg1;
+    int arg2;
+};
+
 namespace {
 std::vector<Package3AEvent> s_events;
+std::vector<Package3AHudTextCall> s_hudTextCalls;
 std::deque<int> s_input;
 }
 
@@ -101,7 +113,9 @@ void Package3ARecord(const char* source, bool formatted, bool utf8Formatted, con
 
 void Package3AReset() {
     s_events.clear();
+    s_hudTextCalls.clear();
     s_input.clear();
+    g_bTalkLikeAPirateDay = false;
     g_package3ATestHitRegion = -1;
     g_package3ATestMessageBoxCount = 0;
 }
@@ -121,6 +135,10 @@ const Package3AEvent* Package3AFindLast(const char* source) {
         if (it->source == source) return &*it;
     }
     return NULL;
+}
+
+const std::vector<Package3AHudTextCall>& Package3AHudTextCalls() {
+    return s_hudTextCalls;
 }
 
 void Package3ASetInput(const std::vector<int>& keys) {
@@ -244,7 +262,10 @@ float MeasureTextHeight(const char* text, FFont*) {
     return static_cast<float>(lines * 14);
 }
 
-void DrawHudText(FFont*, const char*, int, int, int, unsigned int, int, int, int) {}
+void DrawHudText(FFont*, const char* text, int x, int y, int size,
+                 unsigned int colour, int alignment, int arg1, int arg2) {
+    s_hudTextCalls.push_back({text == NULL ? "" : text, x, y, size, colour, alignment, arg1, arg2});
+}
 NiTriStrips* DrawHudQuad(NiTexture*, int, int, int, int, int, int, int, int, unsigned int, int) { return NULL; }
 void DrawHudImage(const char*, int, int, int, int, int, int, int, int, unsigned int, int) {}
 NiTexture* LoadInterfaceTexture(const char*, int, int, int* width, int* height) {
