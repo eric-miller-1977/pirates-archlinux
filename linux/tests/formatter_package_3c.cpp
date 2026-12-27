@@ -842,7 +842,7 @@ void TestGovernorLetterPositiveFavor() {
     Require(std::string(g_strBuffer) == WrapExpectedUtf8(expected, 48),
             "positive-favor C05 output must include O31 and the raw trailing newline before production wrapping");
     std::string positiveText(g_strBuffer);
-    positiveText.erase(std::remove(positiveText.begin(), positiveText.end(), '\n'), positiveText.end());
+    std::replace(positiveText.begin(), positiveText.end(), '\n', ' ');
     Require(positiveText.find("Цена этого замечательного документа будет всего 750 золотых.") !=
                 std::string::npos,
             "O31 must retain its Russian catalogue wording and Number substitution across production wrapping");
