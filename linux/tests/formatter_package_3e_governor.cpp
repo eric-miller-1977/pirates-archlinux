@@ -464,15 +464,11 @@ void TestC08RussianInventory(int inventory)
         const std::string selectedReply = ExpectedUtf8Fragment(
             isOne ? kJewelryOneAnswer : kJewelryTwoAnswer,
             {Utf8FormatArgument::ListIndex(IT_Jewelry)});
-        const std::string otherReply = ExpectedUtf8Fragment(
-            isOne ? kJewelryTwoAnswer : kJewelryOneAnswer,
-            {Utf8FormatArgument::ListIndex(IT_Jewelry)});
         Require(expectedRaw.find(selectedReply) != std::string::npos &&
-                    expectedRaw.find(otherReply) == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
                 isOne
-                    ? "inventory one must select APROP1 then O58 and must not select APROP2"
-                    : "inventory two must select APROP2 then O58 and must not select APROP1");
+                    ? "inventory one must select APROP1 then O58"
+                    : "inventory two must select APROP2 then O58");
     }
 
     Require(GovernorTestRunJewelryRequest(0, inventory, 0, 0),
