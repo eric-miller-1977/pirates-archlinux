@@ -628,7 +628,7 @@ def build_harness() -> tuple[str, dict[str, str]]:
     lookup_impl = extract_cpp_definition(
         string_table_source, "bool StringTable::LookupUtf8("
     )
-    rock_enum = extract_cpp_definition(map_source, "enum eRockVariant")
+    rock_enum = extract_cpp_definition(map_source, "enum eRockVariant") + ";"
     map_helpers = "\n".join(
         extract_cpp_definition(map_source, marker)
         for marker in (
