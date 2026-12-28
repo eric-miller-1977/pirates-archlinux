@@ -53,4 +53,15 @@ No CompleteGovernorPromotion/C06 or O34/O35 implementation, unrelated Governor c
 
 ## Validation evidence
 
-Final PR-head workflow results will be recorded after Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch production build, full native CTest and Arch package build complete. Any skipped Actions steps are reported as skipped, not passed.
+Implementation CI: [run #1064](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52340351774), head `aec1d03657efb692f943680f71e8b6bd8952234b`.
+
+| Required check | Result |
+|---|---:|
+| Python/tool tests | 414 passed |
+| Localization tests | 89 passed |
+| Russian catalogue validation | Passed |
+| Linux/Arch production build | Passed |
+| Full native CTest | 246/246 passed |
+| Arch package build | Passed |
+
+All 15 new production-linked O01–O06 runtime scenarios and the supplementary source-contract CTest passed (CTest cases 220–235 of 246). The optional Actions artifact-upload step was skipped; no required test, validation, build or packaging step was skipped.
