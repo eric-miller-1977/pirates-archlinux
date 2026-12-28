@@ -451,15 +451,15 @@ void TestC08RussianInventory(int inventory)
                     expectedRaw.find("Ummm, I wouldn't know") == std::string::npos,
                 "inventory zero must select only the Russian O55 catalogue entry");
     } else if (inventory == 1) {
-        Require(expectedRaw.find("кольцо с рубином") != std::string::npos &&
-                    expectedRaw.find("бриллиантовое ожерелье") == std::string::npos &&
+        Require(expectedRaw.find("У меня как раз есть кольцо с рубином!") != std::string::npos &&
+                    expectedRaw.find("У меня как раз есть бриллиантовое ожерелье!") == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
-                "inventory one must select APROP1 and then O58, never APROP2");
+                "inventory one must select the APROP1 reply and then O58, never APROP2");
     } else {
-        Require(expectedRaw.find("бриллиантовое ожерелье") != std::string::npos &&
-                    expectedRaw.find("кольцо с рубином") == std::string::npos &&
+        Require(expectedRaw.find("У меня как раз есть бриллиантовое ожерелье!") != std::string::npos &&
+                    expectedRaw.find("У меня как раз есть кольцо с рубином!") == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
-                "inventory two must select APROP2 and then O58, never APROP1");
+                "inventory two must select the APROP2 reply and then O58, never APROP1");
     }
 
     Require(GovernorTestRunJewelryRequest(0, inventory, 0, 0),
