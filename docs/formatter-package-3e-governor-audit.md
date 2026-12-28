@@ -556,4 +556,4 @@ No resource, translation, save-format, project-wide status or neighboring C10/C1
 
 ### 15.4 CI evidence
 
-CI evidence is recorded against the final implementation commit after the focused C09 cases and complete Linux/Arch workflow pass.
+CI evidence will be added against the final implementation commit after the focused C09 cases and complete Linux/Arch workflow pass.
