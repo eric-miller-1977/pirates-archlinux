@@ -1,7 +1,7 @@
 # Formatter migration roadmap — plan after analytical closure
 
-**Status:** Six PRs (#159, #161–#165) have been squash-merged into upstream `main`. The Package 3 ledger is **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. Three additional consumer migrations outside the historical Package 3 census add **102 operations**: TreasureMaps (5), MapFeatures (22), and EventLog (75). Test-only PRs #159 and #161 add regression coverage without changing the Package 3 operation count.
-**Current upstream main:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` (PR #165 merge commit).  
+**Status:** Six PRs (#159, #161–#165) have been squash-merged into upstream `main`. The merged Package 3 ledger is **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. G3E-12 implements O34/O35 on `feat/governor-estate-utf8-o34-o35`; that branch ledger is **279/325 (85.8%)**, with **37/83 Governor operations migrated and 46 remaining after integration**. Three additional consumer migrations outside the historical Package 3 census add **102 operations**: TreasureMaps (5), MapFeatures (22), and EventLog (75). Test-only PRs #159 and #161 add regression coverage without changing the Package 3 operation count.
+**Current upstream main:** `22b1c4ed917390c92df62c450a1386627a601ce1` (G3E-12 implementation baseline).  
 **Historical audit baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
 **PR #156 historical merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
@@ -95,7 +95,9 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 - Inventory: 83 operations; immutable read-only audit baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
 - PR #156 completed C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3): 28 operations.
 - PR #162 is now merged at `7adafef3c7e5f907a5f9a0537c59b2bc0a0d7bf1`. It adds C10/O64–O68 (5) and C11/O70–O71 (2), bringing Governor to **35/83 migrated; 48 remain**. Its CI [#52240695102](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240695102) passed Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest and Arch package build.
-- The remaining 48 operations are all in Governor Package 3E. Preserve the audit's B14 conditional overwrite/unconditional consumer behavior and buffer carry-forward. Side-effecting helper ownership remains outside formatter fallback/replay.
+- G3E-12 on branch `feat/governor-estate-utf8-o34-o35` migrates O34/O35, bringing the branch implementation count to **37/83 Governor operations** and leaving **46** after integration. The merged baseline remains 35/83 until this PR merges.
+- O34/O35 keep separate dynamic source keys and independent typed `Number` lookups. The Russian/non-Pirate-Day gate is based on the `OnTextFormatted` audit. Non-Russian and Pirate Day retain the legacy hook. A single selected `SetText` callback runs before estate/gameplay mutations on failure; `WordWrap(48, 0)` remains at the original box boundary.
+- Preserve the audit's B14 conditional overwrite/unconditional consumer behavior and buffer carry-forward. Side-effecting helper ownership remains outside formatter fallback/replay.
 - Do not infer interactive in-game or visual parity from production-linked tests.
 
 ### Stage 3F — Exceptional dialogues (complete: 33/33 operations migrated)
@@ -165,3 +167,14 @@ For each approved coherent migration group:
 ## 8. Current integration evidence — 2026-12-28
 
 All six individual PR workflows passed before merge. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) has passed its Python/tool, localization and Russian-catalogue jobs. Its Linux/Arch build was still in progress at the time this ledger was updated; native CTest and package build were pending. Update this evidence line after the workflow reaches a final conclusion.
+
+
+### G3E-12 — estate award O34/O35 (implementation branch)
+
+The focused branch \`feat/governor-estate-utf8-o34-o35\`, based on upstream \`22b1c4ed917390c92df62c450a1386627a601ce1\`, migrates the first-estate grant (O34) and estate increase (O35). Its branch ledger is 37/83 Governor operations; the merged-main ledger remains 35/83 pending PR integration.
+
+The two original English fragments remain distinct and retain independent dynamic catalogue lookups. Each uses a typed \`TownUtf8Chain::Argument::Number\` for the snapshotted acreage \`standing * s_governorAcresPerFavor\`. The gate is Russian and not Pirate Day: \`FormatUtf8\` bypasses \`OnTextFormatted\`, whose legacy hook applies Pirate Day substitutions/prefixes and the Canadian \`, eh?\` suffix. Other locales and Pirate Day therefore keep the original \`SetText\` path.
+
+The complete selected text is published at the original SetText position, before the estate and scene side effects. On a typed-format failure, only the selected original SetText callback is replayed; estate mutation, animation, WordWrap(48, 0), flash, message box, bugfix sound cleanup and national-favor mutation each execute once in their original order. The existing Modern promotion-favor reset remains after the estate sequence and is shared with the production-linked scenarios.
+
+The existing \`formatter_package_3e_governor_check\` target adds eight O34/O35 scenarios and a supplementary source contract. It exercises the real Governor.cpp, formatter, StringTable/dynamic Russian catalogue and WordWrap implementation, with narrow message-box/audio/animation seams. The scenarios cover O34/O35 selection and acreage, standing <= 0, Canadian legacy behavior, Pirate Day, selected-message fallback and both reset-option settings. CI evidence is recorded in the PR and implementation record after the workflow completes.

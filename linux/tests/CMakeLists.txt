@@ -682,6 +682,28 @@ set_tests_properties(game.formatter_package_3e.governor.c10_c11_source_contract 
   LABELS "linux;unit;utf8;formatter;package3e;governor;source"
   TIMEOUT 60)
 
+foreach(case_name IN ITEMS
+    c12_o34_first_grant
+    c12_o35_estate_increase
+    c12_non_positive_standing
+    c12_non_russian_legacy
+    c12_pirate_day_legacy
+    c12_atomic_fallback
+    c12_reset_favor_enabled
+    c12_reset_favor_disabled)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.c12_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_estate.py)
+set_tests_properties(game.formatter_package_3e.governor.c12_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 60)
+
 # Dedicated non-Headless production-linked coverage for Shipwright's pirate-haven refusal.
 # Do not define PIRATES_FORMATTER_PACKAGE_3A_TEST here: the target must compile the real Run() guard.
 add_executable(formatter_package_3c_shipwright_refusal_check

@@ -968,3 +968,8 @@ PR #164's initial Python run exposed one TOP10 fixture mismatch. The fixture was
 The final source tree for this addendum is `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) has passed Python/tool tests, localization tests and Russian-catalogue validation. At the time this entry was written, the Linux/Arch build was still in progress, with native CTest and Arch package build pending. Record the final overall conclusion and native CTest count here once the workflow completes.
 
 The original 325-operation census remains the Package 3 denominator. The additional 102 operations are real migrations but are not retroactively counted as Package 3 work. Production-linked tests and CI do not establish complete interactive gameplay or visual parity; the Tavern 37-category matrix and in-game visual sign-off remain partial.
+
+
+### G3E-12 implementation branch — O34/O35
+
+Based on merged-main baseline \`22b1c4ed917390c92df62c450a1386627a601ce1\`, branch \`feat/governor-estate-utf8-o34-o35\` migrates the two estate-award formatter operations O34/O35. The branch ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining after integration**. The merged-main ledger remains **277/325**, Governor **35/83**, until the focused PR is merged. Both source fragments and the Russian dynamic catalogue lookups remain independent. Production-linked CTest scenarios and final CI evidence are attached to the PR and Governor implementation record.

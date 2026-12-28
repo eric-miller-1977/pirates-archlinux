@@ -29,6 +29,10 @@ bool GovernorTestRunDiplomacySummary(int cityIndex, int failOperation, bool forc
 bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation);
 bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
                                 int invitationFailure, int lossFailure);
+void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int failOperation);
+void GovernorTestSetResetFavorOnPromotion(bool enabled);
+int GovernorTestEstateLegacySetCalls();
+int GovernorTestEstateLastLegacyMessage();
 
 float g_pendingScreenFlash = 0.0f;
 Sound2D* g_sceneSpeech = nullptr;
@@ -95,9 +99,21 @@ std::vector<JewelryAnimationState> s_jewelryAnimationStates;
 std::vector<int> s_jewelryOperations;
 
 struct FianceBoxCall { int x; int y; unsigned int timeout; std::string text; };
+struct EstateBoxCall {
+    int x;
+    int y;
+    unsigned int timeout;
+    std::string text;
+    int estateAtBox;
+    int favorAtBox;
+    float flashAtBox;
+};
 bool s_captureFianceEvents = false;
 std::vector<std::string> s_fianceEvents;
 std::vector<FianceBoxCall> s_fianceBoxes;
+bool s_captureEstateEvents = false;
+std::vector<std::string> s_estateEvents;
+std::vector<EstateBoxCall> s_estateBoxes;
 
 void Require(bool condition, const std::string& message)
 {
@@ -152,6 +168,9 @@ void ResetEffects()
     s_captureFianceEvents = false;
     s_fianceEvents.clear();
     s_fianceBoxes.clear();
+    s_captureEstateEvents = false;
+    s_estateEvents.clear();
+    s_estateBoxes.clear();
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -243,6 +262,208 @@ void VerifyPromotionSideEffects(int nation, int rankBeforePromotion)
             "one StopTownDialogSounds call must release the three original speech handles exactly once");
     Require(g_pendingScreenFlash == -0.5f,
             "the original promotion message-box flash must remain in place");
+}
+
+
+const char kGovernorEstateGrant[] =
+    "I am also pleased to grant you an estate of @NUM acres on the outskirts of town.\n";
+const char kGovernorEstateIncrease[] =
+    "I am happy to increase the size of your estate by @NUM acres.\n";
+
+void InitializeEstate(int currentEstate, int nationalFavor)
+{
+    Package3AResetGameState();
+    Initialize(NAT_Spanish, R_Captain);
+    Package3ASetPlayerNames();
+    g_cityStats[0].nation = NAT_Spanish;
+    g_cities[0].playerEstate = currentEstate;
+    g_player.favorWithNations[NAT_Spanish] = nationalFavor;
+    g_hudWidth = 640;
+    g_hudHeight = 480;
+    g_pendingScreenFlash = 0.0f;
+    g_sceneSpeech = reinterpret_cast<Sound2D*>(1);
+    g_daughterSpeech = reinterpret_cast<Sound2D*>(2);
+    g_governorSpeech = reinterpret_cast<Sound2D*>(3);
+    GovernorTestSetResetFavorOnPromotion(false);
+    s_captureEstateEvents = true;
+}
+
+std::string LegacyEstateWrappedExpected(const char* source, int acres)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText(source, acres);
+    WordWrap(48, 0);
+    const std::string wrapped(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return wrapped;
+}
+
+void VerifyEstateEffects(int expectedEstate, int expectedFavor, int initialEstate,
+                         int initialFavor, int standing, const std::string& expectedText)
+{
+    Require(g_cities[0].playerEstate == expectedEstate,
+            "the selected estate standing must be added exactly once");
+    Require(g_player.favorWithNations[NAT_Spanish] == expectedFavor,
+            "national favor must be reduced exactly once, then retain the configured promotion reset");
+    Require(s_messageBoxCalls == 1 && s_estateBoxes.size() == 1,
+            "the estate path must show exactly one original Governor message box");
+    const EstateBoxCall& box = s_estateBoxes.front();
+    Require(box.x == g_hudWidth / 12 && box.y == g_hudHeight / 16 &&
+            box.timeout == MESSAGE_BOX_NO_TIMEOUT,
+            "the estate box must preserve its original geometry and no-timeout setting");
+    Require(box.text == expectedText && s_messageBoxText == expectedText &&
+            std::string(g_strBuffer) == expectedText,
+            "the complete wrapped estate message must match at the actual box boundary");
+    Require(box.estateAtBox == initialEstate + standing,
+            "the estate increment must happen before the message-box consumer");
+    Require(box.favorAtBox == initialFavor,
+            "national favor must still be unchanged when the estate box is displayed");
+    Require(box.flashAtBox == -0.5f && g_pendingScreenFlash == -0.5f,
+            "the original pending screen flash must be set immediately before the estate box");
+    Require(s_animationCalls == 1 && s_lastAnimation == 1090,
+            "the governor peace animation must play exactly once");
+    Require(s_releaseSpeechCalls == 3 &&
+            g_governorSpeech == nullptr && g_daughterSpeech == nullptr && g_sceneSpeech == nullptr,
+            "PIRATES_BUGFIX sound cleanup must release all three dialog handles exactly once");
+    const std::vector<std::string> expectedEvents = {
+        "animation", "box", "sound-release", "sound-release", "sound-release"
+    };
+    Require(s_estateEvents == expectedEvents,
+            "animation, message box and sound cleanup must retain their exact single execution order");
+    (void)initialEstate;
+}
+
+void TestEstateO34FirstGrant()
+{
+    const int initialEstate = 0;
+    const int initialFavor = 40;
+    const int standing = 2;
+    const int acres = standing * 50;
+    InitializeEstate(initialEstate, initialFavor);
+    const std::string raw = "Кроме того, я рад пожаловать вам поместье площадью " +
+                            std::to_string(acres) + " акров на окраине города.\n";
+    const std::string expected = WrappedExpected(raw);
+    GovernorTestRunEstateGrant(0, standing, false, 0);
+    VerifyEstateEffects(initialEstate + standing, initialFavor - standing,
+                        initialEstate, initialFavor, standing, expected);
+    Require(GovernorTestEstateLegacySetCalls() == 0 &&
+            GovernorTestEstateLastLegacyMessage() == 0 && s_fallbackDiagnostics == 0,
+            "successful Russian O34 must use typed formatting without a legacy callback");
+}
+
+void TestEstateO35Increase()
+{
+    const int initialEstate = 7;
+    const int initialFavor = 40;
+    const int standing = 3;
+    const int acres = standing * 50;
+    InitializeEstate(initialEstate, initialFavor);
+    const std::string raw = "Я рад увеличить площадь вашего поместья на " +
+                            std::to_string(acres) + " акров.\n";
+    const std::string expected = WrappedExpected(raw);
+    GovernorTestRunEstateGrant(0, standing, false, 0);
+    VerifyEstateEffects(initialEstate + standing, initialFavor - standing,
+                        initialEstate, initialFavor, standing, expected);
+    Require(GovernorTestEstateLegacySetCalls() == 0 &&
+            GovernorTestEstateLastLegacyMessage() == 0 && s_fallbackDiagnostics == 0,
+            "successful Russian O35 must use typed formatting without a legacy callback");
+}
+
+void TestEstateNonPositiveStanding()
+{
+    const int initialEstate = 4;
+    const int initialFavor = 17;
+    InitializeEstate(initialEstate, initialFavor);
+    GovernorTestRunEstateGrant(0, 0, false, 0);
+    GovernorTestRunEstateGrant(0, -1, false, 0);
+    Require(g_cities[0].playerEstate == initialEstate &&
+            g_player.favorWithNations[NAT_Spanish] == initialFavor,
+            "standing <= 0 must not change estate or national favor");
+    Require(s_messageBoxCalls == 0 && s_estateBoxes.empty() &&
+            s_animationCalls == 0 && s_releaseSpeechCalls == 0 &&
+            s_estateEvents.empty(),
+            "standing <= 0 must not animate, show a box, or stop dialog sounds");
+    Require(GovernorTestEstateLegacySetCalls() == 0 && s_fallbackDiagnostics == 0,
+            "standing <= 0 must not format or trigger a fallback");
+}
+
+void TestEstateNonRussianLegacy()
+{
+    const int initialEstate = 3;
+    const int initialFavor = 20;
+    const int standing = 2;
+    const int acres = standing * 50;
+    InitializeEstate(initialEstate, initialFavor);
+    StringTable* savedFormatterTable = g_textFormatter.m_stringTable;
+    StringTable* savedGlobalTable = g_pStringTable;
+    const int savedLanguage = g_textFormatter.m_language;
+    g_textFormatter.m_language = LANGUAGE_ENGLISH_CANADA;
+    g_textFormatter.m_stringTable = nullptr;
+    g_pStringTable = nullptr;
+    const std::string expected = LegacyEstateWrappedExpected(kGovernorEstateGrant, acres);
+    GovernorTestRunEstateGrant(0, standing, false, 0);
+    g_textFormatter.m_language = savedLanguage;
+    g_textFormatter.m_stringTable = savedFormatterTable;
+    g_pStringTable = savedGlobalTable;
+    Require(expected.find(", eh?") != std::string::npos,
+            "the Canadian OnTextFormatted suffix must remain part of the legacy output");
+    VerifyEstateEffects(initialEstate + standing, initialFavor - standing,
+                        initialEstate, initialFavor, standing, expected);
+    Require(GovernorTestEstateLegacySetCalls() == 0 && s_fallbackDiagnostics == 0,
+            "non-Russian estate text must use its direct legacy path, not a UTF-8 fallback");
+}
+
+void TestEstatePirateDayLegacy()
+{
+    const int initialEstate = 5;
+    const int initialFavor = 20;
+    const int standing = 2;
+    const int acres = standing * 50;
+    InitializeEstate(initialEstate, initialFavor);
+    g_bTalkLikeAPirateDay = true;
+    const std::string expected = LegacyEstateWrappedExpected(kGovernorEstateIncrease, acres);
+    GovernorTestRunEstateGrant(0, standing, false, 0);
+    g_bTalkLikeAPirateDay = false;
+    VerifyEstateEffects(initialEstate + standing, initialFavor - standing,
+                        initialEstate, initialFavor, standing, expected);
+    Require(GovernorTestEstateLegacySetCalls() == 0 && s_fallbackDiagnostics == 0,
+            "Pirate Day estate text must retain the direct legacy formatter hook");
+}
+
+void TestEstateAtomicFallback()
+{
+    const int initialEstate = 5;
+    const int initialFavor = 20;
+    const int standing = 4;
+    const int acres = standing * 50;
+    InitializeEstate(initialEstate, initialFavor);
+    const std::string expected = LegacyEstateWrappedExpected(kGovernorEstateIncrease, acres);
+    GovernorTestRunEstateGrant(0, standing, false, 1);
+    Require(GovernorTestEstateLegacySetCalls() == 1 &&
+            GovernorTestEstateLastLegacyMessage() == 35,
+            "O35 formatting failure must replay only the selected O35 SetText with its acreage snapshot");
+    VerifyEstateEffects(initialEstate + standing, initialFavor - standing,
+                        initialEstate, initialFavor, standing, expected);
+    Require(s_fallbackDiagnostics == 1,
+            "one failed O35 UTF-8 format must report exactly one atomic legacy fallback");
+}
+
+void TestEstateResetFavor(bool enabled)
+{
+    const int initialEstate = 0;
+    const int initialFavor = 30;
+    const int standing = 2;
+    InitializeEstate(initialEstate, initialFavor);
+    GovernorTestSetResetFavorOnPromotion(enabled);
+    const std::string raw = "Кроме того, я рад пожаловать вам поместье площадью 100 акров на окраине города.\n";
+    const std::string expected = WrappedExpected(raw);
+    GovernorTestRunEstateGrant(0, standing, true, 0);
+    const int expectedFavor = enabled ? 0 : initialFavor - standing;
+    VerifyEstateEffects(initialEstate + standing, expectedFavor,
+                        initialEstate, initialFavor, standing, expected);
+    Require(GovernorTestEstateLegacySetCalls() == 0 && s_fallbackDiagnostics == 0,
+            "the promotion-favor reset option must not alter successful O34 text formatting");
 }
 
 void TestRussianRawChain()
@@ -1452,6 +1673,20 @@ void TestFianceChallengeAtomicFallback(int failOperation)
 
 } // namespace
 
+int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text)
+{
+    ++s_messageBoxCalls;
+    s_messageBoxText = text != nullptr ? text : "";
+    if (s_captureEstateEvents) s_estateEvents.push_back("box");
+    s_estateBoxes.push_back({
+        x, y, timeoutMs, text != nullptr ? text : "",
+        g_cities[0].playerEstate,
+        g_player.favorWithNations[NAT_Spanish],
+        g_pendingScreenFlash
+    });
+    return 0;
+}
+
 int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, const char* text)
 {
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("box");
@@ -1482,6 +1717,7 @@ void PlayTownSceneAnimation(int animation)
 {
     ++s_animationCalls;
     s_lastAnimation = animation;
+    if (s_captureEstateEvents) s_estateEvents.push_back("animation");
     if (s_captureFianceEvents) {
         s_fianceEvents.emplace_back(std::string("animation:") + std::to_string(animation));
     }
@@ -1506,6 +1742,7 @@ unsigned int DrawTownScene()
 void ReleaseSound2D(Sound2D** handle)
 {
     ++s_releaseSpeechCalls;
+    if (s_captureEstateEvents) s_estateEvents.push_back("sound-release");
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("release");
     if (s_captureJewelryEvents) s_jewelryEvents.push_back("release");
     if (handle != nullptr) {
@@ -1724,6 +1961,22 @@ int main(int argc, char** argv)
             TestC11AtomicFallback(1);
         } else if (scenario == "c11_last_fragment_fallback") {
             TestC11AtomicFallback(2);
+        } else if (scenario == "c12_o34_first_grant") {
+            TestEstateO34FirstGrant();
+        } else if (scenario == "c12_o35_estate_increase") {
+            TestEstateO35Increase();
+        } else if (scenario == "c12_non_positive_standing") {
+            TestEstateNonPositiveStanding();
+        } else if (scenario == "c12_non_russian_legacy") {
+            TestEstateNonRussianLegacy();
+        } else if (scenario == "c12_pirate_day_legacy") {
+            TestEstatePirateDayLegacy();
+        } else if (scenario == "c12_atomic_fallback") {
+            TestEstateAtomicFallback();
+        } else if (scenario == "c12_reset_favor_enabled") {
+            TestEstateResetFavor(true);
+        } else if (scenario == "c12_reset_favor_disabled") {
+            TestEstateResetFavor(false);
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }

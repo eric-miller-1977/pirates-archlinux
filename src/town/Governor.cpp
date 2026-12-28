@@ -444,8 +444,21 @@ enum {
 };
 #endif
 
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static bool s_governorEstateTestCapture = false;
+static int s_governorEstateTestFailure = 0;
+static int s_governorEstateLegacySetCalls = 0;
+static int s_governorEstateLastLegacyMessage = 0;
+int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text);
+#endif
+
 static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
 {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorEstateTestCapture) {
+        return GovernorPackage3ECaptureEstateBox(x, y, timeoutMs, g_strBuffer);
+    }
+#endif
     return ShowMessageBox(x, y, "", 0, timeoutMs, (MessageBoxSceneFn)DrawTownScene, NULL, -1, false, false);
 }
 
@@ -1471,6 +1484,104 @@ bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
 #endif
 
 
+
+static const char s_governorEstateGrantText[] =
+    "I am also pleased to grant you an estate of @NUM acres on the outskirts of town.\n";
+static const char s_governorEstateIncreaseText[] =
+    "I am happy to increase the size of your estate by @NUM acres.\n";
+
+static void GrantGovernorEstate(CityStats& stats, City& town, int standing)
+{
+    if (standing > 0) {
+        const bool firstEstate = town.playerEstate == 0;
+        const int messageId = firstEstate ? 34 : 35;
+        const char* source = firstEstate ? s_governorEstateGrantText : s_governorEstateIncreaseText;
+        const int acres = standing * s_governorAcresPerFavor;
+#ifdef PIRATES_MODERN
+        const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+        if (useUtf8) {
+            TownUtf8Chain text;
+            TownUtf8Chain::Argument acreage = TownUtf8Chain::Argument::Number(acres);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            if (s_governorEstateTestFailure == 1) {
+                acreage = TownUtf8Chain::Argument::ListIndex(0);
+            }
+#endif
+            text.SetTokens(source, {acreage}, [source, acres, messageId] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                ++s_governorEstateLegacySetCalls;
+                s_governorEstateLastLegacyMessage = messageId;
+#endif
+                g_textFormatter.SetText(source, acres);
+            });
+            // Publish at the original SetText position. On failure, only the selected
+            // legacy SetText runs here, before any estate/gameplay/UI side effects.
+            text.Publish();
+        } else {
+            // Keep OnTextFormatted behavior for every non-Russian locale and Pirate Day.
+            g_textFormatter.SetText(source, acres);
+        }
+#else
+        g_textFormatter.SetText(source, acres);
+#endif
+        town.playerEstate += standing;
+        PlayTownSceneAnimation(GOVERNOR_ANIM_AT_PEACE);
+        WordWrap(48, 0);
+        g_pendingScreenFlash = s_governorBoxAnchor;
+        ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
+#ifdef PIRATES_BUGFIX
+        // Every other box of the visit stops the dialog sounds it started; this one left them playing.
+        StopTownDialogSounds();
+#endif
+        g_player.favorWithNations[stats.nation] -= standing;
+    }
+}
+
+#ifdef PIRATES_MODERN
+static void ResetGovernorFavorAfterPromotion(CityStats& stats, bool promoted)
+{
+    // ResetFavorOnPromotion: the estate has taken what was over the requirement; the promotion spends the rest. The
+    // favour is a running total (each rank's requirement includes the ones before), so taking the requirement away
+    // instead would leave minus the town's favour: a price on the head for a promotion.
+    if (g_bResetFavorOnPromotion && promoted && g_player.favorWithNations[stats.nation] > 0) {
+        g_player.favorWithNations[stats.nation] = 0;
+    }
+}
+#endif
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int failOperation)
+{
+    s_governorEstateTestFailure = failOperation;
+    s_governorEstateTestCapture = true;
+    GrantGovernorEstate(g_cityStats[cityIndex], g_cities[cityIndex], standing);
+    s_governorEstateTestCapture = false;
+#ifdef PIRATES_MODERN
+    ResetGovernorFavorAfterPromotion(g_cityStats[cityIndex], promoted);
+#endif
+    s_governorEstateTestFailure = 0;
+}
+
+void GovernorTestSetResetFavorOnPromotion(bool enabled)
+{
+#ifdef PIRATES_MODERN
+    g_bResetFavorOnPromotion = enabled;
+#else
+    (void)enabled;
+#endif
+}
+
+int GovernorTestEstateLegacySetCalls()
+{
+    return s_governorEstateLegacySetCalls;
+}
+
+int GovernorTestEstateLastLegacyMessage()
+{
+    return s_governorEstateLastLegacyMessage;
+}
+#endif
+
 void SpeakToLeader(int cityIndex)
 {
     ForgetSound2D(&g_governorSpeech);
@@ -1784,32 +1895,9 @@ void SpeakToLeader(int cityIndex)
 #endif
     }
 grantEstate:
-    if (standing > 0) {
-        if (town.playerEstate == 0) {
-            g_textFormatter.SetText("I am also pleased to grant you an estate of @NUM acres on the outskirts of town.\n",
-                              standing * s_governorAcresPerFavor);
-        } else {
-            g_textFormatter.SetText("I am happy to increase the size of your estate by @NUM acres.\n",
-                              standing * s_governorAcresPerFavor);
-        }
-        town.playerEstate += standing;
-        PlayTownSceneAnimation(GOVERNOR_ANIM_AT_PEACE);
-        WordWrap(48, 0);
-        g_pendingScreenFlash = s_governorBoxAnchor;
-        ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
-#ifdef PIRATES_BUGFIX
-        // Every other box of the visit stops the dialog sounds it started; this one left them playing.
-        StopTownDialogSounds();
-#endif
-        g_player.favorWithNations[stats.nation] -= standing;
-    }
+    GrantGovernorEstate(stats, town, standing);
 #ifdef PIRATES_MODERN
-    // ResetFavorOnPromotion: the estate has taken what was over the requirement; the promotion spends the rest. The
-    // favour is a running total (each rank's requirement includes the ones before), so taking the requirement away
-    // instead would leave minus the town's favour: a price on the head for a promotion.
-    if (g_bResetFavorOnPromotion && promoted && g_player.favorWithNations[stats.nation] > 0) {
-        g_player.favorWithNations[stats.nation] = 0;
-    }
+    ResetGovernorFavorAfterPromotion(stats, promoted);
 #endif
 
 nearestEnemy:
