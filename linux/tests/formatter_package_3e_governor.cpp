@@ -395,7 +395,7 @@ void TestEstateNonPositiveStanding()
 
 void TestEstateNonRussianLegacy()
 {
-    const int initialEstate = 3;
+    const int initialEstate = 0;
     const int initialFavor = 20;
     const int standing = 2;
     const int acres = standing * 50;
