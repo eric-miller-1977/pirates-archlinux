@@ -628,10 +628,13 @@ def build_harness() -> tuple[str, dict[str, str]]:
                 f"test fixture expects the untranslated list expansion for {source!r}")
 
     literal_hashes = {source: hash33(source.encode("cp1251")) for source in LITERAL_SOURCES}
+    top_pirate_source = "@TOP10__MALE0's Treasure!"
+    top_pirate_source_hash = hash33(top_pirate_source.encode("cp1251"))
     required_catalogue_keys = {
         **{key: source for source, key in literal_hashes.items()},
         hash33(b"@CITYNAME__MALE0"): "@CITYNAME__MALE0",
         hash33(b"@TOP10__MALE0"): "@TOP10__MALE0",
+        top_pirate_source_hash: top_pirate_source,
     }
     translations: dict[str, str] = {}
     for key, source in required_catalogue_keys.items():
@@ -681,7 +684,8 @@ def build_harness() -> tuple[str, dict[str, str]]:
     }
     cpp_expected = {
         "__CITY_NAME_UTF8__": "Сан-Хуан",
-        "__TOP_PIRATE_UTF8__": "Морган",
+        "__TOP_PIRATE_UTF8__": translations[top_pirate_source_hash].replace(
+            "@TOP10__MALE0", "Морган"),
         "__CITY_NAME_CP1251__": cpp_bytes("Сан-Хуан", "cp1251"),
         "__TOP_PIRATE_CP1251__": cpp_bytes("Морган", "cp1251"),
         "__TREASURE_ROCK_UTF8__": values_utf8["TREASURE"][treasure_index] + " " +
