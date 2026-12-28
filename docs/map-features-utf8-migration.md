@@ -88,18 +88,21 @@ selection, empty default caption and every `MFI_*` return value are preserved.
 
 The nested `RV_ArchRock` switch contains source mappings for values 24–28.
 However, the outer dispatch first assigns every positive feature-map cell to
-`feature`. Consequently, cell values 25–28 do not enter the outer
-`case MFE_ArchRock` (24); only cell value 24 reaches that nested switch.
-This is existing `DescribeMapFeature()` behavior, not introduced by the UTF-8
-migration.
+`feature`. Consequently, only cell value 24 reaches the outer
+`case MFE_ArchRock` (24) and its nested rock switch. Values 25, 26 and 27
+instead collide with the outer `MFE_PalmTrees`, `MFE_StoneHead` and
+`MFE_TotemPole` cases; value 28 falls through to the default case. For the
+runtime fixture at `yPosLo == 1`, these cells therefore produce `2 Palm Trees`,
+`Stone Head`, `Indian Totem` and an empty caption respectively, not their
+nested rock-switch labels. This is existing `DescribeMapFeature()` behavior,
+not introduced by the UTF-8 migration.
 
 The migration preserves those nested labels and adds a runtime regression that
-records the currently reachable behavior for positive cell values 25–28
-(the default `MFI_Tree` with an empty caption). It does not change dispatch or
-map generation to make those variants reachable. A behavior-changing correction
-requires separate owner authorization and is outside this task's scope. Thus,
-runtime display of Horseshoe Rock / the secondary rock labels remains an existing
-unverified limitation.
+records the current outer-dispatch behavior for positive cell values 25–28. It
+does not change dispatch or map generation to make those rock variants
+reachable. A behavior-changing correction requires separate owner authorization
+and is outside this task's scope. Runtime display of Horseshoe Rock and the
+secondary rock labels therefore remains an existing limitation.
 
 ## Test coverage
 
