@@ -4,6 +4,14 @@
 #include <string.h>
 
 #include "core/TextFormat.h"
+#if defined(PIRATES_MODERN)
+#include <initializer_list>
+#include <vector>
+
+#include "core/StringTable.h"
+#include "core/Utf8FormatBuffer.h"
+#include "core/Utf8FormatName.h"
+#endif
 #include "game/CityQueries.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
@@ -47,6 +55,43 @@ enum eRockVariant {
 
 static const int s_mapTreasureWords = 20;
 static const int s_mapRockWords = 7;
+
+
+#if defined(PIRATES_MODERN)
+// Map-feature captions have one formatter operation apiece. Keep all eligibility,
+// formatting and bounded publication here; callers replay only their original
+// SetText operation when conversion or formatting cannot publish a complete value.
+static bool CanUseMapFeatureUtf8() {
+    return g_textFormatter.m_language == LANGUAGE_RUSSIAN
+        && !g_bTalkLikeAPirateDay
+        && g_textFormatter.m_stringTable != NULL
+        && g_textFormatter.m_stringTable->IsUtf8Catalogue();
+}
+
+static bool TrySetMapFeatureUtf8Literal(const char* source) {
+    if (!CanUseMapFeatureUtf8()) {
+        return false;
+    }
+
+    Utf8Text formatted;
+    return g_textFormatter.FormatUtf8Literal(source, &formatted)
+        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
+}
+
+static bool TrySetMapFeatureUtf8Tokens(
+    const char* source,
+    std::initializer_list<Utf8FormatArgument> arguments) {
+    if (!CanUseMapFeatureUtf8()) {
+        return false;
+    }
+
+    const std::vector<Utf8FormatArgument> values(arguments);
+    Utf8Text formatted;
+    return g_textFormatter.FormatUtf8(source, values, &formatted)
+        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
+}
+#endif
+
 
 void RefreshMapQuestFeatures()
 {
@@ -307,52 +352,139 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
         feature = cell;
     }
     switch (feature) {
-        case MFE_City:
-            g_textFormatter.SetText("@CITYNAME", g_cityNames[GetCityAtPosition(xPosLo, yPosLo)]);
+        case MFE_City: {
+            const int cityIndex = GetCityAtPosition(xPosLo, yPosLo);
+            const NameRecord& cityName = g_cityNames[cityIndex];
+#ifdef PIRATES_MODERN
+            const auto cityNameArgument = Utf8FormatName::TryCreate(cityName);
+            if (!cityNameArgument || !TrySetMapFeatureUtf8Tokens("@CITYNAME", {*cityNameArgument}))
+#endif
+            {
+                g_textFormatter.SetText("@CITYNAME", cityName);
+            }
             return MFI_Building;
+        }
         case MFE_NamedLandmark:
-            g_textFormatter.SetText("@TREASURE @ROCK", variant % s_mapTreasureWords,
-                              variant / s_mapTreasureWords % s_mapRockWords);
+#ifdef PIRATES_MODERN
+            if (!TrySetMapFeatureUtf8Tokens("@TREASURE @ROCK", {
+                    Utf8FormatArgument::ListIndex(static_cast<std::size_t>(variant % s_mapTreasureWords)),
+                    Utf8FormatArgument::ListIndex(static_cast<std::size_t>(
+                        variant / s_mapTreasureWords % s_mapRockWords)),
+                }))
+#endif
+            {
+                g_textFormatter.SetText("@TREASURE @ROCK", variant % s_mapTreasureWords,
+                                  variant / s_mapTreasureWords % s_mapRockWords);
+            }
             return MFI_NamedLandmark;
         case MFE_TreasureX:
             switch (mapQuestType) {
                 case MQ_LostRelative:
-                    g_textFormatter.SetText("Lost @RELATIVE!", g_player.nRelativesFound);
+#ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Tokens("Lost @RELATIVE!", {
+                            Utf8FormatArgument::ListIndex(
+                                static_cast<std::size_t>(g_player.nRelativesFound)),
+                        }))
+#endif
+                    {
+                        g_textFormatter.SetText("Lost @RELATIVE!", g_player.nRelativesFound);
+                    }
                     return MFI_Treasure;
                 case MQ_LostCity:
-                    g_textFormatter.SetText("Lost City of the @LOSTCITY!", g_player.nLostCitiesFound);
+#ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Tokens("Lost City of the @LOSTCITY!", {
+                            Utf8FormatArgument::ListIndex(
+                                static_cast<std::size_t>(g_player.nLostCitiesFound)),
+                        }))
+#endif
+                    {
+                        g_textFormatter.SetText("Lost City of the @LOSTCITY!", g_player.nLostCitiesFound);
+                    }
                     return MFI_Treasure;
                 case MQ_MontalbansHideout:
-                    g_textFormatter.SetText("Montalban's Hideout");
+#ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Montalban's Hideout"))
+#endif
+                    {
+                        g_textFormatter.SetText("Montalban's Hideout");
+                    }
                     return MFI_Treasure;
                 default:
-                    g_textFormatter.SetText("@TOP10's Treasure!", g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate]);
+                    const NameRecord& topPirateName =
+                        g_topPirateNames[g_mapQuests[MQ_BuriedTreasure].topPirate];
+#ifdef PIRATES_MODERN
+                    const auto topPirateArgument = Utf8FormatName::TryCreate(topPirateName);
+                    if (!topPirateArgument ||
+                        !TrySetMapFeatureUtf8Tokens("@TOP10's Treasure!", {*topPirateArgument}))
+#endif
+                    {
+                        g_textFormatter.SetText("@TOP10's Treasure!", topPirateName);
+                    }
                     return MFI_Treasure;
             }
         case MFE_TreasureTemple:
-            g_textFormatter.SetText("@TREASURE @TEMPLE", variant % s_mapTreasureWords,
-                              variant / s_mapTreasureWords % s_mapRockWords);
+#ifdef PIRATES_MODERN
+            if (!TrySetMapFeatureUtf8Tokens("@TREASURE @TEMPLE", {
+                    Utf8FormatArgument::ListIndex(static_cast<std::size_t>(variant % s_mapTreasureWords)),
+                    Utf8FormatArgument::ListIndex(static_cast<std::size_t>(
+                        variant / s_mapTreasureWords % s_mapRockWords)),
+                }))
+#endif
+            {
+                g_textFormatter.SetText("@TREASURE @TEMPLE", variant % s_mapTreasureWords,
+                                  variant / s_mapRockWords % s_mapRockWords);
+            }
             return MFI_Temple;
         case MFE_IncaTemple:
-            g_textFormatter.SetText("Inca Temple");
+            #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Inca Temple"))
+#endif
+                    {
+                        g_textFormatter.SetText("Inca Temple");
+                    }
             return MFI_Temple;
         case MFE_DesertedCabin1:
         case MFE_DesertedCabin2:
-            g_textFormatter.SetText("Deserted Cabin");
+            #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Deserted Cabin"))
+#endif
+                    {
+                        g_textFormatter.SetText("Deserted Cabin");
+                    }
             return MFI_Building;
         case MFE_Geyser:
-            g_textFormatter.SetText("Geyser");
+            #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Geyser"))
+#endif
+                    {
+                        g_textFormatter.SetText("Geyser");
+                    }
             return MFI_Geyser;
         case MFE_DeadTrees:
             switch (yPosLo % 3) {
                 case 0:
-                    g_textFormatter.SetText("Dead Tree");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Dead Tree"))
+#endif
+                    {
+                        g_textFormatter.SetText("Dead Tree");
+                    }
                     break;
                 case 1:
-                    g_textFormatter.SetText("2 Dead Trees");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("2 Dead Trees"))
+#endif
+                    {
+                        g_textFormatter.SetText("2 Dead Trees");
+                    }
                     break;
                 case 2:
-                    g_textFormatter.SetText("3 Dead Trees");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("3 Dead Trees"))
+#endif
+                    {
+                        g_textFormatter.SetText("3 Dead Trees");
+                    }
                     break;
             }
             return MFI_Trees;
@@ -360,37 +492,92 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
             switch (cell) {
                 case RV_ArchRock:
                 case RV_ArchRock2:
-                    g_textFormatter.SetText("Arch rock");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Arch rock"))
+#endif
+                    {
+                        g_textFormatter.SetText("Arch rock");
+                    }
                     break;
                 case RV_HorseshoeRock:
-                    g_textFormatter.SetText("Horseshoe rock");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Horseshoe rock"))
+#endif
+                    {
+                        g_textFormatter.SetText("Horseshoe rock");
+                    }
                     break;
                 case RV_StoneHead:
-                    g_textFormatter.SetText("Stone Head");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
+#endif
+                    {
+                        #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
+#endif
+                    {
+                        g_textFormatter.SetText("Stone Head");
+                    }
+                    }
                     break;
                 case RV_DesertedCabin:
-                    g_textFormatter.SetText("Deserted cabin");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Deserted cabin"))
+#endif
+                    {
+                        g_textFormatter.SetText("Deserted cabin");
+                    }
                     break;
             }
             return MFI_Rock;
         case MFE_PalmTrees:
             switch (yPosLo % 3) {
                 case 0:
-                    g_textFormatter.SetText("Palm Tree");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Palm Tree"))
+#endif
+                    {
+                        g_textFormatter.SetText("Palm Tree");
+                    }
                     break;
                 case 1:
-                    g_textFormatter.SetText("2 Palm Trees");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("2 Palm Trees"))
+#endif
+                    {
+                        g_textFormatter.SetText("2 Palm Trees");
+                    }
                     break;
                 case 2:
-                    g_textFormatter.SetText("3 Palm Trees");
+                    #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("3 Palm Trees"))
+#endif
+                    {
+                        g_textFormatter.SetText("3 Palm Trees");
+                    }
                     break;
             }
             return MFI_Trees;
         case MFE_StoneHead:
-            g_textFormatter.SetText("Stone Head");
+            #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
+#endif
+                    {
+                        #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
+#endif
+                    {
+                        g_textFormatter.SetText("Stone Head");
+                    }
+                    }
             return MFI_StoneHead;
         case MFE_TotemPole:
-            g_textFormatter.SetText("Indian Totem");
+            #ifdef PIRATES_MODERN
+                    if (!TrySetMapFeatureUtf8Literal("Indian Totem"))
+#endif
+                    {
+                        g_textFormatter.SetText("Indian Totem");
+                    }
             return MFI_TotemPole;
         default:
             return MFI_Tree;
