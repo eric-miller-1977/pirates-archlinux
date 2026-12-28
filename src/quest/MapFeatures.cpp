@@ -554,17 +554,12 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
             }
             return MFI_Trees;
         case MFE_StoneHead:
-            #ifdef PIRATES_MODERN
-                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
+#ifdef PIRATES_MODERN
+            if (!TrySetMapFeatureUtf8Literal("Stone Head"))
 #endif
-                    {
-                        #ifdef PIRATES_MODERN
-                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
-#endif
-                    {
-                        g_textFormatter.SetText("Stone Head");
-                    }
-                    }
+            {
+                g_textFormatter.SetText("Stone Head");
+            }
             return MFI_StoneHead;
         case MFE_TotemPole:
             #ifdef PIRATES_MODERN
