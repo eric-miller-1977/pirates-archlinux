@@ -302,14 +302,20 @@ const char kJewelryOneAnswer[] = "\n I just happen to have @APROP1!\n";
 const char kJewelryTwoAnswer[] = "\n I just happen to have @APROP2!\n";
 const char kJewelryUmmmAnswer[] = " Ummm, I wouldn't know where to look.\n";
 
-void AppendExpectedUtf8(std::string& output, const char* source,
-                        const std::vector<Utf8FormatArgument>& arguments)
+std::string ExpectedUtf8Fragment(const char* source,
+                                 const std::vector<Utf8FormatArgument>& arguments)
 {
     Utf8Text formatted;
     Require(g_textFormatter.FormatUtf8(source, arguments, &formatted),
             std::string("reference FormatUtf8 failed for fragment: ") + source);
     const std::string_view bytes = formatted.Bytes();
-    output.append(bytes.data(), bytes.size());
+    return std::string(bytes.data(), bytes.size());
+}
+
+void AppendExpectedUtf8(std::string& output, const char* source,
+                        const std::vector<Utf8FormatArgument>& arguments)
+{
+    output += ExpectedUtf8Fragment(source, arguments);
 }
 
 std::string ExpectedJewelryUtf8Raw(int inventory)
@@ -446,20 +452,27 @@ void TestC08RussianInventory(int inventory)
     Require(expectedRaw.find("Я всегда мечтала носить") != std::string::npos,
             "O54 must retain the continuation before the conditional answer");
     if (inventory == 0) {
-        Require(expectedRaw.find("Надеюсь, так и будет, мадам.") != std::string::npos &&
-                    expectedRaw.find("У меня как раз есть") == std::string::npos &&
-                    expectedRaw.find("Ummm, I wouldn't know") == std::string::npos,
-                "inventory zero must select only the Russian O55 catalogue entry");
-    } else if (inventory == 1) {
-        Require(expectedRaw.find("У меня как раз есть кольцо с рубином!") != std::string::npos &&
-                    expectedRaw.find("У меня как раз есть бриллиантовое ожерелье!") == std::string::npos &&
-                    expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
-                "inventory one must select the APROP1 reply and then O58, never APROP2");
+        const std::string emptyReply = ExpectedUtf8Fragment(kJewelryEmptyAnswer, {});
+        Require(expectedRaw.find(emptyReply) != std::string::npos &&
+                    expectedRaw.find(ExpectedUtf8Fragment(kJewelryOneAnswer,
+                        {Utf8FormatArgument::ListIndex(IT_Jewelry)})) == std::string::npos &&
+                    expectedRaw.find(ExpectedUtf8Fragment(kJewelryTwoAnswer,
+                        {Utf8FormatArgument::ListIndex(IT_Jewelry)})) == std::string::npos,
+                "inventory zero must select O55 only, with neither APROP reply");
     } else {
-        Require(expectedRaw.find("У меня как раз есть бриллиантовое ожерелье!") != std::string::npos &&
-                    expectedRaw.find("У меня как раз есть кольцо с рубином!") == std::string::npos &&
+        const bool isOne = inventory == 1;
+        const std::string selectedReply = ExpectedUtf8Fragment(
+            isOne ? kJewelryOneAnswer : kJewelryTwoAnswer,
+            {Utf8FormatArgument::ListIndex(IT_Jewelry)});
+        const std::string otherReply = ExpectedUtf8Fragment(
+            isOne ? kJewelryTwoAnswer : kJewelryOneAnswer,
+            {Utf8FormatArgument::ListIndex(IT_Jewelry)});
+        Require(expectedRaw.find(selectedReply) != std::string::npos &&
+                    expectedRaw.find(otherReply) == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
-                "inventory two must select the APROP2 reply and then O58, never APROP1");
+                isOne
+                    ? "inventory one must select APROP1 then O58 and must not select APROP2"
+                    : "inventory two must select APROP2 then O58 and must not select APROP1");
     }
 
     Require(GovernorTestRunJewelryRequest(0, inventory, 0, 0),
