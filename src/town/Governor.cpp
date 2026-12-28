@@ -371,7 +371,6 @@ static void AppendGovernorFencingMasterChoices(TownUtf8Chain& text, bool useUtf8
 }
 #endif
 
-
 // g_warPeace is by nation, then the other nation, eight of each.
 static __forceinline eWarPeace RelationOf(int nation, int other)
 {
