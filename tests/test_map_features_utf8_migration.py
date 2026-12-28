@@ -738,12 +738,12 @@ def source_contract() -> None:
     require("GetCityAtPosition(xPosLo, yPosLo)" in body,
             "city selection must retain the original coordinate lookup")
     require(re.search(
-                r"Utf8FormatArgument::ListIndex\\s*\\(\\s*static_cast<std::size_t>\\s*"
-                r"\\(\\s*g_player\\.nRelativesFound\\s*\\)\\s*\\)", body) is not None,
+                r"Utf8FormatArgument::ListIndex\s*\(\s*static_cast<std::size_t>\s*"
+                r"\(\s*g_player\.nRelativesFound\s*\)\s*\)", body) is not None,
             "RELATIVE must use the original player list index as a typed list argument")
     require(re.search(
-                r"Utf8FormatArgument::ListIndex\\s*\\(\\s*static_cast<std::size_t>\\s*"
-                r"\\(\\s*g_player\\.nLostCitiesFound\\s*\\)\\s*\\)", body) is not None,
+                r"Utf8FormatArgument::ListIndex\s*\(\s*static_cast<std::size_t>\s*"
+                r"\(\s*g_player\.nLostCitiesFound\s*\)\s*\)", body) is not None,
             "LOSTCITY must use the original player list index as a typed list argument")
     require("Utf8FormatName::TryCreate(cityName)" in body and
             "Utf8FormatName::TryCreate(topPirateName)" in body,
