@@ -371,6 +371,13 @@ static void AppendGovernorFencingMasterChoices(TownUtf8Chain& text, bool useUtf8
 }
 #endif
 
+
+// g_warPeace is by nation, then the other nation, eight of each.
+static __forceinline eWarPeace RelationOf(int nation, int other)
+{
+    return g_warPeace[nation * 8 + other];
+}
+
 // Governor fiancé challenge, C09 (O60–O62). O63 remains a separate legacy message.
 static const char s_governorFianceChallengeOpening[] =
     "'@RANK @PCNAME, I was so hoping you would return. ";
@@ -414,11 +421,6 @@ static void BuildGovernorFianceChallengeText(TownUtf8Chain& text, int rankIndex)
 }
 #endif
 
-// g_warPeace is by nation, then the other nation, eight of each.
-static __forceinline eWarPeace RelationOf(int nation, int other)
-{
-    return g_warPeace[nation * 8 + other];
-}
 
 #ifdef PIRATES_MODERN
 // Gameplay fix (FIX_AllegiancePledge): the allegiance follows only a promotion to a rank above every other, so ranks
