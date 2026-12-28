@@ -28,22 +28,29 @@ O01, O05 and O06 each capture a value snapshot of rank and NameRecord in their l
 
 C01's callbacks contain only the original O02/O03/O04 formatter operations. A failure at the first, middle or last fragment discards the entire staged message and replays O02–O04 plus WordWrap(56, 0); it cannot publish a UTF-8 prefix. The single-message helpers likewise fall back as complete message/wrap units. Formatter callbacks do not contain gameplay, RNG, scene or UI actions.
 
-All animations, message-box calls, sound cleanup, score/favor/romance changes, event logging, map-piece rewards and screen flashes remain outside formatter callbacks at their original locations in SpeakToLeader.
+Failure injection identifiers are distinct: O01, C01 first/middle/last, O05 and O06 cannot accidentally trigger another operation's fallback in the same SpeakToLeader visit.
 
-## Production-linked test coverage
+## Production-linked gameplay test coverage
 
-The existing formatter_package_3e_governor_check target compiles the real Governor.cpp, TextFormatter, StringTable, Utf8FormatName, TownUtf8Chain and WordWrap, using the real Russian text.ini and strings.tsv. The test seam captures the text at ShowGovernorBox, the production message consumer.
+The runtime test seam no longer duplicates any production branch or calls the formatter helpers directly. It installs only a failure code and output-observation flag, then calls the real SpeakToLeader(cityIndex).
 
-Focused CTest scenarios cover:
+The rescued-daughter scenarios execute the production RP_Rescued path through O01, conditional C01, conditional O05, the real farewell branch and EndTownScene. The ordinary scenario executes the real O06 greeting and sound cleanup, then takes a narrowly gated test-only goto to the same production farewell path; this avoids running unrelated diplomacy, mission and daughter state machines after O06.
 
-- O01 exact Russian output and wrapping; O06 ordinary greeting.
-- C01 exact O02/O03/O04 Russian ordering, index 0 and index 3, count 3 immediately below the four-map limit, and count 4 at the limit.
-- O05 married/unmarried selection.
-- Whole-message fallback for O01, O05 and O06, and C01 failure at its first, middle and last fragment.
-- Non-Russian and Pirate-Day legacy paths for all four message owners.
-- No duplicated score, romance, favor, event-log, animation, sound-cleanup, flash or message-box effects from formatter failure.
+The harness uses narrow observation stubs only at external engine/UI/service boundaries: mansion audio start/stop, scene begin/end/text, message-box consumer, sound handles, animation consumer and the external GiveMapPiece request. EventLog::AddLogEvent remains the real production implementation.
 
-The Python source contract supplements production-linked runtime scenarios. It verifies exact source fragments, typed argument ownership, locale gates and the original branch/side-effect ordering.
+The production-linked scenarios capture at every ShowGovernorBox boundary: text, coordinates, timeout, flash, romance progress, town favor, dance score, lost-city count, GF_InTownScene/GF_Married and event-log count. They also capture animation order, all three sound releases per StopTownDialogSounds, the actual rescued-daughter event payload, GiveMapPiece arguments and scene teardown.
+
+Coverage includes:
+
+- O01 exact Russian output and box boundary.
+- C01 exact O02/O03/O04 ordering for list indices 0 and 3, count 3 below the four-map limit, and count 4 at the limit.
+- O05 married/unmarried selection on the real rescued branch.
+- O06 ordinary greeting on the real non-rescued branch.
+- Whole-visit success/fallback comparisons for O01, C01 first/middle/last, O05 and O06. Every box, animation, sound release, rescue event, map-piece request, state mutation and scene action must match between success and fallback.
+- Non-Russian and Pirate-Day legacy behavior on both rescued and ordinary production branches.
+- Exactly-once score, romance, town favor, event log, map-piece request, animations, message boxes and sound cleanup.
+
+The supplementary Python source contract protects exact source fragments, typed argument ownership, separate failure identifiers, the production-path runner and original branch/side-effect ordering.
 
 ## Coordination and scope
 
@@ -53,15 +60,4 @@ No CompleteGovernorPromotion/C06 or O34/O35 implementation, unrelated Governor c
 
 ## Validation evidence
 
-Implementation CI: [run #1064](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52340351774), head `aec1d03657efb692f943680f71e8b6bd8952234b`.
-
-| Required check | Result |
-|---|---:|
-| Python/tool tests | 414 passed |
-| Localization tests | 89 passed |
-| Russian catalogue validation | Passed |
-| Linux/Arch production build | Passed |
-| Full native CTest | 246/246 passed |
-| Arch package build | Passed |
-
-All 15 new production-linked O01–O06 runtime scenarios and the supplementary source-contract CTest passed (CTest cases 220–235 of 246). The optional Actions artifact-upload step was skipped; no required test, validation, build or packaging step was skipped.
+The earlier CI run tested the pre-review formatter-only seam and does not validate this integration-test correction. Final PR-head CI results will be recorded after the full production-path scenarios and required validation complete. Any skipped Actions steps will be reported as skipped, not passed.

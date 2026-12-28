@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/town/Governor.cpp").read_text(encoding="utf-8")
+RUNTIME_TEST = (ROOT / "linux/tests/formatter_package_3e_governor.cpp").read_text(encoding="utf-8")
 
 
 def require(condition: bool, message: str) -> None:
@@ -27,7 +28,12 @@ LOST_CITY = body_after(
     "static void FormatGovernorLostCityStory",
     "static const char s_governorEstateGrantText[]",
 )
+TEST_RUNNER = body_after(
+    "bool GovernorTestRunSpeakToLeader",
+    "\n#endif",
+)
 
+# Exact and separate source ownership. Keep punctuation, spaces and newlines.
 require(r"""static const char s_governorRescuedDaughterOpening[] =
     "'Father, brave @RANK @PCNAME has rescued me from the evil Colonel Mendoza!'\n";""" in SOURCE,
         "O01 source fragment changed")
@@ -49,6 +55,7 @@ require(r"""static const char s_governorOrdinaryGreeting[] =
     "My dear @RANK @PCNAME, please come in...\n";""" in SOURCE,
         "O06 source fragment changed")
 
+# Typed arguments and snapshot-only legacy callbacks.
 require("const int rankSnapshot = rankIndex;" in RANK_NAME and
         "const NameRecord nameSnapshot = g_playerName;" in RANK_NAME,
         "RANK/PCNAME legacy replay must capture rank and NameRecord by value")
@@ -65,6 +72,7 @@ require("if (index < 0 || index >= 4)" in SOURCE and
         "TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(index))" in SOURCE,
         "LOSTCITY must validate against its four-entry production token domain")
 
+# C01 must stage three separate source lookups in order and one atomic publish.
 require("text.SetLiteral(openingSource" in LOST_CITY and
         "text.AppendTokens(mapPieceSource, {lostCity}" in LOST_CITY and
         "text.AppendLiteral(endingSource" in LOST_CITY and
@@ -83,6 +91,45 @@ for forbidden in (
     require(forbidden not in RANK_NAME and forbidden not in LOST_CITY,
             f"formatter helpers/fallback callbacks must not replay side effects or RNG: {forbidden}")
 
+# The test seam must call the actual production entry point and must not reproduce branches.
+require("SpeakToLeader(cityIndex);" in TEST_RUNNER,
+        "runtime test runner must execute the real SpeakToLeader")
+for forbidden in (
+    "if (town.romanceProgress", "GF_Married", "nLostCitiesFound",
+    "FormatGovernorOpeningRankNameMessage", "FormatGovernorLostCityStory",
+    "ShowGovernorBox",
+):
+    require(forbidden not in TEST_RUNNER,
+            f"test runner must not duplicate production branches or formatter calls: {forbidden}")
+require("GovernorTestRunOpeningMessage" not in SOURCE and
+        "GovernorTestRunOpeningMessage" not in RUNTIME_TEST,
+        "the old manual formatter dispatcher must be removed")
+require("GOV_OPEN_FAIL_O01" in SOURCE and
+        "GOV_OPEN_FAIL_C01_FIRST" in SOURCE and
+        "GOV_OPEN_FAIL_C01_MIDDLE" in SOURCE and
+        "GOV_OPEN_FAIL_C01_LAST" in SOURCE and
+        "GOV_OPEN_FAIL_O05" in SOURCE and
+        "GOV_OPEN_FAIL_O06" in SOURCE,
+        "single-message and C01 failure injection points must have distinct identifiers")
+require("s_governorOpeningTestFailure == operationFailure" in RANK_NAME,
+        "single-message fallback must use the operation-specific failure identifier")
+require("s_governorOpeningTestFailure == GOV_OPEN_FAIL_C01_FIRST" in LOST_CITY and
+        "s_governorOpeningTestFailure == GOV_OPEN_FAIL_C01_MIDDLE" in LOST_CITY and
+        "s_governorOpeningTestFailure == GOV_OPEN_FAIL_C01_LAST" in LOST_CITY,
+        "C01 first/middle/last failure injection must be independent of O01")
+require("GovernorTestRunSpeakToLeader(0, failOperation, ordinary)" in RUNTIME_TEST and
+        "RequireSameGovernorOpeningEffects(success, fallback);" in RUNTIME_TEST,
+        "runtime tests must compare success and fallback on the full production path")
+require("run.eventType == LE_PlayerRescuedDaughter" in RUNTIME_TEST and
+        "run.mapPieces.size() == (hasLostCity ? 1u : 0u)" in RUNTIME_TEST and
+        "run.releaseCalls == expectedStops * 3" in RUNTIME_TEST,
+        "runtime tests must observe the real rescue event and once-only map/sound boundaries")
+require("s_governorOpeningBoxes.push_back" in RUNTIME_TEST and
+        "g_cities[0].totalDanceScore" in RUNTIME_TEST and
+        "g_logEventCount" in RUNTIME_TEST,
+        "message-box observations must capture gameplay state at the production consumer")
+
+# Production branch gates, wrap widths, consumers and gameplay side-effect order.
 o01 = SPEAK.index("if (romance == RP_Rescued)")
 require(SPEAK.index("PlayTownSceneAnimation(GOVERNOR_ANIM_RESCUED);", o01) <
         SPEAK.index("FormatGovernorOpeningRankNameMessage(s_governorRescuedDaughterOpening", o01) <
@@ -118,6 +165,12 @@ require(SPEAK.index("PlayTownSceneAnimation(GOVERNOR_ANIM_GREETING);") < o06 <
         SPEAK.index("ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);", o06) <
         SPEAK.index("StopTownDialogSounds();", o06),
         "O06 must remain on the ordinary greeting path with original presentation order")
+require("s_governorOpeningTestStopAfterGreeting" in SPEAK and
+        SPEAK.index("s_governorOpeningTestStopAfterGreeting", o06) >
+        SPEAK.index("StopTownDialogSounds();", o06) and
+        SPEAK.index("goto sayFarewell;", SPEAK.index("s_governorOpeningTestStopAfterGreeting", o06)) >
+        SPEAK.index("s_governorOpeningTestStopAfterGreeting", o06),
+        "ordinary runtime test exit must happen only after the actual O06 actions and use production farewell")
 
 require("FormatGovernorOpeningRankNameMessage(s_governorRescuedDaughterOpening,\n                                             RankWith(stats.nation), 48, 1);" in SPEAK and
         "FormatGovernorOpeningRankNameMessage(s_governorRingRequest,\n                                                 RankWith(stats.nation), 48, 5);" in SPEAK and
