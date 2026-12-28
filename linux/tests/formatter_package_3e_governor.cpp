@@ -3014,18 +3014,108 @@ int GetDirectionFromVector(int x, int y)
 
 namespace {
 
-void InitializeGovernorOpening(int operation, int lostCityCount = 0, bool married = false)
+
+enum GovernorOpeningFailure {
+    OPEN_FAIL_NONE = 0,
+    OPEN_FAIL_O01 = 1,
+    OPEN_FAIL_C01_FIRST = 2,
+    OPEN_FAIL_C01_MIDDLE = 3,
+    OPEN_FAIL_C01_LAST = 4,
+    OPEN_FAIL_O05 = 5,
+    OPEN_FAIL_O06 = 6,
+};
+
+struct GovernorOpeningRun {
+    std::vector<GovernorOpeningBoxCall> boxes;
+    std::vector<std::string> events;
+    std::vector<int> animations;
+    std::vector<GovernorOpeningMapPieceCall> mapPieces;
+    int messageBoxes = 0;
+    int animationCalls = 0;
+    int releaseCalls = 0;
+    int forgetCalls = 0;
+    int startMansionCalls = 0;
+    int stopMansionCalls = 0;
+    int beginSceneCalls = 0;
+    int endSceneCalls = 0;
+    int fallbackDiagnostics = 0;
+    int redressCalls = 0;
+    int messagePictureCalls = 0;
+    int logCount = 0;
+    int eventType = 0;
+    int eventArg1 = 0;
+    int eventArg2 = 0;
+    int eventArg3 = 0;
+    int romance = 0;
+    int playerFavor = 0;
+    int danceScore = 0;
+    int nationalFavor = 0;
+    int lostCities = 0;
+    unsigned int gameFlags = 0;
+    float pendingFlash = 0.0f;
+};
+
+void InitializeGovernorOpening(bool ordinary, int lostCityCount = 0, bool married = false,
+                               int language = LANGUAGE_RUSSIAN, bool pirateDay = false)
 {
     Package3AResetGameState();
     Initialize(NAT_Spanish, R_Captain);
     Package3ASetPlayerNames();
     g_cityStats[0].nation = NAT_Spanish;
-    g_cities[0].romanceProgress = operation == 6 ? RP_None : RP_Rescued;
+    g_cityStats[0].type = CT_EnglishCity;
+    g_cityStats[0].xPosLo = 17;
+    g_cityStats[0].yPosLo = 19;
+    g_cities[0].romanceProgress = ordinary ? RP_None : RP_Rescued;
     g_player.nLostCitiesFound = static_cast<decltype(g_player.nLostCitiesFound)>(lostCityCount);
     g_gameFlags = married ? GF_Married : 0;
     g_hudWidth = 640;
     g_hudHeight = 480;
+    g_textFormatter.m_language = language;
+    g_bTalkLikeAPirateDay = pirateDay;
     g_pendingScreenFlash = 0.0f;
+}
+
+GovernorOpeningRun RunGovernorOpening(bool ordinary, int lostCityCount = 0, bool married = false,
+                                      int language = LANGUAGE_RUSSIAN, bool pirateDay = false,
+                                      int failOperation = OPEN_FAIL_NONE)
+{
+    InitializeGovernorOpening(ordinary, lostCityCount, married, language, pirateDay);
+    s_captureGovernorOpeningEvents = true;
+    Require(GovernorTestRunSpeakToLeader(0, failOperation, ordinary),
+            "the production SpeakToLeader entry point must be invoked");
+    s_captureGovernorOpeningEvents = false;
+
+    GovernorOpeningRun result;
+    result.boxes = s_governorOpeningBoxes;
+    result.events = s_governorOpeningEvents;
+    result.animations = s_governorOpeningAnimations;
+    result.mapPieces = s_governorOpeningMapPieces;
+    result.messageBoxes = s_messageBoxCalls;
+    result.animationCalls = s_animationCalls;
+    result.releaseCalls = s_releaseSpeechCalls;
+    result.forgetCalls = s_governorOpeningForgetCalls;
+    result.startMansionCalls = s_governorOpeningStartMansionCalls;
+    result.stopMansionCalls = s_governorOpeningStopMansionCalls;
+    result.beginSceneCalls = s_governorOpeningBeginSceneCalls;
+    result.endSceneCalls = s_governorOpeningEndSceneCalls;
+    result.fallbackDiagnostics = s_fallbackDiagnostics;
+    result.redressCalls = s_redressCalls;
+    result.messagePictureCalls = s_messagePictureCalls;
+    result.logCount = g_logEventCount;
+    if (g_logEventCount > 0) {
+        result.eventType = g_eventLog[0].type;
+        result.eventArg1 = g_eventLog[0].arg1;
+        result.eventArg2 = g_eventLog[0].arg2;
+        result.eventArg3 = g_eventLog[0].arg3;
+    }
+    result.romance = g_cities[0].romanceProgress;
+    result.playerFavor = g_cities[0].playerFavor;
+    result.danceScore = g_cities[0].totalDanceScore;
+    result.nationalFavor = g_player.favorWithNations[NAT_Spanish];
+    result.lostCities = static_cast<int>(g_player.nLostCitiesFound);
+    result.gameFlags = g_gameFlags;
+    result.pendingFlash = g_pendingScreenFlash;
+    return result;
 }
 
 std::string LegacyGovernorOpeningExpected(int operation)
@@ -3094,117 +3184,304 @@ std::string RussianGovernorOpeningRaw(int operation, int lostCity)
     }
 }
 
-void VerifyGovernorOpeningEffectsUnchanged(int expectedRomance, int expectedLostCities)
+std::string ExpectedGovernorOpeningMessage(int operation, int lostCity,
+                                           int language, bool pirateDay)
 {
-    Require(s_animationCalls == 0,
-            "formatter success/fallback must not replay Governor or daughter animations");
-    Require(s_releaseSpeechCalls == 0 && s_soundCalls == 0,
-            "formatter success/fallback must not repeat dialog sound cleanup or queued sounds");
-    Require(s_redressCalls == 0 && s_messagePictureCalls == 0,
-            "formatter success/fallback must not trigger scene redress or message-picture effects");
-    Require(g_logEventCount == 0,
-            "formatter success/fallback must not replay AddLogEvent");
-    Require(g_cities[0].totalDanceScore == 0 &&
-            g_cities[0].romanceProgress == expectedRomance &&
-            g_cities[0].playerFavor == 5,
-            "formatter success/fallback must leave rescue score, romance and town favor untouched");
-    Require(g_player.favorWithNations[NAT_Spanish] == 6,
-            "formatter success/fallback must leave national favor untouched");
-    Require(static_cast<int>(g_player.nLostCitiesFound) == expectedLostCities,
-            "formatter success/fallback must not repeat or alter the lost-city map count");
-    Require(g_pendingScreenFlash == 0.0f,
-            "formatter success/fallback must not set the presentation flash");
-}
-
-void VerifyGovernorOpeningBox(int operation, const std::string& expected, int boxCount = 1)
-{
-    Require(s_messageBoxCalls == boxCount,
-            "the selected opening operation must reach the actual Governor message-box consumer exactly once");
-    if (boxCount == 0) {
-        return;
+    if (language == LANGUAGE_RUSSIAN && !pirateDay) {
+        return WrappedExpectedAtWidth(
+            RussianGovernorOpeningRaw(operation, lostCity), operation == 3 ? 56 : 48);
     }
-    const int expectedY = operation == 6 ? g_hudHeight / 12 : 8;
-    Require(s_lastBoxX == g_hudWidth / 8 && s_lastBoxY == expectedY &&
-            s_lastBoxTimeout == MESSAGE_BOX_NO_TIMEOUT,
-            "Governor opening message-box geometry and timeout must remain unchanged");
-    Require(s_messageBoxText == expected && std::string(g_strBuffer) == expected,
-            "the complete wrapped message at the production Governor box boundary differs");
+    return LegacyGovernorOpeningExpected(operation);
 }
 
-void TestGovernorOpeningRussian(int operation, int lostCity = 0)
+std::size_t FindOpeningEvent(const std::vector<std::string>& events,
+                             const std::string& value, std::size_t start = 0)
 {
-    InitializeGovernorOpening(operation, lostCity, false);
-    Require(g_textFormatter.m_language == LANGUAGE_RUSSIAN,
-            "opening formatter fixture must use the real Russian catalogue");
-    const std::string expected = WrappedExpectedAtWidth(
-        RussianGovernorOpeningRaw(operation, lostCity), operation == 3 ? 56 : 48);
-    Require(GovernorTestRunOpeningMessage(operation, 0, 0),
-            "the selected original Governor branch must emit its opening message");
-    VerifyGovernorOpeningBox(operation, expected);
-    Require(s_fallbackDiagnostics == 0,
-            "valid Russian O01/C01/O05/O06 messages must use typed UTF-8 without fallback");
-    VerifyGovernorOpeningEffectsUnchanged(
-        operation == 6 ? RP_None : RP_Rescued, lostCity);
+    for (std::size_t i = start; i < events.size(); ++i) {
+        if (events[i] == value) return i;
+    }
+    return events.size();
+}
+
+std::size_t CountOpeningEvent(const std::vector<std::string>& events, const std::string& value)
+{
+    return static_cast<std::size_t>(std::count(events.begin(), events.end(), value));
+}
+
+void VerifyOpeningSceneLifecycle(const GovernorOpeningRun& run, std::size_t expectedBoxes)
+{
+    Require(run.forgetCalls == 1,
+            "SpeakToLeader must forget the prior Governor voice handle exactly once");
+    Require(run.startMansionCalls == 1 && run.beginSceneCalls == 1 &&
+            run.endSceneCalls == 1 && run.stopMansionCalls == 1,
+            "the real Governor scene must start and end exactly once");
+    Require(run.redressCalls == 0 && run.messagePictureCalls == 0,
+            "opening-message success/fallback must not trigger unrelated scene actions");
+    Require(run.events.size() > 5 && run.events.front() == "forget-sound",
+            "the production visit must begin with the original sound-handle cleanup");
+    const std::size_t start = FindOpeningEvent(run.events, "start-mansion-sounds");
+    const std::size_t setText = FindOpeningEvent(run.events, "set-scene-text");
+    const std::size_t begin = FindOpeningEvent(run.events, "begin-scene");
+    const std::size_t end = FindOpeningEvent(run.events, "end-scene");
+    const std::size_t stop = FindOpeningEvent(run.events, "stop-mansion-sounds");
+    Require(start < setText && setText < begin && begin < end && end < stop,
+            "Governor mansion scene setup and teardown must retain production order");
+    Require(run.messageBoxes == static_cast<int>(expectedBoxes) &&
+            run.boxes.size() == expectedBoxes &&
+            CountOpeningEvent(run.events, "message-box") == expectedBoxes,
+            "all production message boxes must reach the consumer exactly once");
+    Require(run.animationCalls == static_cast<int>(run.animations.size()) &&
+            CountOpeningEvent(run.events, "release-sound") == static_cast<std::size_t>(run.releaseCalls),
+            "animation and sound-release observations must match their actual call counts");
+    Require(CountOpeningEvent(run.events, "animation:1005") +
+            CountOpeningEvent(run.events, "animation:1000") == 1,
+            "the production visit must execute exactly one opening animation");
+    Require(run.releaseCalls == static_cast<int>((expectedBoxes - 1) * 3 +
+            (run.boxes.back().timeout == MESSAGE_BOX_NO_TIMEOUT ? 3 : 3)),
+            "each message box must be followed by one StopTownDialogSounds call (three releases)");
+    Require(run.events.back() == "stop-mansion-sounds",
+            "the visit must finish with StopMansionSounds(false)");
+}
+
+void VerifyRescuedGovernorRun(const GovernorOpeningRun& run, int lostCityCount, bool married,
+                              int language, bool pirateDay)
+{
+    const bool hasLostCity = lostCityCount < 4;
+    const bool hasRingRequest = !married;
+    const std::size_t expectedBoxes = 2 + (hasLostCity ? 1 : 0) + (hasRingRequest ? 1 : 0);
+    VerifyOpeningSceneLifecycle(run, expectedBoxes);
+
+    Require(run.boxes[0].text == ExpectedGovernorOpeningMessage(1, lostCityCount, language, pirateDay),
+            "O01 Russian/legacy text at the real Governor box differs");
+    Require(run.boxes[0].x == g_hudWidth / 8 && run.boxes[0].y == 8 &&
+            run.boxes[0].timeout == MESSAGE_BOX_NO_TIMEOUT && run.boxes[0].flash == 0.0f,
+            "O01 must retain its original message-box boundary and initial flash");
+    Require(run.boxes[0].romance == RP_Rescued && run.boxes[0].playerFavor == 5 &&
+            run.boxes[0].danceScore == 0 && run.boxes[0].logCount == 0,
+            "O01's message box must occur before the rescue score/favor/event updates");
+
+    std::size_t boxIndex = 1;
+    if (hasLostCity) {
+        const GovernorOpeningBoxCall& box = run.boxes[boxIndex++];
+        Require(box.text == ExpectedGovernorOpeningMessage(3, lostCityCount, language, pirateDay),
+                "C01 must publish O02/O03/O04 in order at the real Governor box");
+        Require(box.x == g_hudWidth / 8 && box.y == 8 && box.timeout == MESSAGE_BOX_NO_TIMEOUT &&
+                box.flash == -0.5f,
+                "C01 must retain its original box position, timeout and screen flash");
+        Require(box.romance == RP_Rescued + 1 && box.playerFavor == 6 &&
+                box.danceScore == 500 && box.logCount == 1,
+                "C01 box must observe the rescue state and event exactly once before the map reward");
+    }
+    if (hasRingRequest) {
+        const GovernorOpeningBoxCall& box = run.boxes[boxIndex++];
+        Require(box.text == ExpectedGovernorOpeningMessage(5, lostCityCount, language, pirateDay),
+                "O05 must publish its independent complete message at the real Governor box");
+        Require(box.x == g_hudWidth / 8 && box.y == 8 && box.timeout == MESSAGE_BOX_NO_TIMEOUT &&
+                box.flash == -0.5f,
+                "O05 must retain its original box position, timeout and screen flash");
+        Require(box.romance == RP_Rescued + 1 && box.playerFavor == 6 &&
+                box.danceScore == 500 && box.logCount == 1,
+                "O05 must observe the already-completed rescue actions exactly once");
+    }
+
+    const GovernorOpeningBoxCall& farewell = run.boxes.back();
+    Require(!farewell.text.empty() && farewell.x == g_hudWidth / 4 &&
+            farewell.y == g_hudHeight / 12 && farewell.timeout == 9999 &&
+            farewell.flash == -0.5f,
+            "the rescued-daughter path must complete its original farewell box");
+    Require(farewell.romance == RP_Rescued + 1 && farewell.playerFavor == 6 &&
+            farewell.danceScore == 500 && farewell.logCount == 1,
+            "farewell must observe the once-only rescue state");
+
+    const std::size_t expectedAnimations = 2 + (hasLostCity ? 1 : 0) + (hasRingRequest ? 1 : 0);
+    Require(run.animations.size() == expectedAnimations &&
+            run.animations.front() == 1005 && run.animations.back() == 1478,
+            "rescued production path must execute O01, optional C01/O05 and daughter farewell animations once");
+    const int expectedStops = 2 + (hasLostCity ? 1 : 0) + (hasRingRequest ? 1 : 0);
+    Require(run.releaseCalls == expectedStops * 3,
+            "every production StopTownDialogSounds call must release all three speech handles exactly once");
+
+    Require(run.logCount == 1 && run.eventType == LE_PlayerRescuedDaughter &&
+            run.eventArg1 == 0 && run.eventArg2 == 0 && run.eventArg3 == 0,
+            "the real AddLogEvent must append exactly one rescued-daughter event with original payload");
+    Require(run.romance == RP_Rescued + 1 && run.playerFavor == 6 && run.danceScore == 500,
+            "rescued-daughter romance, favor and dance score must each change exactly once");
+    Require(run.nationalFavor == 6,
+            "opening messages must not alter national favor");
+    Require(run.lostCities == lostCityCount,
+            "the observer at the map UI boundary must not mutate the fixture's lost-city count");
+    Require(run.mapPieces.size() == (hasLostCity ? 1u : 0u),
+            "GiveMapPiece must be invoked exactly once below the map limit and never at the limit");
+    if (hasLostCity) {
+        const GovernorOpeningMapPieceCall& map = run.mapPieces.front();
+        Require(map.questType == MQ_LostCity && map.x == 17 && map.y == 19 &&
+                map.mode == MAP_PIECE_GIVE && !map.playMusic && map.logCount == 1,
+                "the original GiveMapPiece arguments and its post-rescue ordering must be preserved");
+    }
+    Require(run.gameFlags == (married ? GF_Married : 0) &&
+            run.pendingFlash == -0.5f,
+            "SpeakToLeader must clear GF_InTownScene and preserve marital state and final flash");
+}
+
+void VerifyOrdinaryGovernorRun(const GovernorOpeningRun& run,
+                               int language, bool pirateDay)
+{
+    VerifyOpeningSceneLifecycle(run, 2);
+    const GovernorOpeningBoxCall& greeting = run.boxes[0];
+    Require(greeting.text == ExpectedGovernorOpeningMessage(6, 0, language, pirateDay),
+            "O06 Russian/legacy greeting at the real Governor box differs");
+    Require(greeting.x == g_hudWidth / 8 && greeting.y == g_hudHeight / 12 &&
+            greeting.timeout == MESSAGE_BOX_NO_TIMEOUT && greeting.flash == -0.5f,
+            "O06 must retain its original coordinates, timeout and screen flash");
+    Require(greeting.romance == RP_None && greeting.playerFavor == 5 &&
+            greeting.danceScore == 0 && greeting.logCount == 0,
+            "O06 must not perform rescued-daughter gameplay actions");
+    const GovernorOpeningBoxCall& farewell = run.boxes[1];
+    Require(!farewell.text.empty() && farewell.x == g_hudWidth / 4 &&
+            farewell.y == g_hudHeight / 12 && farewell.timeout == 9999,
+            "the ordinary path must complete its original Governor farewell");
+    Require(run.animations.size() == 2 && run.animations[0] == 1000 &&
+            run.animations[1] == 1498,
+            "the ordinary production path must execute greeting and farewell animations exactly once");
+    Require(run.releaseCalls == 6 && run.logCount == 0 &&
+            run.romance == RP_None && run.playerFavor == 5 && run.danceScore == 0 &&
+            run.mapPieces.empty(),
+            "ordinary greeting path must not run rescued-daughter gameplay actions");
+    Require(run.gameFlags == 0 && run.pendingFlash == -0.5f,
+            "ordinary SpeakToLeader path must leave the town scene and preserve its original flash");
+}
+
+void RequireSameGovernorOpeningEffects(const GovernorOpeningRun& success,
+                                       const GovernorOpeningRun& fallback)
+{
+    Require(success.events == fallback.events && success.animations == fallback.animations,
+            "formatter fallback must preserve the exact production animation/box/sound/map/scene event order");
+    Require(success.boxes.size() == fallback.boxes.size(),
+            "formatter fallback must not add or remove production message boxes");
+    for (std::size_t i = 0; i < success.boxes.size(); ++i) {
+        const GovernorOpeningBoxCall& a = success.boxes[i];
+        const GovernorOpeningBoxCall& b = fallback.boxes[i];
+        Require(a.x == b.x && a.y == b.y && a.timeout == b.timeout && a.text == b.text &&
+                a.flash == b.flash && a.romance == b.romance && a.playerFavor == b.playerFavor &&
+                a.danceScore == b.danceScore && a.logCount == b.logCount &&
+                a.lostCities == b.lostCities && a.gameFlags == b.gameFlags,
+                "success/fallback production box snapshots must be identical");
+    }
+    Require(success.mapPieces.size() == fallback.mapPieces.size(),
+            "formatter fallback must not duplicate or suppress GiveMapPiece");
+    for (std::size_t i = 0; i < success.mapPieces.size(); ++i) {
+        const GovernorOpeningMapPieceCall& a = success.mapPieces[i];
+        const GovernorOpeningMapPieceCall& b = fallback.mapPieces[i];
+        Require(a.questType == b.questType && a.x == b.x && a.y == b.y &&
+                a.mode == b.mode && a.playMusic == b.playMusic && a.logCount == b.logCount,
+                "success/fallback must call GiveMapPiece once with identical immutable arguments");
+    }
+    Require(success.messageBoxes == fallback.messageBoxes &&
+            success.animationCalls == fallback.animationCalls &&
+            success.releaseCalls == fallback.releaseCalls &&
+            success.forgetCalls == fallback.forgetCalls &&
+            success.startMansionCalls == fallback.startMansionCalls &&
+            success.stopMansionCalls == fallback.stopMansionCalls &&
+            success.beginSceneCalls == fallback.beginSceneCalls &&
+            success.endSceneCalls == fallback.endSceneCalls &&
+            success.logCount == fallback.logCount &&
+            success.eventType == fallback.eventType &&
+            success.eventArg1 == fallback.eventArg1 &&
+            success.eventArg2 == fallback.eventArg2 &&
+            success.eventArg3 == fallback.eventArg3 &&
+            success.romance == fallback.romance &&
+            success.playerFavor == fallback.playerFavor &&
+            success.danceScore == fallback.danceScore &&
+            success.nationalFavor == fallback.nationalFavor &&
+            success.lostCities == fallback.lostCities &&
+            success.gameFlags == fallback.gameFlags &&
+            success.pendingFlash == fallback.pendingFlash,
+            "complete SpeakToLeader side-effect snapshots must be identical after formatter fallback");
+}
+
+void TestGovernorOpeningRussian(int lostCityCount = 0)
+{
+    const GovernorOpeningRun run = RunGovernorOpening(false, lostCityCount);
+    VerifyRescuedGovernorRun(run, lostCityCount, false, LANGUAGE_RUSSIAN, false);
+    Require(run.fallbackDiagnostics == 0,
+            "valid Russian O01/C01/O05 messages must use typed UTF-8 without fallback");
+}
+
+void TestGovernorOpeningO06Russian()
+{
+    const GovernorOpeningRun run = RunGovernorOpening(true);
+    VerifyOrdinaryGovernorRun(run, LANGUAGE_RUSSIAN, false);
+    Require(run.fallbackDiagnostics == 0,
+            "valid Russian O06 must use typed UTF-8 without fallback");
 }
 
 void TestGovernorOpeningC01AtLimit()
 {
-    InitializeGovernorOpening(3, 4, false);
-    Require(!GovernorTestRunOpeningMessage(3, 0, 0),
-            "C01 must be suppressed when nLostCitiesFound reaches the four-map limit");
-    VerifyGovernorOpeningBox(3, std::string(), 0);
-    VerifyGovernorOpeningEffectsUnchanged(RP_Rescued, 4);
+    const GovernorOpeningRun run = RunGovernorOpening(false, 4);
+    VerifyRescuedGovernorRun(run, 4, false, LANGUAGE_RUSSIAN, false);
+    Require(run.boxes.size() == 3 &&
+            run.boxes[0].text == ExpectedGovernorOpeningMessage(1, 4, LANGUAGE_RUSSIAN, false) &&
+            run.boxes[1].text == ExpectedGovernorOpeningMessage(5, 4, LANGUAGE_RUSSIAN, false),
+            "C01 must be absent at the exact four-map limit while O01/O05 remain");
 }
 
 void TestGovernorOpeningO05MaritalGuard()
 {
-    InitializeGovernorOpening(5, 0, false);
-    const std::string expected = WrappedExpectedAtWidth(RussianGovernorOpeningRaw(5, 0), 48);
-    Require(GovernorTestRunOpeningMessage(5, 0, 0),
-            "unmarried rescued-daughter path must emit O05");
-    VerifyGovernorOpeningBox(5, expected);
-    VerifyGovernorOpeningEffectsUnchanged(RP_Rescued, 0);
-
-    InitializeGovernorOpening(5, 0, true);
-    Require(!GovernorTestRunOpeningMessage(5, 0, 0),
-            "married player must not receive O05");
-    VerifyGovernorOpeningBox(5, std::string(), 0);
-    VerifyGovernorOpeningEffectsUnchanged(RP_Rescued, 0);
+    const GovernorOpeningRun unmarried = RunGovernorOpening(false, 0, false);
+    const GovernorOpeningRun married = RunGovernorOpening(false, 0, true);
+    VerifyRescuedGovernorRun(unmarried, 0, false, LANGUAGE_RUSSIAN, false);
+    VerifyRescuedGovernorRun(married, 0, true, LANGUAGE_RUSSIAN, false);
+    Require(unmarried.boxes.size() == 4 && married.boxes.size() == 3,
+            "the real GF_Married branch must suppress only O05");
+    Require(std::none_of(married.boxes.begin(), married.boxes.end(),
+                         [](const GovernorOpeningBoxCall& box) {
+                             return box.text.find("очень важный вопрос") != std::string::npos;
+                         }),
+            "married SpeakToLeader must not publish the ring-request message");
 }
 
-void TestGovernorOpeningFallback(int operation, int failure)
+void TestGovernorOpeningFallback(int failure)
 {
-    InitializeGovernorOpening(operation, 0, false);
-    const std::string expectedLegacy = LegacyGovernorOpeningExpected(operation);
-    Require(GovernorTestRunOpeningMessage(operation, 0, failure),
-            "the original Governor message must still be shown after typed formatting failure");
-    VerifyGovernorOpeningBox(operation, expectedLegacy);
-    Require(s_fallbackDiagnostics == 1,
-            "one failed opening-message chain must emit exactly one fallback diagnostic");
-    VerifyGovernorOpeningEffectsUnchanged(
-        operation == 6 ? RP_None : RP_Rescued, 0);
+    const bool ordinary = failure == OPEN_FAIL_O06;
+    const GovernorOpeningRun success = RunGovernorOpening(ordinary, 0, false,
+                                                          LANGUAGE_RUSSIAN, false, OPEN_FAIL_NONE);
+    const GovernorOpeningRun fallback = RunGovernorOpening(ordinary, 0, false,
+                                                           LANGUAGE_RUSSIAN, false, failure);
+    if (ordinary) {
+        VerifyOrdinaryGovernorRun(fallback, LANGUAGE_RUSSIAN, false);
+    } else {
+        VerifyRescuedGovernorRun(fallback, 0, false, LANGUAGE_RUSSIAN, false);
+    }
+    RequireSameGovernorOpeningEffects(success, fallback);
+    Require(success.fallbackDiagnostics == 0 && fallback.fallbackDiagnostics == 1,
+            "exactly the selected formatter chain must fall back once in the full production visit");
 }
 
 void TestGovernorOpeningLegacyPaths(int language, bool pirateDay)
 {
-    for (int operation : {1, 3, 5, 6}) {
-        InitializeGovernorOpening(operation, 0, false);
-        g_textFormatter.m_language = language;
-        g_bTalkLikeAPirateDay = pirateDay;
-        const std::string expectedLegacy = LegacyGovernorOpeningExpected(operation);
-        Require(GovernorTestRunOpeningMessage(operation, 0, 0),
-                "legacy locale/Pirate-Day branch must retain its original message");
-        VerifyGovernorOpeningBox(operation, expectedLegacy);
-        Require(s_fallbackDiagnostics == 0,
-                "intentional legacy locale/Pirate-Day formatting must not report UTF-8 fallback");
-        VerifyGovernorOpeningEffectsUnchanged(
-            operation == 6 ? RP_None : RP_Rescued, 0);
-    }
+    const GovernorOpeningRun rescued = RunGovernorOpening(false, 0, false, language, pirateDay);
+    VerifyRescuedGovernorRun(rescued, 0, false, language, pirateDay);
+    Require(rescued.fallbackDiagnostics == 0,
+            "legacy non-Russian/Pirate-Day rescued path must not be reported as a UTF-8 failure");
+
+    const GovernorOpeningRun ordinary = RunGovernorOpening(true, 0, false, language, pirateDay);
+    VerifyOrdinaryGovernorRun(ordinary, language, pirateDay);
+    Require(ordinary.fallbackDiagnostics == 0,
+            "legacy non-Russian/Pirate-Day ordinary path must not be reported as a UTF-8 failure");
 }
 
 void TestGovernorOpeningNoDuplicateEffects()
 {
-    TestGovernorOpeningFallback(3, 2);
+    const GovernorOpeningRun success = RunGovernorOpening(false, 0, false,
+                                                          LANGUAGE_RUSSIAN, false, OPEN_FAIL_NONE);
+    const GovernorOpeningRun fallback = RunGovernorOpening(false, 0, false,
+                                                           LANGUAGE_RUSSIAN, false, OPEN_FAIL_C01_MIDDLE);
+    VerifyRescuedGovernorRun(fallback, 0, false, LANGUAGE_RUSSIAN, false);
+    RequireSameGovernorOpeningEffects(success, fallback);
+    Require(fallback.fallbackDiagnostics == 1 && fallback.logCount == 1 &&
+            fallback.mapPieces.size() == 1 && fallback.animationCalls == 4 &&
+            fallback.releaseCalls == 12,
+            "C01 fallback through SpeakToLeader must not duplicate event, reward, animation or sound effects");
 }
 
 } // namespace
@@ -3355,29 +3632,29 @@ int main(int argc, char** argv)
         } else if (scenario == "g3e15_o41_fallback_parity") {
             TestG3E15FallbackParity(false);
         } else if (scenario == "g3e_open_o01_russian") {
-            TestGovernorOpeningRussian(1);
+            TestGovernorOpeningRussian(0);
         } else if (scenario == "g3e_open_c01_russian") {
-            TestGovernorOpeningRussian(3, 0);
+            TestGovernorOpeningRussian(0);
         } else if (scenario == "g3e_open_c01_below_limit") {
-            TestGovernorOpeningRussian(3, 3);
+            TestGovernorOpeningRussian(3);
         } else if (scenario == "g3e_open_c01_at_limit") {
             TestGovernorOpeningC01AtLimit();
         } else if (scenario == "g3e_open_o05_marital_guard") {
             TestGovernorOpeningO05MaritalGuard();
         } else if (scenario == "g3e_open_o06_russian") {
-            TestGovernorOpeningRussian(6);
+            TestGovernorOpeningO06Russian();
         } else if (scenario == "g3e_open_o01_fallback") {
-            TestGovernorOpeningFallback(1, 1);
+            TestGovernorOpeningFallback(OPEN_FAIL_O01);
         } else if (scenario == "g3e_open_c01_first_fallback") {
-            TestGovernorOpeningFallback(3, 1);
+            TestGovernorOpeningFallback(OPEN_FAIL_C01_FIRST);
         } else if (scenario == "g3e_open_c01_middle_fallback") {
-            TestGovernorOpeningFallback(3, 2);
+            TestGovernorOpeningFallback(OPEN_FAIL_C01_MIDDLE);
         } else if (scenario == "g3e_open_c01_last_fallback") {
-            TestGovernorOpeningFallback(3, 3);
+            TestGovernorOpeningFallback(OPEN_FAIL_C01_LAST);
         } else if (scenario == "g3e_open_o05_fallback") {
-            TestGovernorOpeningFallback(5, 5);
+            TestGovernorOpeningFallback(OPEN_FAIL_O05);
         } else if (scenario == "g3e_open_o06_fallback") {
-            TestGovernorOpeningFallback(6, 6);
+            TestGovernorOpeningFallback(OPEN_FAIL_O06);
         } else if (scenario == "g3e_open_non_russian_legacy") {
             TestGovernorOpeningLegacyPaths(LANGUAGE_ENGLISH_US, false);
         } else if (scenario == "g3e_open_pirate_day_legacy") {
