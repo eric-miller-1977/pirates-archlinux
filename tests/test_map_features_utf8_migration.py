@@ -397,6 +397,17 @@ static void TestRussianLiteralFeatures() {
     CheckRussianFeature(MFE_TotemPole, 1, 1, MQ_BuriedTreasure, 0,
                         MFI_TotemPole, __TOTEM_UTF8__, "Indian Totem preserves MFI_TotemPole");
 
+    // Existing dispatch promotes any positive cell to the outer feature value.
+    // Thus only cell 24 reaches MFE_ArchRock's nested switch; 25..28 remain
+    // unreachable through DescribeMapFeature and are deliberately not repaired here.
+    for (int storedRock = 25; storedRock <= 28; ++storedRock) {
+        const int icon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, storedRock);
+        Check(icon == MFI_Tree,
+              "pre-existing outer feature dispatch keeps positive rock variants outside MFE_ArchRock");
+        Check(g_strBuffer[0] == '\\0',
+              "unreachable positive rock variants retain the existing empty-caption result");
+    }
+
     const int defaultIcon = InvokeFeature(MFE_None, 1, 1, MQ_BuriedTreasure);
     Check(defaultIcon == MFI_Tree, "default feature preserves MFI_Tree");
     Check(g_strBuffer[0] == '\0', "default feature keeps the original empty caption");
