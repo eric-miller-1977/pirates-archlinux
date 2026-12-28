@@ -1,6 +1,6 @@
 # Formatter Package 3F — финальный аудит исключительных диалоговых цепочек
 
-**Статус:** read-only аудит принят владельцем проекта; реализация не начата и этим документом не разрешается.  
+**Статус аудита:** read-only аудит был принят владельцем проекта; его исходный baseline и результаты анализа сохранены как исторические. Реализация всех 33 операций Package 3F позднее выполнена в PR #156; текущий статус приведён в заключительном разделе.  
 **Baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5.  
 **Платформа:** Linux / Arch Linux.  
 **Объём:** TownMenu::VisitMerchant, TownMenu::DivideLoot, prize-ship panel в TradeScreen::Draw.  
@@ -252,11 +252,23 @@ Production-linked target вызывает настоящий TradeScreen::Draw()
 The production-linked `townmenu_visit_utf8_check` target now has a narrow `PIRATES_DIVIDE_LOOT_TESTING` switch that compiles the real `DivideLoot()` body while keeping unrelated VisitTown handlers headless. Two scenarios execute the age-7 forced-retirement path with a scripted `MBR_CANCELLED` result and verify exactly one age query, both scene lifecycles, the single player-share bank operation, retirement/quit state, both `FIX_DivideLootMorale` settings and the absence of new-voyage side effects. A third scenario executes the full new-voyage path and verifies PassTime, every OnNewMonth/ship-bell/message-box call, player reset/allocation, and the next RNG value after the loop so the original final condition draw is included. Formatter-helper cases remain supplemental coverage for all text fragments.
 
 
-## Текущий implementation status — PR #156
+## Текущий implementation status — PR #156 (merged)
 
-В PR #156 сведены три направления Package 3F и отдельная R3 lifecycle regression:
-- VisitMerchant: шесть выбранных refusal strings и общий typed NATIONALITY fallback. Форматтерные helper-ы и fallback paths production-linked; source-contract тест проверяет реальные VisitMerchant call sites. Полный вход через VisitMerchant/leader scene в этом harness по-прежнему не исполняется.
-- DivideLoot: все 20 formatter operations переведены на typed UTF-8 chain. Узкий test switch включает настоящий DivideLoot() в TownMenu harness. Три runtime-сценария покрывают forced retirement с MBR_CANCELLED при обоих состояниях FIX_DivideLootMorale и полный new-voyage путь. Новый RNG-сценарий сравнивает число месяцев и следующее значение rand() после цикла с независимым эталонным циклом при том же seed, включая финальный вызов условия; дополнительно проверяются PassTime, число OnNewMonth/ship-bell/message-box вызовов, banked share, gold/food, ResetPlayer и crew/cargo allocation. OnNewMonth, звук, MessageBox, ResetPlayer и allocation являются узкими stubs: проверяется реальный production control flow и число/порядок boundary calls, но не внутреннее поведение этих engine-функций. Паритет RNG после искусственной ошибки форматирования отдельно не прогоняется end-to-end; formatter fallback/helper cases и source-contract checks остаются отдельной защитой.
-- TradeScreen prize panel: настоящий TradeScreen::Draw() исполняет prize-panel block под отдельным test switch; сценарии покрывают fleet sizes/prize index, обе crew ветки, Keep/Sink warning, damage/upgrades, atomic legacy fallback, Pirate Day и отсутствие панели без prize.
+PR #156 объединён в upstream `main` коммитом `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. Все 33 операции Package 3F мигрированы:
 
-The latest test-integrated source head is 3935ce518ff4085188c3c2122a47c87e26b02449; a fresh full CI run is pending on that exact head. Gameplay runtime and visual parity have not been verified interactively.
+| Участок | Всего | Migrated | Remaining |
+|---|---:|---:|---:|
+| VisitMerchant | 3 | 3 | 0 |
+| DivideLoot | 20 | 20 | 0 |
+| TradeScreen prize panel | 10 | 10 | 0 |
+| **Total** | **33** | **33** | **0** |
+
+### Production-linked coverage and limits
+
+- **VisitMerchant:** migrated все три операции, включая шесть выбранных refusal strings и общий typed `NATIONALITY` fallback. Production formatter helpers и fallback paths исполняются в тестах; source-contract проверяет реальные call sites. Полный вход через VisitMerchant/leader scene в harness не исполняется.
+- **DivideLoot:** все 20 formatter operations переведены на typed UTF-8 chain. Test switch включает настоящий `DivideLoot()` body в TownMenu harness. Три runtime-сценария проверяют forced retirement с `MBR_CANCELLED` при обоих состояниях `FIX_DivideLootMorale` и полный new-voyage путь. RNG-сценарий сравнивает месяцы и следующее значение `rand()` с независимым эталонным циклом; дополнительно проверяются PassTime, OnNewMonth/ship-bell/MessageBox calls, banked share, gold/food, ResetPlayer и crew/cargo allocation. Engine boundary calls являются stubs: проверяется production control flow и порядок вызовов, но не внутренняя реализация engine-функций. End-to-end RNG parity при искусственной formatter failure отдельно не прогоняется.
+- **TradeScreen prize panel:** настоящий `TradeScreen::Draw()` исполняет prize-panel block под test switch. Сценарии покрывают fleet sizes/prize index, crew branches, Keep/Sink warning, damage/upgrades, atomic legacy fallback, Pirate Day и отсутствие панели без prize.
+
+CI #958 для PR #156 завершился успешно: Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build, native CTest **186/186** и Arch package build — passed. [CI #958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050).
+
+CI и production-linked tests не подтверждают полный interactive game runtime или visual parity. Полный VisitMerchant scene entry, внутреннее поведение stubbed engine functions и end-to-end RNG parity после искусственной formatter failure не заявляются как проверенные.

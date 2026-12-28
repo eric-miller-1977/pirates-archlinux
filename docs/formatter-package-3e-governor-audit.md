@@ -1,6 +1,6 @@
 # Governor Package 3E — accepted read-only audit
 
-**Status:** accepted by the project owner as a complete READ-ONLY audit on 2026-12-25. No implementation is authorized.  
+**Audit status:** the source audit was accepted by the project owner as a complete READ-ONLY audit on 2026-12-25. Its pinned source inventory remains immutable; bounded implementation has since been merged through PR #156. Current implementation accounting is recorded in the final section.  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
 **Pinned baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Primary file:** `src/town/Governor.cpp`  
@@ -615,10 +615,28 @@ The C02 implementation and all four focused scenarios plus its source-contract t
 Consolidated from the separate C09 implementation: the O60–O62 opening, attention and duel fragments are staged as one UTF-8 chain with atomic fallback. O63 remains the separate legacy message box. The production-linked tests verify Russian output, non-Russian and Pirate Day legacy paths, failure at each of the three fragments, box coordinates/timeouts, animation, sound-release order, screen flash and the original romance/flag side effects.
 
 
-## Current consolidated implementation status — PR #156
+## Current consolidated implementation status — PR #156 (merged)
 
-PR #156 gathers the C08 jewelry request, C02 diplomatic summary and C09 fiancé challenge into one production source/test integration. C08 and C02 share the cumulative #150 implementation base; C09 is added from #151. The C08 duplicate #154 is not required.
+PR #156 was squash-merged into upstream `main` at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. It consolidates the C08 jewelry request, C02 diplomatic summary, and C09 fiancé challenge into one production source/test integration. The earlier C05, C06 and C07 migrations remain separately evidenced by PRs #137, #138 and #144.
+
+| Chain | Operations | Migrated |
+|---|---|---:|
+| C02 | O07–O18 | 12 |
+| C05 | O29–O31 | 3 |
+| C06 | O32–O33 | 2 |
+| C07 | O42–O43 | 2 |
+| C08 | O53–O58 | 6 |
+| C09 | O60–O62 | 3 |
+| **Total migrated** | | **28/83** |
+| **Remaining** | | **55/83** |
 
 The C08 production-linked scenarios cover inventory 0/1/2, APROP1/APROP2 selection, GIVE/keep, legacy locale/Pirate-Day paths, early/final fragment failure and bounded-copy failure. C02 scenarios cover Russian parity, English run-on punctuation, atomic fallback and output capacity. C09 scenarios cover Russian output, legacy paths, each fragment failure and original animation/box/sound/romance effects.
 
-All three are registered in the single formatter_package_3e_governor_check target. The latest test-integrated source head is 3935ce518ff4085188c3c2122a47c87e26b02449; a fresh full CI run is pending on that exact head. Interactive game runtime and visual parity are not claimed.
+All three chains are registered in the single `formatter_package_3e_governor_check` target. PR-level CI [#958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) passed Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest **186/186**, and package build.
+
+### Next bounded implementation candidate — not implemented
+
+- C10/O64–O68: suitor duel invitation and choices (5 operations).
+- C11/O70–O71: lost-duel response (2 operations).
+
+These seven operations remain part of the 55-operation Governor remainder and must not be counted as migrated. The other 48 remaining operations also remain legacy. Preserve the audit's B14 buffer/side-effect constraints. No interactive game runtime or visual parity is claimed.

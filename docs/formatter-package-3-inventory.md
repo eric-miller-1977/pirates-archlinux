@@ -2,29 +2,26 @@
 
 **Status:** historical 325-operation source census with current implementation addenda below. The original audit and pinned source inventory are preserved; the merged implementation and validation state are summarized here.
 
-> **Current implementation status — 2026-12-28 (upstream main `744e9ca94f635c14fc4fd90c72142128f8622114`):**
+> **Current implementation status — PR #156 merged at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`:**
 >
-> | Group | Scope | Merged implementation | Runtime coverage / evidence |
-> |---|---|---|---|
-> | 3A | TradeScreen + Shipwright labels/prompts | 35 operations, PR #133 | Existing Package 3A native suite |
-> | 3B | TownMenu::VisitTown | 20 operations, PR #131 | Existing VisitTown native suite |
-> | 3C | TownLeaders + TownGossip | 68 operations, PR #135 | Production-linked suite and catalogue/source contracts |
-> | 3D | Tavern | 84/84 operations, PR #136 | 36 production-linked CTest scenarios + source contract; 37-category audit matrix remains partial |
-> | 3E | Governor | 7 operations: C05/O29–O31, C06/O32–O33, C07/O42–O43; PRs #137/#138/#144 | C05/C06/C07 production-linked tests and source contracts; CI #875 passed for C07 |
-> | 3E remainder | Other Governor chains | 76 operations remain | Not implemented |
-> | 3F | VisitMerchant + DivideLoot + prize-ship panel | 1 of 33 operations migrated by PR #143 (the selected-refusal operation covering six literal alternatives) | VisitMerchant helper tests + source contract; full scene remains outside the harness |
-> | 3F remainder | VisitMerchant (2), DivideLoot (20), prize-ship panel (10) | 32 operations remain | Accepted read-only audit; not implemented |
-> | Separate residuals | TradeScreen fleet-full + Shipwright refusal | 2 operations, PRs #140/#141 | Focused production-linked tests; CI #853/#871 passed |
+> | Group | Total | Migrated | Remaining |
+> |---|---:|---:|---:|
+> | 3A | 35 | 35 | 0 |
+> | 3B | 20 | 20 | 0 |
+> | 3C | 68 | 68 | 0 |
+> | 3D | 84 | 84 | 0 |
+> | 3E Governor | 83 | 28 | 55 |
+> | 3F Exceptional dialogues | 33 | 33 | 0 |
+> | Separate residuals | 2 | 2 | 0 |
+> | **Total** | **325** | **270** | **55** |
 >
-> **Package 3 accounting:** 217 of the historical 325 operations are migrated; 108 remain (Governor 76, Package 3F 32). The two separately scoped residual operations are complete. This is an inventory count, not blanket authorization to implement every remaining operation.
+> **Overall:** 270/325 (83.1%). Governor's 28 migrated operations are C02 (12), C05 (3), C06 (2), C07 (2), C08 (6), and C09 (3); all 55 remaining operations belong to Governor Package 3E. Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, prize panel 10/10. Both separate residuals are complete.
 >
-> **Latest merged CI evidence:**
-> - PR #140, CI #853: complete workflow succeeded.
-> - PR #141, CI #871: complete workflow succeeded.
-> - PR #143, CI #867: complete workflow succeeded.
-> - PR #144, CI #875: Python/tool and localization/catalogue checks, Linux/Arch build, native CTest and package build passed.
+> PR #156: [merged upstream PR](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/156), merge commit `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. [CI #958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) passed Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest (186/186), and package build.
 >
-> The original 37-category Tavern audit matrix remains partially covered. No exhaustive gameplay-state/RNG parity or in-game visual sign-off is claimed. The source census and immutable audit baselines in §§1–11 remain historical evidence and are not rewritten.
+> C10/O64–O68 and C11/O70–O71 are the next bounded Governor implementation candidate; neither is migrated. The 55 remaining operations are all Governor Package 3E.
+>
+> The accepted Tavern 37-category matrix remains partially covered. CI and production-linked test results do not establish exhaustive gameplay/RNG parity or interactive visual sign-off. The source census and immutable audit baselines in §§1–11 remain historical evidence and are not rewritten.
 
 - Repository: knightofflamingsword-beep/pirates-archlinux
 - Exact audited baseline: d25baaae555ede05294f90f3c19cca7d2d2b918a
@@ -849,32 +846,45 @@ The implementation adds `TavernUtf8Chain.h`, extends `TownUtf8Chain.h` with vect
 This is the historical implementation record for PR #136. The PR was subsequently merged after CI #844 passed 110/110 native CTest cases, Linux/Arch build and package build. The 37-category matrix remains partial; no exhaustive gameplay/RNG/UI/visual parity is claimed.
 
 
-## 14. Current implementation ledger — 2026-12-28
+## 14. Current implementation ledger — PR #156 merged 2026-12-28
 
-**Verified upstream main:** `744e9ca94f635c14fc4fd90c72142128f8622114`.  
+**Verified upstream main / PR #156 merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`.  
+**PR:** [#156 — Integrate pending UTF-8 formatter migrations](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/156).  
+**PR head:** `233500473dec95d93f848f7a6d7e8d6044f604cd`.  
+**CI:** [#958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) — success.  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Historical inventory baseline:** `d25baaae555ede05294f90f3c19cca7d2d2b918a`.
 
-| Scope | Original operations | Migrated | Remaining | Implementation |
-|---|---:|---:|---:|---|
-| 3A — TradeScreen + Shipwright labels/prompts | 35 | 35 | 0 | PR #133 |
-| 3B — TownMenu::VisitTown | 20 | 20 | 0 | PR #131 |
-| 3C — TownLeaders + TownGossip | 68 | 68 | 0 | PR #135 |
-| 3D — Tavern | 84 | 84 | 0 | PR #136 |
-| 3E — Governor | 83 | 7 | 76 | C05 #137 (3), C06 #138 (2), C07 #144 (2) |
-| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | 1 | 32 | PR #143 migrates one selected-refusal formatter operation; six literal alternatives |
-| Separate residuals | 2 | 2 | 0 | TradeScreen #140 (1), Shipwright #141 (1) |
-| **Total** | **325** | **217** | **108** | **66.8% migrated** |
+| Group | Total | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A | 35 | 35 | 0 |
+| 3B | 20 | 20 | 0 |
+| 3C | 68 | 68 | 0 |
+| 3D | 84 | 84 | 0 |
+| 3E Governor | 83 | 28 | 55 |
+| 3F Exceptional dialogues | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **270** | **55** |
 
-The six VisitMerchant refusal literals in PR #143 are alternatives selected by one source formatter operation; they count as one raw operation, not six. The two remaining VisitMerchant operations are the generic `NATIONALITY` fallback source callsites in the Modern and non-Modern branches. The remaining 32 Package 3F operations are VisitMerchant 2, DivideLoot 20 and prize-ship panel 10.
+**Overall Package 3 migration: 270/325 (83.1%).** The 28 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3). All 55 remaining operations belong to Governor Package 3E.
 
-| PR | Merge commit | Scope | CI |
-|---|---|---|---|
-| #140 | `1dcaaba24569d57fe3258c3aef545233caebe9c0` | TradeScreen fleet-full residual, 1 | [CI #853](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52139542896) — success |
-| #141 | `3ad035e200f4afa2969b4be717c916042b5c85bc` | Shipwright refusal residual, 1 | [CI #871](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52205382539) — success |
-| #143 | `33f8eedf452d3ab7663ed9e86e084c52a6d0a290` | VisitMerchant selected-refusal operation, 1 | [CI #867](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52145184774) — success |
-| #144 | `744e9ca94f635c14fc4fd90c72142128f8622114` | Governor C07/O42–O43, 2 | [CI #875](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52208472092) — success |
+| Governor group | Operations | Migrated | Remaining |
+|---|---|---:|---:|
+| C02 | O07–O18 | 12 | 0 |
+| C05 | O29–O31 | 3 | 0 |
+| C06 | O32–O33 | 2 | 0 |
+| C07 | O42–O43 | 2 | 0 |
+| C08 | O53–O58 | 6 | 0 |
+| C09 | O60–O62 | 3 | 0 |
+| Other Governor operations | All other O-ranges | 0 | 55 |
+| **Governor total** | **83** | **28** | **55** |
 
-PR #142 was closed as superseded by conflict-resolved PR #144; it is not a separate merged implementation. PR #140 adds six production-linked TradeScreen cases. PR #141 adds a non-Headless Shipwright helper harness and source contract; it does not execute the complete interactive Run loop. PR #143 tests the production refusal-publication helper and selected callsite contract; the full VisitMerchant scene remains outside the test configuration. PR #144 adds six production-linked C07 cases plus a source contract, preserving non-Russian and Pirate-Day legacy behavior.
+C10/O64–O68 (suitor duel invitation and choices) and C11/O70–O71 (lost-duel response) are the next bounded implementation candidate. Neither has been implemented or counted as migrated. All 55 remaining operations are in Governor Package 3E.
 
-The accepted 37-category Tavern matrix remains partial. These CI results do not establish an in-game visual sign-off or exhaustive gameplay/RNG parity.
+Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and TradeScreen prize-ship panel 10/10. The separate residuals are also complete: TradeScreen fleet-full warning (1) and Shipwright refusal (1).
+
+### PR #156 and CI #958 evidence
+
+PR #156 was squash-merged at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on PR head `233500473dec95d93f848f7a6d7e8d6044f604cd` and passed all jobs: Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build, native CTest **186/186**, and Arch package build.
+
+Earlier addenda and immutable source-audit records remain historical. Their earlier totals are retained only as dated snapshots; this section is the current ledger. The 37-category Tavern matrix remains partial, and no exhaustive gameplay/RNG or interactive visual-parity result is claimed.
