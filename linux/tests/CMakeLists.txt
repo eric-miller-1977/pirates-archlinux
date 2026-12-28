@@ -581,6 +581,26 @@ set_tests_properties(game.formatter_package_3e.governor.c07_source_contract PROP
   LABELS "linux;unit;utf8;formatter;package3e;governor"
   TIMEOUT 60)
 
+foreach(case_name IN ITEMS
+    c09_russian_output
+    c09_non_russian_legacy
+    c09_pirate_day_legacy
+    c09_first_fragment_fallback
+    c09_middle_fragment_fallback
+    c09_last_fragment_fallback)
+  add_test(NAME game.formatter_package_3e.governor.\${case_name}
+    COMMAND formatter_package_3e_governor_check \${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.\${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.c09_source_contract
+  COMMAND \${Python3_EXECUTABLE} \${ROOT}/tests/test_formatter_package_3e_governor_c09.py)
+set_tests_properties(game.formatter_package_3e.governor.c09_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor"
+  TIMEOUT 60)
+
 
 # Dedicated non-Headless production-linked coverage for Shipwright's pirate-haven refusal.
 # Do not define PIRATES_FORMATTER_PACKAGE_3A_TEST here: the target must compile the real Run() guard.

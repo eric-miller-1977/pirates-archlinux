@@ -2,15 +2,20 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "audio/GameAudio.h"
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
+#include "core/Utf8FormatName.h"
+#include "core/Utf8Text.h"
 #include "duel/Duel.h"
 #include "formatter_package_3a_test_support.h"
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
 #include "scene/TownInterior.h"
+#include "town/TownLeaders.h"
 #include "ui/MessageBox.h"
 
 bool GovernorTestFormatPromotionText(int nationalityIndex, int rankIndex, int rankBonusIndex,
@@ -18,6 +23,7 @@ bool GovernorTestFormatPromotionText(int nationalityIndex, int rankIndex, int ra
 bool GovernorTestRunPromotion(int cityIndex, int failOperation);
 bool GovernorTestRunFencingMasterOffer(int cityIndex, unsigned int gameFlags,
                                        int difficulty, int choice, int failOperation);
+bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation);
 
 float g_pendingScreenFlash = 0.0f;
 Sound2D* g_sceneSpeech = nullptr;
@@ -57,6 +63,16 @@ unsigned int s_fencingFlagsAtDuel = 0;
 std::string s_fencingTextAtDuel;
 int s_fencingDuelStage = -1;
 int s_fencingDuelNation = -1;
+
+struct FianceBoxCall {
+    int x;
+    int y;
+    unsigned int timeout;
+    std::string text;
+};
+bool s_captureFianceEvents = false;
+std::vector<std::string> s_fianceEvents;
+std::vector<FianceBoxCall> s_fianceBoxes;
 
 void Require(bool condition, const std::string& message)
 {
@@ -99,6 +115,9 @@ void ResetEffects()
     s_fencingTextAtDuel.clear();
     s_fencingDuelStage = -1;
     s_fencingDuelNation = -1;
+    s_captureFianceEvents = false;
+    s_fianceEvents.clear();
+    s_fianceBoxes.clear();
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -435,7 +454,173 @@ void TestFencingMasterConditionAndPracticeChoice()
     Require(s_fallbackDiagnostics == 0,
             "the valid Russian C07 chain must not fall back while handling the practice choice");
 }
+
+const char kFianceOpening[] =
+    "'@RANK @PCNAME, I was so hoping you would return. ";
+const char kFianceAttention[] =
+    "However, your generous gift has come to the attention of my fiance, a very jealous senior "
+    "lieutenant. ";
+const char kFianceDuel[] =
+    "In fact, he has challenged you to a duel upon your next visit!\n";
+const char kFianceO63[] =
+    "As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
+    "a fearless swordsman upon your return.\n";
+
+void InitializeFianceChallenge(int language = LANGUAGE_RUSSIAN, bool pirateDay = false)
+{
+    Package3AResetGameState();
+    Initialize(NAT_Spanish, R_Captain);
+    Package3ASetPlayerNames();
+    g_textFormatter.m_language = language;
+    g_bTalkLikeAPirateDay = pirateDay;
+    g_cityStats[0].nation = NAT_Spanish;
+    g_cityStats[0].flags = (eCityFlags)(CF_DaughterCameThisVisit | CF_MetDaughter);
+    g_cities[0].romanceProgress = RP_GaveJewelry;
+    g_hudWidth = 640;
+    g_hudHeight = 480;
+    g_pendingScreenFlash = 0.0f;
+    s_captureFianceEvents = true;
+}
+
+std::string ExpectedFianceUtf8Fragment(const char* source,
+                                       const std::vector<Utf8FormatArgument>& arguments)
+{
+    Utf8Text formatted;
+    Require(g_textFormatter.FormatUtf8(source, arguments, &formatted),
+            std::string("reference FormatUtf8 failed for C09 fragment: ") + source);
+    const std::string_view bytes = formatted.Bytes();
+    return std::string(bytes.data(), bytes.size());
+}
+
+std::string WrappedExpectedAtWidth(const std::string& text, int width)
+{
+    Require(text.size() < sizeof(g_strBuffer), "C09 expected fixture exceeds the production buffer");
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    std::memcpy(g_strBuffer, text.data(), text.size());
+    g_strBuffer[text.size()] = '\0';
+    WordWrap(width, 0);
+    const std::string wrapped(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return wrapped;
+}
+
+std::string RussianFianceFirstWrappedExpected()
+{
+    const auto playerName = Utf8FormatName::TryCreate(g_playerName);
+    Require(playerName.has_value(), "C09 PCNAME must have valid UTF-8 NameRecord metadata");
+    std::string raw;
+    raw += ExpectedFianceUtf8Fragment(
+        kFianceOpening, {Utf8FormatArgument::ListIndex(R_Captain), *playerName});
+    raw += ExpectedFianceUtf8Fragment(kFianceAttention, {});
+    raw += ExpectedFianceUtf8Fragment(kFianceDuel, {});
+    return WrappedExpectedAtWidth(raw, 56);
+}
+
+std::string LegacyFianceFirstWrappedExpected()
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText(kFianceOpening, R_Captain, g_playerName);
+    g_textFormatter.AppendText(kFianceAttention);
+    g_textFormatter.AppendText(kFianceDuel);
+    WordWrap(56, 0);
+    const std::string wrapped(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return wrapped;
+}
+
+std::string LegacyFianceO63WrappedExpected()
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText(kFianceO63);
+    WordWrap(48, 0);
+    const std::string wrapped(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return wrapped;
+}
+
+void VerifyFianceChallengeEffects(const std::string& firstExpected,
+                                  const std::string& secondExpected)
+{
+    Require(s_fianceBoxes.size() == 2,
+            "C09 must show exactly the fiancé challenge and separate O63 message boxes");
+    Require(s_fianceBoxes[0].text == firstExpected,
+            "C09 O60–O62 first-box output mismatch. Expected: [" + firstExpected +
+                "] Actual: [" + s_fianceBoxes[0].text + "]");
+    Require(s_fianceBoxes[1].text == secondExpected,
+            "the independent legacy O63 second-box output must remain unchanged");
+    Require(std::string(g_strBuffer) == secondExpected,
+            "O63 must remain the final legacy message after the second box");
+    Require(s_fianceBoxes[0].x == g_hudWidth / 8 && s_fianceBoxes[0].y == 8 &&
+                s_fianceBoxes[0].timeout == MESSAGE_BOX_NO_TIMEOUT,
+            "C09 first message box coordinates and timeout must remain unchanged");
+    Require(s_fianceBoxes[1].x == g_hudWidth / 6 && s_fianceBoxes[1].y == 16 &&
+                s_fianceBoxes[1].timeout == MESSAGE_BOX_NO_TIMEOUT,
+            "the separate O63 box coordinates and timeout must remain unchanged");
+    const std::vector<std::string> expectedEvents = {
+        std::string("animation:") + std::to_string(DAUGHTER_ANIM_FIANCE),
+        "box", "release", "release", "release",
+        "box", "release", "release", "release"
+    };
+    Require(s_fianceEvents == expectedEvents,
+            "C09 must preserve fiancé animation, first box, sound cleanup, O63 box and second cleanup order");
+    Require(s_animationCalls == 1 && s_lastAnimation == DAUGHTER_ANIM_FIANCE,
+            "C09 must play its fiancé animation exactly once");
+    Require(s_releaseSpeechCalls == 6,
+            "each of the two StopTownDialogSounds calls must release all three speech handles");
+    Require(g_pendingScreenFlash != 0.0f,
+            "the original C09 screen flash must remain present");
+    Require(g_cities[0].romanceProgress == static_cast<int>(RP_GaveJewelry) + 1,
+            "C09 must advance romance progress exactly once after both boxes");
+    Require((g_cityStats[0].flags & CF_DaughterCameThisVisit) == 0 &&
+                (g_cityStats[0].flags & CF_MetDaughter) != 0,
+            "C09 must clear only CF_DaughterCameThisVisit and preserve unrelated city flags");
+}
+
+void TestRussianFianceChallenge()
+{
+    InitializeFianceChallenge();
+    const std::string firstExpected = RussianFianceFirstWrappedExpected();
+    const std::string secondExpected = LegacyFianceO63WrappedExpected();
+    Require(GovernorTestRunFianceChallenge(0, 0), "production C09 handler must run");
+    VerifyFianceChallengeEffects(firstExpected, secondExpected);
+    Require(s_fallbackDiagnostics == 0, "valid Russian C09 must not fall back");
+}
+
+void TestLegacyFianceChallenge(int language, bool pirateDay)
+{
+    InitializeFianceChallenge(language, pirateDay);
+    const std::string firstExpected = LegacyFianceFirstWrappedExpected();
+    const std::string secondExpected = LegacyFianceO63WrappedExpected();
+    Require(GovernorTestRunFianceChallenge(0, 0), "C09 must run through intentional legacy path");
+    VerifyFianceChallengeEffects(firstExpected, secondExpected);
+    Require(s_fallbackDiagnostics == 0,
+            "intentional non-Russian / Pirate-Day legacy path must not report UTF-8 fallback");
+}
+
+void TestFianceChallengeAtomicFallback(int failOperation)
+{
+    InitializeFianceChallenge();
+    const std::string firstExpected = LegacyFianceFirstWrappedExpected();
+    const std::string secondExpected = LegacyFianceO63WrappedExpected();
+    Require(GovernorTestRunFianceChallenge(0, failOperation),
+            "formatting failure must not suppress either C09/O63 dialogue box");
+    VerifyFianceChallengeEffects(firstExpected, secondExpected);
+    Require(s_fallbackDiagnostics == 1, "one C09 failure must report one complete legacy fallback");
+}
+
 } // namespace
+
+int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, const char* text)
+{
+    if (s_captureFianceEvents) {
+        s_fianceEvents.emplace_back("box");
+    }
+    s_fianceBoxes.push_back({x, y, timeoutMs, text != nullptr ? text : ""});
+    return 0;
+}
 
 void OutputRemarkStringF(const char*, ...)
 {
@@ -453,6 +638,9 @@ void PlayTownSceneAnimation(int animation)
 {
     ++s_animationCalls;
     s_lastAnimation = animation;
+    if (s_captureFianceEvents) {
+        s_fianceEvents.emplace_back(std::string("animation:") + std::to_string(animation));
+    }
 }
 
 // ShowMessageBox receives this callback but does not invoke it in the promotion test harness.
@@ -464,6 +652,9 @@ unsigned int DrawTownScene()
 void ReleaseSound2D(Sound2D** handle)
 {
     ++s_releaseSpeechCalls;
+    if (s_captureFianceEvents) {
+        s_fianceEvents.emplace_back("release");
+    }
     if (handle != nullptr) {
         *handle = nullptr;
     }
@@ -550,7 +741,7 @@ void GovernorPackage3ERecordQueuedSound(int script, int volume, int pan, int pit
 int main(int argc, char** argv)
 {
     try {
-        Require(argc == 2, "expected one C06 scenario name");
+        Require(argc == 2, "expected one Governor formatter scenario name");
         const std::string scenario(argv[1]);
         if (scenario == "russian_raw_chain") {
             TestRussianRawChain();
@@ -574,6 +765,18 @@ int main(int argc, char** argv)
             TestFencingMasterAtomicFallback(2);
         } else if (scenario == "c07_condition_and_choice") {
             TestFencingMasterConditionAndPracticeChoice();
+        } else if (scenario == "c09_russian_output") {
+            TestRussianFianceChallenge();
+        } else if (scenario == "c09_non_russian_legacy") {
+            TestLegacyFianceChallenge(LANGUAGE_ENGLISH_US, false);
+        } else if (scenario == "c09_pirate_day_legacy") {
+            TestLegacyFianceChallenge(LANGUAGE_RUSSIAN, true);
+        } else if (scenario == "c09_first_fragment_fallback") {
+            TestFianceChallengeAtomicFallback(1);
+        } else if (scenario == "c09_middle_fragment_fallback") {
+            TestFianceChallengeAtomicFallback(2);
+        } else if (scenario == "c09_last_fragment_fallback") {
+            TestFianceChallengeAtomicFallback(3);
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }

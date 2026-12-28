@@ -529,3 +529,31 @@ Open technical constraints remain:
 - production-linked tests, build, game run and visual parity are outstanding.
 
 **Final disposition:** Governor Package 3E is accepted as a complete read-only audit. The analytical report is complete; the implementation gate remains closed pending the overall cross-package gate, the two residual operation decisions, consolidated test/dependency review and the project owner's separate authorization to implement.
+
+
+---
+
+## 15. C09 implementation/evidence follow-up — O60–O62
+
+**Implementation baseline:** 16205b6c7868f75785c568713a9e73cf1c77a65c  
+**Scope:** SpeakToLeader() / RP_GaveJewelry fiancé-challenge first message only. O63 remains its separate legacy message; C10 and neighboring Governor chains remain separate.
+
+### 15.1 Production path
+
+The RP_GaveJewelry branch delegates its first message to ShowGovernorFianceChallenge. Under the exact Russian-only !g_bTalkLikeAPirateDay gate, O60 is formatted with typed RANK ListIndex and validated PCNAME NameRecord; O61 and O62 are separate literal append operations. The owner wraps at WordWrap(56, 0) and publishes the complete message before the fiancé animation and first box.
+
+On any typed token/name, UTF-8 staging, fragment, or publication-copy failure, the staged prefix is discarded and the complete O60–O62 legacy SetText/AppendText sequence plus its original wrap is replayed. Non-Russian and Talk Like a Pirate Day remain on the original legacy path. Formatting callbacks contain only the original text formatter calls; no scene, animation, message-box, sound or gameplay action is replayed.
+
+### 15.2 Separate O63 and gameplay ownership
+
+O63 remains a separate legacy SetText followed by WordWrap(48, 0), its original second message box and sound cleanup. The first message retains the original WordWrap(56, 0), fiancé animation, flash assignment, first box coordinates/timeout and StopTownDialogSounds position. After the second box and cleanup, the owner clears only CF_DaughterCameThisVisit and increments town.romanceProgress exactly once. No duel is started in this branch.
+
+### 15.3 Production-linked coverage
+
+The existing formatter_package_3e_governor_check target compiles the real Governor.cpp, TextFormat.cpp, StringTable.cpp, Utf8FormatName.cpp and TextWrap.cpp. Six new runtime cases cover Russian UTF-8 output, non-Russian legacy, Pirate-Day legacy and atomic fallback at O60, O61 and O62. The tests independently build expected Russian fragments through production FormatUtf8, capture both real consumer-boundary strings, and assert box positions/timeouts, wrap widths, animation/box/sound order, flash, once-only romance advancement and selective flag clearing. A C09 source-contract test guards exact typed arguments, three source operations, complete legacy callbacks, the locale gate, publication boundary, independent O63 and post-dialogue state ordering.
+
+No resource, translation, save-format, project-wide status or neighboring C10/C11 changes are included.
+
+### 15.4 CI evidence
+
+CI evidence is recorded against the final implementation commit after the focused C09 cases and complete Linux/Arch workflow pass.

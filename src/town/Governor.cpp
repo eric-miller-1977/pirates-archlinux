@@ -371,6 +371,49 @@ static void AppendGovernorFencingMasterChoices(TownUtf8Chain& text, bool useUtf8
 }
 #endif
 
+// Governor fiancé challenge, C09 (O60–O62). O63 remains a separate legacy message.
+static const char s_governorFianceChallengeOpening[] =
+    "'@RANK @PCNAME, I was so hoping you would return. ";
+static const char s_governorFianceChallengeAttention[] =
+    "However, your generous gift has come to the attention of my fiance, a very jealous senior "
+    "lieutenant. ";
+static const char s_governorFianceChallengeDuel[] =
+    "In fact, he has challenged you to a duel upon your next visit!\n";
+
+#ifdef PIRATES_MODERN
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorFianceChallengeTestFailure = 0;
+#endif
+
+static void BuildGovernorFianceChallengeText(TownUtf8Chain& text, int rankIndex)
+{
+    const char* opening = s_governorFianceChallengeOpening;
+    const char* attention = s_governorFianceChallengeAttention;
+    const char* duel = s_governorFianceChallengeDuel;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorFianceChallengeTestFailure == 1) {
+        opening = "\xC0";
+    } else if (s_governorFianceChallengeTestFailure == 2) {
+        attention = "\xC0";
+    } else if (s_governorFianceChallengeTestFailure == 3) {
+        duel = "\xC0";
+    }
+#endif
+
+    text.SetTokens(opening,
+                   {GovernorRankArgument(rankIndex), TownUtf8Chain::Argument::Name(g_playerName)},
+                   [rankIndex] {
+                       g_textFormatter.SetText(s_governorFianceChallengeOpening, rankIndex, g_playerName);
+                   });
+    text.AppendLiteral(attention, [] {
+        g_textFormatter.AppendText(s_governorFianceChallengeAttention);
+    });
+    text.AppendLiteral(duel, [] {
+        g_textFormatter.AppendText(s_governorFianceChallengeDuel);
+    });
+}
+#endif
+
 // g_warPeace is by nation, then the other nation, eight of each.
 static __forceinline eWarPeace RelationOf(int nation, int other)
 {
@@ -609,6 +652,70 @@ bool GovernorTestRunFencingMasterOffer(int cityIndex, unsigned int gameFlags,
     return true;
 }
 #endif
+
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, const char* text);
+#endif
+
+static void ShowGovernorFianceChallenge(CityStats& stats, City& town)
+{
+    const int rankIndex = RankWith(stats.nation);
+#ifdef PIRATES_MODERN
+    TownUtf8Chain fianceText;
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        BuildGovernorFianceChallengeText(fianceText, rankIndex);
+        fianceText.Wrap(56, 0);
+        fianceText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorFianceChallengeOpening, rankIndex, g_playerName);
+        g_textFormatter.AppendText(s_governorFianceChallengeAttention);
+        g_textFormatter.AppendText(s_governorFianceChallengeDuel);
+        WordWrap(56, 0);
+    }
+#else
+    g_textFormatter.SetText(s_governorFianceChallengeOpening, rankIndex, g_playerName);
+    g_textFormatter.AppendText(s_governorFianceChallengeAttention);
+    g_textFormatter.AppendText(s_governorFianceChallengeDuel);
+    WordWrap(56, 0);
+#endif
+
+    PlayTownSceneAnimation(DAUGHTER_ANIM_FIANCE);
+    g_pendingScreenFlash = s_governorBoxAnchor;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorPackage3ECaptureFianceBox(
+        g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
+#else
+    ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+    StopTownDialogSounds();
+
+    // O63 remains a separate legacy SetText / WordWrap / box operation.
+    g_textFormatter.SetText("As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
+                            "a fearless swordsman upon your return.\n");
+    WordWrap(48, 0);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorPackage3ECaptureFianceBox(
+        g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
+#else
+    ShowGovernorBox(g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+    StopTownDialogSounds();
+    stats.flags = (eCityFlags)(stats.flags & ~CF_DaughterCameThisVisit);
+    town.romanceProgress++;
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation)
+{
+    s_governorFianceChallengeTestFailure = failOperation;
+    ShowGovernorFianceChallenge(g_cityStats[cityIndex], g_cities[cityIndex]);
+    s_governorFianceChallengeTestFailure = 0;
+    return true;
+}
+#endif
+
 
 void SpeakToLeader(int cityIndex)
 {
@@ -1352,23 +1459,7 @@ fencingMaster:
             g_sceneEndsBoxWait = 0;
         }
     } else if (romance == RP_GaveJewelry) {
-        // The jealous fiance's challenge.
-        g_textFormatter.SetText("'@RANK @PCNAME, I was so hoping you would return. ", RankWith(stats.nation), g_playerName);
-        g_textFormatter.AppendText("However, your generous gift has come to the attention of my fiance, a very jealous senior "
-                             "lieutenant. ");
-        g_textFormatter.AppendText("In fact, he has challenged you to a duel upon your next visit!\n");
-        WordWrap(56, 0);
-        PlayTownSceneAnimation(DAUGHTER_ANIM_FIANCE);
-        g_pendingScreenFlash = s_governorBoxAnchor;
-        ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
-        StopTownDialogSounds();
-        g_textFormatter.SetText("As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
-                          "a fearless swordsman upon your return.\n");
-        WordWrap(48, 0);
-        ShowGovernorBox(g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT);
-        StopTownDialogSounds();
-        stats.flags = (eCityFlags)(stats.flags & ~CF_DaughterCameThisVisit);
-        town.romanceProgress++;
+        ShowGovernorFianceChallenge(stats, town);
     } else if (romance == RP_WonDuel) {
         // The duel with the fiance.
         g_textFormatter.SetText("'@RANK @PCNAME, I knew that your courage would not desert you. ", RankWith(stats.nation),
