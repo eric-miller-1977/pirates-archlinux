@@ -456,6 +456,24 @@ static void TestLegacyGatesAndAtomicFallback() {
           "TOP10 fallback preserves the original selected pirate record");
     g_token_TOP10.kind = oldTopKind;
 
+    const int oldTreasureKind = g_token_TREASURE.kind;
+    const int oldRockKind = g_token_ROCK.kind;
+    g_token_TREASURE.kind = TTK_NUMBER;
+    icon = InvokeFeature(MFE_NamedLandmark, 1, 1, MQ_BuriedTreasure);
+    Check(icon == MFI_NamedLandmark && g_legacyCalls == 1 &&
+          g_lastLegacyFormat == "@TREASURE @ROCK" &&
+          g_lastLegacyInts[0] == 0 && g_lastLegacyInts[1] == 4,
+          "first-token failure replays the complete original two-index landmark operation once");
+    g_token_TREASURE.kind = oldTreasureKind;
+
+    g_token_ROCK.kind = TTK_NUMBER;
+    icon = InvokeFeature(MFE_NamedLandmark, 1, 1, MQ_BuriedTreasure);
+    Check(icon == MFI_NamedLandmark && g_legacyCalls == 1 &&
+          g_lastLegacyFormat == "@TREASURE @ROCK" &&
+          g_lastLegacyInts[0] == 0 && g_lastLegacyInts[1] == 4,
+          "second-token failure discards the staged first token and replays the complete operation once");
+    g_token_ROCK.kind = oldRockKind;
+
     const int oldRelativeIndex = g_player.nRelativesFound;
     g_player.nRelativesFound = 999;
     icon = InvokeFeature(MFE_TreasureX, 2, 3, MQ_LostRelative);
