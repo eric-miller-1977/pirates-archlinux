@@ -760,6 +760,39 @@ set_tests_properties(game.formatter_package_3e.governor.g3e15_source_contract PR
   LABELS "linux;unit;utf8;formatter;package3e;governor;source"
   TIMEOUT 60)
 
+
+# G3E-Opening: production-linked O01-O06 coverage. The existing Governor target
+# executes the real opening helpers, formatter/StringTable, WordWrap and the
+# ShowGovernorBox consumer seam; Python source contract protects branch ordering.
+foreach(case_name IN ITEMS
+    g3e_open_o01_russian
+    g3e_open_c01_russian
+    g3e_open_c01_below_limit
+    g3e_open_c01_at_limit
+    g3e_open_o05_marital_guard
+    g3e_open_o06_russian
+    g3e_open_o01_fallback
+    g3e_open_c01_first_fallback
+    g3e_open_c01_middle_fallback
+    g3e_open_c01_last_fallback
+    g3e_open_o05_fallback
+    g3e_open_o06_fallback
+    g3e_open_non_russian_legacy
+    g3e_open_pirate_day_legacy
+    g3e_open_no_duplicate_effects)
+  add_test(NAME game.formatter_package_3e.governor.\${case_name}
+    COMMAND formatter_package_3e_governor_check \${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.\${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production;g3e-opening"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.g3e_open_source_contract
+  COMMAND \${Python3_EXECUTABLE} \${ROOT}/tests/test_formatter_package_3e_governor_opening.py)
+set_tests_properties(game.formatter_package_3e.governor.g3e_open_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source;g3e-opening"
+  TIMEOUT 30)
+
 # Dedicated non-Headless production-linked coverage for Shipwright's pirate-haven refusal.
 # Do not define PIRATES_FORMATTER_PACKAGE_3A_TEST here: the target must compile the real Run() guard.
 add_executable(formatter_package_3c_shipwright_refusal_check

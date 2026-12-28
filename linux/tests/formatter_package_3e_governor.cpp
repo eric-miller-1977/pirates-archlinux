@@ -42,6 +42,7 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
                                     int* selectedCity, int* selectedDistance);
 bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int difficulty, int failure);
 void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int failOperation);
+bool GovernorTestRunOpeningMessage(int operation, int cityIndex, int failOperation);
 void GovernorTestSetResetFavorOnPromotion(bool enabled);
 int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
@@ -2887,6 +2888,204 @@ int GetDirectionFromVector(int x, int y)
     return s_nearestEnemyDirection;
 }
 
+
+namespace {
+
+void InitializeGovernorOpening(int operation, int lostCityCount = 0, bool married = false)
+{
+    Package3AResetGameState();
+    Initialize(NAT_Spanish, R_Captain);
+    Package3ASetPlayerNames();
+    g_cityStats[0].nation = NAT_Spanish;
+    g_cities[0].romanceProgress = operation == 6 ? RP_None : RP_Rescued;
+    g_player.nLostCitiesFound = static_cast<decltype(g_player.nLostCitiesFound)>(lostCityCount);
+    g_gameFlags = married ? GF_Married : 0;
+    g_hudWidth = 640;
+    g_hudHeight = 480;
+    g_pendingScreenFlash = 0.0f;
+}
+
+std::string LegacyGovernorOpeningExpected(int operation)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    const int rank = static_cast<unsigned char>(g_player.promotions[NAT_Spanish]);
+    const int lostCity = static_cast<int>(g_player.nLostCitiesFound);
+    int width = 48;
+    switch (operation) {
+    case 1:
+        g_textFormatter.SetText(
+            "'Father, brave @RANK @PCNAME has rescued me from the evil Colonel Mendoza!'\n",
+            rank, g_playerName);
+        break;
+    case 3:
+        width = 56;
+        g_textFormatter.SetText("'I have an amazing story to tell you, my love. ");
+        g_textFormatter.AppendText(
+            "While held captive I managed to obtain this piece of a map to the legendary lost "
+            "city of the @LOSTCITY! ", lostCity);
+        g_textFormatter.AppendText("I will trust it to you for safekeeping.'\n");
+        break;
+    case 5:
+        g_textFormatter.SetText(
+            "'Father, I have much to tell you. However, I believe when @RANK @PCNAME returns he will "
+            "have a very important question to ask you!'\n",
+            rank, g_playerName);
+        break;
+    case 6:
+        g_textFormatter.SetText("My dear @RANK @PCNAME, please come in...\n", rank, g_playerName);
+        break;
+    default:
+        throw std::runtime_error("invalid Governor opening operation for legacy oracle");
+    }
+    WordWrap(width, 0);
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+std::string RussianGovernorOpeningRaw(int operation, int lostCity)
+{
+    switch (operation) {
+    case 1:
+        return "«Отец, храбрый Капитан Иван спас меня от злого полковника Мендосы!»\n";
+    case 3:
+        if (lostCity == 0) {
+            return "«У меня для тебя удивительная история, любовь моя. "
+                   "В плену мне удалось раздобыть фрагмент карты легендарного затерянного города инков! "
+                   "Я доверю ее тебе на хранение».\n";
+        }
+        if (lostCity == 3) {
+            return "«У меня для тебя удивительная история, любовь моя. "
+                   "В плену мне удалось раздобыть фрагмент карты легендарного затерянного города ольмеков! "
+                   "Я доверю ее тебе на хранение».\n";
+        }
+        throw std::runtime_error("unexpected lost-city index in Russian Governor fixture");
+    case 5:
+        return "«Отец, мне многое нужно тебе рассказать. Но, думаю, когда Капитан Иван вернется, "
+               "он задаст тебе очень важный вопрос!»\n";
+    case 6:
+        return "Мой дорогой капитан Иван, прошу вас, входите...\n";
+    default:
+        throw std::runtime_error("invalid Governor opening operation for Russian fixture");
+    }
+}
+
+void VerifyGovernorOpeningEffectsUnchanged(int expectedRomance, int expectedLostCities)
+{
+    Require(s_animationCalls == 0,
+            "formatter success/fallback must not replay Governor or daughter animations");
+    Require(s_releaseSpeechCalls == 0 && s_soundCalls == 0,
+            "formatter success/fallback must not repeat dialog sound cleanup or queued sounds");
+    Require(s_redressCalls == 0 && s_messagePictureCalls == 0,
+            "formatter success/fallback must not trigger scene redress or message-picture effects");
+    Require(g_logEventCount == 0,
+            "formatter success/fallback must not replay AddLogEvent");
+    Require(g_cities[0].totalDanceScore == 0 &&
+            g_cities[0].romanceProgress == expectedRomance &&
+            g_cities[0].playerFavor == 5,
+            "formatter success/fallback must leave rescue score, romance and town favor untouched");
+    Require(g_player.favorWithNations[NAT_Spanish] == 6,
+            "formatter success/fallback must leave national favor untouched");
+    Require(static_cast<int>(g_player.nLostCitiesFound) == expectedLostCities,
+            "formatter success/fallback must not repeat or alter the lost-city map count");
+    Require(g_pendingScreenFlash == 0.0f,
+            "formatter success/fallback must not set the presentation flash");
+}
+
+void VerifyGovernorOpeningBox(int operation, const std::string& expected, int boxCount = 1)
+{
+    Require(s_messageBoxCalls == boxCount,
+            "the selected opening operation must reach the actual Governor message-box consumer exactly once");
+    if (boxCount == 0) {
+        return;
+    }
+    const int expectedY = operation == 6 ? g_hudHeight / 12 : 8;
+    Require(s_lastBoxX == g_hudWidth / 8 && s_lastBoxY == expectedY &&
+            s_lastBoxTimeout == MESSAGE_BOX_NO_TIMEOUT,
+            "Governor opening message-box geometry and timeout must remain unchanged");
+    Require(s_messageBoxText == expected && std::string(g_strBuffer) == expected,
+            "the complete wrapped message at the production Governor box boundary differs");
+}
+
+void TestGovernorOpeningRussian(int operation, int lostCity = 0)
+{
+    InitializeGovernorOpening(operation, lostCity, false);
+    Require(g_textFormatter.m_language == LANGUAGE_RUSSIAN,
+            "opening formatter fixture must use the real Russian catalogue");
+    const std::string expected = WrappedExpectedAtWidth(
+        RussianGovernorOpeningRaw(operation, lostCity), operation == 3 ? 56 : 48);
+    Require(GovernorTestRunOpeningMessage(operation, 0, 0),
+            "the selected original Governor branch must emit its opening message");
+    VerifyGovernorOpeningBox(operation, expected);
+    Require(s_fallbackDiagnostics == 0,
+            "valid Russian O01/C01/O05/O06 messages must use typed UTF-8 without fallback");
+    VerifyGovernorOpeningEffectsUnchanged(
+        operation == 6 ? RP_None : RP_Rescued, lostCity);
+}
+
+void TestGovernorOpeningC01AtLimit()
+{
+    InitializeGovernorOpening(3, 4, false);
+    Require(!GovernorTestRunOpeningMessage(3, 0, 0),
+            "C01 must be suppressed when nLostCitiesFound reaches the four-map limit");
+    VerifyGovernorOpeningBox(3, std::string(), 0);
+    VerifyGovernorOpeningEffectsUnchanged(RP_Rescued, 4);
+}
+
+void TestGovernorOpeningO05MaritalGuard()
+{
+    InitializeGovernorOpening(5, 0, false);
+    const std::string expected = WrappedExpectedAtWidth(RussianGovernorOpeningRaw(5, 0), 48);
+    Require(GovernorTestRunOpeningMessage(5, 0, 0),
+            "unmarried rescued-daughter path must emit O05");
+    VerifyGovernorOpeningBox(5, expected);
+    VerifyGovernorOpeningEffectsUnchanged(RP_Rescued, 0);
+
+    InitializeGovernorOpening(5, 0, true);
+    Require(!GovernorTestRunOpeningMessage(5, 0, 0),
+            "married player must not receive O05");
+    VerifyGovernorOpeningBox(5, std::string(), 0);
+    VerifyGovernorOpeningEffectsUnchanged(RP_Rescued, 0);
+}
+
+void TestGovernorOpeningFallback(int operation, int failure)
+{
+    InitializeGovernorOpening(operation, 0, false);
+    const std::string expectedLegacy = LegacyGovernorOpeningExpected(operation);
+    Require(GovernorTestRunOpeningMessage(operation, 0, failure),
+            "the original Governor message must still be shown after typed formatting failure");
+    VerifyGovernorOpeningBox(operation, expectedLegacy);
+    Require(s_fallbackDiagnostics == 1,
+            "one failed opening-message chain must emit exactly one fallback diagnostic");
+    VerifyGovernorOpeningEffectsUnchanged(
+        operation == 6 ? RP_None : RP_Rescued, 0);
+}
+
+void TestGovernorOpeningLegacyPaths(int language, bool pirateDay)
+{
+    for (int operation : {1, 3, 5, 6}) {
+        InitializeGovernorOpening(operation, 0, false);
+        g_textFormatter.m_language = language;
+        g_bTalkLikeAPirateDay = pirateDay;
+        const std::string expectedLegacy = LegacyGovernorOpeningExpected(operation);
+        Require(GovernorTestRunOpeningMessage(operation, 0, 0),
+                "legacy locale/Pirate-Day branch must retain its original message");
+        VerifyGovernorOpeningBox(operation, expectedLegacy);
+        Require(s_fallbackDiagnostics == 0,
+                "intentional legacy locale/Pirate-Day formatting must not report UTF-8 fallback");
+        VerifyGovernorOpeningEffectsUnchanged(
+            operation == 6 ? RP_None : RP_Rescued, 0);
+    }
+}
+
+void TestGovernorOpeningNoDuplicateEffects()
+{
+    TestGovernorOpeningFallback(3, 2);
+}
+
+} // namespace
+
 int main(int argc, char** argv)
 {
     try {
@@ -3032,6 +3231,36 @@ int main(int argc, char** argv)
             TestG3E15FallbackParity(true);
         } else if (scenario == "g3e15_o41_fallback_parity") {
             TestG3E15FallbackParity(false);
+        } else if (scenario == "g3e_open_o01_russian") {
+            TestGovernorOpeningRussian(1);
+        } else if (scenario == "g3e_open_c01_russian") {
+            TestGovernorOpeningRussian(3, 0);
+        } else if (scenario == "g3e_open_c01_below_limit") {
+            TestGovernorOpeningRussian(3, 3);
+        } else if (scenario == "g3e_open_c01_at_limit") {
+            TestGovernorOpeningC01AtLimit();
+        } else if (scenario == "g3e_open_o05_marital_guard") {
+            TestGovernorOpeningO05MaritalGuard();
+        } else if (scenario == "g3e_open_o06_russian") {
+            TestGovernorOpeningRussian(6);
+        } else if (scenario == "g3e_open_o01_fallback") {
+            TestGovernorOpeningFallback(1, 1);
+        } else if (scenario == "g3e_open_c01_first_fallback") {
+            TestGovernorOpeningFallback(3, 1);
+        } else if (scenario == "g3e_open_c01_middle_fallback") {
+            TestGovernorOpeningFallback(3, 2);
+        } else if (scenario == "g3e_open_c01_last_fallback") {
+            TestGovernorOpeningFallback(3, 3);
+        } else if (scenario == "g3e_open_o05_fallback") {
+            TestGovernorOpeningFallback(5, 5);
+        } else if (scenario == "g3e_open_o06_fallback") {
+            TestGovernorOpeningFallback(6, 6);
+        } else if (scenario == "g3e_open_non_russian_legacy") {
+            TestGovernorOpeningLegacyPaths(LANGUAGE_ENGLISH_US, false);
+        } else if (scenario == "g3e_open_pirate_day_legacy") {
+            TestGovernorOpeningLegacyPaths(LANGUAGE_RUSSIAN, true);
+        } else if (scenario == "g3e_open_no_duplicate_effects") {
+            TestGovernorOpeningNoDuplicateEffects();
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }
