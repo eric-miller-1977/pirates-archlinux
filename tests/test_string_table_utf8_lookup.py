@@ -478,14 +478,14 @@ class StringTableUtf8LookupTests(unittest.TestCase):
 
     def test_tsv_parser_handles_bom_reordered_columns_quotes_crlf_and_multiline_fields(self):
         static = (
-            "\\ufefftranslation\\textra\\thash\\r\\n"
-            '"First line\\twith tab and ""quoted"" text\\r\\nsecond line"'
-            "\\tignored\\t0x0000002a\\r\\n"
-            "\\r\\n"
+            "\ufefftranslation\textra\thash\r\n"
+            '"First line\twith tab and ""quoted"" text\r\nsecond line"'
+            "\tignored\t0x0000002a\r\n"
+            "\r\n"
         )
         status, records = self.lookup(static, None, 0x2A)
         self.assertEqual(status, (0, 0))
-        expected = 'First line\\twith tab and "quoted" text\\r\\nsecond line'
+        expected = 'First line\twith tab and "quoted" text\r\nsecond line'
         self.assertTrue(records[0x2A]["utf8_found"])
         self.assertEqual(records[0x2A]["utf8"], expected.encode("utf-8"))
         self.assertTrue(records[0x2A]["legacy_found"])
@@ -493,9 +493,9 @@ class StringTableUtf8LookupTests(unittest.TestCase):
 
     def test_tsv_parser_rejects_unterminated_quotes_and_discards_partial_catalogue(self):
         static = (
-            "hash\\ttranslation\\n"
-            "00000001\\tValid prefix\\n"
-            '00000002\\t"unterminated\\n'
+            "hash\ttranslation\n"
+            "00000001\tValid prefix\n"
+            '00000002\t"unterminated\n'
         )
         status, records = self.lookup(static, None, 1, 2)
         self.assertEqual(status, (13, 13))
@@ -508,10 +508,10 @@ class StringTableUtf8LookupTests(unittest.TestCase):
 
     def test_hash_parser_accepts_full_width_hex_and_explicit_prefix(self):
         static = (
-            "hash\\ttranslation\\n"
-            "0XFFFFFFFF\\tMaximum\\n"
-            "00000000\\tZero\\n"
-            "aBcD\\tMixed case\\n"
+            "hash\ttranslation\n"
+            "0XFFFFFFFF\tMaximum\n"
+            "00000000\tZero\n"
+            "aBcD\tMixed case\n"
         )
         status, records = self.lookup(static, None, 0xFFFFFFFF, 0, 0xABCD)
         self.assertEqual(status, (0, 0))
@@ -529,7 +529,7 @@ class StringTableUtf8LookupTests(unittest.TestCase):
         invalid_hashes = ("", "0x1", "123456789", "0xGGGGGGGG", " 00000001", "-1", "0000000g")
         for value in invalid_hashes:
             with self.subTest(value=value):
-                static = "hash\\ttranslation\\n" + value + "\\tInvalid\\n"
+                static = "hash\ttranslation\n" + value + "\tInvalid\n"
                 status, records = self.lookup(static, None, 0)
                 self.assertEqual(status, (15, 15))
                 self.assertFalse(records[0]["utf8_found"])
@@ -538,9 +538,9 @@ class StringTableUtf8LookupTests(unittest.TestCase):
     def test_catalogue_rejects_missing_columns_short_rows_and_empty_input(self):
         invalid_catalogues = (
             "",
-            "hash\\ttext\\n00000001\\tTranslation\\n",
-            "translation\\tother\\nOnly translation\\tignored\\n",
-            "hash\\ttranslation\\n00000001\\n",
+            "hash\ttext\n00000001\tTranslation\n",
+            "translation\tother\nOnly translation\tignored\n",
+            "hash\ttranslation\n00000001\n",
         )
         for static in invalid_catalogues:
             with self.subTest(static=static):
@@ -553,9 +553,9 @@ class StringTableUtf8LookupTests(unittest.TestCase):
 
     def test_cp1251_projection_preserves_specials_and_never_replaces_unrepresentable_text(self):
         static = (
-            "hash\\ttranslation\\n"
-            "00000001\\tЁё № € – —\\n"
-            "00000002\\t漢字\\n"
+            "hash\ttranslation\n"
+            "00000001\tЁё № € – —\n"
+            "00000002\t漢字\n"
         )
         status, records = self.lookup(static, None, 1, 2)
         self.assertEqual(status, (0, 0))
