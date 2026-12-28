@@ -494,6 +494,7 @@ static int s_governorEstateLegacySetCalls = 0;
 static int s_governorEstateLastLegacyMessage = 0;
 static bool s_governorBlockadeTraderTestCapture = false;
 static bool s_governorOpeningTestCapture = false;
+static bool s_governorOpeningTestStopAfterGreeting = false;
 static int s_governorOpeningTestFailure = 0;
 int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text);
 int GovernorPackage3ECaptureBlockadeTraderBox(int x, int y, unsigned int timeoutMs, const char* text);
@@ -1902,51 +1903,19 @@ int GovernorTestEstateLastLegacyMessage()
 }
 
 
-bool GovernorTestRunOpeningMessage(int operation, int cityIndex, int failOperation)
+bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting)
 {
+    // This seam only installs deterministic observations/failure injection. All
+    // branch conditions, message calls, gameplay actions and cleanup run in the
+    // production SpeakToLeader implementation below.
     s_governorOpeningTestFailure = failOperation;
+    s_governorOpeningTestStopAfterGreeting = stopAfterGreeting;
     s_governorOpeningTestCapture = true;
-    CityStats& stats = g_cityStats[cityIndex];
-    City& town = g_cities[cityIndex];
-    const int rank = RankWith(stats.nation);
-    bool shown = false;
-
-    switch (operation) {
-    case 1:
-        if (town.romanceProgress == RP_Rescued) {
-            FormatGovernorOpeningRankNameMessage(s_governorRescuedDaughterOpening, rank, 48, 1);
-            ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
-            shown = true;
-        }
-        break;
-    case 3:
-        if (town.romanceProgress == RP_Rescued &&
-            g_player.nLostCitiesFound < s_daughterMaxLostCityMaps) {
-            FormatGovernorLostCityStory(static_cast<int>(g_player.nLostCitiesFound));
-            ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
-            shown = true;
-        }
-        break;
-    case 5:
-        if (town.romanceProgress == RP_Rescued && !(g_gameFlags & GF_Married)) {
-            FormatGovernorOpeningRankNameMessage(s_governorRingRequest, rank, 48, 5);
-            ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
-            shown = true;
-        }
-        break;
-    case 6:
-        if (town.romanceProgress != RP_Rescued) {
-            FormatGovernorOpeningRankNameMessage(s_governorOrdinaryGreeting, rank, 48, 6);
-            ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);
-            shown = true;
-        }
-        break;
-    default:
-        break;
-    }
+    SpeakToLeader(cityIndex);
     s_governorOpeningTestCapture = false;
+    s_governorOpeningTestStopAfterGreeting = false;
     s_governorOpeningTestFailure = 0;
-    return shown;
+    return true;
 }
 
 #endif
@@ -2194,6 +2163,12 @@ void SpeakToLeader(int cityIndex)
     g_pendingScreenFlash = s_governorBoxAnchor;
     ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);
     StopTownDialogSounds();
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorOpeningTestStopAfterGreeting) {
+        farewell = GOVERNOR_FAREWELL_ALONE;
+        goto sayFarewell;
+    }
+#endif
 
     // The nation's wars and treaties.
     {
