@@ -476,5 +476,98 @@ class StringTableUtf8LookupTests(unittest.TestCase):
         self.assertEqual(records[1]["utf8"], b"utf8-sentinel")
 
 
+    def test_tsv_parser_handles_bom_reordered_columns_quotes_crlf_and_multiline_fields(self):
+        static = (
+            "\\ufefftranslation\\textra\\thash\\r\\n"
+            '"First line\\twith tab and ""quoted"" text\\r\\nsecond line"'
+            "\\tignored\\t0x0000002a\\r\\n"
+            "\\r\\n"
+        )
+        status, records = self.lookup(static, None, 0x2A)
+        self.assertEqual(status, (0, 0))
+        expected = 'First line\\twith tab and "quoted" text\\r\\nsecond line'
+        self.assertTrue(records[0x2A]["utf8_found"])
+        self.assertEqual(records[0x2A]["utf8"], expected.encode("utf-8"))
+        self.assertTrue(records[0x2A]["legacy_found"])
+        self.assertEqual(records[0x2A]["legacy"], expected.encode("cp1251"))
+
+    def test_tsv_parser_rejects_unterminated_quotes_and_discards_partial_catalogue(self):
+        static = (
+            "hash\\ttranslation\\n"
+            "00000001\\tValid prefix\\n"
+            '00000002\\t"unterminated\\n'
+        )
+        status, records = self.lookup(static, None, 1, 2)
+        self.assertEqual(status, (13, 13))
+        for key in (1, 2):
+            with self.subTest(key=key):
+                self.assertFalse(records[key]["utf8_found"])
+                self.assertEqual(records[key]["utf8"], b"utf8-sentinel")
+                self.assertFalse(records[key]["legacy_found"])
+                self.assertEqual(records[key]["legacy"], b"legacy-sentinel")
+
+    def test_hash_parser_accepts_full_width_hex_and_explicit_prefix(self):
+        static = (
+            "hash\\ttranslation\\n"
+            "0XFFFFFFFF\\tMaximum\\n"
+            "00000000\\tZero\\n"
+            "aBcD\\tMixed case\\n"
+        )
+        status, records = self.lookup(static, None, 0xFFFFFFFF, 0, 0xABCD)
+        self.assertEqual(status, (0, 0))
+        expected = {
+            0xFFFFFFFF: "Maximum",
+            0: "Zero",
+            0xABCD: "Mixed case",
+        }
+        for key, value in expected.items():
+            with self.subTest(key=key):
+                self.assertTrue(records[key]["utf8_found"])
+                self.assertEqual(records[key]["utf8"], value.encode("utf-8"))
+
+    def test_hash_parser_rejects_empty_overlong_prefixed_and_non_hex_values(self):
+        invalid_hashes = ("", "0x1", "123456789", "0xGGGGGGGG", " 00000001", "-1", "0000000g")
+        for value in invalid_hashes:
+            with self.subTest(value=value):
+                static = "hash\\ttranslation\\n" + value + "\\tInvalid\\n"
+                status, records = self.lookup(static, None, 0)
+                self.assertEqual(status, (15, 15))
+                self.assertFalse(records[0]["utf8_found"])
+                self.assertEqual(records[0]["utf8"], b"utf8-sentinel")
+
+    def test_catalogue_rejects_missing_columns_short_rows_and_empty_input(self):
+        invalid_catalogues = (
+            "",
+            "hash\\ttext\\n00000001\\tTranslation\\n",
+            "translation\\tother\\nOnly translation\\tignored\\n",
+            "hash\\ttranslation\\n00000001\\n",
+        )
+        for static in invalid_catalogues:
+            with self.subTest(static=static):
+                status, records = self.lookup(static, None, 1)
+                self.assertEqual(status, (13, 13))
+                self.assertFalse(records[1]["utf8_found"])
+                self.assertEqual(records[1]["utf8"], b"utf8-sentinel")
+                self.assertFalse(records[1]["legacy_found"])
+                self.assertEqual(records[1]["legacy"], b"legacy-sentinel")
+
+    def test_cp1251_projection_preserves_specials_and_never_replaces_unrepresentable_text(self):
+        static = (
+            "hash\\ttranslation\\n"
+            "00000001\\tЁё № € – —\\n"
+            "00000002\\t漢字\\n"
+        )
+        status, records = self.lookup(static, None, 1, 2)
+        self.assertEqual(status, (0, 0))
+        self.assertTrue(records[1]["legacy_found"])
+        self.assertEqual(records[1]["legacy"], "Ёё № € - -".encode("cp1251"))
+        self.assertTrue(records[1]["utf8_found"])
+        self.assertEqual(records[1]["utf8"], "Ёё № € – —".encode("utf-8"))
+        self.assertFalse(records[2]["legacy_found"])
+        self.assertEqual(records[2]["legacy"], b"legacy-sentinel")
+        self.assertTrue(records[2]["utf8_found"])
+        self.assertEqual(records[2]["utf8"], "漢字".encode("utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
