@@ -10,6 +10,15 @@
 #include "audio/GameAudio.h"
 #include "audio/TownSounds.h"
 #include "core/TextFormat.h"
+#include "core/Utf8NamesCodec.h"
+#include "dance/Dance.h"
+#include "game/Challenge.h"
+#include "game/Utf8Names.h"
+#include "quest/DeliveryMissions.h"
+#include "quest/Missions.h"
+#include "render/SceneModel.h"
+#include "scene/WeddingAndLostCity.h"
+#include "ui/MapScreen.h"
 #include "core/TextWrap.h"
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
@@ -49,6 +58,19 @@ bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAft
 void GovernorTestSetResetFavorOnPromotion(bool enabled);
 int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
+
+// Globals referenced by the retained SpeakToLeader function. The integration
+// scenarios never enter the promotion, ballroom, map-routing or wedding branches.
+int g_promotionDifficulty = 1;
+bool g_bNoGovernorDiscount = false;
+int g_townMusicVariant = 0;
+int g_townSceneModelChoice = TOWN_SCENE_MANSION;
+SceneModel* g_townSceneModel0 = nullptr;
+NiPointer<NiNode> g_spActorRoot;
+int g_townSceneAnimation = -1;
+char g_townSceneDialogText[128] = {};
+int g_townSceneTextPending = 0;
+char g_bWeddingMusicPlaying = 0;
 
 #ifdef PIRATES_MODERN
 // The production option is defined by the game host, which this focused test target does not link.
@@ -186,6 +208,7 @@ struct GovernorOpeningMapPieceCall {
     int logCount;
 };
 bool s_captureGovernorOpeningEvents = false;
+int s_governorOpeningUnexpectedExternalCalls = 0;
 std::vector<std::string> s_governorOpeningEvents;
 std::vector<int> s_governorOpeningAnimations;
 std::vector<GovernorOpeningBoxCall> s_governorOpeningBoxes;
@@ -264,6 +287,7 @@ void ResetEffects()
     s_estateEvents.clear();
     s_estateBoxes.clear();
     s_captureGovernorOpeningEvents = false;
+    s_governorOpeningUnexpectedExternalCalls = 0;
     s_governorOpeningEvents.clear();
     s_governorOpeningAnimations.clear();
     s_governorOpeningBoxes.clear();
@@ -2943,6 +2967,52 @@ int GiveMapPiece(eMapQuestType questType, int xPosLo, int yPosLo, int mode, bool
     return 0;
 }
 
+
+void SpeakToPirateCaptain(int) { ++s_governorOpeningUnexpectedExternalCalls; }
+void SpeakToMayor(int) { ++s_governorOpeningUnexpectedExternalCalls; }
+void SpeakToAbbot(int) { ++s_governorOpeningUnexpectedExternalCalls; }
+void SpeakToIndianChief(int) { ++s_governorOpeningUnexpectedExternalCalls; }
+int ReceiveGiftFromDaughter(int, int) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+    return 0;
+}
+
+void ShowShipRouteOnMap(const char*, int, int) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+}
+int SpawnDeliveryMission(int, int, eShipType, eNation, eMissionType) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+    return -1;
+}
+int CreateMendozaQuest(int) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+    return -1;
+}
+int DescribeNearbyDeliveryMission(int, int, int) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+    return 0;
+}
+int Dance(int, BOOL, int) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+    return 0;
+}
+void PlayWeddingScene(int, SceneModel*, SceneModel*) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+}
+
+void SceneModel::ClearLitNode(NiNode*) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+}
+void SceneModel::SetLitNode(NiNode*) {
+    ++s_governorOpeningUnexpectedExternalCalls;
+}
+
+bool EnsureUtf8NamesInitialized() { return false; }
+const Utf8NamesCodec::Names& GetUtf8Names() {
+    static const Utf8NamesCodec::Names emptyNames{};
+    return emptyNames;
+}
+
 int GovernorPackage3ECaptureMessageBox(int x, int y, unsigned int timeoutMs, const char* text)
 {
     ++s_messageBoxCalls;
@@ -3040,6 +3110,7 @@ struct GovernorOpeningRun {
     int beginSceneCalls = 0;
     int endSceneCalls = 0;
     int fallbackDiagnostics = 0;
+    int unexpectedExternalCalls = 0;
     int redressCalls = 0;
     int messagePictureCalls = 0;
     int logCount = 0;
@@ -3100,6 +3171,7 @@ GovernorOpeningRun RunGovernorOpening(bool ordinary, int lostCityCount = 0, bool
     result.beginSceneCalls = s_governorOpeningBeginSceneCalls;
     result.endSceneCalls = s_governorOpeningEndSceneCalls;
     result.fallbackDiagnostics = s_fallbackDiagnostics;
+    result.unexpectedExternalCalls = s_governorOpeningUnexpectedExternalCalls;
     result.redressCalls = s_redressCalls;
     result.messagePictureCalls = s_messagePictureCalls;
     result.logCount = g_logEventCount;
@@ -3211,6 +3283,8 @@ std::size_t CountOpeningEvent(const std::vector<std::string>& events, const std:
 
 void VerifyOpeningSceneLifecycle(const GovernorOpeningRun& run, std::size_t expectedBoxes)
 {
+    Require(run.unexpectedExternalCalls == 0,
+            "the tested opening visit must not enter alternate-leader, map-routing, mission, dance or wedding services");
     Require(run.forgetCalls == 1,
             "SpeakToLeader must forget the prior Governor voice handle exactly once");
     Require(run.startMansionCalls == 1 && run.beginSceneCalls == 1 &&
@@ -3396,7 +3470,8 @@ void RequireSameGovernorOpeningEffects(const GovernorOpeningRun& success,
             success.nationalFavor == fallback.nationalFavor &&
             success.lostCities == fallback.lostCities &&
             success.gameFlags == fallback.gameFlags &&
-            success.pendingFlash == fallback.pendingFlash,
+            success.pendingFlash == fallback.pendingFlash &&
+            success.unexpectedExternalCalls == fallback.unexpectedExternalCalls,
             "complete SpeakToLeader side-effect snapshots must be identical after formatter fallback");
 }
 
