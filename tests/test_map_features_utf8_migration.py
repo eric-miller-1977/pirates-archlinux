@@ -400,15 +400,23 @@ static void TestRussianLiteralFeatures() {
                         MFI_TotemPole, __TOTEM_UTF8__, "Indian Totem preserves MFI_TotemPole");
 
     // Existing dispatch promotes any positive cell to the outer feature value.
-    // Thus only cell 24 reaches MFE_ArchRock's nested switch; 25..28 remain
-    // unreachable through DescribeMapFeature and are deliberately not repaired here.
-    for (int storedRock = 25; storedRock <= 28; ++storedRock) {
-        const int icon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, storedRock);
-        Check(icon == MFI_Tree,
-              "pre-existing outer feature dispatch keeps positive rock variants outside MFE_ArchRock");
-        Check(g_strBuffer[0] == '\0',
-              "unreachable positive rock variants retain the existing empty-caption result");
-    }
+    // Values 25..27 collide with other outer feature ids; 28 falls through to default.
+    // The nested rock labels remain unchanged, but only value 24 reaches that switch.
+    int misplacedRockIcon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, 25);
+    Check(misplacedRockIcon == MFI_Trees &&
+          std::string(g_strBuffer) == __TWO_PALM_TREES_UTF8__,
+          "cell value 25 follows the pre-existing MFE_PalmTrees outer dispatch");
+    misplacedRockIcon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, 26);
+    Check(misplacedRockIcon == MFI_StoneHead &&
+          std::string(g_strBuffer) == __STONE_HEAD_UTF8__,
+          "cell value 26 follows the pre-existing MFE_StoneHead outer dispatch");
+    misplacedRockIcon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, 27);
+    Check(misplacedRockIcon == MFI_TotemPole &&
+          std::string(g_strBuffer) == __TOTEM_UTF8__,
+          "cell value 27 follows the pre-existing MFE_TotemPole outer dispatch");
+    misplacedRockIcon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, 28);
+    Check(misplacedRockIcon == MFI_Tree && g_strBuffer[0] == '\0',
+          "cell value 28 follows the pre-existing default feature dispatch");
 
     const int defaultIcon = InvokeFeature(MFE_None, 1, 1, MQ_BuriedTreasure);
     Check(defaultIcon == MFI_Tree, "default feature preserves MFI_Tree");
