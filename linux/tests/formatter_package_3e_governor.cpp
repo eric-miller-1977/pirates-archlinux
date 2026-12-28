@@ -34,6 +34,11 @@ void GovernorTestSetResetFavorOnPromotion(bool enabled);
 int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
 
+#ifdef PIRATES_MODERN
+// The production option is defined by the game host, which this focused test target does not link.
+bool g_bResetFavorOnPromotion = false;
+#endif
+
 float g_pendingScreenFlash = 0.0f;
 Sound2D* g_sceneSpeech = nullptr;
 Sound2D* g_daughterSpeech = nullptr;
