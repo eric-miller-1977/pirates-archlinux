@@ -358,6 +358,10 @@ static void TestRussianTokenChains() {
 
     const int treasureIcon = InvokeFeature(MFE_TreasureX, 2, 3, MQ_BuriedTreasure);
     Check(treasureIcon == MFI_Treasure, "TOP10 treasure preserves MFI_Treasure");
+    if (std::string(g_strBuffer) != __TOP_PIRATE_UTF8__) {
+        std::printf("TOP10 diagnostic actual=[%s] expected=[%s]\\n",
+                    g_strBuffer, __TOP_PIRATE_UTF8__);
+    }
     Check(std::string(g_strBuffer) == __TOP_PIRATE_UTF8__,
           "TOP10 uses a validated typed NameRecord");
     Check(g_legacyCalls == 0, "TOP10 success does not replay legacy SetText");
