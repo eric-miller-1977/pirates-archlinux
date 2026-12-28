@@ -432,7 +432,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
 #endif
             {
                 g_textFormatter.SetText("@TREASURE @TEMPLE", variant % s_mapTreasureWords,
-                                  variant / s_mapRockWords % s_mapRockWords);
+                                  variant / s_mapTreasureWords % s_mapRockWords);
             }
             return MFI_Temple;
         case MFE_IncaTemple:
@@ -512,12 +512,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     if (!TrySetMapFeatureUtf8Literal("Stone Head"))
 #endif
                     {
-                        #ifdef PIRATES_MODERN
-                    if (!TrySetMapFeatureUtf8Literal("Stone Head"))
-#endif
-                    {
                         g_textFormatter.SetText("Stone Head");
-                    }
                     }
                     break;
                 case RV_DesertedCabin:
