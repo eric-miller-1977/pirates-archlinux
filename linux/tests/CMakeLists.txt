@@ -780,15 +780,15 @@ foreach(case_name IN ITEMS
     g3e_open_non_russian_legacy
     g3e_open_pirate_day_legacy
     g3e_open_no_duplicate_effects)
-  add_test(NAME game.formatter_package_3e.governor.\${case_name}
-    COMMAND formatter_package_3e_governor_check \${case_name})
-  set_tests_properties(game.formatter_package_3e.governor.\${case_name} PROPERTIES
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
     LABELS "linux;unit;utf8;formatter;package3e;governor;production;g3e-opening"
     TIMEOUT 60)
 endforeach()
 
 add_test(NAME game.formatter_package_3e.governor.g3e_open_source_contract
-  COMMAND \${Python3_EXECUTABLE} \${ROOT}/tests/test_formatter_package_3e_governor_opening.py)
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_opening.py)
 set_tests_properties(game.formatter_package_3e.governor.g3e_open_source_contract PROPERTIES
   LABELS "linux;unit;utf8;formatter;package3e;governor;source;g3e-opening"
   TIMEOUT 30)
