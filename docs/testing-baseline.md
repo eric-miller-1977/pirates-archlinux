@@ -104,8 +104,8 @@ Do not start a domain refactor until its baseline tests pass and its known limit
 
 | Package | What it exercises | Command | Limits |
 |---|---|---|---|
-| Formatter Package 3A — TradeScreen + Shipwright | Production `TradeScreen::Run/Draw`, `Shipwright::Run`, formatter, StringTable, wrapping, file readers and relevant crew/commerce paths; real Russian catalogue fixtures; UTF-8 success and whole-chain legacy fallback. | `cmake --build build/linux --target formatter_package_3a_check && ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3a\.'` | 15 CTest scenarios. Headless compile-time boundaries isolate renderer, assets and engine services. Prize-ship panel (10 raw operations), separate `Your fleet is full` (1) and Shipwright refusal (1) remain unimplemented. Both residuals now have accepted read-only UTF-8 candidate audits; fleet-full uses the existing literal helper, while Shipwright needs a separate Headless=false helper target. See `docs/formatter-package-3-trade-fleet-full-audit.md`, `docs/formatter-package-3-shipwright-refusal-audit.md` and the Shipwright harness audit. |
-| Formatter Package 3B — TownMenu::VisitTown | Production `TownMenu::VisitTown` path; 12 town-card composition and 8 notification operations; deterministic UI boundaries and UTF-8/legacy fallback assertions. | `cmake --build build/linux --target townmenu_visit_utf8_check && ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3b\.visit_town\.'` | 15 CTest scenarios. Does not imply that other TownMenu functions are migrated: VisitMerchant (3) and DivideLoot (20) remain separate. |
+| Formatter Package 3A — TradeScreen + Shipwright | Production `TradeScreen::Run/Draw`, `Shipwright::Run`, formatter, StringTable, wrapping, file readers and relevant crew/commerce paths; real Russian catalogue fixtures; UTF-8 success and whole-chain legacy fallback. | `cmake --build build/linux --target formatter_package_3a_check && ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3a\.'` | 15 CTest scenarios. Headless compile-time boundaries isolate renderer, assets and engine services. The prize-ship panel, fleet-full warning and Shipwright refusal were subsequently migrated (PR #156 for the panel; PRs #140/#141 for the residuals). The earlier audit status in this baseline is historical; see the current Package 3 ledger below. See `docs/formatter-package-3-trade-fleet-full-audit.md`, `docs/formatter-package-3-shipwright-refusal-audit.md` and the Shipwright harness audit. |
+| Formatter Package 3B — TownMenu::VisitTown | Production `TownMenu::VisitTown` path; 12 town-card composition and 8 notification operations; deterministic UI boundaries and UTF-8/legacy fallback assertions. | `cmake --build build/linux --target townmenu_visit_utf8_check && ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3b\.visit_town\.'` | 15 CTest scenarios. Does not imply that other TownMenu functions share this test path: VisitMerchant (3) and DivideLoot (20) are separate consumers, both migrated in PR #156 and covered under “Current implementation and runtime coverage — additional Package 3 consumers” below. |
 | IntroScene Package 4A | Six narrative captions through production shared caption/formatter helpers. | `ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_4a\.intro_caption_formatter$'` | Does not compile the complete engine-heavy `IntroScene.cpp` translation unit or prove the full scene/rendering lifecycle. |
 
 ### CI evidence for PRs #131–#133
@@ -253,50 +253,63 @@ This is GitHub Actions evidence only; no local checkout/build is claimed. No in-
 
 ## Current implementation and runtime coverage — Formatter Package 3E Governor
 
-The accepted read-only Governor inventory contains 83 original operations (45 `SetText`, 38 `AppendText`). Three local chains have now been migrated: C05/O29–O31 (3), C06/O32–O33 (2) and C07/O42–O43 (2), for 7 total; 76 operations remain. This does not mean the remaining Governor chains are implemented.
+The accepted read-only Governor inventory contains 83 original operations (45 `SetText`, 38 `AppendText`). **28/83 are now migrated; 55 remain**, all within Package 3E.
 
-### C05 — Letter of Marque (PR #137)
+| Chain | Operations | Migrated | Evidence |
+|---|---|---:|---|
+| C02 | O07–O18 | 12 | PR #156; production-linked scenarios |
+| C05 | O29–O31 | 3 | PR #137; six CTest scenarios |
+| C06 | O32–O33 | 2 | PR #138; five production-linked scenarios + source contract |
+| C07 | O42–O43 | 2 | PR #144; six production-linked scenarios + source contract |
+| C08 | O53–O58 | 6 | PR #156; production-linked scenarios |
+| C09 | O60–O62 | 3 | PR #156; production-linked scenarios |
+| **Total** | | **28** | |
+| Remaining | Other Governor operations | **55** | Legacy-retained |
 
-**Operations:** O29–O31 (3 operations). The base statement uses `SetLiteral`; the negative-favor pardon offer uses typed `Number` and `NATIONALITY` list index; the positive-favor purchase offer uses typed `Number`. The original cost calculation, favor reduction, clamping, apprentice handling, zero-cost behavior, raw trailing newline, animation selection, affordability check, choices and gameplay effects remain in their original order.
+PR #156 was squash-merged at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 passed Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build, native CTest **186/186**, and Arch package build.
 
-Six CTest scenarios are registered:
-`governor_letter_negative_favor`, `governor_letter_positive_favor`, `governor_letter_zero_cost`, `governor_letter_cost_clamp`, `governor_letter_whole_legacy_fallback`, and `governor_letter_non_russian_legacy_path`.
+### Existing evidence from PRs #137–#144
 
-CI #846 validated this work in the integrated suite: **116/116 CTest passed**, Linux/Arch build and package build passed.
+C05 preserves cost calculation, favor reduction, clamping, apprentice handling, zero-cost behavior, raw trailing newline, animation selection, affordability check, choices and gameplay effects. CI #846 passed **116/116 CTest** plus Linux/Arch and package builds.
 
-### C06 — Governor promotion (PR #138)
+C06 keeps promotion, favor, allegiance, animation, sound, event-log and morale side effects in the production owner; formatter fallback cannot repeat them. CI #849 passed **122/122 CTest** plus Linux/Arch and package builds.
 
-**Operations:** O32–O33 (2 operations). O32 stages typed `NATIONALITY`, `RANK`; O33 stages `RANKBONUS`, `NATIONALITY`. The production `CompleteGovernorPromotion` owner retains promotion, favor, allegiance, animation, sound, event-log and morale side effects; formatting fallback cannot repeat them.
+C07 keeps the invitation and fencing-choice fragments distinct and ordered. Russian UTF-8 is gated away from non-Russian and Pirate-Day legacy paths. The owner retains lost-duel flag handling, animation, sound, camera, practice choice and single Duel side effects. CI #875 passed the complete workflow.
 
-Five production-linked scenarios are registered:
-`russian_raw_chain`, `russian_chain_output`, `typed_token_domains`, `first_fragment_fallback`, and `second_fragment_fallback`, plus `game.formatter_package_3e.governor.source_contract`.
+### Next bounded Governor candidate — not implemented
 
-CI #849 validated this work in the integrated suite: **122/122 CTest passed**, Linux/Arch build and package build passed.
+- C10/O64–O68: suitor duel invitation and choices (5 operations).
+- C11/O70–O71: lost-duel response (2 operations).
 
-### C07 — Fencing-master offer (PR #144)
+These seven operations are part of the 55 remaining and are not included in the migrated count. Preserve B14's conditional overwrite/unconditional consumer behavior and buffer carry-forward; side-effecting helper chains must not be moved into replayable formatter callbacks.
 
-**Operations:** O42–O43 (2 operations). The invitation and fencing-choice fragments remain distinct and ordered. The UTF-8 path is Russian-only and excludes Pirate-Day; non-Russian and Pirate-Day continue through the original legacy formatter. The production owner retains the lost-duel flag handling, animation, sound, camera, practice-choice and single Duel side effects.
-
-Six production-linked scenarios are registered: `c07_russian_output`, `c07_non_russian_legacy`, `c07_pirate_day_legacy`, `c07_first_fragment_fallback`, `c07_second_fragment_fallback`, and `c07_condition_and_choice`, plus `c07_source_contract`.
-
-CI #875 passed the complete Python/tool, localization/catalogue, Linux/Arch build, native CTest and package-build workflow.
-
-### Remaining Governor scope
-
-O01–O28 and O34–O83 remain legacy-retained except O29–O33 and O42–O43, which are now migrated by C05, C06 and C07. **76 operations remain.** The accepted Governor audit constraints remain binding: preserve B14's conditional overwrite/unconditional consumer behavior, and do not move side-effecting helper chains into replayable formatter callbacks. No other Governor implementation is implied or authorized by these bounded migrations.
-
-
-## Current implementation and runtime coverage — additional Package 3 consumers (PRs #140–#144)
+## Current implementation and runtime coverage — additional Package 3 consumers (PRs #140–#156)
 
 | PR | Migrated scope | Production-linked test evidence | CI |
 |---|---|---|---|
-| #140 | TradeScreen fleet-full warning, 1 residual operation | Six cases capture actual HUD text publication and preserve original draw conditions/layout; includes non-Russian and Pirate-Day legacy behavior | #853 — success |
-| #141 | Shipwright PirateHunter/CaptainGrudge refusal, 1 residual operation | Dedicated non-Headless harness compiles real `Shipwright.cpp` and `Challenge.cpp`; exercises production refusal helper, priority/fallback and exact MessageBox output; source contract checks the guard and early return | #871 — success |
-| #143 | VisitMerchant selected-refusal formatter operation, 1 of 3 | Exercises production publication helper for all six refusal alternatives, failure fallback, non-Russian/Pirate-Day path, wrapping and MessageBox parameters; source contract verifies production callsite and surrounding flow | #867 — success |
-| #144 | Governor C07/O42–O43, 2 operations | Six production-linked C07 scenarios plus source contract; atomic two-fragment fallback and original duel/scene side effects preserved | #875 — success |
+| #140 | TradeScreen fleet-full warning, 1 residual operation | Six cases capture actual HUD text publication and preserve draw conditions/layout; non-Russian and Pirate-Day legacy behavior | #853 — success |
+| #141 | Shipwright PirateHunter/CaptainGrudge refusal, 1 residual operation | Dedicated non-Headless harness compiles real `Shipwright.cpp` and `Challenge.cpp`; production refusal helper, priority/fallback and MessageBox output; source contract for guard/early return | #871 — success |
+| #143 | VisitMerchant selected-refusal formatter operation, 1 of 3 | Production publication helper for six alternatives, failure fallback, non-Russian/Pirate-Day path, wrapping and MessageBox parameters; source contract | #867 — success |
+| #144 | Governor C07/O42–O43, 2 operations | Six production-linked C07 scenarios plus source contract; atomic fallback and original duel/scene side effects | #875 — success |
+| #156 | Governor C02/C08/C09 (21 operations) and all Package 3F (33 operations) | Production-linked Governor chains; VisitMerchant helper/source contract; real DivideLoot control flow; real TradeScreen prize-panel draw block under test switches | #958 — success |
 
-All four workflows completed successfully. Exact workflow records: [#853](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52139542896), [#871](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52205382539), [#867](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52145184774), [#875](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52208472092).
+PR #156 merge commit: `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on PR head `233500473dec95d93f848f7a6d7e8d6044f604cd`; both jobs completed successfully. Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest **186/186**, and Arch package build all passed. Exact workflow: [CI #958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050).
 
-**Evidence limits:** PR #141 tests the production helper and non-Headless guard, not the entire interactive Shipwright Run loop. PR #143 tests the selected-refusal publication helper plus a source contract; `PIRATES_TOWNMENU_VISIT_TESTING` excludes the full VisitMerchant scene function. Neither PR claims in-game visual sign-off. No Russian translation rows were added.
+### Current Package 3 accounting
 
-**Package 3F status:** the six VisitMerchant refusal strings selected by PR #143 are alternatives at one raw formatter callsite, so they count as one migrated operation, not six. Two VisitMerchant operations remain (the generic `NATIONALITY` fallback callsites in Modern/non-Modern branches), as do all 20 DivideLoot and 10 prize-ship panel operations.
+| Group | Total | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A | 35 | 35 | 0 |
+| 3B | 20 | 20 | 0 |
+| 3C | 68 | 68 | 0 |
+| 3D | 84 | 84 | 0 |
+| 3E Governor | 83 | 28 | 55 |
+| 3F Exceptional dialogues | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **270** | **55** |
+
+**Overall Package 3 migration: 270/325 (83.1%).** The 28 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3). All 55 remaining operations belong to Governor Package 3E.
+
+Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship panel 10/10. Both separate residual operations are complete as well. Governor has 28/83 migrated (C02, C05, C06, C07, C08, C09) and 55 remaining; C10/O64–O68 and C11/O70–O71 are the next bounded candidate, not implemented.
+
+**Evidence limits:** PR #141 tests the production helper and non-Headless guard, not the complete interactive Shipwright Run loop. PR #143 tests the selected-refusal publication helper plus a source contract; the full VisitMerchant scene is outside the harness. PR #156's DivideLoot and prize-panel tests exercise the production functions through narrow switches/stubs; stubbed engine function internals are not tested. No in-game visual sign-off is claimed. The 37-category Tavern matrix remains partial. No Russian refusal translation rows were added.

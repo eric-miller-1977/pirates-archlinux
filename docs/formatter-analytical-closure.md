@@ -1,6 +1,6 @@
 # Formatter migration — consolidated analytical closeout
 
-**Status:** historical analytical closeout; current implementation state is recorded in §9 (217/325 Package 3 operations migrated on main `744e9ca94f635c14fc4fd90c72142128f8622114`).  
+**Status:** historical analytical closeout; immutable analytical sections remain historical, and current implementation state is recorded in §9 (270/325 Package 3 operations migrated on main `ef193d43b0308e8baaab542df0ec6d007a8ceba5`, 83.1%).  
 **Repository:** `knightofflamingsword-beep/pirates-archlinux`  
 **Primary runtime and CI platform:** Linux / Arch Linux. Preserve the cl 13.10 / x86 matching-oracle compile path as a C++03-compatible non-`PIRATES_MODERN` branch.  
 **Current source baseline used by the Package 3 audits:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
@@ -22,9 +22,11 @@ The Package 3 source inventory and all subsequent Package 3 analysis are now rec
 
 The six historical formatter-core compatibility gaps have individual dispositions in [the gap-disposition report](formatter-core-six-gap-disposition.md). They are not one blanket blocker: buffer publication is mandatory per consumer, literal API selection is constrained, and several global characterization suites are deferred until language expansion or legacy-path retirement.
 
-## 2. Reconciled Package 3 inventory
+## 2. Reconciled Package 3 inventory — historical implementation snapshot
 
 The original inventory enumerates 325 direct `g_textFormatter.SetText` / `AppendText` calls across seven town source files: 200 `SetText` and 125 `AppendText`. Its original audit baseline is retained in the inventory document; the subsequent focused Package 3 audits use the current source baseline listed above.
+
+**Historical implementation snapshot:** the implementation-status column below records the state at the original analytical closeout, before the later migrations in PRs #135–#156. It is retained as historical evidence only. For current progress and remaining scope, use §9; the figures in this table must not be read as the current ledger.
 
 | Group | Scope | Raw operations | Analytical status | Implementation status |
 |---|---|---:|---|---|
@@ -178,26 +180,51 @@ No translation text or catalogue row is added in this workstream. The current En
 **Decision:** Package 3C is implemented on a feature branch and awaits one coherent upstream PR review plus CI validation; it must not be merged until the required checks pass and the owner directs merge. Package 3D–3F and the two residuals remain read-only analysis and are not authorized by the Package 3C task.
 
 
-## 9. Implementation follow-up after analytical closeout — 2026-12-28
+## 9. Current implementation follow-up after PR #156 — 2026-12-28
 
-**Verified upstream main:** `744e9ca94f635c14fc4fd90c72142128f8622114`.  
-**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.
+**Verified upstream main / PR #156 merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`.  
+**PR:** [#156 — Integrate pending UTF-8 formatter migrations](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/156).  
+**PR-level CI:** [#958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) — completed successfully.  
+**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
+**Historical source inventory:** 325 raw operations across seven source files.
 
-The implementation ledger has advanced since this document's analytical snapshot. The accepted source inventory remains 325 raw operations; current migration is 217/325 (66.8%), with 108 remaining.
+The current implementation ledger supersedes earlier implementation snapshots in this document. Sections 1–8 preserve the accepted historical analysis and their original baselines; their historical counts and recommendations are not current implementation status.
 
-| Scope | Original operations | Migrated | Remaining | Current evidence |
-|---|---:|---:|---:|---|
-| 3A | 35 | 35 | 0 | PR #133 |
-| 3B | 20 | 20 | 0 | PR #131 |
-| 3C | 68 | 68 | 0 | PR #135 |
-| 3D | 84 | 84 | 0 | PR #136; 37-category matrix still partial |
-| 3E Governor | 83 | 7 | 76 | C05 #137, C06 #138, C07 #144 |
-| 3F exceptional dialogues | 33 | 1 | 32 | #143 migrates the single selected-refusal operation in VisitMerchant |
-| Separate residuals | 2 | 2 | 0 | TradeScreen #140 and Shipwright #141 |
-| **Total** | **325** | **217** | **108** | **66.8%** |
+| Group | Total | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A | 35 | 35 | 0 |
+| 3B | 20 | 20 | 0 |
+| 3C | 68 | 68 | 0 |
+| 3D | 84 | 84 | 0 |
+| 3E Governor | 83 | 28 | 55 |
+| 3F Exceptional dialogues | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **270** | **55** |
 
-CI for #140/#141/#143/#144 completed successfully (#853/#871/#867/#875 respectively). The six VisitMerchant refusal literals are branches of one raw formatter operation, not six operations. The remaining Package 3F scope is VisitMerchant 2, DivideLoot 20 and prize-ship panel 10. The remaining Governor scope is 76 operations; C07 O42–O43 is now migrated.
+**Overall Package 3 migration: 270/325 (83.1%).** The 28 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3). All 55 remaining operations belong to Governor Package 3E.
 
-The two residuals are no longer candidates: PR #140 migrates the TradeScreen fleet-full warning, and PR #141 migrates the Shipwright PirateHunter/CaptainGrudge refusal. PR #141's non-Headless harness tests the production helper and source guard, not the complete interactive Run loop. PR #143 exercises the VisitMerchant refusal-publication helper and uses a source contract for the production callsite; the full VisitMerchant scene remains outside the test harness. PR #144 adds six production-linked C07 cases plus a source contract.
+The 28 Governor migrations are:
+- C02/O07–O18: 12 operations.
+- C05/O29–O31: 3 operations.
+- C06/O32–O33: 2 operations.
+- C07/O42–O43: 2 operations.
+- C08/O53–O58: 6 operations.
+- C09/O60–O62: 3 operations.
 
-The historical analytical decisions remain binding: preserve the English-source fallback; do not add Russian refusal translations in these migrations; keep legacy language/Pirate-Day behavior; keep formatter fallback atomic and text-only; do not replay RNG, choices or gameplay side effects; do not change global `String`/`WideString`, save/P64X formats, resources or unrelated gameplay. The broad Tavern matrix and in-game visual sign-off remain incomplete.
+All 55 remaining operations belong to Governor Package 3E. C10/O64–O68 (suitor duel invitation and choices) and C11/O70–O71 (lost-duel response) are the next bounded implementation candidate and are not migrated.
+
+Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and the TradeScreen prize-ship panel 10/10. The two separate residual operations are complete as well: TradeScreen fleet-full warning and Shipwright refusal.
+
+### PR #156 validation evidence
+
+CI #958 ran against PR head `233500473dec95d93f848f7a6d7e8d6044f604cd` and completed with conclusion `success`:
+- Python/tool tests — passed.
+- Localization tests — passed.
+- Russian catalogue validation — passed.
+- Linux/Arch build — passed.
+- Native CTest — **186/186 passed**.
+- Arch package build — passed.
+
+This records automated CI and production-linked tests only. It does not claim that every migrated scene was exercised interactively or that rendered visual parity was verified. The broader Tavern 37-category matrix and in-game visual sign-off remain incomplete.
+
+The original analytical findings, source evidence, and immutable audit baselines above are retained as historical records. No source analysis or accepted audit is rewritten by this status update.
