@@ -495,7 +495,16 @@ static int s_governorEstateLastLegacyMessage = 0;
 static bool s_governorBlockadeTraderTestCapture = false;
 static bool s_governorOpeningTestCapture = false;
 static bool s_governorOpeningTestStopAfterGreeting = false;
-static int s_governorOpeningTestFailure = 0;
+enum eGovernorOpeningTestFailure {
+    GOV_OPEN_FAIL_NONE = 0,
+    GOV_OPEN_FAIL_O01 = 1,
+    GOV_OPEN_FAIL_C01_FIRST = 2,
+    GOV_OPEN_FAIL_C01_MIDDLE = 3,
+    GOV_OPEN_FAIL_C01_LAST = 4,
+    GOV_OPEN_FAIL_O05 = 5,
+    GOV_OPEN_FAIL_O06 = 6,
+};
+static int s_governorOpeningTestFailure = GOV_OPEN_FAIL_NONE;
 int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text);
 int GovernorPackage3ECaptureBlockadeTraderBox(int x, int y, unsigned int timeoutMs, const char* text);
 int GovernorPackage3ECaptureMessageBox(int x, int y, unsigned int timeoutMs, const char* text);
@@ -1746,7 +1755,9 @@ static void FormatGovernorOpeningRankNameMessage(const char* source, int rankInd
         TownUtf8Chain::Argument rank = GovernorRankArgument(rankSnapshot);
         TownUtf8Chain::Argument playerName = TownUtf8Chain::Argument::Name(nameSnapshot);
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-        if (s_governorOpeningTestFailure == operation) {
+        const int operationFailure = operation == 1 ? GOV_OPEN_FAIL_O01 :
+                                     operation == 5 ? GOV_OPEN_FAIL_O05 : GOV_OPEN_FAIL_O06;
+        if (s_governorOpeningTestFailure == operationFailure) {
             // A mismatched token kind forces the complete selected message onto its legacy callback.
             playerName = TownUtf8Chain::Argument::Number(0);
         }
@@ -1778,11 +1789,11 @@ static void FormatGovernorLostCityStory(int lostCityIndex)
         const char* endingSource = s_governorLostCityStoryEnding;
         TownUtf8Chain::Argument lostCity = GovernorLostCityArgument(lostCitySnapshot);
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-        if (s_governorOpeningTestFailure == 1) {
+        if (s_governorOpeningTestFailure == GOV_OPEN_FAIL_C01_FIRST) {
             openingSource = "\xC0";
-        } else if (s_governorOpeningTestFailure == 2) {
+        } else if (s_governorOpeningTestFailure == GOV_OPEN_FAIL_C01_MIDDLE) {
             lostCity = TownUtf8Chain::Argument::Number(lostCitySnapshot);
-        } else if (s_governorOpeningTestFailure == 3) {
+        } else if (s_governorOpeningTestFailure == GOV_OPEN_FAIL_C01_LAST) {
             endingSource = "\xC0";
         }
 #endif
