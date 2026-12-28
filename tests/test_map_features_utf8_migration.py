@@ -456,7 +456,7 @@ static void TestLegacyGatesAndAtomicFallback() {
           "CITYNAME fallback passes the exact original NameRecord");
     g_cityNames[0].gender = oldGender;
 
-    const int oldTopKind = g_token_TOP10.kind;
+    const eTextTokenKind oldTopKind = g_token_TOP10.kind;
     g_token_TOP10.kind = TTK_NUMBER;
     icon = InvokeFeature(MFE_TreasureX, 2, 3, MQ_BuriedTreasure);
     Check(icon == MFI_Treasure && g_legacyCalls == 1,
@@ -466,8 +466,8 @@ static void TestLegacyGatesAndAtomicFallback() {
           "TOP10 fallback preserves the original selected pirate record");
     g_token_TOP10.kind = oldTopKind;
 
-    const int oldTreasureKind = g_token_TREASURE.kind;
-    const int oldRockKind = g_token_ROCK.kind;
+    const eTextTokenKind oldTreasureKind = g_token_TREASURE.kind;
+    const eTextTokenKind oldRockKind = g_token_ROCK.kind;
     g_token_TREASURE.kind = TTK_NUMBER;
     icon = InvokeFeature(MFE_NamedLandmark, 1, 1, MQ_BuriedTreasure);
     Check(icon == MFI_NamedLandmark && g_legacyCalls == 1 &&
