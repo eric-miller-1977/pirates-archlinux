@@ -663,7 +663,7 @@ def build_harness() -> tuple[str, dict[str, str]]:
         "__TOTEM_UTF8__": translations[literal_hashes["Indian Totem"]],
         "__RELATIVE_INDEX__": str(relative_index),
         "__LOSTCITY_INDEX__": str(lost_city_index),
-        "__MONTALBAN_HASH__": f"0x{literal_hashes['Montalban\\'s Hideout']}",
+        "__MONTALBAN_HASH__": "0x" + literal_hashes["Montalban's Hideout"],
     }
     for key, value in list(cpp_expected.items()):
         if key.endswith("_CP1251__"):
@@ -685,7 +685,7 @@ def build_harness() -> tuple[str, dict[str, str]]:
     }
     for marker, value in replacements.items():
         harness = harness.replace(marker, value)
-    if "__" in harness:
+    if re.search(r"__[A-Z][A-Z0-9_]*__", harness):
         raise AssertionError("unreplaced MapFeatures test harness placeholder")
     return harness, translations
 
@@ -720,7 +720,7 @@ def source_contract() -> None:
     require("Utf8FormatArgument::Number(g_player.nRelativesFound)" not in body and
             "Utf8FormatArgument::Number(g_player.nLostCitiesFound)" not in body,
             "the list-index arguments must not be mistyped as numbers")
-    literal_calls = re.findall(r'TrySetMapFeatureUtf8Literal\\("([^"]+)"\\)', body)
+    literal_calls = re.findall(r'TrySetMapFeatureUtf8Literal\("([^"]+)"\)', body)
     require(len(literal_calls) == 16 and all("@" not in value for value in literal_calls),
             "FormatUtf8Literal must only receive token-free ASCII literals")
     for variant, label in (
