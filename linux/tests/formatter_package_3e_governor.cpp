@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "audio/GameAudio.h"
+#include "audio/TownSounds.h"
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
 #include "core/Utf8FormatName.h"
@@ -24,6 +25,7 @@
 #include "utf8_name_lifecycle_support.h"
 #include "scene/TownInterior.h"
 #include "town/TownLeaders.h"
+#include "quest/TreasureMaps.h"
 #include "ui/MessageBox.h"
 
 bool GovernorTestFormatPromotionText(int nationalityIndex, int rankIndex, int rankBonusIndex,
@@ -42,7 +44,7 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
                                     int* selectedCity, int* selectedDistance);
 bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int difficulty, int failure);
 void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int failOperation);
-bool GovernorTestRunOpeningMessage(int operation, int cityIndex, int failOperation);
+bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting);
 void GovernorTestSetResetFavorOnPromotion(bool enabled);
 int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
@@ -160,6 +162,40 @@ bool s_captureEstateEvents = false;
 std::vector<std::string> s_estateEvents;
 std::vector<EstateBoxCall> s_estateBoxes;
 
+
+struct GovernorOpeningBoxCall {
+    int x;
+    int y;
+    unsigned int timeout;
+    std::string text;
+    float flash;
+    int romance;
+    int playerFavor;
+    int danceScore;
+    int logCount;
+    int lostCities;
+    unsigned int gameFlags;
+};
+struct GovernorOpeningMapPieceCall {
+    int questType;
+    int x;
+    int y;
+    int mode;
+    bool playMusic;
+    int logCount;
+};
+bool s_captureGovernorOpeningEvents = false;
+std::vector<std::string> s_governorOpeningEvents;
+std::vector<int> s_governorOpeningAnimations;
+std::vector<GovernorOpeningBoxCall> s_governorOpeningBoxes;
+std::vector<GovernorOpeningMapPieceCall> s_governorOpeningMapPieces;
+int s_governorOpeningForgetCalls = 0;
+int s_governorOpeningStartMansionCalls = 0;
+int s_governorOpeningStopMansionCalls = 0;
+int s_governorOpeningBeginSceneCalls = 0;
+int s_governorOpeningEndSceneCalls = 0;
+
+
 void Require(bool condition, const std::string& message)
 {
     if (!condition) {
@@ -226,6 +262,16 @@ void ResetEffects()
     s_captureEstateEvents = false;
     s_estateEvents.clear();
     s_estateBoxes.clear();
+    s_captureGovernorOpeningEvents = false;
+    s_governorOpeningEvents.clear();
+    s_governorOpeningAnimations.clear();
+    s_governorOpeningBoxes.clear();
+    s_governorOpeningMapPieces.clear();
+    s_governorOpeningForgetCalls = 0;
+    s_governorOpeningStartMansionCalls = 0;
+    s_governorOpeningStopMansionCalls = 0;
+    s_governorOpeningBeginSceneCalls = 0;
+    s_governorOpeningEndSceneCalls = 0;
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -2704,6 +2750,10 @@ void PlayTownSceneAnimation(int animation)
 {
     ++s_animationCalls;
     s_lastAnimation = animation;
+    if (s_captureGovernorOpeningEvents) {
+        s_governorOpeningAnimations.push_back(animation);
+        s_governorOpeningEvents.emplace_back(std::string("animation:") + std::to_string(animation));
+    }
     if (s_captureEstateEvents) s_estateEvents.push_back("animation");
     if (s_captureNearestEnemyEvents && animation == 1030) {
         s_nearestEnemyEvents.emplace_back("map-animation");
@@ -2732,6 +2782,7 @@ unsigned int DrawTownScene()
 void ReleaseSound2D(Sound2D** handle)
 {
     ++s_releaseSpeechCalls;
+    if (s_captureGovernorOpeningEvents) s_governorOpeningEvents.emplace_back("release-sound");
     if (s_captureEstateEvents) s_estateEvents.push_back("sound-release");
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("release");
     if (s_captureNearestEnemyEvents) s_nearestEnemyEvents.emplace_back("sound-release");
@@ -2828,6 +2879,69 @@ DuelOutcome* Duel(int stage, DuelOutcome* pOutcome, int playerCrew, int playerLe
     return pOutcome;
 }
 
+
+void ForgetSound2D(Sound2D** handle)
+{
+    if (s_captureGovernorOpeningEvents) {
+        ++s_governorOpeningForgetCalls;
+        s_governorOpeningEvents.emplace_back("forget-sound");
+    }
+    if (handle != nullptr) {
+        *handle = nullptr;
+    }
+}
+
+void StartMansionSounds(int, int, bool)
+{
+    if (s_captureGovernorOpeningEvents) {
+        ++s_governorOpeningStartMansionCalls;
+        s_governorOpeningEvents.emplace_back("start-mansion-sounds");
+    }
+}
+
+void StopMansionSounds(bool stopMusic)
+{
+    if (s_captureGovernorOpeningEvents) {
+        ++s_governorOpeningStopMansionCalls;
+        s_governorOpeningEvents.emplace_back(stopMusic ? "stop-mansion-sounds:music" : "stop-mansion-sounds");
+    }
+}
+
+int SetTownSceneText(const char*, int)
+{
+    if (s_captureGovernorOpeningEvents) s_governorOpeningEvents.emplace_back("set-scene-text");
+    return 0;
+}
+
+void BeginTownScene(int, int)
+{
+    if (s_captureGovernorOpeningEvents) {
+        ++s_governorOpeningBeginSceneCalls;
+        s_governorOpeningEvents.emplace_back("begin-scene");
+    }
+}
+
+void EndTownScene()
+{
+    if (s_captureGovernorOpeningEvents) {
+        ++s_governorOpeningEndSceneCalls;
+        s_governorOpeningEvents.emplace_back("end-scene");
+    }
+}
+
+int GiveMapPiece(eMapQuestType questType, int xPosLo, int yPosLo, int mode, bool bPlayMusic)
+{
+    if (s_captureGovernorOpeningEvents) {
+        s_governorOpeningMapPieces.push_back({
+            static_cast<int>(questType), xPosLo, yPosLo, mode, bPlayMusic, g_logEventCount
+        });
+        s_governorOpeningEvents.emplace_back("give-map-piece");
+    }
+    // This is an observation stub at the external map UI boundary. The production
+    // Governor branch is real; this test asserts exactly one request and its args.
+    return 0;
+}
+
 int GovernorPackage3ECaptureMessageBox(int x, int y, unsigned int timeoutMs, const char* text)
 {
     ++s_messageBoxCalls;
@@ -2835,6 +2949,15 @@ int GovernorPackage3ECaptureMessageBox(int x, int y, unsigned int timeoutMs, con
     s_lastBoxY = y;
     s_lastBoxTimeout = timeoutMs;
     s_messageBoxText = text != nullptr ? text : "";
+    if (s_captureGovernorOpeningEvents) {
+        s_governorOpeningBoxes.push_back({
+            x, y, timeoutMs, s_messageBoxText, g_pendingScreenFlash,
+            g_cities[0].romanceProgress, g_cities[0].playerFavor,
+            g_cities[0].totalDanceScore, g_logEventCount,
+            static_cast<int>(g_player.nLostCitiesFound), g_gameFlags
+        });
+        s_governorOpeningEvents.emplace_back("message-box");
+    }
     return 1;
 }
 
