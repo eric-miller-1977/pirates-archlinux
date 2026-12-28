@@ -436,7 +436,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
             }
             return MFI_Temple;
         case MFE_IncaTemple:
-            #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Inca Temple"))
 #endif
                     {
@@ -445,7 +445,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
             return MFI_Temple;
         case MFE_DesertedCabin1:
         case MFE_DesertedCabin2:
-            #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Deserted Cabin"))
 #endif
                     {
@@ -453,7 +453,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
             return MFI_Building;
         case MFE_Geyser:
-            #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Geyser"))
 #endif
                     {
@@ -463,7 +463,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
         case MFE_DeadTrees:
             switch (yPosLo % 3) {
                 case 0:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Dead Tree"))
 #endif
                     {
@@ -471,7 +471,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case 1:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("2 Dead Trees"))
 #endif
                     {
@@ -479,7 +479,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case 2:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("3 Dead Trees"))
 #endif
                     {
@@ -492,7 +492,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
             switch (cell) {
                 case RV_ArchRock:
                 case RV_ArchRock2:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Arch rock"))
 #endif
                     {
@@ -500,7 +500,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case RV_HorseshoeRock:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Horseshoe rock"))
 #endif
                     {
@@ -508,7 +508,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case RV_StoneHead:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Stone Head"))
 #endif
                     {
@@ -516,7 +516,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case RV_DesertedCabin:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Deserted cabin"))
 #endif
                     {
@@ -528,7 +528,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
         case MFE_PalmTrees:
             switch (yPosLo % 3) {
                 case 0:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Palm Tree"))
 #endif
                     {
@@ -536,7 +536,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case 1:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("2 Palm Trees"))
 #endif
                     {
@@ -544,7 +544,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
                     }
                     break;
                 case 2:
-                    #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("3 Palm Trees"))
 #endif
                     {
@@ -562,7 +562,7 @@ int DescribeMapFeature(eMapFeature defaultFeature, int xPosLo, int yPosLo, eMapQ
             }
             return MFI_StoneHead;
         case MFE_TotemPole:
-            #ifdef PIRATES_MODERN
+#ifdef PIRATES_MODERN
                     if (!TrySetMapFeatureUtf8Literal("Indian Totem"))
 #endif
                     {
