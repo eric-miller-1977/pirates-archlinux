@@ -406,7 +406,7 @@ static void TestRussianLiteralFeatures() {
         const int icon = InvokeFeature(MFE_ArchRock, 1, 1, MQ_BuriedTreasure, storedRock);
         Check(icon == MFI_Tree,
               "pre-existing outer feature dispatch keeps positive rock variants outside MFE_ArchRock");
-        Check(g_strBuffer[0] == '\\0',
+        Check(g_strBuffer[0] == '\0',
               "unreachable positive rock variants retain the existing empty-caption result");
     }
 
