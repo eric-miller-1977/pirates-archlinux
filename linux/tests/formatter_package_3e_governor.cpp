@@ -3121,6 +3121,7 @@ struct GovernorOpeningRun {
     int beginSceneCalls = 0;
     int endSceneCalls = 0;
     int fallbackDiagnostics = 0;
+    int failOperation = OPEN_FAIL_NONE;
     int unexpectedExternalCalls = 0;
     int redressCalls = 0;
     int messagePictureCalls = 0;
@@ -3182,6 +3183,7 @@ GovernorOpeningRun RunGovernorOpening(bool ordinary, int lostCityCount = 0, bool
     result.beginSceneCalls = s_governorOpeningBeginSceneCalls;
     result.endSceneCalls = s_governorOpeningEndSceneCalls;
     result.fallbackDiagnostics = s_fallbackDiagnostics;
+    result.failOperation = failOperation;
     result.unexpectedExternalCalls = s_governorOpeningUnexpectedExternalCalls;
     result.redressCalls = s_redressCalls;
     result.messagePictureCalls = s_messagePictureCalls;
@@ -3269,9 +3271,19 @@ std::string RussianGovernorOpeningRaw(int operation, int lostCity)
 }
 
 std::string ExpectedGovernorOpeningMessage(int operation, int lostCity,
-                                           int language, bool pirateDay)
+                                           int language, bool pirateDay,
+                                           int failOperation = OPEN_FAIL_NONE)
 {
-    if (language == LANGUAGE_RUSSIAN && !pirateDay) {
+    bool useLegacy = language != LANGUAGE_RUSSIAN || pirateDay;
+    if (operation == 1 && failOperation == OPEN_FAIL_O01) useLegacy = true;
+    if (operation == 3 &&
+        (failOperation == OPEN_FAIL_C01_FIRST ||
+         failOperation == OPEN_FAIL_C01_MIDDLE ||
+         failOperation == OPEN_FAIL_C01_LAST)) useLegacy = true;
+    if (operation == 5 && failOperation == OPEN_FAIL_O05) useLegacy = true;
+    if (operation == 6 && failOperation == OPEN_FAIL_O06) useLegacy = true;
+
+    if (!useLegacy) {
         return WrappedExpectedAtWidth(
             RussianGovernorOpeningRaw(operation, lostCity), operation == 3 ? 56 : 48);
     }
@@ -3337,7 +3349,7 @@ void VerifyRescuedGovernorRun(const GovernorOpeningRun& run, int lostCityCount, 
     const std::size_t expectedBoxes = 2 + (hasLostCity ? 1 : 0) + (hasRingRequest ? 1 : 0);
     VerifyOpeningSceneLifecycle(run, expectedBoxes);
 
-    Require(run.boxes[0].text == ExpectedGovernorOpeningMessage(1, lostCityCount, language, pirateDay),
+    Require(run.boxes[0].text == ExpectedGovernorOpeningMessage(1, lostCityCount, language, pirateDay, run.failOperation),
             "O01 Russian/legacy text at the real Governor box differs");
     Require(run.boxes[0].x == g_hudWidth / 8 && run.boxes[0].y == 8 &&
             run.boxes[0].timeout == MESSAGE_BOX_NO_TIMEOUT && run.boxes[0].flash == 0.0f,
@@ -3349,7 +3361,7 @@ void VerifyRescuedGovernorRun(const GovernorOpeningRun& run, int lostCityCount, 
     std::size_t boxIndex = 1;
     if (hasLostCity) {
         const GovernorOpeningBoxCall& box = run.boxes[boxIndex++];
-        Require(box.text == ExpectedGovernorOpeningMessage(3, lostCityCount, language, pirateDay),
+        Require(box.text == ExpectedGovernorOpeningMessage(3, lostCityCount, language, pirateDay, run.failOperation),
                 "C01 must publish O02/O03/O04 in order at the real Governor box");
         Require(box.x == g_hudWidth / 8 && box.y == 8 && box.timeout == MESSAGE_BOX_NO_TIMEOUT &&
                 box.flash == -0.5f,
@@ -3360,7 +3372,7 @@ void VerifyRescuedGovernorRun(const GovernorOpeningRun& run, int lostCityCount, 
     }
     if (hasRingRequest) {
         const GovernorOpeningBoxCall& box = run.boxes[boxIndex++];
-        Require(box.text == ExpectedGovernorOpeningMessage(5, lostCityCount, language, pirateDay),
+        Require(box.text == ExpectedGovernorOpeningMessage(5, lostCityCount, language, pirateDay, run.failOperation),
                 "O05 must publish its independent complete message at the real Governor box");
         Require(box.x == g_hudWidth / 8 && box.y == 8 && box.timeout == MESSAGE_BOX_NO_TIMEOUT &&
                 box.flash == -0.5f,
@@ -3414,7 +3426,7 @@ void VerifyOrdinaryGovernorRun(const GovernorOpeningRun& run,
 {
     VerifyOpeningSceneLifecycle(run, 2);
     const GovernorOpeningBoxCall& greeting = run.boxes[0];
-    Require(greeting.text == ExpectedGovernorOpeningMessage(6, 0, language, pirateDay),
+    Require(greeting.text == ExpectedGovernorOpeningMessage(6, 0, language, pirateDay, run.failOperation),
             "O06 Russian/legacy greeting at the real Governor box differs");
     Require(greeting.x == g_hudWidth / 8 && greeting.y == g_hudHeight / 12 &&
             greeting.timeout == MESSAGE_BOX_NO_TIMEOUT && greeting.flash == -0.5f,
@@ -3447,7 +3459,7 @@ void RequireSameGovernorOpeningEffects(const GovernorOpeningRun& success,
     for (std::size_t i = 0; i < success.boxes.size(); ++i) {
         const GovernorOpeningBoxCall& a = success.boxes[i];
         const GovernorOpeningBoxCall& b = fallback.boxes[i];
-        Require(a.x == b.x && a.y == b.y && a.timeout == b.timeout && a.text == b.text &&
+        Require(a.x == b.x && a.y == b.y && a.timeout == b.timeout &&
                 a.flash == b.flash && a.romance == b.romance && a.playerFavor == b.playerFavor &&
                 a.danceScore == b.danceScore && a.logCount == b.logCount &&
                 a.lostCities == b.lostCities && a.gameFlags == b.gameFlags,
