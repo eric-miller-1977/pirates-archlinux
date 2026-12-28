@@ -446,18 +446,18 @@ void TestC08RussianInventory(int inventory)
     Require(expectedRaw.find("Я всегда мечтала носить") != std::string::npos,
             "O54 must retain the continuation before the conditional answer");
     if (inventory == 0) {
-        Require(expectedRaw.find("I hope that I shall, madam.") != std::string::npos &&
-                    expectedRaw.find("I just happen to have") == std::string::npos &&
+        Require(expectedRaw.find("Надеюсь, так и будет, мадам.") != std::string::npos &&
+                    expectedRaw.find("У меня как раз есть") == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know") == std::string::npos,
-                "inventory zero must select only O55");
+                "inventory zero must select only the Russian O55 catalogue entry");
     } else if (inventory == 1) {
-        Require(expectedRaw.find("Рубиновое кольцо") != std::string::npos &&
-                    expectedRaw.find("Бриллиантовое ожерелье") == std::string::npos &&
+        Require(expectedRaw.find("кольцо с рубином") != std::string::npos &&
+                    expectedRaw.find("бриллиантовое ожерелье") == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
                 "inventory one must select APROP1 and then O58, never APROP2");
     } else {
-        Require(expectedRaw.find("Бриллиантовое ожерелье") != std::string::npos &&
-                    expectedRaw.find("Рубиновое кольцо") == std::string::npos &&
+        Require(expectedRaw.find("бриллиантовое ожерелье") != std::string::npos &&
+                    expectedRaw.find("кольцо с рубином") == std::string::npos &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
                 "inventory two must select APROP2 and then O58, never APROP1");
     }
@@ -467,7 +467,7 @@ void TestC08RussianInventory(int inventory)
     Require(s_jewelryBoxes[0].text == expectedWrapped,
             "the complete staged Russian C08 output must match the typed-fragment reference after WordWrap(56, 0)");
     const bool hasEmptyAnswer =
-        s_jewelryBoxes[0].text.find("I hope that I shall, madam.") != std::string::npos;
+        s_jewelryBoxes[0].text.find("Надеюсь, так и будет, мадам.") != std::string::npos;
     Require(hasEmptyAnswer == (inventory == 0),
             "the empty-inventory O55 fragment must appear only for inventory zero");
     Require(s_fallbackDiagnostics == 0,
