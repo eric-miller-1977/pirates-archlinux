@@ -163,6 +163,8 @@ HARNESS_TEMPLATE = r"""
 #include <vector>
 
 #include "core/TextFormat.h"
+#include "core/Cp1251.h"
+#include "core/Cp1252.h"
 #include "quest/MapFeatures.h"
 #include "core/StringTable.h"
 #include "core/Utf8FormatName.h"
