@@ -464,7 +464,26 @@ void TestC08RussianInventory(int inventory)
         const std::string selectedReply = ExpectedUtf8Fragment(
             isOne ? kJewelryOneAnswer : kJewelryTwoAnswer,
             {Utf8FormatArgument::ListIndex(IT_Jewelry)});
-        Require(expectedRaw.find(selectedReply) != std::string::npos &&
+        const bool selectedFound = expectedRaw.find(selectedReply) != std::string::npos;
+        const bool otherFound = expectedRaw.find(otherReply) != std::string::npos;
+        if (!selectedFound || otherFound) {
+            const auto dump = [](const char* label, const std::string& value) {
+                std::cerr << label << " size=" << value.size() << " hex=";
+                for (unsigned char byte : value) {
+                    std::cerr << std::hex << static_cast<unsigned int>(byte) << ' ';
+                }
+                std::cerr << std::dec << '\\n';
+            };
+            std::cerr << "C08 APROP diagnostic inventory=" << inventory
+                      << " selected_found=" << selectedFound
+                      << " other_found=" << otherFound
+                      << " selected_equals_other=" << (selectedReply == otherReply)
+                      << " expected_raw_size=" << expectedRaw.size() << '\\n';
+            dump("selected_reply", selectedReply);
+            dump("other_reply", otherReply);
+            dump("expected_raw", expectedRaw);
+        }
+        Require(selectedFound &&
                     expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
                 isOne
                     ? "inventory one must select APROP1 then O58"
