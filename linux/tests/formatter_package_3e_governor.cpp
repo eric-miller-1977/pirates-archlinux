@@ -2905,6 +2905,17 @@ DuelOutcome* Duel(int stage, DuelOutcome* pOutcome, int playerCrew, int playerLe
 }
 
 
+void TavernSceneCaptureMessageBox()
+{
+    if (s_captureGovernorOpeningEvents) ++s_governorOpeningUnexpectedExternalCalls;
+}
+
+int TavernSceneNextMessageBoxResult()
+{
+    if (s_captureGovernorOpeningEvents) ++s_governorOpeningUnexpectedExternalCalls;
+    return 0;
+}
+
 void ForgetSound2D(Sound2D** handle)
 {
     if (s_captureGovernorOpeningEvents) {
