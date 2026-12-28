@@ -493,13 +493,19 @@ static int s_governorEstateTestFailure = 0;
 static int s_governorEstateLegacySetCalls = 0;
 static int s_governorEstateLastLegacyMessage = 0;
 static bool s_governorBlockadeTraderTestCapture = false;
+static bool s_governorOpeningTestCapture = false;
+static int s_governorOpeningTestFailure = 0;
 int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text);
 int GovernorPackage3ECaptureBlockadeTraderBox(int x, int y, unsigned int timeoutMs, const char* text);
+int GovernorPackage3ECaptureMessageBox(int x, int y, unsigned int timeoutMs, const char* text);
 #endif
 
 static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
 {
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorOpeningTestCapture) {
+        return GovernorPackage3ECaptureMessageBox(x, y, timeoutMs, g_strBuffer);
+    }
     if (s_governorEstateTestCapture) {
         return GovernorPackage3ECaptureEstateBox(x, y, timeoutMs, g_strBuffer);
     }
@@ -1693,6 +1699,112 @@ bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
 
 
 
+
+static const char s_governorRescuedDaughterOpening[] =
+    "'Father, brave @RANK @PCNAME has rescued me from the evil Colonel Mendoza!'\n";
+static const char s_governorLostCityStoryOpening[] =
+    "'I have an amazing story to tell you, my love. ";
+static const char s_governorLostCityMapPiece[] =
+    "While held captive I managed to obtain this piece of a map to the legendary lost "
+    "city of the @LOSTCITY! ";
+static const char s_governorLostCityStoryEnding[] =
+    "I will trust it to you for safekeeping.'\n";
+static const char s_governorRingRequest[] =
+    "'Father, I have much to tell you. However, I believe when @RANK @PCNAME returns he will "
+    "have a very important question to ask you!'\n";
+static const char s_governorOrdinaryGreeting[] =
+    "My dear @RANK @PCNAME, please come in...\n";
+
+#ifdef PIRATES_MODERN
+static bool GovernorOpeningUsesUtf8()
+{
+    return g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+}
+
+static TownUtf8Chain::Argument GovernorLostCityArgument(int index)
+{
+    // [LOSTCITY] in the production Russian text.ini has exactly four __VAR entries.
+    if (index < 0 || index >= 4) {
+        return {};
+    }
+    return TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(index));
+}
+#endif
+
+// O01, O05 and O06 own separate SetText/WordWrap/publication boundaries. Their
+// fallback callbacks capture immutable formatter arguments and never repeat
+// gameplay or presentation actions.
+static void FormatGovernorOpeningRankNameMessage(const char* source, int rankIndex,
+                                                 int width, int operation)
+{
+    const int rankSnapshot = rankIndex;
+    const NameRecord nameSnapshot = g_playerName;
+#ifdef PIRATES_MODERN
+    if (GovernorOpeningUsesUtf8()) {
+        TownUtf8Chain text;
+        TownUtf8Chain::Argument rank = GovernorRankArgument(rankSnapshot);
+        TownUtf8Chain::Argument playerName = TownUtf8Chain::Argument::Name(nameSnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorOpeningTestFailure == operation) {
+            // A mismatched token kind forces the complete selected message onto its legacy callback.
+            playerName = TownUtf8Chain::Argument::Number(0);
+        }
+#endif
+        text.SetTokens(source, {rank, playerName}, [source, rankSnapshot, nameSnapshot] {
+            g_textFormatter.SetText(source, rankSnapshot, nameSnapshot);
+        });
+        text.Wrap(width, 0);
+        text.Publish();
+        return;
+    }
+#endif
+    // Preserve OnTextFormatted for non-Russian locales and Russian Pirate Day.
+    g_textFormatter.SetText(source, rankSnapshot, nameSnapshot);
+    WordWrap(width, 0);
+}
+
+// C01 is one atomic O02/O03/O04 chain. Each source fragment is looked up
+// independently; failure anywhere discards the complete staged text and replays
+// only these three formatter operations plus the original wrap.
+static void FormatGovernorLostCityStory(int lostCityIndex)
+{
+    const int lostCitySnapshot = lostCityIndex;
+#ifdef PIRATES_MODERN
+    if (GovernorOpeningUsesUtf8()) {
+        TownUtf8Chain text;
+        const char* openingSource = s_governorLostCityStoryOpening;
+        const char* mapPieceSource = s_governorLostCityMapPiece;
+        const char* endingSource = s_governorLostCityStoryEnding;
+        TownUtf8Chain::Argument lostCity = GovernorLostCityArgument(lostCitySnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorOpeningTestFailure == 1) {
+            openingSource = "\xC0";
+        } else if (s_governorOpeningTestFailure == 2) {
+            lostCity = TownUtf8Chain::Argument::Number(lostCitySnapshot);
+        } else if (s_governorOpeningTestFailure == 3) {
+            endingSource = "\xC0";
+        }
+#endif
+        text.SetLiteral(openingSource, [] {
+            g_textFormatter.SetText(s_governorLostCityStoryOpening);
+        });
+        text.AppendTokens(mapPieceSource, {lostCity}, [lostCitySnapshot] {
+            g_textFormatter.AppendText(s_governorLostCityMapPiece, lostCitySnapshot);
+        });
+        text.AppendLiteral(endingSource, [] {
+            g_textFormatter.AppendText(s_governorLostCityStoryEnding);
+        });
+        text.Wrap(56, 0);
+        text.Publish();
+        return;
+    }
+#endif
+    g_textFormatter.SetText(s_governorLostCityStoryOpening);
+    g_textFormatter.AppendText(s_governorLostCityMapPiece, lostCitySnapshot);
+    g_textFormatter.AppendText(s_governorLostCityStoryEnding);
+    WordWrap(56, 0);
+}
+
 static const char s_governorEstateGrantText[] =
     "I am also pleased to grant you an estate of @NUM acres on the outskirts of town.\n";
 static const char s_governorEstateIncreaseText[] =
@@ -1788,6 +1900,55 @@ int GovernorTestEstateLastLegacyMessage()
 {
     return s_governorEstateLastLegacyMessage;
 }
+
+
+bool GovernorTestRunOpeningMessage(int operation, int cityIndex, int failOperation)
+{
+    s_governorOpeningTestFailure = failOperation;
+    s_governorOpeningTestCapture = true;
+    CityStats& stats = g_cityStats[cityIndex];
+    City& town = g_cities[cityIndex];
+    const int rank = RankWith(stats.nation);
+    bool shown = false;
+
+    switch (operation) {
+    case 1:
+        if (town.romanceProgress == RP_Rescued) {
+            FormatGovernorOpeningRankNameMessage(s_governorRescuedDaughterOpening, rank, 48, 1);
+            ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
+            shown = true;
+        }
+        break;
+    case 3:
+        if (town.romanceProgress == RP_Rescued &&
+            g_player.nLostCitiesFound < s_daughterMaxLostCityMaps) {
+            FormatGovernorLostCityStory(static_cast<int>(g_player.nLostCitiesFound));
+            ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
+            shown = true;
+        }
+        break;
+    case 5:
+        if (town.romanceProgress == RP_Rescued && !(g_gameFlags & GF_Married)) {
+            FormatGovernorOpeningRankNameMessage(s_governorRingRequest, rank, 48, 5);
+            ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
+            shown = true;
+        }
+        break;
+    case 6:
+        if (town.romanceProgress != RP_Rescued) {
+            FormatGovernorOpeningRankNameMessage(s_governorOrdinaryGreeting, rank, 48, 6);
+            ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);
+            shown = true;
+        }
+        break;
+    default:
+        break;
+    }
+    s_governorOpeningTestCapture = false;
+    s_governorOpeningTestFailure = 0;
+    return shown;
+}
+
 #endif
 
 
@@ -1999,9 +2160,8 @@ void SpeakToLeader(int cityIndex)
 
     if (romance == RP_Rescued) {
         PlayTownSceneAnimation(GOVERNOR_ANIM_RESCUED);
-        g_textFormatter.SetText("'Father, brave @RANK @PCNAME has rescued me from the evil Colonel Mendoza!'\n",
-                          RankWith(stats.nation), g_playerName);
-        WordWrap(48, 0);
+        FormatGovernorOpeningRankNameMessage(s_governorRescuedDaughterOpening,
+                                             RankWith(stats.nation), 48, 1);
         ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
         StopTownDialogSounds();
         town.totalDanceScore += s_daughterRescueDanceScore;
@@ -2009,12 +2169,7 @@ void SpeakToLeader(int cityIndex)
         town.playerFavor++;
         AddLogEvent(LE_PlayerRescuedDaughter, cityIndex, 0, 0);
         if (g_player.nLostCitiesFound < s_daughterMaxLostCityMaps) {
-            g_textFormatter.SetText("'I have an amazing story to tell you, my love. ");
-            g_textFormatter.AppendText("While held captive I managed to obtain this piece of a map to the legendary lost "
-                                 "city of the @LOSTCITY! ",
-                                 (int)g_player.nLostCitiesFound);
-            g_textFormatter.AppendText("I will trust it to you for safekeeping.'\n");
-            WordWrap(56, 0);
+            FormatGovernorLostCityStory(static_cast<int>(g_player.nLostCitiesFound));
             g_pendingScreenFlash = s_governorBoxAnchor;
             PlayTownSceneAnimation(DAUGHTER_ANIM_REWARD_INFO);
             ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
@@ -2022,10 +2177,8 @@ void SpeakToLeader(int cityIndex)
             GiveMapPiece(MQ_LostCity, stats.xPosLo, stats.yPosLo, 1, 0);
         }
         if (!(g_gameFlags & GF_Married)) {
-            g_textFormatter.SetText("'Father, I have much to tell you. However, I believe when @RANK @PCNAME returns he will "
-                              "have a very important question to ask you!'\n",
-                              RankWith(stats.nation), g_playerName);
-            WordWrap(48, 0);
+            FormatGovernorOpeningRankNameMessage(s_governorRingRequest,
+                                                 RankWith(stats.nation), 48, 5);
             g_pendingScreenFlash = s_governorBoxAnchor;
             PlayTownSceneAnimation(DAUGHTER_ANIM_RING_REQUEST);
             ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
@@ -2036,8 +2189,8 @@ void SpeakToLeader(int cityIndex)
     }
 
     PlayTownSceneAnimation(GOVERNOR_ANIM_GREETING);
-    g_textFormatter.SetText("My dear @RANK @PCNAME, please come in...\n", RankWith(stats.nation), g_playerName);
-    WordWrap(48, 0);
+    FormatGovernorOpeningRankNameMessage(s_governorOrdinaryGreeting,
+                                         RankWith(stats.nation), 48, 6);
     g_pendingScreenFlash = s_governorBoxAnchor;
     ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);
     StopTownDialogSounds();
