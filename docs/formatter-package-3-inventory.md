@@ -818,21 +818,21 @@ This audit implements nothing and does not approve isolated AppendText migration
 
 ## 12. Formatter Package 3C implementation record — PR #135 (historical branch snapshot)
 
-The implementation follows the accepted 68-operation scope at the current post-PR-#134 base \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`; the original analytical evidence above remains pinned to its stated historical baselines.
+The implementation follows the accepted 68-operation scope at the current post-PR-#134 base `db945a6713508994d1a7ddaccb57c8e2bacd58e5`; the original analytical evidence above remains pinned to its stated historical baselines.
 
 | Production source | Accepted operation count | Chain adapter operations | Legacy replay operations |
 |---|---:|---:|---:|
-| \`src/town/TownLeaders.cpp\` | 58 | 58 | 58 |
-| \`src/town/TownGossip.cpp\` | 10 | 10 | 10 |
+| `src/town/TownLeaders.cpp` | 58 | 58 | 58 |
+| `src/town/TownGossip.cpp` | 10 | 10 | 10 |
 | **Total** | **68** | **68** | **68** |
 
-All source calls are retained as independent typed-formatter operations. No fragments are concatenated before translation. \`TownUtf8Chain\` stages each complete chain including the caller's WordWrap boundary; any formatting/conversion/capacity failure falls back to the full legacy SetText/AppendText chain. RNG, mission creation, scene transitions, state mutation and message choices are not part of fallback callbacks.
+All source calls are retained as independent typed-formatter operations. No fragments are concatenated before translation. `TownUtf8Chain` stages each complete chain including the caller's WordWrap boundary; any formatting/conversion/capacity failure falls back to the full legacy SetText/AppendText chain. RNG, mission creation, scene transitions, state mutation and message choices are not part of fallback callbacks.
 
-Production-linked tests are registered in \`linux/tests/CMakeLists.txt\` as \`formatter_package_3c_check\`. The target compiles the actual two production TUs and real formatter/StringTable/UTF-8/name/wrapping sources with real Russian \`text.ini\` and \`strings.tsv\`; only narrow scene, audio, MessageBox, city-query and mission boundaries are stubbed. The real TownScene/PirateCaptainEncounter renderer TUs are excluded. Static catalogue and source-scope checks are separate CTest entries.
+Production-linked tests are registered in `linux/tests/CMakeLists.txt` as `formatter_package_3c_check`. The target compiles the actual two production TUs and real formatter/StringTable/UTF-8/name/wrapping sources with real Russian `text.ini` and `strings.tsv`; only narrow scene, audio, MessageBox, city-query and mission boundaries are stubbed. The real TownScene/PirateCaptainEncounter renderer TUs are excluded. Static catalogue and source-scope checks are separate CTest entries.
 
 The Package 3C implementation did not modify the Russian catalogue, fonts, assets, save/P64X formats, global String/WideString semantics, formatter core design, Tavern, Governor, VisitMerchant or DivideLoot. The separate Package 3D change set is recorded below.
 
-**Historical validation note:** no local \`./build.sh\` or CTest execution was claimed in this implementation record. PR #135 subsequently merged after its required Linux/Arch CI passed; see the current ledger in §14 and `docs/testing-baseline.md`.
+**Historical validation note:** no local `./build.sh` or CTest execution was claimed in this implementation record. PR #135 subsequently merged after its required Linux/Arch CI passed; see the current ledger in §14 and `docs/testing-baseline.md`.
 
 
 ## 13. Package 3D implementation record — merged PR #136 (historical branch snapshot)
@@ -972,4 +972,4 @@ The original 325-operation census remains the Package 3 denominator. The additio
 
 ### G3E-12 implementation branch — O34/O35
 
-Based on merged-main baseline \`22b1c4ed917390c92df62c450a1386627a601ce1\`, branch \`feat/governor-estate-utf8-o34-o35\` migrates the two estate-award formatter operations O34/O35. The branch ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining after integration**. The merged-main ledger remains **277/325**, Governor **35/83**, until the focused PR is merged. Both source fragments and the Russian dynamic catalogue lookups remain independent. Production-linked CTest scenarios and final CI evidence are attached to the PR and Governor implementation record.
+Based on merged-main baseline `22b1c4ed917390c92df62c450a1386627a601ce1`, branch `feat/governor-estate-utf8-o34-o35` migrates the two estate-award formatter operations O34/O35. The branch ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining after integration**. The merged-main ledger remains **277/325**, Governor **35/83**, until the focused PR is merged. Both source fragments and the Russian dynamic catalogue lookups remain independent. Production-linked CTest scenarios and final CI evidence are attached to the PR and Governor implementation record.

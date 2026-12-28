@@ -656,35 +656,35 @@ At the PR #156 snapshot, these seven operations were part of the 55-operation Go
 
 ## G3E-12 — estate award O34/O35
 
-**Implementation branch:** \`eric-miller-1977/pirates-archlinux:feat/governor-estate-utf8-o34-o35\`  
-**Upstream base:** \`22b1c4ed917390c92df62c450a1386627a601ce1\`  
-**Scope:** the estate award at \`grantEstate\` in \`SpeakToLeader\`, O34/O35 only.
+**Implementation branch:** `eric-miller-1977/pirates-archlinux:feat/governor-estate-utf8-o34-o35`  
+**Upstream base:** `22b1c4ed917390c92df62c450a1386627a601ce1`  
+**Scope:** the estate award at `grantEstate` in `SpeakToLeader`, O34/O35 only.
 
 ### Source selection and formatter gate
 
-The original \`standing > 0\` guard remains. A zero \`town.playerEstate\` selects O34; every nonzero value selects O35. The two exact source fragments remain separate constants, and the selected fragment is passed independently to \`TownUtf8Chain::SetTokens\` with \`TownUtf8Chain::Argument::Number(standing * s_governorAcresPerFavor)\`. The acreage is captured by value for the original legacy \`SetText(source, acres)\` callback.
+The original `standing > 0` guard remains. A zero `town.playerEstate` selects O34; every nonzero value selects O35. The two exact source fragments remain separate constants, and the selected fragment is passed independently to `TownUtf8Chain::SetTokens` with `TownUtf8Chain::Argument::Number(standing * s_governorAcresPerFavor)`. The acreage is captured by value for the original legacy `SetText(source, acres)` callback.
 
-The gate is \`g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay\`. This was traced rather than inferred: \`TextFormatter::FormatV\` invokes \`OnTextFormatted\`; \`PiratesTextFormatter::OnTextFormatted\` applies Pirate Day transformations and may prepend a phrase, and applies the Canadian \`, eh?\` suffix for sufficiently long English-Canadian text. The UTF-8 formatter does not invoke that hook. Nearby C08, C10 and C11 message owners use the same Russian/non-Pirate-Day gate. Non-Russian locales and Russian Pirate Day therefore retain their original legacy formatter call and its hook behavior.
+The gate is `g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay`. This was traced rather than inferred: `TextFormatter::FormatV` invokes `OnTextFormatted`; `PiratesTextFormatter::OnTextFormatted` applies Pirate Day transformations and may prepend a phrase, and applies the Canadian `, eh?` suffix for sufficiently long English-Canadian text. The UTF-8 formatter does not invoke that hook. Nearby C08, C10 and C11 message owners use the same Russian/non-Pirate-Day gate. Non-Russian locales and Russian Pirate Day therefore retain their original legacy formatter call and its hook behavior.
 
-Both source keys already exist in the Russian dynamic catalogue. O34 resolves to the estate-grant translation; O35 resolves to the increase translation. The \`[NUM]\` token is \`__NUM\`; no localization/catalogue wording or resource changes were needed.
+Both source keys already exist in the Russian dynamic catalogue. O34 resolves to the estate-grant translation; O35 resolves to the increase translation. The `[NUM]` token is `__NUM`; no localization/catalogue wording or resource changes were needed.
 
 ### Order and fallback ownership
 
-The complete selected text is published at the original \`SetText\` point, before estate/gameplay mutation. If typed formatting or publication fails, the chain replays only the selected \`SetText\` callback with its captured acreage. The original effect order remains:
+The complete selected text is published at the original `SetText` point, before estate/gameplay mutation. If typed formatting or publication fails, the chain replays only the selected `SetText` callback with its captured acreage. The original effect order remains:
 
-1. \`town.playerEstate += standing\`.
-2. \`PlayTownSceneAnimation(GOVERNOR_ANIM_AT_PEACE)\`.
-3. \`WordWrap(48, 0)\`.
-4. Set \`g_pendingScreenFlash\`.
-5. \`ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT)\`.
-6. Under \`PIRATES_BUGFIX\`, \`StopTownDialogSounds()\`.
-7. Subtract \`standing\` from the nation's favor.
+1. `town.playerEstate += standing`.
+2. `PlayTownSceneAnimation(GOVERNOR_ANIM_AT_PEACE)`.
+3. `WordWrap(48, 0)`.
+4. Set `g_pendingScreenFlash`.
+5. `ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT)`.
+6. Under `PIRATES_BUGFIX`, `StopTownDialogSounds()`.
+7. Subtract `standing` from the nation's favor.
 
-The Modern \`g_bResetFavorOnPromotion\` condition remains after the estate operation and is not included in the formatter fallback callback. Text failure cannot repeat the estate mutation, animation, box or audio cleanup.
+The Modern `g_bResetFavorOnPromotion` condition remains after the estate operation and is not included in the formatter fallback callback. Text failure cannot repeat the estate mutation, animation, box or audio cleanup.
 
 ### Production-linked validation
 
-The existing \`formatter_package_3e_governor_check\` target compiles the real \`Governor.cpp\`, \`TextFormat.cpp\`, \`StringTable.cpp\`, \`Utf8FormatName.cpp\` and \`TextWrap.cpp\`, loading the actual Russian \`text.ini\`, \`strings.tsv\` and its dynamic catalogue. Eight CTest scenarios cover O34 first grant, O35 increase, standing <= 0, Canadian non-Russian legacy behavior, Pirate Day legacy behavior, selected O35 whole-message fallback, and reset-favor enabled/disabled. The box observer records the wrapped buffer at the original consumer boundary, dimensions, timeout, pending flash and state snapshot; animation and the three sound-handle releases are counted and order-checked. A source-contract test supplements these production-linked scenarios.
+The existing `formatter_package_3e_governor_check` target compiles the real `Governor.cpp`, `TextFormat.cpp`, `StringTable.cpp`, `Utf8FormatName.cpp` and `TextWrap.cpp`, loading the actual Russian `text.ini`, `strings.tsv` and its dynamic catalogue. Eight CTest scenarios cover O34 first grant, O35 increase, standing <= 0, Canadian non-Russian legacy behavior, Pirate Day legacy behavior, selected O35 whole-message fallback, and reset-favor enabled/disabled. The box observer records the wrapped buffer at the original consumer boundary, dimensions, timeout, pending flash and state snapshot; animation and the three sound-handle releases are counted and order-checked. A source-contract test supplements these production-linked scenarios.
 
 No CompleteGovernorPromotion/C06 logic, promotion reset algorithm, unrelated Governor chain, CMake infrastructure outside the existing native test registration, localization/catalogue data, resources, save format or gameplay rule is changed.
 
