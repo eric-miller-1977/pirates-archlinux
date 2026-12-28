@@ -1,7 +1,7 @@
 # Formatter migration roadmap — plan after analytical closure
 
 **Status:** Six PRs (#159, #161–#165) have been squash-merged into upstream `main`. The merged Package 3 ledger is **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. G3E-12 implements O34/O35 on `feat/governor-estate-utf8-o34-o35`; that branch ledger is **279/325 (85.8%)**, with **37/83 Governor operations migrated and 46 remaining after integration**. Three additional consumer migrations outside the historical Package 3 census add **102 operations**: TreasureMaps (5), MapFeatures (22), and EventLog (75). Test-only PRs #159 and #161 add regression coverage without changing the Package 3 operation count.
-**Current upstream main:** `22b1c4ed917390c92df62c450a1386627a601ce1` (G3E-12 implementation baseline).  
+**Current upstream main:** `cb563b2c593667aa80db4e2a948ce153990b9ac3` (upstream documentation refresh after PR #165).  
 **Historical audit baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
 **PR #156 historical merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
@@ -166,12 +166,12 @@ For each approved coherent migration group:
 
 ## 8. Current integration evidence — 2026-12-28
 
-All six individual PR workflows passed before merge. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) has passed its Python/tool, localization and Russian-catalogue jobs. Its Linux/Arch build was still in progress at the time this ledger was updated; native CTest and package build were pending. Update this evidence line after the workflow reaches a final conclusion.
+All six individual PR workflows passed before merge. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2 on code head `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`, completed successfully: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch production build, and native CTest **199/199** all passed. The Arch package-build step was intentionally skipped because this run was triggered by `push` to `main`; `.github/workflows/ci.yml` runs that packaging step only for `pull_request` or `workflow_dispatch`. This is a successful integrated build/test run, but it does not claim a package artifact was produced.
 
 
 ### G3E-12 — estate award O34/O35 (implementation branch)
 
-The focused branch `feat/governor-estate-utf8-o34-o35`, based on upstream `22b1c4ed917390c92df62c450a1386627a601ce1`, migrates the first-estate grant (O34) and estate increase (O35). Its branch ledger is 37/83 Governor operations; the merged-main ledger remains 35/83 pending PR integration.
+The focused branch `feat/governor-estate-utf8-o34-o35`, created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and updated to include upstream `cb563b2c593667aa80db4e2a948ce153990b9ac3`, migrates the first-estate grant (O34) and estate increase (O35). Its branch ledger is 37/83 Governor operations; the merged-main ledger remains 35/83 pending PR integration.
 
 The two original English fragments remain distinct and retain independent dynamic catalogue lookups. Each uses a typed `TownUtf8Chain::Argument::Number` for the snapshotted acreage `standing * s_governorAcresPerFavor`. The gate is Russian and not Pirate Day: `FormatUtf8` bypasses `OnTextFormatted`, whose legacy hook applies Pirate Day substitutions/prefixes and the Canadian `, eh?` suffix. Other locales and Pirate Day therefore keep the original `SetText` path.
 

@@ -818,21 +818,21 @@ This audit implements nothing and does not approve isolated AppendText migration
 
 ## 12. Formatter Package 3C implementation record — PR #135 (historical branch snapshot)
 
-The implementation follows the accepted 68-operation scope at the current post-PR-#134 base `db945a6713508994d1a7ddaccb57c8e2bacd58e5`; the original analytical evidence above remains pinned to its stated historical baselines.
+The implementation follows the accepted 68-operation scope at the current post-PR-#134 base \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`; the original analytical evidence above remains pinned to its stated historical baselines.
 
 | Production source | Accepted operation count | Chain adapter operations | Legacy replay operations |
 |---|---:|---:|---:|
-| `src/town/TownLeaders.cpp` | 58 | 58 | 58 |
-| `src/town/TownGossip.cpp` | 10 | 10 | 10 |
+| \`src/town/TownLeaders.cpp\` | 58 | 58 | 58 |
+| \`src/town/TownGossip.cpp\` | 10 | 10 | 10 |
 | **Total** | **68** | **68** | **68** |
 
-All source calls are retained as independent typed-formatter operations. No fragments are concatenated before translation. `TownUtf8Chain` stages each complete chain including the caller's WordWrap boundary; any formatting/conversion/capacity failure falls back to the full legacy SetText/AppendText chain. RNG, mission creation, scene transitions, state mutation and message choices are not part of fallback callbacks.
+All source calls are retained as independent typed-formatter operations. No fragments are concatenated before translation. \`TownUtf8Chain\` stages each complete chain including the caller's WordWrap boundary; any formatting/conversion/capacity failure falls back to the full legacy SetText/AppendText chain. RNG, mission creation, scene transitions, state mutation and message choices are not part of fallback callbacks.
 
-Production-linked tests are registered in `linux/tests/CMakeLists.txt` as `formatter_package_3c_check`. The target compiles the actual two production TUs and real formatter/StringTable/UTF-8/name/wrapping sources with real Russian `text.ini` and `strings.tsv`; only narrow scene, audio, MessageBox, city-query and mission boundaries are stubbed. The real TownScene/PirateCaptainEncounter renderer TUs are excluded. Static catalogue and source-scope checks are separate CTest entries.
+Production-linked tests are registered in \`linux/tests/CMakeLists.txt\` as \`formatter_package_3c_check\`. The target compiles the actual two production TUs and real formatter/StringTable/UTF-8/name/wrapping sources with real Russian \`text.ini\` and \`strings.tsv\`; only narrow scene, audio, MessageBox, city-query and mission boundaries are stubbed. The real TownScene/PirateCaptainEncounter renderer TUs are excluded. Static catalogue and source-scope checks are separate CTest entries.
 
 The Package 3C implementation did not modify the Russian catalogue, fonts, assets, save/P64X formats, global String/WideString semantics, formatter core design, Tavern, Governor, VisitMerchant or DivideLoot. The separate Package 3D change set is recorded below.
 
-**Historical validation note:** no local `./build.sh` or CTest execution was claimed in this implementation record. PR #135 subsequently merged after its required Linux/Arch CI passed; see the current ledger in §14 and `docs/testing-baseline.md`.
+**Historical validation note:** no local \`./build.sh\` or CTest execution was claimed in this implementation record. PR #135 subsequently merged after its required Linux/Arch CI passed; see the current ledger in §14 and `docs/testing-baseline.md`.
 
 
 ## 13. Package 3D implementation record — merged PR #136 (historical branch snapshot)
@@ -965,11 +965,11 @@ PR #164's initial Python run exposed one TOP10 fixture mismatch. The fixture was
 
 ### Post-merge integrated CI
 
-The final source tree for this addendum is `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) has passed Python/tool tests, localization tests and Russian-catalogue validation. At the time this entry was written, the Linux/Arch build was still in progress, with native CTest and Arch package build pending. Record the final overall conclusion and native CTest count here once the workflow completes.
+The final code tree for this addendum is `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. The post-merge integrated workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2, completed with conclusion `success`: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch build and native CTest **199/199** passed. The Arch package-build step was skipped by its explicit workflow condition because the event was `push` to `main`; it runs for pull requests and manual dispatches. No package artifact is claimed from this push run.
 
 The original 325-operation census remains the Package 3 denominator. The additional 102 operations are real migrations but are not retroactively counted as Package 3 work. Production-linked tests and CI do not establish complete interactive gameplay or visual parity; the Tavern 37-category matrix and in-game visual sign-off remain partial.
 
 
 ### G3E-12 implementation branch — O34/O35
 
-Based on merged-main baseline `22b1c4ed917390c92df62c450a1386627a601ce1`, branch `feat/governor-estate-utf8-o34-o35` migrates the two estate-award formatter operations O34/O35. The branch ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining after integration**. The merged-main ledger remains **277/325**, Governor **35/83**, until the focused PR is merged. Both source fragments and the Russian dynamic catalogue lookups remain independent. Production-linked CTest scenarios and final CI evidence are attached to the PR and Governor implementation record.
+Created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and updated to include upstream `cb563b2c593667aa80db4e2a948ce153990b9ac3`, branch `feat/governor-estate-utf8-o34-o35` migrates the two estate-award formatter operations O34/O35. The branch ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining after integration**. The merged-main ledger remains **277/325**, Governor **35/83**, until the focused PR is merged. Both source fragments and the Russian dynamic catalogue lookups remain independent. Production-linked CTest scenarios and final CI evidence are attached to the PR and Governor implementation record.
