@@ -424,6 +424,7 @@ static int s_governorJewelryTestFailure = 0;
 static int s_governorJewelryTestChoice = 0;
 int GovernorPackage3ECaptureJewelryBox(int x, int y, unsigned int timeoutMs,
                                        const char* text, int choice);
+void GovernorPackage3ERecordJewelryOperation(int operation);
 #endif
 
 static void BuildGovernorJewelryRequestText(TownUtf8Chain& text, int rankIndex)
@@ -449,6 +450,9 @@ static void BuildGovernorJewelryRequestText(TownUtf8Chain& text, int rankIndex)
     });
 
     if (g_player.specialItems[IT_Jewelry] == 0) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorPackage3ERecordJewelryOperation(55);
+#endif
         source = s_governorJewelryEmptyAnswer;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
         if (s_governorJewelryTestFailure == 3) source = "\xC0";
@@ -458,6 +462,9 @@ static void BuildGovernorJewelryRequestText(TownUtf8Chain& text, int rankIndex)
         });
     } else {
         if (g_player.specialItems[IT_Jewelry] == 1) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorPackage3ERecordJewelryOperation(56);
+#endif
             source = s_governorJewelryOneAnswer;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
             if (s_governorJewelryTestFailure == 4) source = "\xC0";
@@ -467,6 +474,9 @@ static void BuildGovernorJewelryRequestText(TownUtf8Chain& text, int rankIndex)
             });
         }
         if (g_player.specialItems[IT_Jewelry] == 2) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorPackage3ERecordJewelryOperation(57);
+#endif
             source = s_governorJewelryTwoAnswer;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
             if (s_governorJewelryTestFailure == 5) source = "\xC0";

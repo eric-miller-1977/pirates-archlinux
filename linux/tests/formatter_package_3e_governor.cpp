@@ -83,6 +83,7 @@ bool s_captureJewelryEvents = false;
 std::vector<std::string> s_jewelryEvents;
 std::vector<JewelryBoxCall> s_jewelryBoxes;
 std::vector<JewelryAnimationState> s_jewelryAnimationStates;
+std::vector<int> s_jewelryOperations;
 
 void Require(bool condition, const std::string& message)
 {
@@ -129,6 +130,7 @@ void ResetEffects()
     s_jewelryEvents.clear();
     s_jewelryBoxes.clear();
     s_jewelryAnimationStates.clear();
+    s_jewelryOperations.clear();
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -451,47 +453,14 @@ void TestC08RussianInventory(int inventory)
             "O53 must preserve RANK then the validated PCNAME");
     Require(expectedRaw.find("Я всегда мечтала носить") != std::string::npos,
             "O54 must retain the continuation before the conditional answer");
-    if (inventory == 0) {
-        const std::string emptyReply = ExpectedUtf8Fragment(kJewelryEmptyAnswer, {});
-        Require(expectedRaw.find(emptyReply) != std::string::npos &&
-                    expectedRaw.find(ExpectedUtf8Fragment(kJewelryOneAnswer,
-                        {Utf8FormatArgument::ListIndex(IT_Jewelry)})) == std::string::npos &&
-                    expectedRaw.find(ExpectedUtf8Fragment(kJewelryTwoAnswer,
-                        {Utf8FormatArgument::ListIndex(IT_Jewelry)})) == std::string::npos,
-                "inventory zero must select O55 only, with neither APROP reply");
-    } else {
-        const bool isOne = inventory == 1;
-        const std::string selectedReply = ExpectedUtf8Fragment(
-            isOne ? kJewelryOneAnswer : kJewelryTwoAnswer,
-            {Utf8FormatArgument::ListIndex(IT_Jewelry)});
-        const bool selectedFound = expectedRaw.find(selectedReply) != std::string::npos;
-        const bool otherFound = expectedRaw.find(otherReply) != std::string::npos;
-        if (!selectedFound || otherFound) {
-            const auto dump = [](const char* label, const std::string& value) {
-                std::cerr << label << " size=" << value.size() << " hex=";
-                for (unsigned char byte : value) {
-                    std::cerr << std::hex << static_cast<unsigned int>(byte) << ' ';
-                }
-                std::cerr << std::dec << '\\n';
-            };
-            std::cerr << "C08 APROP diagnostic inventory=" << inventory
-                      << " selected_found=" << selectedFound
-                      << " other_found=" << otherFound
-                      << " selected_equals_other=" << (selectedReply == otherReply)
-                      << " expected_raw_size=" << expectedRaw.size() << '\\n';
-            dump("selected_reply", selectedReply);
-            dump("other_reply", otherReply);
-            dump("expected_raw", expectedRaw);
-        }
-        Require(selectedFound &&
-                    expectedRaw.find("Ummm, I wouldn't know where to look.") != std::string::npos,
-                isOne
-                    ? "inventory one must select APROP1 then O58"
-                    : "inventory two must select APROP2 then O58");
-    }
-
     Require(GovernorTestRunJewelryRequest(0, inventory, 0, 0),
             "the real production C08 handler must complete");
+    const std::vector<int> expectedOperations = inventory == 0 ? std::vector<int>{55}
+        : inventory == 1 ? std::vector<int>{56} : std::vector<int>{57};
+    Require(s_jewelryOperations == expectedOperations,
+            inventory == 0 ? "production must select O55 only"
+                : inventory == 1 ? "production must execute O56/APROP1 and not O57/APROP2"
+                                 : "production must execute O57/APROP2 and not O56/APROP1");
     Require(s_jewelryBoxes[0].text == expectedWrapped,
             "the complete staged Russian C08 output must match the typed-fragment reference after WordWrap(56, 0)");
     const bool hasEmptyAnswer =
@@ -792,6 +761,11 @@ void TestFencingMasterConditionAndPracticeChoice()
             "the valid Russian C07 chain must not fall back while handling the practice choice");
 }
 } // namespace
+
+void GovernorPackage3ERecordJewelryOperation(int operation)
+{
+    s_jewelryOperations.push_back(operation);
+}
 
 void OutputRemarkStringF(const char*, ...)
 {
