@@ -2298,7 +2298,7 @@ The remaining name-lifecycle coverage gaps are outside the R4 fleet paths: full 
 
 This is the historical follow-up queue at main `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Packages 1 and 2 (#115, #119, #123, #124), name-lifecycle coverage (#116) and R4 collision regressions (#129) were complete at that snapshot. Later formatter implementation progress is maintained in §26.
 
-**Priority 1 — Formatter Package 3 remaining work.** At the later status reflected by §26, Package 3A–3D are complete; Governor has 76 remaining operations and Package 3F has 32 remaining operations. Use the accepted audits and current task assignments rather than repeating the 325-operation inventory.
+**Priority 1 — Formatter Package 3 remaining work (historical snapshot).** At the superseded pre-PR-#156 status represented by this historical queue, Package 3A–3D were complete, Governor had 76 remaining operations and Package 3F had 32 remaining operations. This paragraph is retained as historical planning evidence only; the current post-PR-#156 implementation ledger and next scope are in §26.
 
 **Priority 2 — Remaining Package 3F chains.** VisitMerchant has two generic `NATIONALITY` fallback operations remaining after PR #143; DivideLoot has 20 operations; the TradeScreen prize-ship panel has 10. The separate TradeScreen fleet-full and Shipwright refusal residuals are complete in PRs #140/#141. Follow the accepted Package 3F audit and preserve complete-chain fallback and gameplay side-effect ordering.
 
