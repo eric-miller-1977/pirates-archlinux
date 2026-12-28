@@ -15,6 +15,7 @@
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
 #include "scene/TownInterior.h"
+#include "town/TownLeaders.h"
 #include "ui/MessageBox.h"
 
 bool GovernorTestFormatPromotionText(int nationalityIndex, int rankIndex, int rankBonusIndex,
@@ -461,7 +462,7 @@ void TestC08RussianInventory(int inventory)
                 "inventory two must select APROP2 and then O58, never APROP1");
     }
 
-    Require(GovernorTestRunJewelryRequest(0, inventory, JEWELRY_CHOICE_GIVE, 0),
+    Require(GovernorTestRunJewelryRequest(0, inventory, 0, 0),
             "the real production C08 handler must complete");
     Require(s_jewelryBoxes[0].text == expectedWrapped,
             "the complete staged Russian C08 output must match the typed-fragment reference after WordWrap(56, 0)");
@@ -540,7 +541,7 @@ void TestC08AtomicFallback(int failOperation)
 {
     InitializeJewelry(2);
     const std::string expectedLegacy = LegacyJewelryWrappedExpected();
-    Require(GovernorTestRunJewelryRequest(0, 2, JEWELRY_CHOICE_GIVE, failOperation),
+    Require(GovernorTestRunJewelryRequest(0, 2, 0, failOperation),
             "a failed C08 fragment must not suppress the real production choice handling");
     Require(s_jewelryBoxes[0].text == expectedLegacy,
             "failure in an early or later C08 fragment must discard staged UTF-8 and replay O53-O58 plus WordWrap as one legacy chain");
@@ -575,7 +576,7 @@ void TestC08CopyCapacityFallback()
     const std::string expectedLegacy = LegacyJewelryWrappedExpected();
     Require(expectedLegacy.size() < sizeof(g_strBuffer),
             "the CP1251 fallback fixture must still fit the production output buffer");
-    Require(GovernorTestRunJewelryRequest(0, 1, JEWELRY_CHOICE_GIVE, 0),
+    Require(GovernorTestRunJewelryRequest(0, 1, 0, 0),
             "bounded UTF-8 copy rejection must not suppress the real C08 flow");
     Require(s_fallbackDiagnostics == 1,
             "the oversized UTF-8 fragment must fail staged bounded copy and replay the complete legacy chain");
