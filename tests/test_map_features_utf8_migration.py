@@ -147,7 +147,7 @@ def cpp_bytes(value: str | bytes, encoding: str = "utf-8") -> str:
 
 def cpp_map_rows(entries: dict[str, str]) -> str:
     return "\n".join(
-        f"    table.m_utf8Translations.emplace(0x{key}u, {cpp_bytes(value)});"
+        f"    g_catalogue.m_utf8Translations.emplace(0x{key}u, {cpp_bytes(value)});"
         for key, value in sorted(entries.items())
     )
 
