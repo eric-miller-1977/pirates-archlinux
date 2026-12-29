@@ -4514,6 +4514,7 @@ void TestGovernorPledgeNoRankAndOutOfRange()
     g_player.favorWithNations[NAT_Spanish] = -2;
     g_cities[0].playerFavor = 1;
     g_warPeace[NAT_Spanish * 8 + NAT_English] = WP_War;
+    g_warPeace[NAT_English * 8 + NAT_Spanish] = WP_War;
     GovernorPledgeRun run = CaptureGovernorPledge(0, 0);
     Require(run.boxes.empty() && run.events.empty() &&
             run.promotions[0] == R_None && run.allegiance == NAT_Dutch,
