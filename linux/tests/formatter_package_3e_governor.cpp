@@ -57,6 +57,8 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
 bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int difficulty, int failure);
 void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int failOperation);
 bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting);
+bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int failOperation, int choice);
+bool GovernorTestPledgeIsActive();
 bool GovernorTestRunSpeakToLeaderEventSummaries(int cityIndex, int failOperation);
 const char* GovernorTestEventSummaryBuffer();
 const char* GovernorTestEventSummaryRawBuffer();
@@ -217,6 +219,17 @@ struct GovernorOpeningBoxCall {
     int lostCities;
     unsigned int gameFlags;
 };
+struct GovernorPledgeBoxCall {
+    int x;
+    int y;
+    unsigned int timeout;
+    std::string text;
+    float flash;
+    int allegianceAtBox;
+    int redressCallsAtBox;
+};
+std::vector<std::string> s_governorPledgeEvents;
+std::vector<GovernorPledgeBoxCall> s_governorPledgeBoxes;
 struct GovernorOpeningMapPieceCall {
     int questType;
     int x;
@@ -305,6 +318,8 @@ void ResetEffects()
     s_estateEvents.clear();
     s_estateBoxes.clear();
     s_captureGovernorOpeningEvents = false;
+    s_governorPledgeEvents.clear();
+    s_governorPledgeBoxes.clear();
     s_governorOpeningUnexpectedExternalCalls = 0;
     s_governorOpeningEvents.clear();
     s_governorOpeningAnimations.clear();
@@ -2787,11 +2802,15 @@ void RedressTownScenePlayer(int cityIndex, int nation)
     ++s_redressCalls;
     s_lastRedressCity = cityIndex;
     s_lastRedressNation = nation;
+    if (GovernorTestPledgeIsActive()) s_governorPledgeEvents.emplace_back("redress");
 }
 
 void PlayTownSceneAnimation(int animation)
 {
     ++s_animationCalls;
+    if (GovernorTestPledgeIsActive()) {
+        s_governorPledgeEvents.emplace_back(std::string("animation:") + std::to_string(animation));
+    }
     s_lastAnimation = animation;
     if (s_captureGovernorOpeningEvents) {
         s_governorOpeningAnimations.push_back(animation);
@@ -2825,6 +2844,12 @@ unsigned int DrawTownScene()
 void ReleaseSound2D(Sound2D** handle)
 {
     ++s_releaseSpeechCalls;
+    if (GovernorTestPledgeIsActive()) {
+        if (handle == &g_governorSpeech) s_governorPledgeEvents.emplace_back("release-governor");
+        else if (handle == &g_daughterSpeech) s_governorPledgeEvents.emplace_back("release-daughter");
+        else if (handle == &g_sceneSpeech) s_governorPledgeEvents.emplace_back("release-scene");
+        else s_governorPledgeEvents.emplace_back("release-other");
+    }
     if (s_captureGovernorOpeningEvents) s_governorOpeningEvents.emplace_back("release-sound");
     if (s_captureEstateEvents) s_estateEvents.push_back("sound-release");
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("release");
@@ -3040,6 +3065,17 @@ bool EnsureUtf8NamesInitialized() { return false; }
 const Utf8NamesCodec::Names& GetUtf8Names() {
     static const Utf8NamesCodec::Names emptyNames{};
     return emptyNames;
+}
+
+int GovernorPackage3ECapturePledgeBox(int x, int y, unsigned int timeoutMs,
+                                      const char* text, int choice)
+{
+    s_governorPledgeBoxes.push_back({
+        x, y, timeoutMs, text != nullptr ? text : "",
+        g_pendingScreenFlash, g_player.allegiance, s_redressCalls
+    });
+    s_governorPledgeEvents.emplace_back("box");
+    return choice;
 }
 
 int GovernorPackage3ECaptureMessageBox(int x, int y, unsigned int timeoutMs, const char* text)
@@ -4243,6 +4279,253 @@ void TestGovernorSummaryRussianUtf8AndLegacyLocales()
             "Pirate Day messages must preserve original multiline text and wrapping");
 }
 
+
+
+struct GovernorPledgeRun {
+    std::vector<GovernorPledgeBoxCall> boxes;
+    std::vector<std::string> events;
+    std::vector<int> promotions;
+    std::vector<int> favors;
+    int fallbackDiagnostics = 0;
+    int redressCalls = 0;
+    int lastRedressCity = -1;
+    int lastRedressNation = 0;
+    int allegiance = NAT_None;
+    int townFavor = 0;
+    int estate = 0;
+    unsigned int cityFlags = 0;
+    float pendingFlash = 0.0f;
+};
+
+void InitializeGovernorPledge(int nation = NAT_Spanish,
+                              int language = LANGUAGE_RUSSIAN,
+                              bool pirateDay = false)
+{
+    Package3AResetGameState();
+    Initialize(nation, R_Duke);
+    Package3ASetPlayerNames();
+
+    g_cityStats[0].nation = static_cast<eNation>(nation);
+    g_cityStats[0].type = static_cast<eCityType>(CT_SpanishCity + nation);
+    g_cityStats[0].flags = CF_DaughterCameThisVisit;
+    g_cities[0].romanceProgress = RP_None;
+    g_cities[0].daughterBeauty = 0;
+    g_cities[0].escortOrAttackMission = 0;
+    g_cities[0].playerFavor = 5;
+    g_cities[0].playerEstate = 0;
+
+    // Duke with every crown and equal favour is the production-reachable tie boundary.
+    for (int other = NAT_Spanish; other <= NAT_Dutch; ++other) {
+        g_player.promotions[other] = R_Duke;
+        g_player.favorWithNations[other] = 54;
+    }
+    g_player.allegiance = nation == NAT_Dutch ? NAT_Spanish : NAT_Dutch;
+    g_player.stock[GT_Gold] = 1234;
+    g_gameFlags = 0;
+    g_difficulty = DIF_Journeyman;
+    g_promotionDifficulty = 1;
+    g_bNoGovernorDiscount = false;
+    GovernorTestSetResetFavorOnPromotion(false);
+    std::memset(g_warPeace, 0, sizeof(g_warPeace));
+    g_fixEnabled[FIX_AllegiancePledge] = true;
+    g_hudWidth = 640;
+    g_hudHeight = 480;
+    g_textFormatter.m_language = language;
+    g_bTalkLikeAPirateDay = pirateDay;
+    g_pendingScreenFlash = 0.0f;
+}
+
+GovernorPledgeRun CaptureGovernorPledge(int failOperation = 0, int choice = 1)
+{
+    Require(GovernorTestRunSpeakToLeaderPledge(0, failOperation, choice),
+            "the production SpeakToLeader path must run to completion");
+
+    GovernorPledgeRun run;
+    run.boxes = s_governorPledgeBoxes;
+    run.events = s_governorPledgeEvents;
+    run.fallbackDiagnostics = s_fallbackDiagnostics;
+    run.redressCalls = s_redressCalls;
+    run.lastRedressCity = s_lastRedressCity;
+    run.lastRedressNation = s_lastRedressNation;
+    run.allegiance = g_player.allegiance;
+    run.townFavor = g_cities[0].playerFavor;
+    run.estate = g_cities[0].playerEstate;
+    run.cityFlags = static_cast<unsigned int>(g_cityStats[0].flags);
+    run.pendingFlash = g_pendingScreenFlash;
+    for (int nation = NAT_Spanish; nation <= NAT_Dutch; ++nation) {
+        run.promotions.push_back(g_player.promotions[nation]);
+        run.favors.push_back(g_player.favorWithNations[nation]);
+    }
+    return run;
+}
+
+std::string ExpectedRussianPledge(int nation)
+{
+    const char* nationality = nation == NAT_Dutch ? "голландский" :
+                              nation == NAT_French ? "французский" :
+                              nation == NAT_English ? "английский" : "испанский";
+    const std::string raw =
+        std::string("Герцог Иван, your deeds have not gone unnoticed at court. Would you swear your "
+                    "allegiance to the ") + nationality +
+        " crown?\n I would be honored.\n Perhaps another time.\n";
+    return WrappedExpected(raw);
+}
+
+std::string ExpectedLegacyPledge(int nation)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    const char* source =
+        "@RANK @PCNAME, your deeds have not gone unnoticed at court. Would you swear your "
+        "allegiance to the @NATIONALITY crown?\n I would be honored.\n Perhaps another time.\n";
+    g_textFormatter.SetText(source,
+                            static_cast<unsigned char>(g_player.promotions[nation]),
+                            g_playerName, nation);
+    WordWrap(48, 0);
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+void RequirePledgePresentation(const GovernorPledgeRun& run, int expectedChoice)
+{
+    Require(run.boxes.size() == 1, "an eligible pledge must show exactly one pledge box");
+    const GovernorPledgeBoxCall& box = run.boxes[0];
+    Require(box.x == g_hudWidth / 12 && box.y == g_hudHeight / 16 &&
+            box.timeout == MESSAGE_BOX_NO_TIMEOUT,
+            "O36 must retain its exact Governor box coordinates and no-timeout parameter");
+    Require(box.flash == -0.5f && box.allegianceAtBox == NAT_Dutch &&
+            box.redressCallsAtBox == 0,
+            "the pledge box must observe the original flash and pre-choice state");
+    const std::vector<std::string> declined = {
+        "animation:1090", "box", "release-governor", "release-daughter", "release-scene"
+    };
+    const std::vector<std::string> accepted = {
+        "animation:1090", "box", "redress",
+        "release-governor", "release-daughter", "release-scene"
+    };
+    Require(run.events == (expectedChoice == 0 ? accepted : declined),
+            "O36 presentation, choice action, and three sound releases must run once in source order");
+}
+
+void TestGovernorPledgeRussianAccept()
+{
+    InitializeGovernorPledge();
+    const GovernorPledgeRun run = CaptureGovernorPledge(0, 0);
+    RequirePledgePresentation(run, 0);
+    Require(run.boxes[0].text == ExpectedRussianPledge(NAT_Spanish),
+            "Russian O36 must publish typed UTF-8 output with RANK, PCNAME, NATIONALITY in order");
+    Require(run.fallbackDiagnostics == 0,
+            "valid Russian O36 output must not invoke legacy fallback");
+    Require(run.allegiance == NAT_Spanish && run.redressCalls == 1 &&
+            run.lastRedressCity == 0 && run.lastRedressNation == -1,
+            "choice zero must mutate allegiance and redress the player exactly once");
+    Require(run.promotions == std::vector<int>(4, R_Duke) &&
+            run.favors == std::vector<int>(4, 54) &&
+            run.townFavor == 5 && run.estate == 0,
+            "accepting O36 must not change ranks, favour, or estate");
+}
+
+void TestGovernorPledgeRussianDecline()
+{
+    InitializeGovernorPledge();
+    const GovernorPledgeRun run = CaptureGovernorPledge(0, 1);
+    RequirePledgePresentation(run, 1);
+    Require(run.boxes[0].text == ExpectedRussianPledge(NAT_Spanish),
+            "declining O36 must still show the complete Russian UTF-8 message");
+    Require(run.allegiance == NAT_Dutch && run.redressCalls == 0,
+            "a nonzero choice must not mutate allegiance or redress the player");
+}
+
+void TestGovernorPledgeLegacyLocale(int language, bool pirateDay)
+{
+    InitializeGovernorPledge(NAT_Spanish, language, pirateDay);
+    const std::string expected = ExpectedLegacyPledge(NAT_Spanish);
+    const GovernorPledgeRun run = CaptureGovernorPledge(0, 1);
+    RequirePledgePresentation(run, 1);
+    Require(run.boxes[0].text == expected,
+            "non-Russian and Russian Pirate-Day O36 must preserve exact legacy SetText/WordWrap output");
+    Require(run.fallbackDiagnostics == 0,
+            "an intentional legacy locale path must not report a UTF-8 formatting failure");
+    Require(run.allegiance == NAT_Dutch && run.redressCalls == 0,
+            "legacy formatting must not change the decline gameplay result");
+}
+
+void TestGovernorPledgeAtomicFallback()
+{
+    InitializeGovernorPledge();
+    const GovernorPledgeRun success = CaptureGovernorPledge(0, 1);
+
+    InitializeGovernorPledge();
+    const std::string expectedLegacy = ExpectedLegacyPledge(NAT_Spanish);
+    const GovernorPledgeRun fallback = CaptureGovernorPledge(1, 1);
+    RequirePledgePresentation(fallback, 1);
+    Require(fallback.boxes[0].text == expectedLegacy,
+            "a typed-token failure must publish the exact complete legacy O36 message");
+    Require(fallback.fallbackDiagnostics == 1,
+            "one failed O36 chain must emit exactly one fallback diagnostic");
+    Require(success.events == fallback.events &&
+            success.allegiance == fallback.allegiance &&
+            success.redressCalls == fallback.redressCalls &&
+            success.promotions == fallback.promotions &&
+            success.favors == fallback.favors &&
+            success.townFavor == fallback.townFavor &&
+            success.estate == fallback.estate &&
+            success.cityFlags == fallback.cityFlags &&
+            success.pendingFlash == fallback.pendingFlash,
+            "whole-message fallback must not replay eligibility, presentation, or gameplay side effects");
+}
+
+void TestGovernorPledgeIneligibleConditions()
+{
+    InitializeGovernorPledge();
+    g_fixEnabled[FIX_AllegiancePledge] = false;
+    GovernorPledgeRun run = CaptureGovernorPledge(0, 0);
+    Require(run.boxes.empty() && run.events.empty() &&
+            run.allegiance == NAT_Dutch && run.redressCalls == 0,
+            "disabling FIX_AllegiancePledge must suppress O36 completely");
+
+    InitializeGovernorPledge();
+    g_player.allegiance = NAT_Spanish;
+    run = CaptureGovernorPledge(0, 0);
+    Require(run.boxes.empty() && run.events.empty() &&
+            run.allegiance == NAT_Spanish && run.redressCalls == 0,
+            "the current allegiance crown must not offer itself again");
+
+    InitializeGovernorPledge();
+    g_player.favorWithNations[NAT_English]++;
+    run = CaptureGovernorPledge(0, 0);
+    Require(run.boxes.empty() && run.events.empty() &&
+            run.allegiance == NAT_Dutch && run.redressCalls == 0,
+            "one other crown with strictly greater favour must block O36");
+
+    InitializeGovernorPledge(NAT_Dutch);
+    run = CaptureGovernorPledge(0, 0);
+    Require(run.boxes.size() == 1 &&
+            run.boxes[0].text == ExpectedRussianPledge(NAT_Dutch) &&
+            run.allegiance == NAT_Dutch && run.redressCalls == 1,
+            "the Dutch upper boundary must remain eligible when all other ranks and favour are equal");
+}
+
+void TestGovernorPledgeNoRankAndOutOfRange()
+{
+    InitializeGovernorPledge();
+    g_player.promotions[NAT_Spanish] = R_None;
+    g_player.favorWithNations[NAT_Spanish] = -2;
+    g_cities[0].playerFavor = 1;
+    g_warPeace[NAT_Spanish * 8 + NAT_English] = WP_War;
+    GovernorPledgeRun run = CaptureGovernorPledge(0, 0);
+    Require(run.boxes.empty() && run.events.empty() &&
+            run.promotions[0] == R_None && run.allegiance == NAT_Dutch,
+            "R_None must suppress the pledge after the real SpeakToLeader letter-offer path");
+
+    InitializeGovernorPledge(NAT_Pirate);
+    g_cityStats[0].type = CT_PirateHaven;
+    run = CaptureGovernorPledge(0, 0);
+    Require(run.boxes.empty() && run.events.empty(),
+            "a non-crown nation must not enter the Governor pledge path");
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -4450,6 +4733,20 @@ int main(int argc, char** argv)
             TestGovernorSummaryFallback(GOV_SUMMARY_C04_LAST);
         } else if (scenario == "g3e_summary_russian_and_legacy") {
             TestGovernorSummaryRussianUtf8AndLegacyLocales();
+        } else if (scenario == "pledge_russian_accept") {
+            TestGovernorPledgeRussianAccept();
+        } else if (scenario == "pledge_russian_decline") {
+            TestGovernorPledgeRussianDecline();
+        } else if (scenario == "pledge_non_russian_legacy") {
+            TestGovernorPledgeLegacyLocale(LANGUAGE_ENGLISH_US, false);
+        } else if (scenario == "pledge_pirate_day_legacy") {
+            TestGovernorPledgeLegacyLocale(LANGUAGE_RUSSIAN, true);
+        } else if (scenario == "pledge_atomic_fallback") {
+            TestGovernorPledgeAtomicFallback();
+        } else if (scenario == "pledge_ineligible_conditions") {
+            TestGovernorPledgeIneligibleConditions();
+        } else if (scenario == "pledge_no_rank_and_out_of_range") {
+            TestGovernorPledgeNoRankAndOutOfRange();
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }
