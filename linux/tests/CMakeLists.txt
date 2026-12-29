@@ -809,6 +809,28 @@ set_tests_properties(game.formatter_package_3e.governor.g3e_open_source_contract
   LABELS "linux;unit;utf8;formatter;package3e;governor;source;g3e-opening"
   TIMEOUT 30)
 
+# O36: production SpeakToLeader pledge integration, locale parity and atomic fallback.
+foreach(case_name IN ITEMS
+    pledge_russian_accept
+    pledge_russian_decline
+    pledge_non_russian_legacy
+    pledge_pirate_day_legacy
+    pledge_atomic_fallback
+    pledge_ineligible_conditions
+    pledge_no_rank_and_out_of_range)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production;o36"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.o36_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_o36.py)
+set_tests_properties(game.formatter_package_3e.governor.o36_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source;o36"
+  TIMEOUT 30)
+
 add_test(NAME game.formatter_package_3e.governor.g3e_event_summary_source_contract
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_event_summaries.py)
 set_tests_properties(game.formatter_package_3e.governor.g3e_event_summary_source_contract PROPERTIES
