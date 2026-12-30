@@ -3960,7 +3960,9 @@ void VerifyGovernorProposalBox(const GovernorProposalRun& run, const std::string
     const int wraps = reply ? run.replyWraps : run.promptWraps;
     Require(count == 1 && wraps == 1,
             reply ? "O73 must wrap/publish once" : "O72 must wrap/publish once");
-    Require(actual == expected, reply ? "O73 wrapped oracle mismatch" : "O72 wrapped oracle mismatch");
+    Require(actual == expected,
+            std::string(reply ? "O73 wrapped oracle mismatch" : "O72 wrapped oracle mismatch") +
+                ": actual=[" + actual + "] expected=[" + expected + "]");
     const auto box = std::find_if(run.boxes.begin(), run.boxes.end(),
         [&expected](const GovernorOpeningBoxCall& boxCall) { return boxCall.text == expected; });
     Require(box != run.boxes.end(), "proposal text must reach the production message-box consumer");
