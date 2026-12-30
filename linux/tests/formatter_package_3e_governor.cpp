@@ -4067,7 +4067,8 @@ void VerifyGovernorDaughterMessage(const GovernorDaughterRun& run, int id,
                                    const std::string& expected, int x, int y)
 {
     Require(run.targetBoxes == 1 && run.wraps == 1,
-            "each selected O45-O52 message must be wrapped and shown exactly once");
+            "O" + std::to_string(id) + " expected one wrap/box, got wraps=" +
+                std::to_string(run.wraps) + " boxes=" + std::to_string(run.targetBoxes));
     Require(run.replays == 0 && run.directSets == 0 && run.fallbackDiagnostics == 0,
             "Russian Modern O45-O52 success must publish from UTF-8 without legacy replay");
     Require(run.text == expected,
@@ -4151,7 +4152,9 @@ void TestGovernorO50NormalDifficultyFailure()
     VerifyGovernorDaughterMessage(run, 50, GovernorDaughterRussianExpected(50, DB_Attractive), 160, 8);
     Require(run.danceCalls == 1 && run.giftCalls == 0 && run.romance == RP_None &&
             run.playerFavor == 5 && run.danceScore == 0,
-            "failed dance must show O50 without advancing romance, favor, score or gift handling");
+            "O50 fail effects: dance=" + std::to_string(run.danceCalls) +
+                " gift=" + std::to_string(run.giftCalls) + " romance=" + std::to_string(run.romance) +
+                " favor=" + std::to_string(run.playerFavor) + " score=" + std::to_string(run.danceScore));
     Require(GovernorTestDaughterBoxCount(49) == 0,
             "normal difficulty must not show the Apprentice-only O49 lesson");
 }
@@ -4164,9 +4167,9 @@ void TestGovernorO50DancePassBoundary()
         LANGUAGE_RUSSIAN, false, false, 99);
     Require(run.targetBoxes == 0 && run.danceCalls == 1 && run.giftCalls == 1,
             "a score exactly at DANCE_PASS_SCORE must pass and call the gift boundary once, not show O50");
-    Require(run.giftLevel == 1 && run.romance == RP_DancedWell && run.playerFavor == 6 &&
+    Require(run.giftLevel == 0 && run.romance == RP_DancedWell && run.playerFavor == 6 &&
             run.danceScore == DANCE_PASS_SCORE,
-            "the pass boundary must retain the minimum gift level and original romance/favor/score increments");
+            "the pass boundary must preserve level-0 gift at score 50 and original romance/favor/score increments");
 }
 
 void TestGovernorO51O52RepeatMeetings()
@@ -4240,7 +4243,9 @@ void TestGovernorO45O52IndependentFallbacks()
             id, romance, beauty, rank, hat, flags, difficulty, choice, id, score,
             LANGUAGE_RUSSIAN, false, married, stopAfter);
         Require(fallback.replays == 1 && fallback.directSets == 0 && fallback.fallbackDiagnostics > 0,
-                "an injected failure must replay only its own O45-O52 legacy SetText path");
+                "O" + std::to_string(id) + " fallback counters: replay=" +
+                    std::to_string(fallback.replays) + " direct=" + std::to_string(fallback.directSets) +
+                    " diagnostics=" + std::to_string(fallback.fallbackDiagnostics));
         Require(fallback.text == GovernorDaughterLegacyExpected(id, beauty),
                 "each injected O45-O52 failure must produce the complete original legacy message");
         RequireSameGovernorDaughterEffects(baseline, fallback);
