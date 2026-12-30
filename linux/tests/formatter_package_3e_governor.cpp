@@ -4113,7 +4113,7 @@ void TestGovernorO45O48InvitationBranching()
     VerifyGovernorDaughterMessage(o46, 46, GovernorDaughterRussianExpected(46, DB_Beautiful), 176, 12);
 
     const GovernorDaughterRun o47 = RunGovernorO45O52(
-        47, RP_None, DB_Attractive, R_Captain, 0, CF_None,
+        47, RP_None, DB_Attractive, R_Major, 0, CF_None,
         DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 47);
     VerifyGovernorDaughterMessage(o47, 47, GovernorDaughterRussianExpected(47, DB_Attractive), 176, 12);
 
@@ -4180,13 +4180,13 @@ void TestGovernorO51O52RepeatMeetings()
 void TestGovernorO45O52LegacyLocales()
 {
     const GovernorDaughterRun english = RunGovernorO45O52(
-        47, RP_None, DB_Attractive, R_Captain, 0, CF_None,
+        47, RP_None, DB_Attractive, R_Major, 0, CF_None,
         DIF_Adventurer, 1, 0, 0, LANGUAGE_ENGLISH_US, false, false, 47);
     Require(english.directSets == 1 && english.replays == 0 &&
             english.text == GovernorDaughterLegacyExpected(47, DB_Attractive),
             "non-Russian locale must retain the direct legacy O47 formatter path");
     const GovernorDaughterRun pirateDay = RunGovernorO45O52(
-        47, RP_None, DB_Attractive, R_Captain, 0, CF_None,
+        47, RP_None, DB_Attractive, R_Major, 0, CF_None,
         DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, true, false, 47);
     Require(pirateDay.directSets == 1 && pirateDay.replays == 0 &&
             pirateDay.text == GovernorDaughterLegacyExpected(47, DB_Attractive),
