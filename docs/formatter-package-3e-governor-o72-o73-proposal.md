@@ -3,7 +3,7 @@
 ## Scope and baseline
 - Repository: `knightofflamingsword-beep/pirates-archlinux`
 - Base: `41448b947a73401f153f416a69742d715a08d491`
-- Branch: `feat/governor-o72-o73-proposal-utf8`
+- Consolidated branch: `integration/governor-o72-o73-consolidated` (replaces PR #189)
 - Scope: O72 proposal prompt and O73 accepted-proposal reply only.
 
 No translation catalogue, gameplay rules, resource/save data, global formatter APIs, or unrelated Governor dialogue are changed.
@@ -28,7 +28,7 @@ CTest exercises the real `SpeakToLeader()` proposal branch:
 
 The accepted ASK scenario continues through O74, the wedding-scene boundary, the wedding-music handoff, and the real marriage mutations. The harness captures the O74 text at the PlayWeddingScene boundary and asserts one wedding-scene entry, the wedding-music transition, GF_Married, the romance increment, CF_MarriedDaughter, and exactly one LE_PlayerMarried event. Decline asserts that none of those accepted-path effects occur.
 
-O72 and O73 fallback scenarios each run that same complete accepted path. They compare scene-event and animation traces, all message-box boundaries, audio-release counts, O74 text, wedding-scene/music counts, marriage flags, romance, and event-log payload against the successful baseline. The Python source contract checks independent chains, typed arguments, callback boundaries, branch ordering, and full wedding-path coverage.
+O72 and O73 fallback scenarios each run that same complete accepted path. They compare scene-event and animation traces, all message-box boundaries, audio-release counts, O74 text, wedding-scene/music counts, marriage flags, romance, and event-log payload against the successful baseline. The Python source contract checks independent chains, typed arguments, callback boundaries, branch ordering, full wedding-path coverage, the exact six production CTest registrations, the Python source-contract registration, and preservation of all four O74 production cases and its source contract.
 
 ## Validation
 

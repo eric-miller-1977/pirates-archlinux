@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstddef>
 #include <cctype>
 #include <cstring>
 #include <cstdlib>
@@ -3880,6 +3881,8 @@ struct GovernorProposalRun {
     int unexpectedExternalCalls = 0;
 };
 
+constexpr unsigned int kGovernorProposalWeddingTimeout = 99999;
+
 const char kGovernorProposalPrompt[] =
     "'@RANK @PCNAME, I believe you have a very important question to ask my father...'\n Sir, "
     "I ask for your daughter's hand in marriage.\n Sorry, got to run.\n";
@@ -3979,7 +3982,7 @@ void VerifyGovernorProposalBox(const GovernorProposalRun& run, const std::string
         [&expected](const GovernorOpeningBoxCall& boxCall) { return boxCall.text == expected; });
     Require(box != run.boxes.end(), "proposal text must reach the production message-box consumer");
     Require(box->x == g_hudWidth / 8 && box->y == 8 &&
-            box->timeout == (reply ? 99999u : MESSAGE_BOX_NO_TIMEOUT),
+            box->timeout == (reply ? kGovernorProposalWeddingTimeout : MESSAGE_BOX_NO_TIMEOUT),
             "O72/O73 must retain original coordinates and respective timeout");
 }
 
