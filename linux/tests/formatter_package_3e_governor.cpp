@@ -60,6 +60,19 @@ void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int 
 bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting);
 bool GovernorTestRunSpeakToLeaderEventSummaries(int cityIndex, int failOperation);
 bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure);
+bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure);
+const char* GovernorTestProposalPromptBuffer();
+const char* GovernorTestProposalReplyBuffer();
+int GovernorTestProposalPromptBoxCount();
+int GovernorTestProposalReplyBoxCount();
+int GovernorTestProposalPromptWrapCount();
+int GovernorTestProposalReplyWrapCount();
+int GovernorTestProposalPromptReplayCalls();
+int GovernorTestProposalReplyReplayCalls();
+int GovernorTestProposalPromptDirectSetCalls();
+int GovernorTestProposalReplyDirectSetCalls();
+int GovernorTestProposalWeddingMusicCalls();
+
 const char* GovernorTestPledgeBuffer();
 int GovernorTestPledgeBoxCount();
 int GovernorTestPledgeWrapCount();
@@ -253,6 +266,9 @@ int s_governorOpeningStartMansionCalls = 0;
 int s_governorOpeningStopMansionCalls = 0;
 int s_governorOpeningBeginSceneCalls = 0;
 int s_governorOpeningEndSceneCalls = 0;
+int s_governorOpeningWeddingSceneCalls = 0;
+std::string s_governorOpeningWeddingSceneText;
+bool s_captureGovernorProposalWedding = false;
 
 
 void Require(bool condition, const std::string& message)
@@ -342,6 +358,9 @@ void ResetEffects()
     s_governorOpeningStopMansionCalls = 0;
     s_governorOpeningBeginSceneCalls = 0;
     s_governorOpeningEndSceneCalls = 0;
+    s_governorOpeningWeddingSceneCalls = 0;
+    s_governorOpeningWeddingSceneText.clear();
+    s_captureGovernorProposalWedding = false;
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -3282,7 +3301,14 @@ int Dance(int, BOOL, int) {
     ++s_governorOpeningUnexpectedExternalCalls;
     return 0;
 }
-void PlayWeddingScene(int, SceneModel*, SceneModel*) {
+void PlayWeddingScene(int, SceneModel*, SceneModel*)
+{
+    if (s_captureGovernorProposalWedding) {
+        ++s_governorOpeningWeddingSceneCalls;
+        s_governorOpeningWeddingSceneText = g_strBuffer;
+        s_governorOpeningEvents.emplace_back("play-wedding-scene");
+        return;
+    }
     ++s_governorOpeningUnexpectedExternalCalls;
 }
 
@@ -3431,6 +3457,8 @@ void InitializeGovernorOpening(bool ordinary, int lostCityCount = 0, bool marrie
     g_cities[0].romanceProgress = ordinary ? RP_None : RP_Rescued;
     g_player.nLostCitiesFound = static_cast<decltype(g_player.nLostCitiesFound)>(lostCityCount);
     g_gameFlags = married ? GF_Married : 0;
+    g_bWeddingMusicPlaying = 0;
+    g_sceneEndsBoxWait = 0;
     g_hudWidth = 640;
     g_hudHeight = 480;
     g_textFormatter.m_language = language;
@@ -3812,6 +3840,255 @@ void TestGovernorO36EqualityBoundary()
                 g_player.favorWithNations[nation] == 50,
                 "all four crowns must have exactly equal rank and favour at the O36 eligibility boundary");
     }
+}
+
+
+struct GovernorProposalRun {
+    std::vector<GovernorOpeningBoxCall> boxes;
+    std::vector<std::string> events;
+    std::vector<int> animations;
+    std::string prompt;
+    std::string reply;
+    int rank = R_Captain;
+    int promptBoxes = 0;
+    int replyBoxes = 0;
+    int promptWraps = 0;
+    int replyWraps = 0;
+    int promptReplayCalls = 0;
+    int replyReplayCalls = 0;
+    int promptDirectSetCalls = 0;
+    int replyDirectSetCalls = 0;
+    int fallbackDiagnostics = 0;
+    int animationCalls = 0;
+    int releaseCalls = 0;
+    int messageBoxes = 0;
+    unsigned int gameFlags = 0;
+    int romanceProgress = 0;
+    unsigned int cityFlags = 0;
+    int weddingSceneCalls = 0;
+    std::string weddingSceneText;
+    int weddingMusicCalls = 0;
+    int weddingMusicPlaying = 0;
+    int sceneEndsBoxWait = 0;
+    int logCount = 0;
+    std::vector<int> eventLogTrace;
+    int marriageEventCount = 0;
+    int eventType = -1;
+    int eventArg1 = 0;
+    int eventArg2 = 0;
+    int eventArg3 = 0;
+    int unexpectedExternalCalls = 0;
+};
+
+const char kGovernorProposalPrompt[] =
+    "'@RANK @PCNAME, I believe you have a very important question to ask my father...'\n Sir, "
+    "I ask for your daughter's hand in marriage.\n Sorry, got to run.\n";
+const char kGovernorProposalAcceptedReply[] =
+    "'Oh @RANK @PCNAME, I am the luckiest woman in the Western Hemisphere!'\n";
+
+std::string RussianGovernorProposalExpected(const char* source, int rank)
+{
+    const std::optional<Utf8FormatArgument> name = Utf8FormatName::TryCreate(g_playerName);
+    Require(name.has_value(), "proposal NameRecord must be UTF-8 formattable");
+    return WrappedExpected(ExpectedUtf8Fragment(
+        source, {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(rank)), *name}));
+}
+
+std::string LegacyGovernorProposalExpected(const char* source, int rank)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText(source, rank, g_playerName);
+    WordWrap(48, 0);
+    const std::string result(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return result;
+}
+
+GovernorProposalRun RunGovernorProposal(int choice, int failure = 0,
+                                        int language = LANGUAGE_RUSSIAN, bool pirateDay = false)
+{
+    InitializeGovernorOpening(true, 0, false, language, pirateDay);
+    g_cities[0].romanceProgress = RP_GotRescueReward;
+    g_cityStats[0].flags = CF_None; // Let SpeakToLeader enter the daughter branch on this visit.
+    g_gameFlags = 0;
+    s_captureGovernorProposalWedding = true;
+    s_captureGovernorOpeningEvents = true;
+    Require(GovernorTestRunSpeakToLeaderProposal(0, choice, failure),
+            "must execute the real SpeakToLeader proposal branch");
+    s_captureGovernorOpeningEvents = false;
+    s_captureGovernorProposalWedding = false;
+
+    GovernorProposalRun run;
+    run.rank = static_cast<int>(g_player.promotions[NAT_Spanish]);
+    run.boxes = s_governorOpeningBoxes;
+    run.events = s_governorOpeningEvents;
+    run.animations = s_governorOpeningAnimations;
+    run.prompt = GovernorTestProposalPromptBuffer();
+    run.reply = GovernorTestProposalReplyBuffer();
+    run.promptBoxes = GovernorTestProposalPromptBoxCount();
+    run.replyBoxes = GovernorTestProposalReplyBoxCount();
+    run.promptWraps = GovernorTestProposalPromptWrapCount();
+    run.replyWraps = GovernorTestProposalReplyWrapCount();
+    run.promptReplayCalls = GovernorTestProposalPromptReplayCalls();
+    run.replyReplayCalls = GovernorTestProposalReplyReplayCalls();
+    run.promptDirectSetCalls = GovernorTestProposalPromptDirectSetCalls();
+    run.replyDirectSetCalls = GovernorTestProposalReplyDirectSetCalls();
+    run.fallbackDiagnostics = s_fallbackDiagnostics;
+    run.animationCalls = s_animationCalls;
+    run.releaseCalls = s_releaseSpeechCalls;
+    run.messageBoxes = s_messageBoxCalls;
+    run.gameFlags = g_gameFlags;
+    run.romanceProgress = g_cities[0].romanceProgress;
+    run.cityFlags = static_cast<unsigned int>(g_cityStats[0].flags);
+    run.weddingSceneCalls = s_governorOpeningWeddingSceneCalls;
+    run.weddingSceneText = s_governorOpeningWeddingSceneText;
+    run.weddingMusicCalls = GovernorTestProposalWeddingMusicCalls();
+    run.weddingMusicPlaying = g_bWeddingMusicPlaying;
+    run.sceneEndsBoxWait = g_sceneEndsBoxWait;
+    run.logCount = g_logEventCount;
+    for (int eventIndex = 0; eventIndex < g_logEventCount; ++eventIndex) {
+        const auto& event = g_eventLog[eventIndex];
+        run.eventLogTrace.push_back(static_cast<int>(event.type));
+        run.eventLogTrace.push_back(event.arg1);
+        run.eventLogTrace.push_back(event.arg2);
+        run.eventLogTrace.push_back(event.arg3);
+        if (event.type == LE_PlayerMarried) {
+            ++run.marriageEventCount;
+            run.eventType = static_cast<int>(event.type);
+            run.eventArg1 = event.arg1;
+            run.eventArg2 = event.arg2;
+            run.eventArg3 = event.arg3;
+        }
+    }
+    run.unexpectedExternalCalls = s_governorOpeningUnexpectedExternalCalls;
+    return run;
+}
+
+void VerifyGovernorProposalBox(const GovernorProposalRun& run, const std::string& expected, bool reply)
+{
+    const std::string& actual = reply ? run.reply : run.prompt;
+    const int count = reply ? run.replyBoxes : run.promptBoxes;
+    const int wraps = reply ? run.replyWraps : run.promptWraps;
+    Require(count == 1 && wraps == 1,
+            reply ? "O73 must wrap/publish once" : "O72 must wrap/publish once");
+    Require(actual == expected,
+            std::string(reply ? "O73 wrapped oracle mismatch" : "O72 wrapped oracle mismatch") +
+                ": actual=[" + actual + "] expected=[" + expected + "]");
+    const auto box = std::find_if(run.boxes.begin(), run.boxes.end(),
+        [&expected](const GovernorOpeningBoxCall& boxCall) { return boxCall.text == expected; });
+    Require(box != run.boxes.end(), "proposal text must reach the production message-box consumer");
+    Require(box->x == g_hudWidth / 8 && box->y == 8 &&
+            box->timeout == (reply ? 99999u : MESSAGE_BOX_NO_TIMEOUT),
+            "O72/O73 must retain original coordinates and respective timeout");
+}
+
+void RequireSameGovernorProposalEffects(const GovernorProposalRun& left, const GovernorProposalRun& right)
+{
+    Require(left.events == right.events && left.animations == right.animations,
+            "fallback must not replay scene animations, message boxes or audio cleanup");
+    Require(left.rank == right.rank && left.messageBoxes == right.messageBoxes &&
+            left.animationCalls == right.animationCalls &&
+            left.releaseCalls == right.releaseCalls && left.gameFlags == right.gameFlags &&
+            left.romanceProgress == right.romanceProgress && left.cityFlags == right.cityFlags &&
+            left.weddingSceneCalls == right.weddingSceneCalls &&
+            left.weddingSceneText == right.weddingSceneText &&
+            left.weddingMusicCalls == right.weddingMusicCalls &&
+            left.weddingMusicPlaying == right.weddingMusicPlaying &&
+            left.sceneEndsBoxWait == right.sceneEndsBoxWait &&
+            left.logCount == right.logCount && left.eventLogTrace == right.eventLogTrace &&
+            left.marriageEventCount == right.marriageEventCount && left.eventType == right.eventType &&
+            left.eventArg1 == right.eventArg1 && left.eventArg2 == right.eventArg2 &&
+            left.eventArg3 == right.eventArg3 &&
+            left.unexpectedExternalCalls == right.unexpectedExternalCalls,
+            "fallback must not duplicate wedding scene/music, audio cleanup or marriage-state effects");
+    Require(left.boxes.size() == right.boxes.size(), "fallback must preserve message-box count");
+}
+
+void TestGovernorO72O73RussianAsk()
+{
+    const GovernorProposalRun run = RunGovernorProposal(0);
+    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalPrompt, run.rank), false);
+    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalAcceptedReply, run.rank), true);
+    Require(run.promptReplayCalls == 0 && run.replyReplayCalls == 0 &&
+            run.promptDirectSetCalls == 0 && run.replyDirectSetCalls == 0 &&
+            run.fallbackDiagnostics == 0,
+            "Russian Modern O72/O73 must use independent UTF-8 chains");
+    Require((run.gameFlags & GF_Married) != 0 && (run.gameFlags & GF_InTownScene) == 0,
+            "accepted proposal must complete the marriage state and close the town scene");
+    Require(run.romanceProgress == RP_GotRescueReward + 1 &&
+            (run.cityFlags & CF_MarriedDaughter) != 0,
+            "accepted proposal must apply its romance increment and married-daughter city flag once");
+    Require(run.marriageEventCount == 1 && run.eventType == LE_PlayerMarried &&
+            run.eventArg1 == 0 && run.eventArg2 == 0 && run.eventArg3 == 0,
+            "accepted proposal must append one LE_PlayerMarried event with the original payload");
+    Require(run.weddingSceneCalls == 1 &&
+            run.weddingSceneText == WrappedExpectedAtWidth(kGovernorWeddingPronouncementRussian, 40),
+            "O74 Russian pronouncement must reach the wedding-scene boundary exactly once");
+    Require(run.weddingMusicCalls == 1 && run.weddingMusicPlaying == 1 &&
+            run.sceneEndsBoxWait == 0 && run.unexpectedExternalCalls == 0,
+            "accepted path must complete its wedding-music handoff and close cleanly");
+}
+
+void TestGovernorO72O73Decline()
+{
+    const GovernorProposalRun run = RunGovernorProposal(1);
+    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalPrompt, run.rank), false);
+    Require(run.replyBoxes == 0 && run.replyWraps == 0 && run.reply.empty() &&
+            run.replyReplayCalls == 0 && run.replyDirectSetCalls == 0,
+            "declining O72 must not format, wrap, publish or replay O73");
+    Require((run.cityFlags & CF_DeclinedMarriage) != 0,
+            "the original decline-state mutation must still occur");
+    Require(run.weddingSceneCalls == 0 && run.weddingMusicCalls == 0 &&
+            run.weddingMusicPlaying == 0 && run.marriageEventCount == 0 &&
+            (run.gameFlags & GF_Married) == 0 &&
+            run.romanceProgress == RP_GotRescueReward,
+            "decline must not enter the wedding path or mutate marriage state");
+}
+
+void TestGovernorO72O73Legacy(int language, bool pirateDay)
+{
+    const GovernorProposalRun run = RunGovernorProposal(0, 0, language, pirateDay);
+    VerifyGovernorProposalBox(run, LegacyGovernorProposalExpected(kGovernorProposalPrompt, run.rank), false);
+    VerifyGovernorProposalBox(run, LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply, run.rank), true);
+    Require(run.promptDirectSetCalls == 1 && run.replyDirectSetCalls == 1 &&
+            run.promptReplayCalls == 0 && run.replyReplayCalls == 0 && run.fallbackDiagnostics == 0,
+            "non-Russian/Pirate Day must use direct legacy O72/O73 formatting");
+    const std::string expectedWedding =
+        language == LANGUAGE_RUSSIAN && !pirateDay
+            ? WrappedExpectedAtWidth(kGovernorWeddingPronouncementRussian, 40)
+            : LegacyWeddingPronouncementExpected();
+    Require(run.weddingSceneCalls == 1 && run.weddingSceneText == expectedWedding &&
+            run.weddingMusicCalls == 1 && run.weddingMusicPlaying == 1 &&
+            (run.gameFlags & GF_Married) != 0 && run.marriageEventCount == 1 &&
+            run.eventType == LE_PlayerMarried,
+            "legacy proposal paths must still execute the unchanged wedding and marriage sequence");
+}
+
+void TestGovernorO72Fallback()
+{
+    const GovernorProposalRun success = RunGovernorProposal(0);
+    const GovernorProposalRun failed = RunGovernorProposal(0, 1);
+    VerifyGovernorProposalBox(failed, LegacyGovernorProposalExpected(kGovernorProposalPrompt, failed.rank), false);
+    VerifyGovernorProposalBox(failed, RussianGovernorProposalExpected(kGovernorProposalAcceptedReply, failed.rank), true);
+    Require(failed.fallbackDiagnostics == 1 && failed.promptReplayCalls == 1 &&
+            failed.replyReplayCalls == 0 && failed.promptDirectSetCalls == 0 &&
+            failed.replyDirectSetCalls == 0,
+            "an O72 failure must replay only O72's original SetText and WordWrap exactly once");
+    RequireSameGovernorProposalEffects(success, failed);
+}
+
+void TestGovernorO73Fallback()
+{
+    const GovernorProposalRun success = RunGovernorProposal(0);
+    const GovernorProposalRun failed = RunGovernorProposal(0, 2);
+    VerifyGovernorProposalBox(failed, RussianGovernorProposalExpected(kGovernorProposalPrompt, failed.rank), false);
+    VerifyGovernorProposalBox(failed, LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply, failed.rank), true);
+    Require(failed.fallbackDiagnostics == 1 && failed.promptReplayCalls == 0 &&
+            failed.replyReplayCalls == 1 && failed.promptDirectSetCalls == 0 &&
+            failed.replyDirectSetCalls == 0,
+            "an O73 failure must replay only O73's original SetText and WordWrap exactly once");
+    RequireSameGovernorProposalEffects(success, failed);
 }
 
 std::string LegacyGovernorOpeningExpected(int operation)
@@ -5084,6 +5361,18 @@ int main(int argc, char** argv)
             TestGovernorO36WholeMessageFallback();
         } else if (scenario == "g3e_o36_equality_boundary") {
             TestGovernorO36EqualityBoundary();
+        } else if (scenario == "g3e_o72_o73_russian_ask") {
+            TestGovernorO72O73RussianAsk();
+        } else if (scenario == "g3e_o72_o73_decline") {
+            TestGovernorO72O73Decline();
+        } else if (scenario == "g3e_o72_o73_non_russian_legacy") {
+            TestGovernorO72O73Legacy(LANGUAGE_ENGLISH_US,false);
+        } else if (scenario == "g3e_o72_o73_pirate_day_legacy") {
+            TestGovernorO72O73Legacy(LANGUAGE_RUSSIAN,true);
+        } else if (scenario == "g3e_o72_fallback") {
+            TestGovernorO72Fallback();
+        } else if (scenario == "g3e_o73_fallback") {
+            TestGovernorO73Fallback();
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }

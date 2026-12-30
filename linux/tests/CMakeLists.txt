@@ -634,6 +634,27 @@ set_tests_properties(game.formatter_package_3e.governor.o59_source_contract PROP
   LABELS "linux;unit;utf8;formatter;package3e;governor;source"
   TIMEOUT 30)
 
+# G3E O72/O73: production-linked proposal prompt and accepted-reply scenarios.
+foreach(case_name IN ITEMS
+    g3e_o72_o73_russian_ask
+    g3e_o72_o73_decline
+    g3e_o72_o73_non_russian_legacy
+    g3e_o72_o73_pirate_day_legacy
+    g3e_o72_fallback
+    g3e_o73_fallback)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.o72_o73_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_proposal.py)
+set_tests_properties(game.formatter_package_3e.governor.o72_o73_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 30)
+
 foreach(case_name IN ITEMS
     o74_russian_wedding_pronouncement
     o74_non_russian_legacy

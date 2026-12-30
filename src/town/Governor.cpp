@@ -526,6 +526,21 @@ static int s_governorPledgeTestBoxCount = 0;
 static int s_governorPledgeTestWrapCount = 0;
 static int s_governorPledgeTestLegacyReplayCalls = 0;
 static int s_governorPledgeTestDirectLegacySetCalls = 0;
+static bool s_governorProposalTestExpectPrompt = false;
+static bool s_governorProposalTestExpectReply = false;
+static int s_governorProposalTestChoice = PROPOSAL_CHOICE_ASK;
+static int s_governorProposalTestFailure = 0;
+static int s_governorProposalTestPromptBoxCount = 0;
+static int s_governorProposalTestReplyBoxCount = 0;
+static int s_governorProposalTestPromptWrapCount = 0;
+static int s_governorProposalTestReplyWrapCount = 0;
+static int s_governorProposalTestPromptReplayCalls = 0;
+static int s_governorProposalTestReplyReplayCalls = 0;
+static int s_governorProposalTestPromptDirectSetCalls = 0;
+static int s_governorProposalTestReplyDirectSetCalls = 0;
+static int s_governorProposalTestWeddingMusicCalls = 0;
+static char s_governorProposalTestPromptBuffer[sizeof(g_strBuffer)] = {};
+static char s_governorProposalTestReplyBuffer[sizeof(g_strBuffer)] = {};
 static char s_governorPledgeTestBuffer[sizeof(g_strBuffer)] = {};
 static bool s_governorOpeningTestCapture = false;
 static bool s_governorOpeningTestStopAfterGreeting = false;
@@ -581,6 +596,17 @@ static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
             ++s_governorPledgeTestBoxCount;
             memcpy(s_governorPledgeTestBuffer, g_strBuffer, sizeof(s_governorPledgeTestBuffer));
             return s_governorPledgeTestChoice;
+        }
+        if (s_governorProposalTestExpectPrompt) {
+            s_governorProposalTestExpectPrompt = false;
+            ++s_governorProposalTestPromptBoxCount;
+            memcpy(s_governorProposalTestPromptBuffer, g_strBuffer, sizeof(s_governorProposalTestPromptBuffer));
+            return s_governorProposalTestChoice;
+        }
+        if (s_governorProposalTestExpectReply) {
+            s_governorProposalTestExpectReply = false;
+            ++s_governorProposalTestReplyBoxCount;
+            memcpy(s_governorProposalTestReplyBuffer, g_strBuffer, sizeof(s_governorProposalTestReplyBuffer));
         }
         return capturedChoice;
     }
@@ -2099,6 +2125,41 @@ bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure)
     return true;
 }
 
+bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure)
+{
+    s_governorProposalTestChoice = choice;
+    s_governorProposalTestFailure = failure;
+    s_governorProposalTestExpectPrompt = false;
+    s_governorProposalTestExpectReply = false;
+    s_governorProposalTestPromptBoxCount=0; s_governorProposalTestReplyBoxCount=0;
+    s_governorProposalTestPromptWrapCount=0; s_governorProposalTestReplyWrapCount=0;
+    s_governorProposalTestPromptReplayCalls=0; s_governorProposalTestReplyReplayCalls=0;
+    s_governorProposalTestPromptDirectSetCalls = 0;
+    s_governorProposalTestReplyDirectSetCalls = 0;
+    s_governorProposalTestWeddingMusicCalls = 0;
+    s_governorProposalTestPromptBuffer[0] = '\0';
+    s_governorProposalTestReplyBuffer[0] = '\0';
+    s_governorOpeningTestCapture = true;
+    SpeakToLeader(cityIndex);
+    s_governorOpeningTestCapture = false;
+    s_governorProposalTestExpectPrompt = false;
+    s_governorProposalTestExpectReply = false;
+    s_governorProposalTestChoice = PROPOSAL_CHOICE_ASK;
+    s_governorProposalTestFailure = 0;
+    return true;
+}
+const char* GovernorTestProposalPromptBuffer(){return s_governorProposalTestPromptBuffer;}
+const char* GovernorTestProposalReplyBuffer(){return s_governorProposalTestReplyBuffer;}
+int GovernorTestProposalPromptBoxCount(){return s_governorProposalTestPromptBoxCount;}
+int GovernorTestProposalReplyBoxCount(){return s_governorProposalTestReplyBoxCount;}
+int GovernorTestProposalPromptWrapCount(){return s_governorProposalTestPromptWrapCount;}
+int GovernorTestProposalReplyWrapCount(){return s_governorProposalTestReplyWrapCount;}
+int GovernorTestProposalPromptReplayCalls(){return s_governorProposalTestPromptReplayCalls;}
+int GovernorTestProposalReplyReplayCalls(){return s_governorProposalTestReplyReplayCalls;}
+int GovernorTestProposalPromptDirectSetCalls(){return s_governorProposalTestPromptDirectSetCalls;}
+int GovernorTestProposalReplyDirectSetCalls(){return s_governorProposalTestReplyDirectSetCalls;}
+int GovernorTestProposalWeddingMusicCalls(){return s_governorProposalTestWeddingMusicCalls;}
+
 const char* GovernorTestPledgeBuffer()
 {
     return s_governorPledgeTestBuffer;
@@ -2306,6 +2367,95 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
 }
 #endif
 
+
+// Governor daughter proposal, O72 and O73. Each message is an independent UTF-8 transaction.
+static const char s_governorProposalPrompt[] =
+    "'@RANK @PCNAME, I believe you have a very important question to ask my father...'\n Sir, "
+    "I ask for your daughter's hand in marriage.\n Sorry, got to run.\n";
+static const char s_governorProposalAcceptedReply[] =
+    "'Oh @RANK @PCNAME, I am the luckiest woman in the Western Hemisphere!'\n";
+
+static void ShowGovernorProposalPrompt(int rankSnapshot, const NameRecord& playerNameSnapshot)
+{
+#ifdef PIRATES_MODERN
+    const bool useUtf8 =
+        g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        TownUtf8Chain text;
+        const char* source = s_governorProposalPrompt;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorProposalTestFailure == 1) {
+            source = "\xC0";
+        }
+#endif
+        const TownUtf8Chain::Argument rankArgument = GovernorRankArgument(rankSnapshot);
+        const TownUtf8Chain::Argument playerNameArgument{
+            Utf8FormatName::TryCreate(playerNameSnapshot)
+        };
+        text.SetTokens(source, {rankArgument, playerNameArgument},
+                       [rankSnapshot, playerNameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                           ++s_governorProposalTestPromptReplayCalls;
+#endif
+                           g_textFormatter.SetText(s_governorProposalPrompt,
+                                                   rankSnapshot, playerNameSnapshot);
+                       });
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        ++s_governorProposalTestPromptWrapCount;
+#endif
+        text.Wrap(48, 0);
+        text.Publish();
+        return;
+    }
+#endif
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    ++s_governorProposalTestPromptDirectSetCalls;
+    ++s_governorProposalTestPromptWrapCount;
+#endif
+    g_textFormatter.SetText(s_governorProposalPrompt, rankSnapshot, playerNameSnapshot);
+    WordWrap(48, 0);
+}
+
+static void ShowGovernorProposalAcceptedReply(int rankSnapshot, const NameRecord& playerNameSnapshot)
+{
+#ifdef PIRATES_MODERN
+    const bool useUtf8 =
+        g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        TownUtf8Chain text;
+        const char* source = s_governorProposalAcceptedReply;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorProposalTestFailure == 2) {
+            source = "\xC0";
+        }
+#endif
+        const TownUtf8Chain::Argument rankArgument = GovernorRankArgument(rankSnapshot);
+        const TownUtf8Chain::Argument playerNameArgument{
+            Utf8FormatName::TryCreate(playerNameSnapshot)
+        };
+        text.SetTokens(source, {rankArgument, playerNameArgument},
+                       [rankSnapshot, playerNameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                           ++s_governorProposalTestReplyReplayCalls;
+#endif
+                           g_textFormatter.SetText(s_governorProposalAcceptedReply,
+                                                   rankSnapshot, playerNameSnapshot);
+                       });
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        ++s_governorProposalTestReplyWrapCount;
+#endif
+        text.Wrap(48, 0);
+        text.Publish();
+        return;
+    }
+#endif
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    ++s_governorProposalTestReplyDirectSetCalls;
+    ++s_governorProposalTestReplyWrapCount;
+#endif
+    g_textFormatter.SetText(s_governorProposalAcceptedReply, rankSnapshot, playerNameSnapshot);
+    WordWrap(48, 0);
+}
 
 static const char s_governorWeddingPronouncement[] =
     "'I now pronounce you man and wife - you may kiss the bride.'\n";
@@ -3011,17 +3161,23 @@ fencingMaster:
     if (romance == RP_GotRescueReward && !(g_gameFlags & GF_Married)) {
         // The proposal.
         PlayTownSceneAnimation(DAUGHTER_ANIM_RING_HOPE);
-        g_textFormatter.SetText("'@RANK @PCNAME, I believe you have a very important question to ask my father...'\n Sir, "
-                          "I ask for your daughter's hand in marriage.\n Sorry, got to run.\n",
-                          RankWith(stats.nation), g_playerName);
-        WordWrap(48, 0);
-        if (ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT) == PROPOSAL_CHOICE_ASK) {
+        const int proposalRankSnapshot = RankWith(stats.nation);
+        const NameRecord proposalNameSnapshot = g_playerName;
+        ShowGovernorProposalPrompt(proposalRankSnapshot, proposalNameSnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        s_governorProposalTestExpectPrompt = true;
+#endif
+        if (ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop,
+                            MESSAGE_BOX_NO_TIMEOUT) == PROPOSAL_CHOICE_ASK) {
             StopTownDialogSounds();
             PlayTownSceneAnimation(DAUGHTER_ANIM_PROPOSAL_ACCEPTED);
-            g_textFormatter.SetText("'Oh @RANK @PCNAME, I am the luckiest woman in the Western Hemisphere!'\n",
-                              RankWith(stats.nation), g_playerName);
-            WordWrap(48, 0);
+            const int acceptedReplyRankSnapshot = RankWith(stats.nation);
+            const NameRecord acceptedReplyNameSnapshot = g_playerName;
+            ShowGovernorProposalAcceptedReply(acceptedReplyRankSnapshot, acceptedReplyNameSnapshot);
             g_sceneEndsBoxWait = 1;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            s_governorProposalTestExpectReply = true;
+#endif
             ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, s_governorWeddingTimeout);
             StopTownDialogSounds();
             SetGovernorWeddingPronouncement();
@@ -3034,6 +3190,9 @@ fencingMaster:
             } else {
                 fade = s_governorWeddingFade;
             }
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            ++s_governorProposalTestWeddingMusicCalls;
+#endif
             QueuePlayMusic(S2D_Carib_Town_Main_Music, true, fade, true, -1, -1, -1, NULL, g_townMusicVariant);
             g_gameFlags |= GF_Married;
             town.romanceProgress++;
