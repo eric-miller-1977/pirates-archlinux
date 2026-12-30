@@ -3144,7 +3144,9 @@ fencingMaster:
         if(ShowGovernorBox(g_hudWidth/8,s_governorDaughterTop,MESSAGE_BOX_NO_TIMEOUT)==PROPOSAL_CHOICE_ASK){
             StopTownDialogSounds();
             PlayTownSceneAnimation(DAUGHTER_ANIM_PROPOSAL_ACCEPTED);
-            ShowGovernorProposalAcceptedReply(proposalRankSnapshot,proposalNameSnapshot);
+            const int acceptedReplyRankSnapshot = RankWith(stats.nation);
+            const NameRecord acceptedReplyNameSnapshot = g_playerName;
+            ShowGovernorProposalAcceptedReply(acceptedReplyRankSnapshot, acceptedReplyNameSnapshot);
             g_sceneEndsBoxWait=1;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
             s_governorProposalTestExpectReply=true;
