@@ -76,23 +76,25 @@ for literal in (
 # Typed token ordering must match each legacy SetText signature.
 o45_start = helper.index("case GOV_DAUGHTER_O45: {", helper.index("static void PrepareGovernorDaughterMessage"))
 o45 = helper[o45_start:helper.index("case GOV_DAUGHTER_O46:", o45_start)]
+o45_tokens = o45[o45.index("text.SetTokens"):o45.index("});")]
 require(
-    o45.index("ListIndex") < o45.index("Utf8FormatName::TryCreate(nameSnapshot)")
-    < o45.index("GovernorRankArgument(rankSnapshot)"),
+    o45_tokens.index("ListIndex") < o45_tokens.index("nameArgument")
+    < o45_tokens.index("GovernorRankArgument(rankSnapshot)"),
     "O45 must keep BEAUTY, PCNAME, RANK argument order",
 )
 o50_start = helper.index("case GOV_DAUGHTER_O50: {", helper.index("static void PrepareGovernorDaughterMessage"))
 o50 = helper[o50_start:helper.index("case GOV_DAUGHTER_O51:", o50_start)]
+o50_tokens = o50[o50.index("text.SetTokens"):o50.index("});")]
 require(
-    o50.index("GovernorRankArgument(rankSnapshot)")
-    < o50.index("Utf8FormatName::TryCreate(nameSnapshot)"),
+    o50_tokens.index("GovernorRankArgument(rankSnapshot)") < o50_tokens.index("nameArgument"),
     "O50 must keep RANK, PCNAME argument order",
 )
 o51_start = helper.index("case GOV_DAUGHTER_O51: {", helper.index("static void PrepareGovernorDaughterMessage"))
 o51 = helper[o51_start:helper.index("case GOV_DAUGHTER_O52:", o51_start)]
+o51_tokens = o51[o51.index("text.SetTokens"):o51.index("});")]
 require(
-    o51.index("ListIndex") < o51.index("GovernorRankArgument(rankSnapshot)")
-    < o51.index("Utf8FormatName::TryCreate(nameSnapshot)"),
+    o51_tokens.index("ListIndex") < o51_tokens.index("GovernorRankArgument(rankSnapshot)")
+    < o51_tokens.index("nameArgument"),
     "O51 must keep BEAUTY, RANK, PCNAME argument order",
 )
 require(
@@ -166,7 +168,7 @@ for required in (
     "if (romance > RP_Rescued)",
     "greetingMessage = GOV_DAUGHTER_O52;",
     "publishedGreetingText = &replacementGreetingText;",
-    "WrapGovernorDaughterMessage(repeatMeetingText, useUtf8RepeatGreeting, greetingMessage, 40)",
+    "WrapGovernorDaughterMessage(*publishedGreetingText, useUtf8RepeatGreeting, greetingMessage, 40)",
     "town.romanceProgress++;",
     "town.playerFavor++;",
     "town.totalDanceScore += score;",
