@@ -4028,7 +4028,7 @@ GovernorDaughterRun RunGovernorO45O52(int id, int romance, int beauty, int rank,
     g_cities[0].daughterBeauty = beauty;
     g_cityStats[0].flags = static_cast<eCityFlags>(cityFlags);
     g_player.promotions[NAT_Spanish] = static_cast<short>(rank);
-    g_player.specialItems[IT_StylishHat] = static_cast<decltype(g_player.specialItems[IT_StylishHat])>(hat);
+    g_player.specialItems[IT_StylishHat] = static_cast<char>(hat);
     g_playerSkill = PS_Romance;
     g_difficulty = difficulty;
     s_captureGovernorOpeningEvents = true;
