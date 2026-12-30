@@ -634,6 +634,28 @@ set_tests_properties(game.formatter_package_3e.governor.o59_source_contract PROP
   LABELS "linux;unit;utf8;formatter;package3e;governor;source"
   TIMEOUT 30)
 
+# G3E O45-O52: daughter invitation, lesson, dance result and repeat greeting scenarios.
+foreach(case_name IN ITEMS
+    g3e_o45_o48_invitation_branching
+    g3e_o49_apprentice_lesson
+    g3e_o50_normal_difficulty_failure
+    g3e_o50_dance_pass_boundary
+    g3e_o51_o52_repeat_meetings
+    g3e_o45_o52_legacy_locales
+    g3e_o45_o52_independent_fallbacks)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.o45_o52_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_o45_o52.py)
+set_tests_properties(game.formatter_package_3e.governor.o45_o52_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 30)
+
 # G3E O72/O73: production-linked proposal prompt and accepted-reply scenarios.
 foreach(case_name IN ITEMS
     g3e_o72_o73_russian_ask
