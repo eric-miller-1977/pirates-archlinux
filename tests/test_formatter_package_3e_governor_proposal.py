@@ -177,7 +177,7 @@ require(
 
 source_contract = re.search(
     r"add_test\(NAME game\.formatter_package_3e\.governor\.o72_o73_source_contract\s*"
-    r"COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_proposal\.py\)\s*"
+    r"COMMAND \$\{Python3_EXECUTABLE\} \$\{ROOT\}/tests/test_formatter_package_3e_governor_proposal\.py\)\s*"
     r"set_tests_properties\(game\.formatter_package_3e\.governor\.o72_o73_source_contract PROPERTIES\s*"
     r'LABELS "(?P<labels>[^"]+)"\s+TIMEOUT (?P<timeout>\d+)\)',
     ctest_block,
