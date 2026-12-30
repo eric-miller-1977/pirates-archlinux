@@ -24,7 +24,7 @@ assert "ShowGovernorProposalPrompt(proposalRankSnapshot,proposalNameSnapshot);" 
 assert "ShowGovernorProposalAcceptedReply(proposalRankSnapshot,proposalNameSnapshot);" in p
 assert p.index("ShowGovernorProposalPrompt")<p.index("ShowGovernorBox")<p.index("ShowGovernorProposalAcceptedReply")
 assert "MESSAGE_BOX_NO_TIMEOUT" in p and "s_governorWeddingTimeout" in p
-assert "SetGovernorWeddingPronouncement();" in p and "PlayWeddingScene(g_lastCityVisited,0,0);" in p
+assert "SetGovernorWeddingPronouncement();" in p and "PlayWeddingScene(g_lastCityVisited, 0, 0);" in p
 assert "g_gameFlags |= GF_Married;" in p
 for s in ("g3e_o72_o73_russian_ask","g3e_o72_o73_decline","g3e_o72_o73_non_russian_legacy","g3e_o72_o73_pirate_day_legacy","g3e_o72_fallback","g3e_o73_fallback"):
  assert s in T,f"missing production-linked scenario {s}"
