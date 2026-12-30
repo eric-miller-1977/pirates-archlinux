@@ -26,7 +26,9 @@ CTest exercises the real `SpeakToLeader()` proposal branch:
 - O72-only injected UTF-8 failure.
 - O73-only injected UTF-8 failure.
 
-Fallback tests compare captured scene-event and animation traces, message-box counts, audio-release counts, and marriage/romance state with the successful baseline. The Python source contract checks independent chains, typed arguments, callback boundaries, branch order, and preservation of the wedding sequence.
+The accepted ASK scenario continues through O74, the wedding-scene boundary, the wedding-music handoff, and the real marriage mutations. The harness captures the O74 text at the PlayWeddingScene boundary and asserts one wedding-scene entry, the wedding-music transition, GF_Married, the romance increment, CF_MarriedDaughter, and exactly one LE_PlayerMarried event. Decline asserts that none of those accepted-path effects occur.
+
+O72 and O73 fallback scenarios each run that same complete accepted path. They compare scene-event and animation traces, all message-box boundaries, audio-release counts, O74 text, wedding-scene/music counts, marriage flags, romance, and event-log payload against the successful baseline. The Python source contract checks independent chains, typed arguments, callback boundaries, branch ordering, and full wedding-path coverage.
 
 ## Validation
-The focused CTest cases and Python source contract are wired into the normal Linux CI workflow. Local execution is unavailable in this environment; CI must pass before the change is considered validated.
+The focused CTest cases and Python source contract are wired into the normal Linux CI workflow. The revised production-linked wedding-path scenarios require a fresh passing Python and Linux/Arch CI run on this updated PR head before the change is considered validated.

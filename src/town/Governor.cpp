@@ -526,7 +526,6 @@ static int s_governorPledgeTestBoxCount = 0;
 static int s_governorPledgeTestWrapCount = 0;
 static int s_governorPledgeTestLegacyReplayCalls = 0;
 static int s_governorPledgeTestDirectLegacySetCalls = 0;
-static bool s_governorProposalTestStopAfterReply = false;
 static bool s_governorProposalTestExpectPrompt = false;
 static bool s_governorProposalTestExpectReply = false;
 static int s_governorProposalTestChoice = PROPOSAL_CHOICE_ASK;
@@ -539,6 +538,7 @@ static int s_governorProposalTestPromptReplayCalls = 0;
 static int s_governorProposalTestReplyReplayCalls = 0;
 static int s_governorProposalTestPromptDirectSetCalls = 0;
 static int s_governorProposalTestReplyDirectSetCalls = 0;
+static int s_governorProposalTestWeddingMusicCalls = 0;
 static char s_governorProposalTestPromptBuffer[sizeof(g_strBuffer)] = {};
 static char s_governorProposalTestReplyBuffer[sizeof(g_strBuffer)] = {};
 static char s_governorPledgeTestBuffer[sizeof(g_strBuffer)] = {};
@@ -2127,20 +2127,25 @@ bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure)
 
 bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure)
 {
-    s_governorProposalTestChoice=choice; s_governorProposalTestFailure=failure;
-    s_governorProposalTestStopAfterReply=true;
-    s_governorProposalTestExpectPrompt=false; s_governorProposalTestExpectReply=false;
+    s_governorProposalTestChoice = choice;
+    s_governorProposalTestFailure = failure;
+    s_governorProposalTestExpectPrompt = false;
+    s_governorProposalTestExpectReply = false;
     s_governorProposalTestPromptBoxCount=0; s_governorProposalTestReplyBoxCount=0;
     s_governorProposalTestPromptWrapCount=0; s_governorProposalTestReplyWrapCount=0;
     s_governorProposalTestPromptReplayCalls=0; s_governorProposalTestReplyReplayCalls=0;
-    s_governorProposalTestPromptDirectSetCalls=0; s_governorProposalTestReplyDirectSetCalls=0;
-    s_governorProposalTestPromptBuffer[0]='\0'; s_governorProposalTestReplyBuffer[0]='\0';
-    s_governorOpeningTestCapture=true;
+    s_governorProposalTestPromptDirectSetCalls = 0;
+    s_governorProposalTestReplyDirectSetCalls = 0;
+    s_governorProposalTestWeddingMusicCalls = 0;
+    s_governorProposalTestPromptBuffer[0] = '\0';
+    s_governorProposalTestReplyBuffer[0] = '\0';
+    s_governorOpeningTestCapture = true;
     SpeakToLeader(cityIndex);
-    s_governorOpeningTestCapture=false;
-    s_governorProposalTestStopAfterReply=false;
-    s_governorProposalTestExpectPrompt=false; s_governorProposalTestExpectReply=false;
-    s_governorProposalTestChoice=PROPOSAL_CHOICE_ASK; s_governorProposalTestFailure=0;
+    s_governorOpeningTestCapture = false;
+    s_governorProposalTestExpectPrompt = false;
+    s_governorProposalTestExpectReply = false;
+    s_governorProposalTestChoice = PROPOSAL_CHOICE_ASK;
+    s_governorProposalTestFailure = 0;
     return true;
 }
 const char* GovernorTestProposalPromptBuffer(){return s_governorProposalTestPromptBuffer;}
@@ -2153,6 +2158,7 @@ int GovernorTestProposalPromptReplayCalls(){return s_governorProposalTestPromptR
 int GovernorTestProposalReplyReplayCalls(){return s_governorProposalTestReplyReplayCalls;}
 int GovernorTestProposalPromptDirectSetCalls(){return s_governorProposalTestPromptDirectSetCalls;}
 int GovernorTestProposalReplyDirectSetCalls(){return s_governorProposalTestReplyDirectSetCalls;}
+int GovernorTestProposalWeddingMusicCalls(){return s_governorProposalTestWeddingMusicCalls;}
 
 const char* GovernorTestPledgeBuffer()
 {
@@ -3174,12 +3180,6 @@ fencingMaster:
 #endif
             ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, s_governorWeddingTimeout);
             StopTownDialogSounds();
-#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-            if (s_governorProposalTestStopAfterReply) {
-                farewell = GOVERNOR_FAREWELL_NONE;
-                goto sayFarewell;
-            }
-#endif
             SetGovernorWeddingPronouncement();
             g_sceneEndsBoxWait = 0;
             PlayWeddingScene(g_lastCityVisited, 0, 0);
@@ -3190,6 +3190,9 @@ fencingMaster:
             } else {
                 fade = s_governorWeddingFade;
             }
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            ++s_governorProposalTestWeddingMusicCalls;
+#endif
             QueuePlayMusic(S2D_Carib_Town_Main_Music, true, fade, true, -1, -1, -1, NULL, g_townMusicVariant);
             g_gameFlags |= GF_Married;
             town.romanceProgress++;

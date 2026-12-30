@@ -35,3 +35,11 @@ assert "declining O72 must not format, wrap, publish or replay O73" in T
 assert "an O72 failure must replay only O72's original SetText and WordWrap exactly once" in T
 assert "an O73 failure must replay only O73's original SetText and WordWrap exactly once" in T
 print("Governor O72/O73 typed UTF-8 source contract: OK")
+
+assert "s_governorProposalTestStopAfterReply" not in G
+assert "bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure)\\n{" not in T
+assert "bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure);" in T
+assert "run.weddingSceneCalls = s_governorOpeningWeddingSceneCalls;" in T
+assert "run.eventType == LE_PlayerMarried" in T
+assert "run.weddingMusicCalls == 1" in T
+assert "decline must not enter the wedding path or mutate marriage state" in T
