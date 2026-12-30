@@ -268,6 +268,7 @@ int s_governorOpeningBeginSceneCalls = 0;
 int s_governorOpeningEndSceneCalls = 0;
 int s_governorOpeningWeddingSceneCalls = 0;
 std::string s_governorOpeningWeddingSceneText;
+bool s_captureGovernorProposalWedding = false;
 
 
 void Require(bool condition, const std::string& message)
@@ -359,6 +360,7 @@ void ResetEffects()
     s_governorOpeningEndSceneCalls = 0;
     s_governorOpeningWeddingSceneCalls = 0;
     s_governorOpeningWeddingSceneText.clear();
+    s_captureGovernorProposalWedding = false;
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -3301,7 +3303,7 @@ int Dance(int, BOOL, int) {
 }
 void PlayWeddingScene(int, SceneModel*, SceneModel*)
 {
-    if (s_captureGovernorOpeningEvents) {
+    if (s_captureGovernorProposalWedding) {
         ++s_governorOpeningWeddingSceneCalls;
         s_governorOpeningWeddingSceneText = g_strBuffer;
         s_governorOpeningEvents.emplace_back("play-wedding-scene");
@@ -3907,10 +3909,12 @@ GovernorProposalRun RunGovernorProposal(int choice, int failure = 0,
     g_cities[0].romanceProgress = RP_GotRescueReward;
     g_cityStats[0].flags = CF_DaughterCameThisVisit;
     g_gameFlags = 0;
+    s_captureGovernorProposalWedding = true;
     s_captureGovernorOpeningEvents = true;
     Require(GovernorTestRunSpeakToLeaderProposal(0, choice, failure),
             "must execute the real SpeakToLeader proposal branch");
     s_captureGovernorOpeningEvents = false;
+    s_captureGovernorProposalWedding = false;
 
     GovernorProposalRun run;
     run.boxes = s_governorOpeningBoxes;
