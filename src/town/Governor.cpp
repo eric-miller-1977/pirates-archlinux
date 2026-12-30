@@ -3415,12 +3415,21 @@ fencingMaster:
         const int repeatMeetingRankSnapshot = RankWith(stats.nation);
         const NameRecord repeatMeetingNameSnapshot = g_playerName;
         const bool useUtf8RepeatGreeting = GovernorUsesRussianDaughterUtf8();
-        const int greetingMessage = romance > RP_Rescued ? GOV_DAUGHTER_O52 : GOV_DAUGHTER_O51;
         TownUtf8Chain repeatMeetingText;
+        TownUtf8Chain replacementGreetingText;
         PrepareGovernorDaughterMessage(repeatMeetingText, useUtf8RepeatGreeting,
-                                       greetingMessage, beauty, repeatMeetingRankSnapshot,
+                                       GOV_DAUGHTER_O51, beauty, repeatMeetingRankSnapshot,
                                        repeatMeetingNameSnapshot);
-        WrapGovernorDaughterMessage(repeatMeetingText, useUtf8RepeatGreeting, greetingMessage, 40);
+        int greetingMessage = GOV_DAUGHTER_O51;
+        TownUtf8Chain* publishedGreetingText = &repeatMeetingText;
+        if (romance > RP_Rescued) {
+            greetingMessage = GOV_DAUGHTER_O52;
+            PrepareGovernorDaughterMessage(replacementGreetingText, useUtf8RepeatGreeting,
+                                           greetingMessage, beauty, 0, g_playerName);
+            publishedGreetingText = &replacementGreetingText;
+        }
+        WrapGovernorDaughterMessage(*publishedGreetingText, useUtf8RepeatGreeting,
+                                    greetingMessage, 40);
         g_pendingScreenFlash = s_governorBoxAnchor;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
         if (s_governorDaughterTestCapture) s_governorDaughterTestExpectedBox = greetingMessage;
