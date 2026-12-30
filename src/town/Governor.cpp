@@ -512,6 +512,11 @@ static const char s_governorAllegiancePledgeText[] =
     "allegiance to the @NATIONALITY crown?\n I would be honored.\n Perhaps another time.\n";
 #endif
 
+enum eGovernorDaughterMessage {
+    GOV_DAUGHTER_O45 = 45, GOV_DAUGHTER_O46 = 46, GOV_DAUGHTER_O47 = 47, GOV_DAUGHTER_O48 = 48,
+    GOV_DAUGHTER_O49 = 49, GOV_DAUGHTER_O50 = 50, GOV_DAUGHTER_O51 = 51, GOV_DAUGHTER_O52 = 52
+};
+
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
 static bool s_governorEstateTestCapture = false;
 static int s_governorEstateTestFailure = 0;
@@ -2451,11 +2456,6 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
 }
 #endif
 
-
-enum eGovernorDaughterMessage {
-    GOV_DAUGHTER_O45 = 45, GOV_DAUGHTER_O46 = 46, GOV_DAUGHTER_O47 = 47, GOV_DAUGHTER_O48 = 48,
-    GOV_DAUGHTER_O49 = 49, GOV_DAUGHTER_O50 = 50, GOV_DAUGHTER_O51 = 51, GOV_DAUGHTER_O52 = 52
-};
 
 // Governor daughter invitation, lesson, dance-failure and repeat-meeting messages O45-O52.
 static const char s_governorDaughterO45[] =
