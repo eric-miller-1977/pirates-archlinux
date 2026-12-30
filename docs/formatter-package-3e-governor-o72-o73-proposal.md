@@ -31,4 +31,30 @@ The accepted ASK scenario continues through O74, the wedding-scene boundary, the
 O72 and O73 fallback scenarios each run that same complete accepted path. They compare scene-event and animation traces, all message-box boundaries, audio-release counts, O74 text, wedding-scene/music counts, marriage flags, romance, and event-log payload against the successful baseline. The Python source contract checks independent chains, typed arguments, callback boundaries, branch ordering, and full wedding-path coverage.
 
 ## Validation
-The focused CTest cases and Python source contract are wired into the normal Linux CI workflow. The revised production-linked wedding-path scenarios require a fresh passing Python and Linux/Arch CI run on this updated PR head before the change is considered validated.
+
+The six production scenarios are individually registered with the existing
+`formatter_package_3e_governor_check` executable in
+`linux/tests/CMakeLists.txt`:
+
+- `game.formatter_package_3e.governor.g3e_o72_o73_russian_ask`
+- `game.formatter_package_3e.governor.g3e_o72_o73_decline`
+- `game.formatter_package_3e.governor.g3e_o72_o73_non_russian_legacy`
+- `game.formatter_package_3e.governor.g3e_o72_o73_pirate_day_legacy`
+- `game.formatter_package_3e.governor.g3e_o72_fallback`
+- `game.formatter_package_3e.governor.g3e_o73_fallback`
+
+The Python source contract is separately registered as
+`game.formatter_package_3e.governor.o72_o73_source_contract`. The pre-existing
+O74 CTest registrations are unchanged.
+
+Validation on PR head `3742c5aa75665fcff2a4d047efefd65b17691fd4` passed in
+[GitHub Actions run #1152](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52813133328):
+
+- Python tool suite: 420 tests passed; the O72/O73 source contract printed
+  `Governor O72/O73 typed UTF-8 source contract: OK`.
+- Localization suite: 89 tests passed.
+- Russian catalogue validation: passed.
+- Linux/Arch build: passed.
+- Native CTest: 297/297 passed, including all six production scenarios, the
+  Python source-contract test, and all five unchanged O74 cases.
+- Arch package build: passed.
