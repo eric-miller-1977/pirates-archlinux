@@ -4068,6 +4068,8 @@ void VerifyGovernorDaughterMessage(const GovernorDaughterRun& run, int id,
 {
     Require(run.targetBoxes == 1 && run.wraps == 1,
             "each selected O45-O52 message must be wrapped and shown exactly once");
+    Require(run.replays == 0 && run.directSets == 0 && run.fallbackDiagnostics == 0,
+            "Russian Modern O45-O52 success must publish from UTF-8 without legacy replay");
     Require(run.text == expected,
             "O45-O52 captured production text must match its wrapped source oracle");
     const auto found = std::find_if(run.boxes.begin(), run.boxes.end(),
@@ -4123,6 +4125,11 @@ void TestGovernorO45O48InvitationBranching()
     VerifyGovernorDaughterMessage(o48, 48, GovernorDaughterRussianExpected(48, DB_Beautiful), 176, 12);
     Require(o45.danceCalls == 0 && o46.danceCalls == 0 && o47.danceCalls == 0 && o48.danceCalls == 0,
             "the retreat choice must not enter the dance algorithm");
+    for (const auto* run : {&o45, &o46, &o47, &o48}) {
+        Require(std::find(run->animations.begin(), run->animations.end(),
+                          DAUGHTER_ANIM_BALL_REFUSED) != run->animations.end(),
+                "each retreat choice must reach the original ballroom-refused animation");
+    }
 }
 
 void TestGovernorO49ApprenticeLesson()
