@@ -3873,29 +3873,29 @@ void TestGovernorO36EqualityBoundary()
 const char kGovernorDaughterO45[] =
     "The governor's @BEAUTY daughter enters the room, 'My Mr. @PCNAME, you are quite a "
     "handsome young ruffian. Perhaps when you have achieved the rank of @RANK, you could "
-    "escort me to the grand ball!'\\n";
+    "escort me to the grand ball!'\n";
 const char kGovernorDaughterO46[] =
     "The governor's @BEAUTY daughter enters the room, she admires your stylish clothing and "
-    "invites you to this evening's grand ball. Do you...\\n Accept her invitation.\\n Beat a "
-    "hasty retreat.\\n";
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
 const char kGovernorDaughterO47[] =
     "The governor's @BEAUTY daughter enters the room, she seems quite taken with you and "
-    "invites you to this evening's grand ball. Do you...\\n Accept her invitation.\\n Beat a "
-    "hasty retreat.\\n";
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
 const char kGovernorDaughterO48[] =
     "'Darling! How wonderful to see you again. Surely you will accompany me to this evening's "
-    "grand ball.' Do you...\\n Accept her invitation.\\n Beat a hasty retreat.\\n";
+    "grand ball.' Do you...\n Accept her invitation.\n Beat a hasty retreat.\n";
 const char kGovernorDaughterO49[] =
-    "Excellent! Just follow my hand gestures and you'll do just fine.\\n";
+    "Excellent! Just follow my hand gestures and you'll do just fine.\n";
 const char kGovernorDaughterO50[] =
     "Why, @RANK @PCNAME you are so witty and charming. However, I hope your seamanship "
-    "is better than your terpsichory!\\n";
+    "is better than your terpsichory!\n";
 const char kGovernorDaughterO51[] =
     "The governor's @BEAUTY daughter enters the room, '@RANK @PCNAME, how nice to see you "
-    "again.'\\n";
+    "again.'\n";
 const char kGovernorDaughterO52[] =
     "The governor's @BEAUTY daughter enters the room, 'Darling! How wonderful to see you "
-    "again.'\\n";
+    "again.'\n";
 
 const char* GovernorDaughterSource(int id)
 {
