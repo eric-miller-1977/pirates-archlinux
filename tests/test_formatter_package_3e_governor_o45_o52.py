@@ -36,7 +36,7 @@ def registered_cases(block: str) -> tuple[str, ...]:
         re.DOTALL,
     )
     require(match is not None, "production CTest foreach block is missing")
-    return tuple(re.findall(r"(?m)^\s+([a-z0-9_]+)\s*$", match.group("cases")))
+    return tuple(re.findall(r"(?m)^\s+([a-z0-9_]+)\)?\s*$", match.group("cases")))
 
 
 # The eight original English message sources remain local to this migration.
