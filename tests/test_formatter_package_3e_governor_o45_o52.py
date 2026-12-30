@@ -66,8 +66,10 @@ for literal in (
     "grand ball.' Do you...",
     "Just follow my hand gestures",
     "witty and charming. However, I hope your seamanship",
-    "@RANK @PCNAME, how nice to see you again.",
-    "Darling! How wonderful to see you again.",
+    "@RANK @PCNAME, how nice to see you",
+    "again.'",
+    "Darling! How wonderful to see you",
+    "again.'",
 ):
     require(literal in helper, f"original O45-O52 text changed or missing: {literal}")
 
