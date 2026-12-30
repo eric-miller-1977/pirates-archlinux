@@ -47,14 +47,21 @@ The Python source contract is separately registered as
 `game.formatter_package_3e.governor.o72_o73_source_contract`. The pre-existing
 O74 CTest registrations are unchanged.
 
-Validation on PR head `3742c5aa75665fcff2a4d047efefd65b17691fd4` passed in
-[GitHub Actions run #1152](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52813133328):
+Validation below applies to implementation/test commit
+`bb09ced17a7786fa58d00da9b0bb72407df44fba` (the PR head before this
+documentation-only correction), not to the earlier `3742c5a` snapshot.
+[GitHub Actions run #1159](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52818823008)
+was triggered for that exact commit and completed successfully:
 
-- Python tool suite: 420 tests passed; the O72/O73 source contract printed
-  `Governor O72/O73 typed UTF-8 source contract: OK`.
+- Python/tool suite: 420 tests passed. The Python contract script's success
+  message is `Governor O72/O73 typed UTF-8 source and CTest contract: OK`.
 - Localization suite: 89 tests passed.
 - Russian catalogue validation: passed.
-- Linux/Arch build: passed.
-- Native CTest: 297/297 passed, including all six production scenarios, the
-  Python source-contract test, and all five unchanged O74 cases.
+- `linux-build`: completed successfully (job
+  [163499875587](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52818823008)).
+- Native CTest: 297/297 passed, including all six O72/O73 production scenarios,
+  the Python source-contract test, and the existing O74 coverage.
 - Arch package build: passed.
+
+The earlier reference to run #1152 / run ID 52813133328 belonged to PR #189
+and is not validation for this PR.
