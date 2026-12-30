@@ -159,7 +159,7 @@ registration = re.search(
 )
 require(registration is not None, "six O72/O73 production cases are not registered as CTest tests")
 registered_cases = tuple(
-    re.findall(r"(?m)^\s+([a-z0-9_]+)\s*$", registration.group("cases"))
+    re.findall(r"(?m)^[ \t]+([a-z0-9_]+)[ \t]*$", registration.group("cases"))
 )
 require(
     registered_cases == O72_O73_CASES,
@@ -204,7 +204,7 @@ o74_cases_match = re.search(
 )
 require(o74_cases_match is not None, "O74 production CTest case list is missing")
 registered_o74_cases = tuple(
-    re.findall(r"(?m)^\s+([a-z0-9_]+)\s*$", o74_cases_match.group("cases"))
+    re.findall(r"(?m)^[ \t]+([a-z0-9_]+)[ \t]*$", o74_cases_match.group("cases"))
 )
 require(
     registered_o74_cases == O74_CASES,
