@@ -2644,7 +2644,8 @@ static void PrepareGovernorDaughterMessage(TownUtf8Chain& text, bool useUtf8, in
         break;
     }
     default: break;
-    }#else
+    }
+#else
     (void)text;
     (void)useUtf8;
     switch (id) {
@@ -2655,9 +2656,9 @@ static void PrepareGovernorDaughterMessage(TownUtf8Chain& text, bool useUtf8, in
         g_textFormatter.SetText(s_governorDaughterO45, beauty, nameSnapshot, rankSnapshot);
         break;
     case GOV_DAUGHTER_O46:
-        #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
         GovernorDaughterRecordDirectSet(id);
-        #endif
+#endif
         g_textFormatter.SetText(s_governorDaughterO46, beauty);
         break;
     case GOV_DAUGHTER_O47:
