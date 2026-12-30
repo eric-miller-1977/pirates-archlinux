@@ -3907,7 +3907,7 @@ GovernorProposalRun RunGovernorProposal(int choice, int failure = 0,
 {
     InitializeGovernorOpening(true, 0, false, language, pirateDay);
     g_cities[0].romanceProgress = RP_GotRescueReward;
-    g_cityStats[0].flags = CF_DaughterCameThisVisit;
+    g_cityStats[0].flags = CF_None; // Let SpeakToLeader enter the daughter branch on this visit.
     g_gameFlags = 0;
     s_captureGovernorProposalWedding = true;
     s_captureGovernorOpeningEvents = true;
