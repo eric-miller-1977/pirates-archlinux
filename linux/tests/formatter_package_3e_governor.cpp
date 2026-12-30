@@ -4110,7 +4110,7 @@ void TestGovernorO45O48InvitationBranching()
     VerifyGovernorDaughterMessage(o45, 45, GovernorDaughterRussianExpected(45, DB_Plain), 176, 12);
 
     const GovernorDaughterRun o46 = RunGovernorO45O52(
-        46, RP_None, DB_Beautiful, R_Captain, 2, CF_None,
+        46, RP_None, DB_Beautiful, R_Captain, 2, CF_PromotedThisVisit,
         DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 46);
     VerifyGovernorDaughterMessage(o46, 46, GovernorDaughterRussianExpected(46, DB_Beautiful), 176, 12);
 
@@ -4120,7 +4120,7 @@ void TestGovernorO45O48InvitationBranching()
     VerifyGovernorDaughterMessage(o47, 47, GovernorDaughterRussianExpected(47, DB_Attractive), 176, 12);
 
     const GovernorDaughterRun o48 = RunGovernorO45O52(
-        48, RP_None, DB_Beautiful, R_Captain, 2, CF_MarriedDaughter,
+        48, RP_None, DB_Beautiful, R_Captain, 2, static_cast<unsigned int>(CF_MarriedDaughter | CF_PromotedThisVisit),
         DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, true, 48);
     VerifyGovernorDaughterMessage(o48, 48, GovernorDaughterRussianExpected(48, DB_Beautiful), 176, 12);
     Require(o45.danceCalls == 0 && o46.danceCalls == 0 && o47.danceCalls == 0 && o48.danceCalls == 0,
@@ -4135,7 +4135,7 @@ void TestGovernorO45O48InvitationBranching()
 void TestGovernorO49ApprenticeLesson()
 {
     const GovernorDaughterRun run = RunGovernorO45O52(
-        49, RP_None, DB_Attractive, R_Captain, 1, CF_None,
+        49, RP_None, DB_Attractive, R_Captain, 1, CF_PromotedThisVisit,
         DIF_Apprentice, 0, 0, 0, LANGUAGE_RUSSIAN, false, false, 49);
     VerifyGovernorDaughterMessage(run, 49, GovernorDaughterRussianExpected(49, DB_Attractive), 176, 12);
     Require(run.danceCalls == 0 && run.giftCalls == 0,
@@ -4145,7 +4145,7 @@ void TestGovernorO49ApprenticeLesson()
 void TestGovernorO50NormalDifficultyFailure()
 {
     const GovernorDaughterRun run = RunGovernorO45O52(
-        50, RP_None, DB_Attractive, R_Captain, 1, CF_None,
+        50, RP_None, DB_Attractive, R_Captain, 1, CF_PromotedThisVisit,
         DIF_Adventurer, 0, 0, DANCE_PASS_SCORE - 1,
         LANGUAGE_RUSSIAN, false, false, 50);
     VerifyGovernorDaughterMessage(run, 50, GovernorDaughterRussianExpected(50, DB_Attractive), 160, 8);
@@ -4159,7 +4159,7 @@ void TestGovernorO50NormalDifficultyFailure()
 void TestGovernorO50DancePassBoundary()
 {
     const GovernorDaughterRun run = RunGovernorO45O52(
-        50, RP_None, DB_Attractive, R_Captain, 1, CF_None,
+        50, RP_None, DB_Attractive, R_Captain, 1, CF_PromotedThisVisit,
         DIF_Adventurer, 0, 0, DANCE_PASS_SCORE,
         LANGUAGE_RUSSIAN, false, false, 99);
     Require(run.targetBoxes == 0 && run.danceCalls == 1 && run.giftCalls == 1,
@@ -4217,15 +4217,17 @@ void TestGovernorO45O52IndependentFallbacks()
         if (id == 45) {
             beauty = DB_Plain; rank = R_LetterOfMarque; hat = 0; flags = CF_PromotedThisVisit;
         } else if (id == 46) {
-            beauty = DB_Beautiful; hat = 2;
+            beauty = DB_Beautiful; rank = R_Captain; hat = 2; flags = CF_PromotedThisVisit;
         } else if (id == 47) {
-            hat = 0;
+            rank = R_Major; hat = 0;
         } else if (id == 48) {
-            beauty = DB_Beautiful; flags = CF_MarriedDaughter; married = true;
+            beauty = DB_Beautiful;
+            flags = static_cast<unsigned int>(CF_MarriedDaughter | CF_PromotedThisVisit);
+            married = true;
         } else if (id == 49) {
-            difficulty = DIF_Apprentice; choice = 0;
+            flags = CF_PromotedThisVisit; difficulty = DIF_Apprentice; choice = 0;
         } else if (id == 50) {
-            choice = 0; score = DANCE_PASS_SCORE - 1;
+            flags = CF_PromotedThisVisit; choice = 0; score = DANCE_PASS_SCORE - 1;
         } else if (id == 51) {
             romance = RP_DancedWell;
         } else if (id == 52) {
