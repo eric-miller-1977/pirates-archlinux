@@ -10,17 +10,17 @@ for s in ("I believe you have a very important question to ask my father","I ask
 assert b.count("static void ShowGovernorProposal")==2
 assert b.count("GovernorRankArgument(rankSnapshot)")==2
 assert b.count("Utf8FormatName::TryCreate(playerNameSnapshot)")==2
-assert b.count(".Wrap(48,0);")==2 and b.count(".Publish();")==2
+assert b.count(".Wrap(48, 0);")==2 and b.count(".Publish();")==2
 o72=b[b.index("static void ShowGovernorProposalPrompt"):b.index("static void ShowGovernorProposalAcceptedReply")]
 o73=b[b.index("static void ShowGovernorProposalAcceptedReply"):]
-assert "s_governorProposalTestFailure==1" in o72 and "s_governorProposalTestFailure==2" in o73
+assert "s_governorProposalTestFailure == 1" in o72 and "s_governorProposalTestFailure == 2" in o73
 for h,label in ((o72,"O72"),(o73,"O73")):
- cb=h[h.index(".SetTokens"):h.index(".Wrap(48,0);")]
+ cb=h[h.index(".SetTokens"):h.index(".Wrap(48, 0);")]
  for forbidden in ("ShowGovernorBox","PlayTownSceneAnimation","StopTownDialogSounds","PlayWeddingScene","g_gameFlags","romanceProgress","g_cityStats"):
   assert forbidden not in cb,f"{label} fallback contains side effect {forbidden}"
 start=G.index("// The proposal.")
 p=G[start:G.index("DescribeNearbyDeliveryMission",start)]
-assert "ShowGovernorProposalPrompt(proposalRankSnapshot,proposalNameSnapshot);" in p
+assert "ShowGovernorProposalPrompt(proposalRankSnapshot, proposalNameSnapshot);" in p
 assert "const int acceptedReplyRankSnapshot = RankWith(stats.nation);" in p
 assert "const NameRecord acceptedReplyNameSnapshot = g_playerName;" in p
 assert "ShowGovernorProposalAcceptedReply(acceptedReplyRankSnapshot, acceptedReplyNameSnapshot);" in p
