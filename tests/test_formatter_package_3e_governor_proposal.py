@@ -21,7 +21,9 @@ for h,label in ((o72,"O72"),(o73,"O73")):
 start=G.index("// The proposal.")
 p=G[start:G.index("DescribeNearbyDeliveryMission",start)]
 assert "ShowGovernorProposalPrompt(proposalRankSnapshot,proposalNameSnapshot);" in p
-assert "ShowGovernorProposalAcceptedReply(proposalRankSnapshot,proposalNameSnapshot);" in p
+assert "const int acceptedReplyRankSnapshot = RankWith(stats.nation);" in p
+assert "const NameRecord acceptedReplyNameSnapshot = g_playerName;" in p
+assert "ShowGovernorProposalAcceptedReply(acceptedReplyRankSnapshot, acceptedReplyNameSnapshot);" in p
 assert p.index("ShowGovernorProposalPrompt")<p.index("ShowGovernorBox")<p.index("ShowGovernorProposalAcceptedReply")
 assert "MESSAGE_BOX_NO_TIMEOUT" in p and "s_governorWeddingTimeout" in p
 assert "SetGovernorWeddingPronouncement();" in p and "PlayWeddingScene(g_lastCityVisited, 0, 0);" in p
