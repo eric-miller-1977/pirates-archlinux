@@ -3294,12 +3294,6 @@ fencingMaster:
 #endif
         int choice = ShowGovernorBox(g_hudWidth / 4 + 16, 12, MESSAGE_BOX_NO_TIMEOUT);
         StopTownDialogSounds();
-#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-        if (GovernorDaughterShouldStopAfter(publishedInvitationMessage)) {
-            farewell = GOVERNOR_FAREWELL_NONE;
-            goto sayFarewell;
-        }
-#endif
         if (romance == RP_None && !(stats.flags & CF_MetDaughter)) {
             AddLogEvent(LE_PlayerMetDaughter, cityIndex, 0, 0);
             stats.flags = (eCityFlags)(stats.flags | CF_MetDaughter);
