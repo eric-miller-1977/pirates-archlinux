@@ -374,9 +374,6 @@ void ResetEffects()
     s_governorOpeningWeddingSceneCalls = 0;
     s_governorOpeningWeddingSceneText.clear();
     s_captureGovernorProposalWedding = false;
-    s_governorDaughterDanceCalls = 0;
-    s_governorDaughterGiftCalls = 0;
-    s_governorDaughterGiftLevel = -1;
 }
 
 void Initialize(int nation, int rankBeforePromotion)
@@ -4024,6 +4021,9 @@ GovernorDaughterRun RunGovernorO45O52(int id, int romance, int beauty, int rank,
                                      bool gameMarried = false, int stopAfter = -1)
 {
     InitializeGovernorOpening(true, 0, gameMarried, language, pirateDay);
+    s_governorDaughterDanceCalls = 0;
+    s_governorDaughterGiftCalls = 0;
+    s_governorDaughterGiftLevel = -1;
     g_cities[0].romanceProgress = romance;
     g_cities[0].daughterBeauty = beauty;
     g_cityStats[0].flags = static_cast<eCityFlags>(cityFlags);
