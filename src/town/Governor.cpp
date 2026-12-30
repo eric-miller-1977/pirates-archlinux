@@ -2462,29 +2462,29 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
 static const char s_governorDaughterO45[] =
     "The governor's @BEAUTY daughter enters the room, 'My Mr. @PCNAME, you are quite a "
     "handsome young ruffian. Perhaps when you have achieved the rank of @RANK, you could "
-    "escort me to the grand ball!'\\n";
+    "escort me to the grand ball!'\n";
 static const char s_governorDaughterO46[] =
     "The governor's @BEAUTY daughter enters the room, she admires your stylish clothing and "
-    "invites you to this evening's grand ball. Do you...\\n Accept her invitation.\\n Beat a "
-    "hasty retreat.\\n";
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
 static const char s_governorDaughterO47[] =
     "The governor's @BEAUTY daughter enters the room, she seems quite taken with you and "
-    "invites you to this evening's grand ball. Do you...\\n Accept her invitation.\\n Beat a "
-    "hasty retreat.\\n";
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
 static const char s_governorDaughterO48[] =
     "'Darling! How wonderful to see you again. Surely you will accompany me to this evening's "
-    "grand ball.' Do you...\\n Accept her invitation.\\n Beat a hasty retreat.\\n";
+    "grand ball.' Do you...\n Accept her invitation.\n Beat a hasty retreat.\n";
 static const char s_governorDaughterO49[] =
-    "Excellent! Just follow my hand gestures and you'll do just fine.\\n";
+    "Excellent! Just follow my hand gestures and you'll do just fine.\n";
 static const char s_governorDaughterO50[] =
     "Why, @RANK @PCNAME you are so witty and charming. However, I hope your seamanship "
-    "is better than your terpsichory!\\n";
+    "is better than your terpsichory!\n";
 static const char s_governorDaughterO51[] =
     "The governor's @BEAUTY daughter enters the room, '@RANK @PCNAME, how nice to see you "
-    "again.'\\n";
+    "again.'\n";
 static const char s_governorDaughterO52[] =
     "The governor's @BEAUTY daughter enters the room, 'Darling! How wonderful to see you "
-    "again.'\\n";
+    "again.'\n";
 
 static bool GovernorUsesRussianDaughterUtf8()
 {
@@ -2512,7 +2512,7 @@ static void PrepareGovernorDaughterMessage(TownUtf8Chain& text, bool useUtf8, in
     }
     const char* source = original;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-    if (useUtf8 && s_governorDaughterTestFailure == id) source = "\\xC0";
+    if (useUtf8 && s_governorDaughterTestFailure == id) source = "\xC0";
 #endif
     switch (id) {
     case GOV_DAUGHTER_O45: {
