@@ -514,7 +514,8 @@ static const char s_governorAllegiancePledgeText[] =
 
 enum eGovernorDaughterMessage {
     GOV_DAUGHTER_O45 = 45, GOV_DAUGHTER_O46 = 46, GOV_DAUGHTER_O47 = 47, GOV_DAUGHTER_O48 = 48,
-    GOV_DAUGHTER_O49 = 49, GOV_DAUGHTER_O50 = 50, GOV_DAUGHTER_O51 = 51, GOV_DAUGHTER_O52 = 52
+    GOV_DAUGHTER_O49 = 49, GOV_DAUGHTER_O50 = 50, GOV_DAUGHTER_O51 = 51, GOV_DAUGHTER_O52 = 52,
+    GOV_DAUGHTER_TEST_STOP_AFTER_DANCE = 99
 };
 
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
@@ -3378,6 +3379,11 @@ fencingMaster:
                 }
                 rewarded = ReceiveGiftFromDaughter(cityIndex, level);
                 farewell = GOVERNOR_FAREWELL_NONE;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (GovernorDaughterShouldStopAfter(GOV_DAUGHTER_TEST_STOP_AFTER_DANCE)) {
+                    goto sayFarewell;
+                }
+#endif
                 if (g_townSceneAnimation == DAUGHTER_ANIM_FAREWELL) {
                     goto sayFarewell;
                 }
