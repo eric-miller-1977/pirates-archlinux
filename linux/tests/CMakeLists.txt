@@ -880,7 +880,7 @@ set_tests_properties(game.formatter_package_3e.governor.g3e_o36_source_contract 
   TIMEOUT 30)
 
 add_test(NAME game.formatter_package_3e.governor.g3e_o72_o73_source_contract
-  COMMAND \${Python3_EXECUTABLE} \${ROOT}/tests/test_formatter_package_3e_governor_proposal.py)
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_proposal.py)
 set_tests_properties(game.formatter_package_3e.governor.g3e_o72_o73_source_contract PROPERTIES
   LABELS "linux;unit;utf8;formatter;package3e;governor;source;g3e-proposal"
   TIMEOUT 30)
