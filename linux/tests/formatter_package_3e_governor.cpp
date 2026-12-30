@@ -3849,6 +3849,7 @@ struct GovernorProposalRun {
     std::vector<int> animations;
     std::string prompt;
     std::string reply;
+    int rank = R_Captain;
     int promptBoxes = 0;
     int replyBoxes = 0;
     int promptWraps = 0;
@@ -3883,19 +3884,19 @@ const char kGovernorProposalPrompt[] =
 const char kGovernorProposalAcceptedReply[] =
     "'Oh @RANK @PCNAME, I am the luckiest woman in the Western Hemisphere!'\n";
 
-std::string RussianGovernorProposalExpected(const char* source)
+std::string RussianGovernorProposalExpected(const char* source, int rank)
 {
     const std::optional<Utf8FormatArgument> name = Utf8FormatName::TryCreate(g_playerName);
     Require(name.has_value(), "proposal NameRecord must be UTF-8 formattable");
     return WrappedExpected(ExpectedUtf8Fragment(
-        source, {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(R_Captain)), *name}));
+        source, {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(rank)), *name}));
 }
 
-std::string LegacyGovernorProposalExpected(const char* source)
+std::string LegacyGovernorProposalExpected(const char* source, int rank)
 {
     char saved[sizeof(g_strBuffer)];
     std::memcpy(saved, g_strBuffer, sizeof(saved));
-    g_textFormatter.SetText(source, R_Captain, g_playerName);
+    g_textFormatter.SetText(source, rank, g_playerName);
     WordWrap(48, 0);
     const std::string result(g_strBuffer);
     std::memcpy(g_strBuffer, saved, sizeof(saved));
@@ -3917,6 +3918,7 @@ GovernorProposalRun RunGovernorProposal(int choice, int failure = 0,
     s_captureGovernorProposalWedding = false;
 
     GovernorProposalRun run;
+    run.rank = static_cast<int>(g_player.promotions[NAT_Spanish]);
     run.boxes = s_governorOpeningBoxes;
     run.events = s_governorOpeningEvents;
     run.animations = s_governorOpeningAnimations;
@@ -3975,7 +3977,8 @@ void RequireSameGovernorProposalEffects(const GovernorProposalRun& left, const G
 {
     Require(left.events == right.events && left.animations == right.animations,
             "fallback must not replay scene animations, message boxes or audio cleanup");
-    Require(left.messageBoxes == right.messageBoxes && left.animationCalls == right.animationCalls &&
+    Require(left.rank == right.rank && left.messageBoxes == right.messageBoxes &&
+            left.animationCalls == right.animationCalls &&
             left.releaseCalls == right.releaseCalls && left.gameFlags == right.gameFlags &&
             left.romanceProgress == right.romanceProgress && left.cityFlags == right.cityFlags &&
             left.weddingSceneCalls == right.weddingSceneCalls &&
@@ -3994,8 +3997,8 @@ void RequireSameGovernorProposalEffects(const GovernorProposalRun& left, const G
 void TestGovernorO72O73RussianAsk()
 {
     const GovernorProposalRun run = RunGovernorProposal(0);
-    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalPrompt), false);
-    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalAcceptedReply), true);
+    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalPrompt, run.rank), false);
+    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalAcceptedReply, run.rank), true);
     Require(run.promptReplayCalls == 0 && run.replyReplayCalls == 0 &&
             run.promptDirectSetCalls == 0 && run.replyDirectSetCalls == 0 &&
             run.fallbackDiagnostics == 0,
@@ -4019,7 +4022,7 @@ void TestGovernorO72O73RussianAsk()
 void TestGovernorO72O73Decline()
 {
     const GovernorProposalRun run = RunGovernorProposal(1);
-    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalPrompt), false);
+    VerifyGovernorProposalBox(run, RussianGovernorProposalExpected(kGovernorProposalPrompt, run.rank), false);
     Require(run.replyBoxes == 0 && run.replyWraps == 0 && run.reply.empty() &&
             run.replyReplayCalls == 0 && run.replyDirectSetCalls == 0,
             "declining O72 must not format, wrap, publish or replay O73");
@@ -4035,8 +4038,8 @@ void TestGovernorO72O73Decline()
 void TestGovernorO72O73Legacy(int language, bool pirateDay)
 {
     const GovernorProposalRun run = RunGovernorProposal(0, 0, language, pirateDay);
-    VerifyGovernorProposalBox(run, LegacyGovernorProposalExpected(kGovernorProposalPrompt), false);
-    VerifyGovernorProposalBox(run, LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply), true);
+    VerifyGovernorProposalBox(run, LegacyGovernorProposalExpected(kGovernorProposalPrompt, run.rank), false);
+    VerifyGovernorProposalBox(run, LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply, run.rank), true);
     Require(run.promptDirectSetCalls == 1 && run.replyDirectSetCalls == 1 &&
             run.promptReplayCalls == 0 && run.replyReplayCalls == 0 && run.fallbackDiagnostics == 0,
             "non-Russian/Pirate Day must use direct legacy O72/O73 formatting");
@@ -4055,8 +4058,8 @@ void TestGovernorO72Fallback()
 {
     const GovernorProposalRun success = RunGovernorProposal(0);
     const GovernorProposalRun failed = RunGovernorProposal(0, 1);
-    VerifyGovernorProposalBox(failed, LegacyGovernorProposalExpected(kGovernorProposalPrompt), false);
-    VerifyGovernorProposalBox(failed, RussianGovernorProposalExpected(kGovernorProposalAcceptedReply), true);
+    VerifyGovernorProposalBox(failed, LegacyGovernorProposalExpected(kGovernorProposalPrompt, failed.rank), false);
+    VerifyGovernorProposalBox(failed, RussianGovernorProposalExpected(kGovernorProposalAcceptedReply, failed.rank), true);
     Require(failed.fallbackDiagnostics == 1 && failed.promptReplayCalls == 1 &&
             failed.replyReplayCalls == 0 && failed.promptDirectSetCalls == 0 &&
             failed.replyDirectSetCalls == 0,
@@ -4068,8 +4071,8 @@ void TestGovernorO73Fallback()
 {
     const GovernorProposalRun success = RunGovernorProposal(0);
     const GovernorProposalRun failed = RunGovernorProposal(0, 2);
-    VerifyGovernorProposalBox(failed, RussianGovernorProposalExpected(kGovernorProposalPrompt), false);
-    VerifyGovernorProposalBox(failed, LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply), true);
+    VerifyGovernorProposalBox(failed, RussianGovernorProposalExpected(kGovernorProposalPrompt, failed.rank), false);
+    VerifyGovernorProposalBox(failed, LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply, failed.rank), true);
     Require(failed.fallbackDiagnostics == 1 && failed.promptReplayCalls == 0 &&
             failed.replyReplayCalls == 1 && failed.promptDirectSetCalls == 0 &&
             failed.replyDirectSetCalls == 0,
