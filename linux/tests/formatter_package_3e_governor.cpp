@@ -3871,6 +3871,8 @@ struct GovernorProposalRun {
     int weddingMusicPlaying = 0;
     int sceneEndsBoxWait = 0;
     int logCount = 0;
+    std::vector<int> eventLogTrace;
+    int marriageEventCount = 0;
     int eventType = -1;
     int eventArg1 = 0;
     int eventArg2 = 0;
@@ -3945,11 +3947,19 @@ GovernorProposalRun RunGovernorProposal(int choice, int failure = 0,
     run.weddingMusicPlaying = g_bWeddingMusicPlaying;
     run.sceneEndsBoxWait = g_sceneEndsBoxWait;
     run.logCount = g_logEventCount;
-    if (g_logEventCount > 0) {
-        run.eventType = g_eventLog[0].type;
-        run.eventArg1 = g_eventLog[0].arg1;
-        run.eventArg2 = g_eventLog[0].arg2;
-        run.eventArg3 = g_eventLog[0].arg3;
+    for (int eventIndex = 0; eventIndex < g_logEventCount; ++eventIndex) {
+        const auto& event = g_eventLog[eventIndex];
+        run.eventLogTrace.push_back(static_cast<int>(event.type));
+        run.eventLogTrace.push_back(event.arg1);
+        run.eventLogTrace.push_back(event.arg2);
+        run.eventLogTrace.push_back(event.arg3);
+        if (event.type == LE_PlayerMarried) {
+            ++run.marriageEventCount;
+            run.eventType = static_cast<int>(event.type);
+            run.eventArg1 = event.arg1;
+            run.eventArg2 = event.arg2;
+            run.eventArg3 = event.arg3;
+        }
     }
     run.unexpectedExternalCalls = s_governorOpeningUnexpectedExternalCalls;
     return run;
@@ -3986,7 +3996,8 @@ void RequireSameGovernorProposalEffects(const GovernorProposalRun& left, const G
             left.weddingMusicCalls == right.weddingMusicCalls &&
             left.weddingMusicPlaying == right.weddingMusicPlaying &&
             left.sceneEndsBoxWait == right.sceneEndsBoxWait &&
-            left.logCount == right.logCount && left.eventType == right.eventType &&
+            left.logCount == right.logCount && left.eventLogTrace == right.eventLogTrace &&
+            left.marriageEventCount == right.marriageEventCount && left.eventType == right.eventType &&
             left.eventArg1 == right.eventArg1 && left.eventArg2 == right.eventArg2 &&
             left.eventArg3 == right.eventArg3 &&
             left.unexpectedExternalCalls == right.unexpectedExternalCalls,
@@ -4008,7 +4019,7 @@ void TestGovernorO72O73RussianAsk()
     Require(run.romanceProgress == RP_GotRescueReward + 1 &&
             (run.cityFlags & CF_MarriedDaughter) != 0,
             "accepted proposal must apply its romance increment and married-daughter city flag once");
-    Require(run.logCount == 1 && run.eventType == LE_PlayerMarried &&
+    Require(run.marriageEventCount == 1 && run.eventType == LE_PlayerMarried &&
             run.eventArg1 == 0 && run.eventArg2 == 0 && run.eventArg3 == 0,
             "accepted proposal must append one LE_PlayerMarried event with the original payload");
     Require(run.weddingSceneCalls == 1 &&
@@ -4029,7 +4040,7 @@ void TestGovernorO72O73Decline()
     Require((run.cityFlags & CF_DeclinedMarriage) != 0,
             "the original decline-state mutation must still occur");
     Require(run.weddingSceneCalls == 0 && run.weddingMusicCalls == 0 &&
-            run.weddingMusicPlaying == 0 && run.logCount == 0 &&
+            run.weddingMusicPlaying == 0 && run.marriageEventCount == 0 &&
             (run.gameFlags & GF_Married) == 0 &&
             run.romanceProgress == RP_GotRescueReward,
             "decline must not enter the wedding path or mutate marriage state");
@@ -4049,7 +4060,7 @@ void TestGovernorO72O73Legacy(int language, bool pirateDay)
             : LegacyWeddingPronouncementExpected();
     Require(run.weddingSceneCalls == 1 && run.weddingSceneText == expectedWedding &&
             run.weddingMusicCalls == 1 && run.weddingMusicPlaying == 1 &&
-            (run.gameFlags & GF_Married) != 0 && run.logCount == 1 &&
+            (run.gameFlags & GF_Married) != 0 && run.marriageEventCount == 1 &&
             run.eventType == LE_PlayerMarried,
             "legacy proposal paths must still execute the unchanged wedding and marriage sequence");
 }
