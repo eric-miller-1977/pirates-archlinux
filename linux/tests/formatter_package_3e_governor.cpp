@@ -60,6 +60,17 @@ void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int 
 bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting);
 bool GovernorTestRunSpeakToLeaderEventSummaries(int cityIndex, int failOperation);
 bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure);
+bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure);
+const char* GovernorTestProposalPromptBuffer();
+const char* GovernorTestProposalReplyBuffer();
+int GovernorTestProposalPromptBoxCount();
+int GovernorTestProposalReplyBoxCount();
+int GovernorTestProposalPromptWrapCount();
+int GovernorTestProposalReplyWrapCount();
+int GovernorTestProposalPromptReplayCalls();
+int GovernorTestProposalReplyReplayCalls();
+int GovernorTestProposalPromptDirectSetCalls();
+int GovernorTestProposalReplyDirectSetCalls();
 const char* GovernorTestPledgeBuffer();
 int GovernorTestPledgeBoxCount();
 int GovernorTestPledgeWrapCount();
@@ -3814,6 +3825,106 @@ void TestGovernorO36EqualityBoundary()
     }
 }
 
+
+struct GovernorProposalRun {
+ std::vector<GovernorOpeningBoxCall> boxes; std::vector<std::string> events; std::vector<int> animations;
+ std::string prompt,reply;
+ int promptBoxes=0,replyBoxes=0,promptWraps=0,replyWraps=0;
+ int promptReplayCalls=0,replyReplayCalls=0,promptDirectSetCalls=0,replyDirectSetCalls=0;
+ int fallbackDiagnostics=0,animationCalls=0,releaseCalls=0,messageBoxes=0;
+ unsigned int gameFlags=0; int romanceProgress=0; unsigned int cityFlags=0;
+};
+const char kGovernorProposalPrompt[] =
+ "'@RANK @PCNAME, I believe you have a very important question to ask my father...'\n Sir, "
+ "I ask for your daughter's hand in marriage.\n Sorry, got to run.\n";
+const char kGovernorProposalAcceptedReply[] =
+ "'Oh @RANK @PCNAME, I am the luckiest woman in the Western Hemisphere!'\n";
+std::string RussianGovernorProposalExpected(const char* source){
+ const auto name=Utf8FormatName::TryCreate(g_playerName);
+ Require(name.has_value(),"proposal NameRecord must be UTF-8 formattable");
+ return WrappedExpected(ExpectedUtf8Fragment(source,{Utf8FormatArgument::ListIndex(static_cast<std::size_t>(R_Captain)),*name}));
+}
+std::string LegacyGovernorProposalExpected(const char* source){
+ char saved[sizeof(g_strBuffer)]; std::memcpy(saved,g_strBuffer,sizeof(saved));
+ g_textFormatter.SetText(source,R_Captain,g_playerName); WordWrap(48,0);
+ std::string out(g_strBuffer); std::memcpy(g_strBuffer,saved,sizeof(saved)); return out;
+}
+GovernorProposalRun RunGovernorProposal(int choice,int failure=0,int language=LANGUAGE_RUSSIAN,bool pirateDay=false){
+ InitializeGovernorOpening(true,0,false,language,pirateDay);
+ g_cities[0].romanceProgress=RP_GotRescueReward;
+ g_cityStats[0].flags=CF_DaughterCameThisVisit; g_gameFlags=0;
+ s_captureGovernorOpeningEvents=true;
+ Require(GovernorTestRunSpeakToLeaderProposal(0,choice,failure),"must execute real SpeakToLeader proposal branch");
+ s_captureGovernorOpeningEvents=false;
+ GovernorProposalRun r;
+ r.boxes=s_governorOpeningBoxes; r.events=s_governorOpeningEvents; r.animations=s_governorOpeningAnimations;
+ r.prompt=GovernorTestProposalPromptBuffer(); r.reply=GovernorTestProposalReplyBuffer();
+ r.promptBoxes=GovernorTestProposalPromptBoxCount(); r.replyBoxes=GovernorTestProposalReplyBoxCount();
+ r.promptWraps=GovernorTestProposalPromptWrapCount(); r.replyWraps=GovernorTestProposalReplyWrapCount();
+ r.promptReplayCalls=GovernorTestProposalPromptReplayCalls(); r.replyReplayCalls=GovernorTestProposalReplyReplayCalls();
+ r.promptDirectSetCalls=GovernorTestProposalPromptDirectSetCalls(); r.replyDirectSetCalls=GovernorTestProposalReplyDirectSetCalls();
+ r.fallbackDiagnostics=s_fallbackDiagnostics; r.animationCalls=s_animationCalls;
+ r.releaseCalls=s_releaseSpeechCalls; r.messageBoxes=s_messageBoxCalls; r.gameFlags=g_gameFlags;
+ r.romanceProgress=g_cities[0].romanceProgress; r.cityFlags=static_cast<unsigned int>(g_cityStats[0].flags);
+ return r;
+}
+void VerifyGovernorProposalBox(const GovernorProposalRun& r,const std::string& expected,bool reply){
+ const std::string& actual=reply?r.reply:r.prompt;
+ Require((reply?r.replyBoxes:r.promptBoxes)==1 && (reply?r.replyWraps:r.promptWraps)==1,
+         reply?"O73 must wrap/publish once":"O72 must wrap/publish once");
+ Require(actual==expected,reply?"O73 wrapped oracle mismatch":"O72 wrapped oracle mismatch");
+ const auto box=std::find_if(r.boxes.begin(),r.boxes.end(),[&](const GovernorOpeningBoxCall& b){return b.text==expected;});
+ Require(box!=r.boxes.end(),"proposal text must reach production message-box consumer");
+ Require(box->x==g_hudWidth/8 && box->y==8 &&
+         box->timeout==(reply?99999u:MESSAGE_BOX_NO_TIMEOUT),"proposal box coordinates/timeouts changed");
+}
+void RequireSameGovernorProposalEffects(const GovernorProposalRun& a,const GovernorProposalRun& b){
+ Require(a.events==b.events && a.animations==b.animations,"fallback must not replay scene/audio/box effects");
+ Require(a.messageBoxes==b.messageBoxes && a.animationCalls==b.animationCalls &&
+         a.releaseCalls==b.releaseCalls && a.gameFlags==b.gameFlags &&
+         a.romanceProgress==b.romanceProgress && a.cityFlags==b.cityFlags,
+         "fallback must not duplicate wedding or marriage-state effects");
+ Require(a.boxes.size()==b.boxes.size(),"fallback must preserve message-box count");
+}
+void TestGovernorO72O73RussianAsk(){
+ auto r=RunGovernorProposal(0);
+ VerifyGovernorProposalBox(r,RussianGovernorProposalExpected(kGovernorProposalPrompt),false);
+ VerifyGovernorProposalBox(r,RussianGovernorProposalExpected(kGovernorProposalAcceptedReply),true);
+ Require(r.promptReplayCalls==0&&r.replyReplayCalls==0&&r.promptDirectSetCalls==0&&r.replyDirectSetCalls==0&&r.fallbackDiagnostics==0,
+         "Russian Modern O72/O73 must use independent UTF-8 chains");
+ Require(r.gameFlags==0&&r.romanceProgress==RP_GotRescueReward,"test seam must stop before wedding/marriage sequence");
+}
+void TestGovernorO72O73Decline(){
+ auto r=RunGovernorProposal(1);
+ VerifyGovernorProposalBox(r,RussianGovernorProposalExpected(kGovernorProposalPrompt),false);
+ Require(r.replyBoxes==0&&r.replyWraps==0&&r.reply.empty()&&r.replyReplayCalls==0&&r.replyDirectSetCalls==0,
+         "declining O72 must not format, wrap, publish or replay O73");
+ Require((r.cityFlags&CF_DeclinedMarriage)!=0,"original decline-state mutation must still occur");
+}
+void TestGovernorO72O73Legacy(int language,bool pirateDay){
+ auto r=RunGovernorProposal(0,0,language,pirateDay);
+ VerifyGovernorProposalBox(r,LegacyGovernorProposalExpected(kGovernorProposalPrompt),false);
+ VerifyGovernorProposalBox(r,LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply),true);
+ Require(r.promptDirectSetCalls==1&&r.replyDirectSetCalls==1&&r.promptReplayCalls==0&&r.replyReplayCalls==0&&r.fallbackDiagnostics==0,
+         "non-Russian/Pirate Day must use direct legacy O72/O73 formatting");
+}
+void TestGovernorO72Fallback(){
+ auto good=RunGovernorProposal(0),bad=RunGovernorProposal(0,1);
+ VerifyGovernorProposalBox(bad,LegacyGovernorProposalExpected(kGovernorProposalPrompt),false);
+ VerifyGovernorProposalBox(bad,RussianGovernorProposalExpected(kGovernorProposalAcceptedReply),true);
+ Require(bad.fallbackDiagnostics==1&&bad.promptReplayCalls==1&&bad.replyReplayCalls==0&&bad.promptDirectSetCalls==0&&bad.replyDirectSetCalls==0,
+         "an O72 failure must replay only O72's original SetText and WordWrap exactly once");
+ RequireSameGovernorProposalEffects(good,bad);
+}
+void TestGovernorO73Fallback(){
+ auto good=RunGovernorProposal(0),bad=RunGovernorProposal(0,2);
+ VerifyGovernorProposalBox(bad,RussianGovernorProposalExpected(kGovernorProposalPrompt),false);
+ VerifyGovernorProposalBox(bad,LegacyGovernorProposalExpected(kGovernorProposalAcceptedReply),true);
+ Require(bad.fallbackDiagnostics==1&&bad.promptReplayCalls==0&&bad.replyReplayCalls==1&&bad.promptDirectSetCalls==0&&bad.replyDirectSetCalls==0,
+         "an O73 failure must replay only O73's original SetText and WordWrap exactly once");
+ RequireSameGovernorProposalEffects(good,bad);
+}
+
 std::string LegacyGovernorOpeningExpected(int operation)
 {
     char saved[sizeof(g_strBuffer)];
@@ -5084,6 +5195,18 @@ int main(int argc, char** argv)
             TestGovernorO36WholeMessageFallback();
         } else if (scenario == "g3e_o36_equality_boundary") {
             TestGovernorO36EqualityBoundary();
+        } else if (scenario == "g3e_o72_o73_russian_ask") {
+            TestGovernorO72O73RussianAsk();
+        } else if (scenario == "g3e_o72_o73_decline") {
+            TestGovernorO72O73Decline();
+        } else if (scenario == "g3e_o72_o73_non_russian_legacy") {
+            TestGovernorO72O73Legacy(LANGUAGE_ENGLISH_US,false);
+        } else if (scenario == "g3e_o72_o73_pirate_day_legacy") {
+            TestGovernorO72O73Legacy(LANGUAGE_RUSSIAN,true);
+        } else if (scenario == "g3e_o72_fallback") {
+            TestGovernorO72Fallback();
+        } else if (scenario == "g3e_o73_fallback") {
+            TestGovernorO73Fallback();
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }
