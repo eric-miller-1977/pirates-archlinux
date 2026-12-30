@@ -74,22 +74,22 @@ for literal in (
     require(literal in helper, f"original O45-O52 text changed or missing: {literal}")
 
 # Typed token ordering must match each legacy SetText signature.
-o45 = helper[helper.index("case GOV_DAUGHTER_O45:", helper.index("static void PrepareGovernorDaughterMessage")):
-             helper.index("case GOV_DAUGHTER_O46:", helper.index("static void PrepareGovernorDaughterMessage"))]
+o45_start = helper.index("case GOV_DAUGHTER_O45: {", helper.index("static void PrepareGovernorDaughterMessage"))
+o45 = helper[o45_start:helper.index("case GOV_DAUGHTER_O46:", o45_start)]
 require(
     o45.index("ListIndex") < o45.index("Utf8FormatName::TryCreate(nameSnapshot)")
     < o45.index("GovernorRankArgument(rankSnapshot)"),
     "O45 must keep BEAUTY, PCNAME, RANK argument order",
 )
-o50 = helper[helper.index("case GOV_DAUGHTER_O50:", helper.index("static void PrepareGovernorDaughterMessage")):
-             helper.index("case GOV_DAUGHTER_O51:", helper.index("static void PrepareGovernorDaughterMessage"))]
+o50_start = helper.index("case GOV_DAUGHTER_O50: {", helper.index("static void PrepareGovernorDaughterMessage"))
+o50 = helper[o50_start:helper.index("case GOV_DAUGHTER_O51:", o50_start)]
 require(
     o50.index("GovernorRankArgument(rankSnapshot)")
     < o50.index("Utf8FormatName::TryCreate(nameSnapshot)"),
     "O50 must keep RANK, PCNAME argument order",
 )
-o51 = helper[helper.index("case GOV_DAUGHTER_O51:", helper.index("static void PrepareGovernorDaughterMessage")):
-             helper.index("case GOV_DAUGHTER_O52:", helper.index("static void PrepareGovernorDaughterMessage"))]
+o51_start = helper.index("case GOV_DAUGHTER_O51: {", helper.index("static void PrepareGovernorDaughterMessage"))
+o51 = helper[o51_start:helper.index("case GOV_DAUGHTER_O52:", o51_start)]
 require(
     o51.index("ListIndex") < o51.index("GovernorRankArgument(rankSnapshot)")
     < o51.index("Utf8FormatName::TryCreate(nameSnapshot)"),
